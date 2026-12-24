@@ -18,8 +18,7 @@ import csv
 import hashlib
 import json
 from collections import defaultdict
-from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlparse
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
@@ -45,11 +44,6 @@ def known_urls():
             for saved in json.loads(line).get("files") or []:
                 if saved.get("path") and saved.get("url"):
                     urls.setdefault(saved["path"], saved["url"])
-    # Files fetched with a browser because robots.txt kept the spider out.
-    for listing in (RAW / "_blocked").glob("*.json"):
-        for entry in json.loads(listing.read_text(encoding="utf-8")):
-            name = PurePosixPath(unquote(urlparse(entry["url"]).path)).name
-            urls.setdefault(f"{entry['spider']}/{entry['subdir']}/{name}", entry["url"])
     return urls, fetched
 
 

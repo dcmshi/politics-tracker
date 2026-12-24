@@ -1,4 +1,4 @@
-import type { Grain, IsoDate, Level, Unit } from '#lib/data/types.ts';
+import type { Grain, IsoDate, Unit } from '#lib/data/types.ts';
 
 const MINUS = '\u2212';
 const DASH = '\u2013';
@@ -95,8 +95,14 @@ export function period(iso: Maybe<IsoDate>, grain: Grain): string {
 	return m === 1 ? String(y) : `${y}${DASH}${String((y + 1) % 100).padStart(2, '0')}`;
 }
 
-export const LEVEL_LABEL: Record<Level, string> = {
-	federal: 'Federal',
-	ontario: 'Ontario',
-	toronto: 'Toronto'
-};
+/** Input is a fraction of $100: 0.385 is "$39", and anything that would round to nothing is "<$1". */
+export function perHundred(v: Maybe<number>): string {
+	if (!ok(v)) return NO_VALUE;
+	const dollars = Math.round(v * 100);
+	return dollars < 1 && v > 0 ? '<$1' : `$${dollars}`;
+}
+
+/** "2025-26" with a hyphen that does not break across lines. */
+export const keepYears = (text: string) => text.replace(/(\d{4})-(\d\d)(?!\d|-)/g, '$1\u2011$2');
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

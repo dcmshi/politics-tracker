@@ -8,7 +8,7 @@ WITH rows AS (
     HAVING bool_or(budget_type = 'Approved Budget') AND bool_or(budget_type = 'Actual Expenditures')
 )
 SELECT year, command,
-    sum(amount) FILTER (budget_type = 'Approved Budget') AS budget,
-    sum(amount) FILTER (budget_type = 'Actual Expenditures') AS actual
+    sum(amount::DECIMAL(18, 2)) FILTER (budget_type = 'Approved Budget') AS budget,
+    sum(amount::DECIMAL(18, 2)) FILTER (budget_type = 'Actual Expenditures') AS actual
 FROM rows WHERE year = (SELECT max(year) FROM years)
 GROUP BY ALL ORDER BY budget DESC, command;

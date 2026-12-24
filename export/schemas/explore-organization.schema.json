@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "explore-organization.schema.json",
+  "title": "explore/<level>/organizations/<id>.json: steps 3 to 5 for every year",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "level",
+    "id",
+    "name",
+    "kind",
+    "names",
+    "formed_from",
+    "not_comparable",
+    "years"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "common.schema.json#/$defs/meta"
+    },
+    "level": {
+      "$ref": "common.schema.json#/$defs/level"
+    },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "description": "Newest name"
+    },
+    "kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Institutional form (federal only)"
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/name_period"
+      },
+      "description": "Every published name, oldest first"
+    },
+    "formed_from": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/formed_from"
+      },
+      "description": "Organizations merged or split to make this one"
+    },
+    "not_comparable": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/not_comparable"
+      },
+      "description": "Years whose change from the year before is not shown"
+    },
+    "years": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fiscal_year",
+          "name",
+          "amount",
+          "change_real",
+          "change_status",
+          "plan",
+          "ministers",
+          "programs",
+          "categories",
+          "program_categories",
+          "other_plans",
+          "records"
+        ],
+        "properties": {
+          "fiscal_year": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2})?$"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name in that year"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Whole Canadian dollars"
+          },
+          "change_real": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Change from the year before with inflation taken out, as a fraction: 0.05 is up 5%"
+          },
+          "change_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "first_year",
+              "new",
+              "not_comparable"
+            ],
+            "description": "Why change_real is or is not given: ok; first_year (no earlier data); new (no figure for the year before); not_comparable (the source or the organization changed what it counts, or the figures cannot be compared)"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/plan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ministers": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/minister"
+            }
+          },
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/node"
+            },
+            "description": "Add up to amount; empty when not published for the year"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/node"
+            },
+            "description": "The same amount by type of spending, for the whole organization"
+          },
+          "program_categories": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "description": "index into programs"
+                },
+                {
+                  "type": "integer",
+                  "description": "index into categories"
+                },
+                {
+                  "type": "integer",
+                  "description": "dollars"
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "share of the program"
+                },
+                {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "real change from the year before"
+                }
+              ],
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "description": "What each program was spent on: [program index, category index, dollars, share of the program, real change]. Empty when not published"
+          },
+          "other_plans": {
+            "type": "array",
+            "items": {
+              "description": "Plans of a source that names its programs differently, so they match no node",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "source",
+                "measure",
+                "plan",
+                "actual",
+                "gap",
+                "gap_share"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "measure": {
+                  "type": "string"
+                },
+                "plan": {
+                  "type": "integer"
+                },
+                "actual": {
+                  "type": "integer"
+                },
+                "gap": {
+                  "type": "integer"
+                },
+                "gap_share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "total_count",
+                "total_amount",
+                "rows"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "total_count": {
+                  "type": "integer",
+                  "description": "All records of the year, of which the largest are in rows"
+                },
+                "total_amount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "date",
+                      "name",
+                      "description",
+                      "amount",
+                      "original_amount",
+                      "end_date",
+                      "detail",
+                      "reference"
+                    ],
+                    "properties": {
+                      "date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Vendor, recipient, payee or project"
+                      },
+                      "description": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "original_amount": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "description": "Value at award, for contracts that publish it"
+                      },
+                      "end_date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "How it was awarded, the program, or the type of payment"
+                      },
+                      "reference": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The publisher's id"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Oldest first"
+    }
+  }
+}

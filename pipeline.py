@@ -52,9 +52,7 @@ def pull(only, force):
 
 
 def browser(only, force):
-    lists = sorted((ROOT / "data" / "raw" / "_blocked").glob("*.json"))
-    codes = [run(python("-m", "tracker_scrapers.browser_fetch", str(path))) for path in lists]
-    return max(codes, default=0)
+    return run(python("-m", "tracker_scrapers.browser_fetch"))
 
 
 def ingest(only, force):

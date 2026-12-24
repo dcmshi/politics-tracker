@@ -7,4 +7,4 @@ WITH p AS (
 SELECT title, organization, municipality, end_date, total_cost, published, status,
     datediff('month', end_date, published) AS months_late
 FROM p WHERE coalesce(status, '') <> 'Complete' AND end_date <= published - to_months($months)
-ORDER BY total_cost DESC NULLS LAST, title;
+ORDER BY total_cost DESC NULLS LAST, title, municipality, organization, end_date, status;

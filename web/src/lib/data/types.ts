@@ -18,8 +18,9 @@
  * - Arrays are already sorted as described on each type. Dates ascend.
  * - Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,
  *   and cut long tables to the top rows, putting the full count in `total_rows`.
- * - Titles and explanations live in the pages; the files carry only data, sources
- *   and caveats.
+ * - Topic titles and explanations live in the pages. The files carry data, sources,
+ *   caveats, and the sentences that state a figure (`headline`, `answer`): those are
+ *   built by export/headlines.py from the same numbers, never typed by hand.
  */
 
 export type IsoDate = string;
@@ -74,16 +75,32 @@ export interface PageMeta {
 	is_sample: boolean;
 }
 
-/** A short plain-language caution shown in a page's "Read this first" list. */
+/** A short plain-language caution. */
 export interface DataNote {
 	title: string;
 	text: string;
+	/**
+	 * Field name of the block it is about, e.g. "spending_timeline": the site prints it
+	 * beside that chart. Null for a caution about the whole page, which goes in the
+	 * folded "Read this first" line.
+	 */
+	about: string | null;
 }
 
 /** Fields every block has. */
 interface Block {
 	/** At least one. */
 	sources: SourceRef[];
+}
+
+/** Fields every chart has. */
+interface ChartBlock extends Block {
+	/**
+	 * The finding in one sentence, made from this block's own figures: subject, verb,
+	 * number, period. No causes. Shown as the chart's title and read out as its
+	 * description. Null when no rule applies; the site then shows the topic title.
+	 */
+	headline: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -112,11 +129,17 @@ export interface EventMarker {
 	date: IsoDate;
 	/** Short, e.g. "Election" or "New mayor". */
 	label: string;
-	kind: 'election' | 'government_change' | 'policy' | 'other';
+	/**
+	 * break: the way of counting changed on this date. The line stops before it and a new
+	 * one starts, and no change is worked out across it.
+	 */
+	kind: 'election' | 'government_change' | 'policy' | 'break' | 'other';
+	/** Breaks only: the one line it cuts. Leave out when it cuts every line. */
+	series_key?: string;
 }
 
 /** Lines over time. At most 8 series. */
-export interface TimeSeriesData extends Block {
+export interface TimeSeriesData extends ChartBlock {
 	grain: Grain;
 	unit: Unit;
 	/** Values as published. */
@@ -134,6 +157,10 @@ export interface TimeSeriesData extends Block {
 	 * (src/lib/data/events.ts), so this is usually [].
 	 */
 	events: EventMarker[];
+	/** Records before this date are incomplete: shaded and labelled. Null when all are complete. */
+	incomplete_before: IsoDate | null;
+	/** Periods starting on or after this date are not finished: shaded and labelled. Null when all are. */
+	partial_after: IsoDate | null;
 }
 
 /**
@@ -141,7 +168,7 @@ export interface TimeSeriesData extends Block {
  * All series must cover the same dates. Values must be >= 0.
  * More than 8 series: the smallest are folded into "Other" by the site.
  */
-export interface StackedAreaData extends Block {
+export interface StackedAreaData extends ChartBlock {
 	grain: Grain;
 	series: Series[];
 }
@@ -154,9 +181,13 @@ export interface BudgetActualRow {
 }
 
 /** One fiscal year. Rows descend by budget; about 15 at most. */
-export interface BudgetActualData extends Block {
+export interface BudgetActualData extends ChartBlock {
 	/** As published, e.g. "2024-25". */
 	fiscal_year: string;
+	/** Set when the rows are one part of the government, e.g. "Police". Null for all of it. */
+	scope: string | null;
+	/** What `budget` is, e.g. "Approved by year-end" or "Planned at start". */
+	budget_label: string;
 	rows: BudgetActualRow[];
 }
 
@@ -180,7 +211,7 @@ export interface SankeyLink {
 }
 
 /** Money flows. Links must not form a loop, or the diagram cannot be drawn. */
-export interface SankeyData extends Block {
+export interface SankeyData extends ChartBlock {
 	fiscal_year: string;
 	nodes: SankeyNode[];
 	links: SankeyLink[];
@@ -190,13 +221,13 @@ export interface TreemapNode {
 	label: string;
 	/** Raw dollars, > 0. For a parent, the sum of its children. */
 	value: number;
-	/** Sets the colour of a top-level node; null for neutral. Ignored on children. */
+	/** Sets the box's colour; null for neutral. A parent with children is drawn as a neutral frame. */
 	sector: SectorKey | null;
 	/** One level of children at most; [] for none. */
 	children: TreemapNode[];
 }
 
-export interface TreemapData extends Block {
+export interface TreemapData extends ChartBlock {
 	fiscal_year: string;
 	/** 'budget' when only the approved budget is published, as for most of Toronto. */
 	measure: 'actual' | 'budget';
@@ -214,9 +245,14 @@ export interface RankedBarRow {
 	note: string | null;
 }
 
-/** Rows descend by value; about 15 at most. */
-export interface RankedBarData extends Block {
+/**
+ * Rows descend by value, or follow a natural order when the labels have one (one bid,
+ * two bids, ...). About 25 at most. Never a ranking of named people.
+ */
+export interface RankedBarData extends ChartBlock {
 	unit: Unit;
+	/** An amount that is not part of the comparison, e.g. "Not stated": drawn first, hatched, on the same scale. */
+	apart: RankedBarRow | null;
 	/** What the bars cover, e.g. "2024-25" or "Apr 2023 to Mar 2026". */
 	period_label: string;
 	rows: RankedBarRow[];
@@ -237,6 +273,53 @@ export interface Stat {
 	source: SourceRef;
 }
 
+/** One government's sectors as parts of $100. */
+export interface HundredPanel {
+	level: Level;
+	/** e.g. "2025-26". */
+	period_label: string;
+	/** Raw dollars spent in all sectors. */
+	total: number;
+	/** Largest first. `value` is a fraction of the total: 0.27 is $27 of every $100. `amount` is raw dollars. */
+	rows: { sector: SectorKey; label: string; value: number; amount: number }[];
+}
+
+/** Read side by side, never added. */
+export interface HundredData extends ChartBlock {
+	panels: HundredPanel[];
+}
+
+/** One year of revenue minus spending. */
+export interface BalanceRow {
+	fiscal_year: string;
+	revenue: number;
+	spending: number;
+	/** revenue - spending. Below zero is a deficit. */
+	balance: number;
+	/** e.g. "April to September only" for a year still running. Null for a full year. */
+	partial_label: string | null;
+}
+
+export interface BalanceData extends ChartBlock {
+	/** Oldest first. Raw dollars, not adjusted for inflation. */
+	rows: BalanceRow[];
+}
+
+/** Two values of the same thing, joined by a line. */
+export interface DumbbellRow {
+	label: string;
+	note: string | null;
+	start: number;
+	end: number;
+}
+
+export interface DumbbellData extends ChartBlock {
+	start_label: string;
+	end_label: string;
+	/** Largest difference first, 20 at most. */
+	rows: DumbbellRow[];
+}
+
 export interface TableData<Row> extends Block {
 	/** Sorted so that the most relevant rows come first. */
 	rows: Row[];
@@ -250,8 +333,12 @@ export interface TableData<Row> extends Block {
 
 export interface OverviewData {
 	meta: PageMeta;
-	/** Four to six. */
+	answer: string | null;
+	/** Four to six, the three most useful first: phones show three. */
 	stats: Stat[];
+	/** The lead chart: the newest year of each government's spending by sector. */
+	per_hundred: HundredData | null;
+	federal_balance: BalanceData | null;
 	/** Federal expenses and revenue. Series keys: 'expenses', 'revenue'. Grain 'month'. */
 	federal_monthly: TimeSeriesData | null;
 	/** One series per Level (keys are Levels). Grain 'year'. Total spending. */
@@ -336,6 +423,28 @@ export interface SalaryJobRow {
 	average_salary: number;
 }
 
+/** How many listed people fall in each pay band, one year. */
+export interface PayYear {
+	year: number;
+	headcount: number;
+	/** What $100,000 of 1996 is worth in this year's dollars. */
+	indexed_threshold: number;
+	/** People paid that or more. */
+	indexed: number;
+	/** People per band; the last holds everyone at top_code or more. Adds up to headcount. */
+	bins: number[];
+}
+
+export interface PayDistributionData extends ChartBlock {
+	/** Bottom of the first band: 100000. */
+	bin_start: number;
+	bin_width: number;
+	/** The last band is this amount and up. */
+	top_code: number;
+	/** Oldest first. */
+	years: PayYear[];
+}
+
 export interface PublicSalariesData {
 	latest_year: number;
 	real_base_year: number;
@@ -347,6 +456,7 @@ export interface PublicSalariesData {
 	 * (those who would be on it had the $100,000 line risen with prices since 1996).
 	 */
 	headcount: TimeSeriesData;
+	pay_distribution: PayDistributionData;
 	/** Headcount by sector, unit 'count', at most 8 series. */
 	headcount_by_sector: TimeSeriesData;
 	top_employers: RankedBarData;
@@ -355,10 +465,50 @@ export interface PublicSalariesData {
 	job_titles: TableData<SalaryJobRow>;
 }
 
+/** Outcomes of the targets federal departments set themselves, one year. The four add up to all targets. */
+export interface TargetYearRow {
+	fiscal_year: string;
+	met: number;
+	not_met: number;
+	/** The department published no result. */
+	not_available: number;
+	/** The target date is still ahead. */
+	to_be_achieved: number;
+}
+
+export interface TargetsByYearData extends ChartBlock {
+	/** Oldest first. */
+	rows: TargetYearRow[];
+}
+
+export interface TargetDepartmentRow {
+	organization: string;
+	met: number;
+	/** Targets with an outcome: met plus not met. */
+	assessed: number;
+	/** met / assessed. */
+	share_met: number;
+}
+
+export interface TargetsByDepartmentData extends ChartBlock {
+	fiscal_year: string;
+	/** Departments with fewer assessed targets are left out. */
+	min_targets: number;
+	/** How many were left out for that reason. */
+	left_out: number;
+	/** The same share for all departments together. */
+	overall: number;
+	/** Most targets first: an order by size, not by result. */
+	rows: TargetDepartmentRow[];
+}
+
 export interface LevelPageData {
 	meta: PageMeta;
+	answer: string | null;
 	level: Level;
 	stats: Stat[];
+	/** The lead chart: actual spending in complete years. One series, keyed by the Level. */
+	annual_spending: TimeSeriesData | null;
 	/**
 	 * Total spending at the finest grain published: month (federal), quarter (Ontario),
 	 * year (Toronto: approved operating and capital budgets, as two series; its actual
@@ -375,6 +525,12 @@ export interface LevelPageData {
 	organizations: TreemapData | null;
 	/** Latest complete fiscal year. Up to 2,000 rows, largest actual first. */
 	programs: TableData<ProgramRow> | null;
+	/** What the programs' `budget` column is. Null with programs. */
+	programs_budget_label: string | null;
+	/** Federal only. Null hides the chart. */
+	results_by_year: TargetsByYearData | null;
+	/** Federal only. Null hides the chart. */
+	results_by_department: TargetsByDepartmentData | null;
 	/** Federal only: departments' spending by type of expense. Null hides the chart. */
 	spending_by_type: RankedBarData | null;
 	/** Toronto only: where the operating budget's money comes from. Null hides the chart. */
@@ -415,13 +571,22 @@ export interface SectorLevelRow {
 	toronto_per_capita: number | null;
 }
 
+/** The lead chart and its table. Largest sector first. */
+export interface SectorsByLevelData extends ChartBlock {
+	/** e.g. "2024-25 (Toronto: 2024)". */
+	period_label: string;
+	rows: SectorLevelRow[];
+}
+
 export interface SectorsData {
 	meta: PageMeta;
+	answer: string | null;
+	by_government: SectorsByLevelData | null;
+	/** Per government: which sector's spending per person changed most. Heads the small multiples. */
+	panel_headlines: Partial<Record<Level, string | null>>;
 	/** Largest sector first. */
 	comparisons: SectorComparison[] | null;
-	/** Year the table covers, e.g. "2024-25 (Toronto: 2024)". */
-	period_label: string;
-	table: TableData<SectorLevelRow> | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------
@@ -489,10 +654,31 @@ export interface ContractOrgRow {
 	growth: number | null;
 }
 
+/** Federal contracts of one size, over the newest five complete years. */
+export interface SizeBandRow {
+	/** e.g. "$25,000 to $100,000". */
+	label: string;
+	contracts: number;
+	value: number;
+	non_competitive_value: number;
+	/** Fractions of all contracts and of all dollars; each column adds up to 1. */
+	contract_share: number;
+	value_share: number;
+}
+
+export interface SizeBandsData extends ChartBlock {
+	period_label: string;
+	/** Smallest first. */
+	rows: SizeBandRow[];
+}
+
 export interface ContractsData {
 	meta: PageMeta;
+	answer: string | null;
 	stats: Stat[];
-	/** Value of contracts by year signed, one series per Level. Grain 'year'. */
+	/** The lead chart. */
+	size_bands: SizeBandsData | null;
+	/** Value of contracts by year signed, one series per Level, in total dollars only. Grain 'year'. */
 	contracts_by_year: TimeSeriesData | null;
 	/**
 	 * Non-competitive share of contract value, one series per Level. Unit 'percent',
@@ -500,15 +686,19 @@ export interface ContractsData {
 	 * say in the caveat how much was unknown.
 	 */
 	non_competitive_share: TimeSeriesData | null;
+	/** The same share, counting contracts. Same series and dates, so the two can be stacked. */
+	non_competitive_share_by_count: TimeSeriesData | null;
 	/** Federal contract value by method. Series keys are ProcurementMethods. */
 	value_by_method: StackedAreaData | null;
 	/** Federal, by total contract value. */
 	top_vendors: RankedBarData | null;
 	/** Toronto, by total award value. */
 	top_vendors_toronto: RankedBarData | null;
-	/** Federal competitive contracts by number of bids received. Unit 'count'. */
+	/** Federal competitive contracts by number of bids, one to four or more. Blank or zero is `apart`. Unit 'count'. */
 	bids_received: RankedBarData | null;
 	organizations: TableData<ContractOrgRow> | null;
+	/** Value at award and now, for the 20 largest increases. */
+	growth_chart: DumbbellData | null;
 	/** Largest dollar increase first, up to 300 rows. */
 	contract_growth: TableData<GrowthRow> | null;
 	/** Toronto: paid to consultants per year. Series key 'toronto'. */
@@ -668,15 +858,103 @@ export interface OfficialsExpenseRow {
 	claims: number;
 }
 
+/** How one expense is spread across the members of one group. */
+export interface SpreadMeasure {
+	/** The PersonRow field it summarizes. */
+	key: 'total_expenses' | 'staff_salaries' | 'travel' | 'hospitality' | 'office_other';
+	label: string;
+	/** Members with a figure. */
+	members: number;
+	median: number;
+	/** The middle 80% of members lie between these two. */
+	low: number;
+	high: number;
+	headline: string | null;
+}
+
+/** One group only: MPs, senators and MPPs report different things and never share an axis. */
+export interface ExpenseSpreadData extends Block {
+	role: 'mp' | 'senator' | 'mpp';
+	/** e.g. "MPs". */
+	label: string;
+	period_label: string;
+	measures: SpreadMeasure[];
+}
+
+export interface PartyPair {
+	/** PartyAgreementData.parties */
+	a: string;
+	b: string;
+	/** Fraction of `votes` where the two majorities took the same side. */
+	share: number;
+	/** Votes where both parties had a majority side. */
+	votes: number;
+}
+
+/** One Parliament. Independents are left out. */
+export interface PartyAgreementData extends ChartBlock {
+	level: Level;
+	/** e.g. "45th Parliament". */
+	period_label: string;
+	/** Recorded votes held. */
+	votes: number;
+	/** Most ballots cast first. `short` fits a narrow column. */
+	parties: { key: string; name: string; short: string }[];
+	/** Every ordered pair of different parties, so the grid is symmetric. */
+	pairs: PartyPair[];
+}
+
+/** A vote where members of a party voted against most of their own party. */
+export interface DissentRow {
+	level: Level;
+	period_label: string;
+	vote_date: IsoDate | null;
+	subject: string;
+	bill_number: string | null;
+	/** Members on the other side from their party's majority. */
+	dissenters: number;
+	/** Yes and no votes cast by the parties counted. */
+	party_ballots: number;
+	/** e.g. "Liberal 12, NDP 1". */
+	by_party: string;
+	url: string | null;
+}
+
+/** Toronto has no parties, so its council is described by how split its votes were. */
+export interface CouncilTermRow {
+	/** e.g. "2022–2026". */
+	term: string;
+	/** City Council votes with a yes or a no. */
+	votes: number;
+	/** Fractions of `votes`; the three add up to 1. */
+	unanimous: number;
+	/** Fewer than a quarter of the ballots were on the losing side. */
+	lopsided: number;
+	divided: number;
+}
+
+export interface CouncilDivisionData extends ChartBlock {
+	/** Oldest first. */
+	rows: CouncilTermRow[];
+}
+
 export interface PoliticiansData {
 	meta: PageMeta;
+	answer: string | null;
 	stats: Stat[];
+	/** The lead chart (MPs), then senators and MPPs. One entry per group loaded. */
+	expense_spread: ExpenseSpreadData[] | null;
+	/** Newest Parliament first, federal before Ontario. */
+	party_agreement: PartyAgreementData[] | null;
+	/** Most dissent first within each Parliament; ten per Parliament at most. */
+	dissent: TableData<DissentRow> | null;
+	council_division: CouncilDivisionData | null;
 	/**
 	 * Expenses of all MPs, by category. Series keys: 'staff_salaries', 'travel',
 	 * 'hospitality', 'contracts', 'other'. Grain 'quarter'.
 	 */
 	expenses_over_time: StackedAreaData | null;
-	/** Every sitting member whose name is published, highest total_expenses first. */
+	/** Every sitting member whose name is published, by level, role and name: not a ranking. */
 	people: TableData<PersonRow> | null;
 	/** Newest first, up to 1,500 rows. */
 	votes: TableData<VoteRow> | null;
@@ -746,14 +1024,39 @@ export interface MonthProfileRow {
 	toronto_card_value: number | null;
 }
 
+/** The twelve months of one kind of record, over complete years. */
+export interface YearEndPanel {
+	/** As read inside a sentence, e.g. "federal contracts". The site capitalizes it. */
+	label: string;
+	level: Level;
+	/** 'value' where the source has no count of records; the site says so. */
+	measure: 'count' | 'value';
+	period_label: string;
+	/** In fiscal-year order, so the year-end month is last. `share` is a fraction; they add up to 1. */
+	months: { month_name: string; share: number }[];
+}
+
+export interface YearEndData extends ChartBlock {
+	/** An even spread: 1/12. */
+	even_share: number;
+	panels: YearEndPanel[];
+}
+
+/** One rule. */
+export interface FlagGroup {
+	kind: FlagKind;
+	/** When the flag is raised, in words, with the threshold and who is tested. */
+	rule: string;
+	/** Records in `flags`. Not a score: it depends on how much is published. */
+	records: number;
+}
+
 export interface FlagsData {
 	meta: PageMeta;
-	/** One row per FlagKind. Unit 'count'. */
-	counts_by_kind: RankedBarData | null;
-	/** Non-competitive share of contract value by organization. Unit 'percent'. */
-	sole_source_by_organization: RankedBarData | null;
-	/** Contract value signed per month. Shows year-end spikes. One series per Level. */
-	monthly_contract_value: TimeSeriesData | null;
+	answer: string | null;
+	/** One per rule that raised at least one flag, in a fixed order that does not depend on the count. */
+	groups: FlagGroup[] | null;
+	year_end: YearEndData | null;
 	/** Largest amount first, up to 2,000 rows. */
 	flags: TableData<FlagRow> | null;
 	/** Share of the yearly total in each calendar month. Twelve rows. */
@@ -783,30 +1086,17 @@ export interface ProjectRow {
 	government_contribution: number | null;
 }
 
-export interface AreaValue {
-	/** Matches properties.code in the boundary file: Toronto wards are '01' to '25'. */
-	code: string;
-	name: string;
-	value: number | null;
-}
-
-/** Shaded areas. The site bundles the boundary file, so only values are needed. */
-export interface AreaMapData extends Block {
-	/** toronto_wards: the 25-ward model in force since December 2018. */
-	geography: 'toronto_wards';
-	unit: Unit;
-	/** e.g. "2026-2035 capital plan". */
-	period_label: string;
-	areas: AreaValue[];
-}
-
 export interface InfrastructureData {
 	meta: PageMeta;
+	answer: string | null;
 	stats: Stat[];
+	/** The 20 largest published costs. `note` says when a project has no published location. */
+	top_projects: RankedBarData | null;
 	/** Largest total_cost first. Up to 5,000 rows. */
 	projects: TableData<ProjectRow> | null;
-	/** Approved capital plan by ward. */
-	ward_capital: AreaMapData | null;
+	/** Toronto's approved capital plan by ward. `apart` is the part not tied to a ward. */
+	ward_capital: RankedBarData | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------

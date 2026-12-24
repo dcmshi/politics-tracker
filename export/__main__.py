@@ -19,6 +19,7 @@ import sys
 import time
 from pathlib import Path
 
+from export.bundles import BUNDLES
 from export.common import ROOT, Database
 from export.pages import PAGES
 
@@ -44,17 +45,36 @@ def write_if_changed(path, page):
     return "written", len(text)
 
 
+def write_bundle(folder, pages, meta):
+    """Write a bundle's files (see export/bundles/) and delete the ones it no longer makes."""
+    statuses, total = [], 0
+    for name, page in pages.items():
+        path = folder / f"{name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        status, size = write_if_changed(path, {"meta": meta, **page})
+        statuses.append(status)
+        total += size
+    kept = {folder / f"{name}.json" for name in pages}
+    for path in folder.rglob("*.json"):
+        if path not in kept:
+            path.unlink()
+            statuses.append("written")
+    return "written" if "written" in statuses else "unchanged", total
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--db", default=str(ROOT / "data" / "tracker.duckdb"))
-    parser.add_argument("--only", default="", help="comma-separated page names: " + ", ".join(PAGES))
+    parser.add_argument(
+        "--only", default="", help="comma-separated page names: " + ", ".join([*PAGES, *BUNDLES])
+    )
     parser.add_argument("--out", default=str(ROOT / "web" / "static" / "data"))
     args = parser.parse_args()
 
-    wanted = [name.strip() for name in args.only.split(",") if name.strip()] or list(PAGES)
-    unknown = sorted(set(wanted) - set(PAGES))
+    wanted = [name.strip() for name in args.only.split(",") if name.strip()] or [*PAGES, *BUNDLES]
+    unknown = sorted(set(wanted) - set(PAGES) - set(BUNDLES))
     if unknown:
         parser.error(f"unknown page: {', '.join(unknown)}")
 
@@ -65,8 +85,12 @@ def main():
     for name in wanted:
         started = time.time()
         try:
-            page = {"meta": db.meta(), **PAGES[name](db)}
-            status, size = write_if_changed(out / f"{name}.json", page)
+            if name in BUNDLES:
+                page = BUNDLES[name](db)
+                status, size = write_bundle(out / name, page, db.meta())
+            else:
+                page = {"meta": db.meta(), **PAGES[name](db)}
+                status, size = write_if_changed(out / f"{name}.json", page)
         except Exception as error:  # one bad page must not stop the others
             failed.append(name)
             print(f"FAILED    {name}: {type(error).__name__}: {error}", file=sys.stderr)

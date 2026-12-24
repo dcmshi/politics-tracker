@@ -1,7 +1,8 @@
 """Pipelines that save downloaded source files under readable paths.
 
 Pulls are incremental: a file is downloaded again only when its publisher has
-changed it. FileState below decides that, for both pipelines.
+changed it. FileState below decides that, for both pipelines and for the
+browser downloads (browser_fetch.py).
 """
 
 import hashlib
@@ -77,25 +78,17 @@ class FileState:
         record_path = self._record_path(relative)
         if record_path.exists():
             return json.loads(record_path.read_text(encoding="utf-8"))
-        # Large files used to have their record beside them; move it over.
-        path = self.store / relative
-        old = path.with_name(path.name + ".meta.json")
-        if not (path.exists() and old.exists()):
-            return {}
-        previous = json.loads(old.read_text(encoding="utf-8"))
-        record = self.save(
-            relative, previous["url"], previous["last_modified"], {}, previous["size"], previous["sha256"]
-        )
-        old.unlink()
-        return record
+        return {}
 
-    def save(self, relative, url, stamp, headers, size, sha256):
+    def save(self, relative, item, url, headers, size, sha256):
         """Record a file. ``headers`` are the response's, as a plain dict."""
         saved_at = (self.store / relative).stat().st_mtime
         record = {
             "url": url,
             "path": relative,
-            "stamp": stamp,
+            "stamp": item.get("last_modified"),
+            # False if the file could still change when it was fetched.
+            "final": bool(item.get("immutable")),
             "etag": headers.get("ETag"),
             "last_modified_header": headers.get("Last-Modified"),
             "size": size,
@@ -128,6 +121,29 @@ class FileState:
         path = self.store / relative
         return path.exists() and path.stat().st_size == size and file_sha256(path) == sha256
 
+    def store_download(self, partial, relative, item, url, headers):
+        """Move a finished download into place and record it.
+
+        Returns the entry for the pull log. Raises OSError, and removes the
+        download, if it is empty or a web page sent in place of a PDF.
+        """
+        path = self.store / relative
+        with open(partial, "rb") as handle:
+            start = handle.read(1024)
+        if not start or is_fake_pdf(relative, start):
+            partial.unlink()
+            raise OSError(NOT_A_PDF if start else "the file is empty")
+        size, sha256 = partial.stat().st_size, file_sha256(partial)
+        same = self.same_content(relative, size, sha256)
+        if same:
+            partial.unlink()
+        else:
+            partial.replace(path)
+        self.save(relative, item, url, headers, size, sha256)
+        if same:
+            return {"url": url, "path": relative, "status": "uptodate"}
+        return {"url": url, "path": relative, "status": "downloaded", "size": size, "sha256": sha256}
+
     def request_headers(self, item, url, relative):
         """None if the file on disk is current, else headers for fetching it.
 
@@ -142,7 +158,9 @@ class FileState:
         if record and (record["url"] != url or record["size"] != path.stat().st_size):
             return {}
         if item.get("immutable"):
-            return None
+            # A copy saved while the file could still change (the newest quarter,
+            # an open session) is fetched one last time.
+            return None if record.get("final", True) else {}
 
         stamp = item.get("last_modified")
         if stamp and record.get("stamp"):
@@ -154,7 +172,7 @@ class FileState:
                 published = published.replace(tzinfo=UTC)
             if published.timestamp() > path.stat().st_mtime:
                 return {}
-            self.save(relative, url, stamp, {}, path.stat().st_size, file_sha256(path))
+            self.save(relative, item, url, {}, path.stat().st_size, file_sha256(path))
             return None
 
         reliable = urlparse(url).netloc not in self.unreliable_hosts
@@ -171,7 +189,7 @@ class FileState:
         checked_at = path.stat().st_mtime
         if record.get("checked_at"):
             checked_at = datetime.fromisoformat(record["checked_at"]).timestamp()
-        if time.time() - checked_at < self.expires_days * 86400:
+        if time.time() - checked_at < item.get("expires_days", self.expires_days) * 86400:
             return None
         return {"If-Modified-Since": formatdate(checked_at, usegmt=True)} if reliable else {}
 
@@ -213,8 +231,7 @@ class RawFilesPipeline(FilesPipeline):
             for name in ("ETag", "Last-Modified")
             if name in response.headers
         }
-        stamp = item.get("last_modified") if item else None
-        self.state.save(relative, request.url, stamp, headers, size, sha256)
+        self.state.save(relative, item, request.url, headers, size, sha256)
         return result
 
     def _unchanged(self, request, relative):
@@ -256,7 +273,7 @@ class StreamFilesPipeline:
             item["files"] = []
             try:
                 result = await maybe_deferred_to_future(deferToThread(self._fetch, item))
-            except (OSError, requests.RequestException) as error:
+            except OSError as error:  # includes every requests error
                 result, item["not_downloaded"] = None, str(error) or type(error).__name__
             else:
                 if result is None:
@@ -319,8 +336,6 @@ class StreamFilesPipeline:
 
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_name(path.name + ".part")
-        digest = hashlib.sha256()
-        size = 0
         with response:
             if response.status_code == 304:
                 self.state.confirm(relative)
@@ -328,35 +343,15 @@ class StreamFilesPipeline:
             with open(partial, "wb") as handle:
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
                     handle.write(chunk)
-                    digest.update(chunk)
-                    size += len(chunk)
-        with open(partial, "rb") as handle:
-            start = handle.read(1024)
-        if not start or is_fake_pdf(relative, start):
-            partial.unlink()
-            raise requests.RequestException(NOT_A_PDF if start else "the file is empty")
-        same = self.state.same_content(relative, size, digest.hexdigest())
-        if same:
-            partial.unlink()
-        else:
-            partial.replace(path)
-        self.state.save(relative, url, item.get("last_modified"), response.headers, size, digest.hexdigest())
-        if same:
-            return unchanged
-        return {
-            "url": url,
-            "path": relative,
-            "status": "downloaded",
-            "size": size,
-            "sha256": digest.hexdigest(),
-        }
+        return self.state.store_download(partial, relative, item, url, response.headers)
 
 
 class PullReportPipeline:
     """Runs last: sums up the pull, and lists the files robots.txt blocked.
 
     The list goes to data/raw/_blocked/<spider>.json, which is the input of
-    tracker_scrapers.browser_fetch. A blocked file stays listed once the
+    tracker_scrapers.browser_fetch; it fetches those whose dataset is marked
+    "browser: true" in sources.yaml. A blocked file stays listed once the
     browser has fetched it, with the date the publisher last changed it.
     """
 
@@ -401,6 +396,9 @@ class PullReportPipeline:
 
     def close_spider(self, spider=None):
         name = self.crawler.spider.name
+        pages_failed = self.crawler.stats.get_value("pages_failed", 0)
+        if pages_failed:
+            logger.warning("%s: %d pages could not be read; run it again", name, pages_failed)
         logger.info(
             "%s: %d downloaded, %d unchanged, %d failed, %d blocked by robots.txt",
             name,

@@ -1,6 +1,6 @@
 import type { FlagKind } from '#lib/data/types.ts';
 
-/** What each flag measures, and a legitimate reason it can appear. */
+/** What each flag measures, and the ordinary reason it can appear. The rule itself, with its threshold, comes with the data. */
 export const FLAG_KINDS: Record<FlagKind, { label: string; measures: string; benign: string }> = {
 	lapsed_budget: {
 		label: 'Underspent budget',

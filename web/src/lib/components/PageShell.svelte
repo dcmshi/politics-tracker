@@ -1,25 +1,49 @@
-<!-- Page heading, sample-data banner and a last-resort message, shared by every route. -->
-<script lang="ts" generics="T extends { meta: PageMeta }">
+<!--
+	The first screen of every page, in one order: what it answers, up to three numbers (on a
+	phone), the lead chart. Then the folded cautions and the page's own sections.
+-->
+<script lang="ts" generics="T extends { meta: PageMeta; answer?: string | null; stats?: Stat[]; notes?: DataNote[] }">
 	import type { Snippet } from 'svelte';
 	import type { LoadResult } from '#lib/data/load.ts';
-	import type { Level, PageMeta } from '#lib/data/types.ts';
+	import { generalNotes, providePage } from '#lib/data/page-context.ts';
+	import type { DataNote, Level, PageMeta, Stat } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
+	import Notes from './Notes.svelte';
+	import StatRow from './StatRow.svelte';
 
 	interface Props {
 		title: string;
+		/** What the page covers. Shown as the opening line only when the data gives no answer. */
 		intro: string;
 		/** Adds the government's colour to the heading. */
 		level?: Level;
 		result: LoadResult<T>;
+		/** The one chart a reader should see first. */
+		lead?: Snippet<[T]>;
 		children: Snippet<[T]>;
 	}
-	let { title, intro, level, result, children }: Props = $props();
+	let { title, intro, level, result, lead, children }: Props = $props();
+
+	const page = $derived(result.data as (T & Record<string, unknown>) | null);
+	providePage(() => page);
+	const answer = $derived(page?.answer ?? null);
+
+	/** Links to the page's sections, read from the page itself so the two cannot differ. */
+	let body = $state.raw<HTMLElement>();
+	let sections = $state.raw<{ id: string; label: string }[]>([]);
+	$effect(() => {
+		void page;
+		sections = [...(body?.querySelectorAll('section[id]') ?? [])].map((s) => ({
+			id: s.id,
+			label: s.querySelector('h2')?.textContent ?? s.id
+		}));
+	});
 </script>
 
 <svelte:head>
 	<title>{title} | Public Money Tracker</title>
-	<meta name="description" content={intro} />
+	<meta name="description" content={answer ?? intro} />
 </svelte:head>
 
 {#if result.status === 'sample'}
@@ -33,14 +57,25 @@
 	<h1>
 		{#if level}<span class="key" style:background={levelCssColor(level)}></span>{/if}{title}
 	</h1>
-	<p>{intro}</p>
-	{#if result.status === 'live'}
-		<p class="updated">Updated {fmt.date(result.data.meta.generated_at)}</p>
-	{/if}
+	<p class={{ answer }}>{answer ? fmt.keepYears(answer).replace(/\.?$/, '.') : intro}</p>
 </header>
 
-{#if result.data}
-	<div class="body">{@render children(result.data)}</div>
+{#if page}
+	<div class="body" bind:this={body}>
+		<nav aria-label="On this page">
+			{#each sections as s (s.id)}<a href="#{s.id}">{s.label}</a>{/each}
+		</nav>
+		{#if page.stats}<StatRow stats={page.stats} />{/if}
+		{@render lead?.(page)}
+		{#if page.notes}
+			<Notes
+				intro={answer ? intro : null}
+				notes={generalNotes(page)}
+				updated={result.status === 'live' ? `Updated ${fmt.date(page.meta.generated_at)}` : null}
+			/>
+		{/if}
+		{@render children(page)}
+	</div>
 {:else}
 	<div class="banner" role="alert">
 		<strong>This page’s data did not load.</strong> Try reloading the page. Detail: {result.problem}.
@@ -49,15 +84,17 @@
 
 <style>
 	header {
-		margin-bottom: var(--s5);
+		margin-bottom: var(--s3);
 	}
 	header p {
 		margin-top: var(--s2);
 		max-width: 68ch;
 		color: var(--ink-2);
 	}
-	header .updated {
-		font-size: var(--text-sm);
+	header .answer {
+		color: var(--ink);
+		font-size: var(--text-lg);
+		line-height: 1.35;
 	}
 	.key {
 		display: inline-block;
@@ -65,6 +102,19 @@
 		height: 0.62em;
 		border-radius: 3px;
 		margin-right: 0.4em;
+	}
+	nav {
+		display: flex;
+		gap: var(--s4);
+		overflow-x: auto;
+		white-space: nowrap;
+		font-size: var(--text-sm);
+		/* Holds its place until the links are read from the page. */
+		min-height: 2rem;
+		align-items: center;
+	}
+	nav a {
+		padding: 0.25rem 0;
 	}
 	.banner {
 		background: var(--notice-bg);
@@ -79,5 +129,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--s5);
+	}
+	.body nav {
+		margin-bottom: calc(-1 * var(--s3));
+	}
+	@media (max-width: 40rem) {
+		header .answer {
+			font-size: var(--text-md);
+		}
+		.body {
+			gap: var(--s4);
+		}
 	}
 </style>

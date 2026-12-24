@@ -1,6 +1,7 @@
 """A few loaders, run on tiny made-up files laid out like the published ones."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
@@ -100,7 +101,7 @@ def test_sunshine_list(con, add_raw, rows):
         "last_name": "Sample",
         "first_name": "Alex",
         "job_title": "Manager",
-        "salary": 123456.78,
+        "salary": Decimal("123456.78"),
         "benefits": 1200.5,
         "source_file": "tbs-pssd-compendium-2023-en-2024-03-28.csv",
     }

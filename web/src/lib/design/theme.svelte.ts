@@ -1,4 +1,5 @@
 import { browser } from '$app/env';
+import { CHART_TOKENS } from './palette.ts';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
@@ -11,9 +12,8 @@ export interface ChartTheme {
 	ink2: string;
 	rule: string;
 	axis: string;
-	cat: string[];
-	other: string;
-	seq: string[];
+	/** By token name, e.g. colors['cat-1']. Ask palette.ts which token a thing wears. */
+	colors: Record<string, string>;
 	font: string;
 }
 
@@ -62,9 +62,7 @@ export function readChartTheme(): ChartTheme {
 		ink2: read('ink-2'),
 		rule: read('rule'),
 		axis: read('axis'),
-		cat: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => read(`cat-${n}`)),
-		other: read('cat-other'),
-		seq: [1, 2, 3, 4, 5].map((n) => read(`seq-${n}`)),
+		colors: Object.fromEntries(CHART_TOKENS.map((name) => [name, read(name)])),
 		font: getComputedStyle(document.body).fontFamily
 	};
 	probe.remove();

@@ -28,6 +28,7 @@ Data-quality questions (things we fetched but do not yet trust) are listed at th
 | Ontario open data: Public Accounts payments, ministry statements, municipal returns, Sunshine List 1996-2020 | Ontario | partial | The portal's robots.txt disallows its API, so files are found by reading one web page per file at 10 s each (about 250 pages). Pull still in progress. | 2026-12-23 | Confirm every dataset complete when the crawl ends |
 | Ontario Public Accounts: ministry revenue for 2014-15, 2015-16 and 2020-21 | Ontario | partial | No revenue files for these years are on disk after a complete crawl of the dataset page. Not yet checked whether the portal publishes them elsewhere. | 2026-12-24 | Check the dataset page by hand |
 | openparliament.ca API | Federal | not built | The site asks automated clients to put a contact email in the user agent; we do not send personal details. Official Parliament sources are used instead. | 2026-12-23 | Owner to decide whether to supply a contact address |
+| House of Commons, member list by Parliament (ourcommons.ca/members/en/search/xml) | Federal | blocked | The address redirects to one that robots.txt disallows, so the spider refused it. Not needed: the Library of Parliament's service gives every member's riding and party by date, and the recorded votes give the newer names of renamed ridings. | 2026-12-24 | None |
 
 ## Data-quality questions to investigate
 

@@ -1,73 +1,59 @@
 """flags.json: patterns worth a closer look.
 
 A flag is a rule applied to published figures. It is a prompt to ask questions, not proof
-of waste. Every rule's threshold is in RULES, is shown beside the flag on the site, and was
-chosen to give a readable number of flags, not from any official standard.
+of waste. Every threshold is in config.FLAG_RULES and is shown on the site in words (KINDS).
 """
 
+import calendar
 from datetime import date
 
-from export.common import (
-    LEVEL_LABEL,
-    bar,
-    cad,
-    note,
-    ranked,
-    share,
-    source_ref,
-    table,
-    time_series,
-    year_label,
-    years_label,
-)
+from export import headlines as say
+from export.common import cad, note, share, source_ref, table, titled, year_label, years_label
+from export.config import FLAG_RULES as RULES
+from export.config import GOVERNMENTS, MIN_ORIGINAL
 from export.pages import spending as sp
-from export.pages.contracts import MIN_ORIGINAL, refs, windows
+from export.pages.contracts import refs, windows
+from export.sources import SOURCES
 
-MONTHS = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-]
-RULES = {
-    "under": 0.25,
-    "over": 0.25,
-    "min_budget": 50e6,  # program spending against budget
-    "lapsed_department": 0.2,
-    "min_authority": 100e6,  # department money left unspent
-    "sole_source": 0.5,
-    "top3": 0.7,
-    "consulting": 0.25,  # shares of contract value
-    "min_contract_value": 50e6,
-    "min_contracts": 50,  # size an organization needs to be tested
-    "growth": 2.0,
-    "min_growth_dollars": 10e6,  # value rose by 200% (tripled) and $10M
-    "year_end": 0.2,
-    "min_records": 50,
-    "min_card_value": 250e3,  # share in the last month of the year
-    "missed_targets": 0.5,
-    "min_targets": 10,
-    "months_late": 12,  # past an infrastructure project's target date
-}
+MONTHS = list(calendar.month_name)[1:]
 PROMPT = "A flag is a prompt for a closer look, not proof of waste."
-KIND_LABEL = {
-    "lapsed_budget": "Underspent budget",
-    "overspent_budget": "Over budget",
-    "sole_source": "High sole-source share",
-    "contract_growth": "Contract grew after award",
-    "vendor_concentration": "Few vendors",
-    "consultant_reliance": "Heavy consultant use",
-    "year_end_spike": "Year-end spike",
-    "missed_target": "Missed targets",
-    "capital_delay": "Project past its target date",
+
+
+def dollars(amount):
+    size, word = (1e9, "billion") if abs(amount) >= 999.5e6 else (1e6, "million")
+    return f"${amount / size:,.1f}".removesuffix(".0") + f" {word}"
+
+
+def percent(fraction):
+    return f"{fraction:.0%}"
+
+
+TESTED = (
+    f"Tested: organizations with at least {dollars(RULES['min_contract_value'])} and "
+    f"{RULES['min_contracts']} contracts."
+)
+
+
+# What raises each flag, in words, in the order the site shows them. A kind is added here
+# and in web/src/lib/components/flags.ts (its name, meaning and ordinary explanation).
+KINDS = {
+    "lapsed_budget": f"Raised when a program of {dollars(RULES['min_budget'])} or more spent at least {percent(RULES['under'])} "
+    f"less than planned, or a department left at least {percent(RULES['lapsed_department'])} of "
+    f"{dollars(RULES['min_authority'])} or more unspent.",
+    "overspent_budget": f"Raised when a program of {dollars(RULES['min_budget'])} or more spent at least "
+    f"{percent(RULES['over'])} more than planned.",
+    "sole_source": f"Raised when at least {percent(RULES['sole_source'])} of an organization's contract value had no competition. {TESTED}",
+    "vendor_concentration": f"Raised when three vendors hold at least {percent(RULES['top3'])} of an organization's contract value. {TESTED}",
+    "consultant_reliance": f"Raised when management and IT consultants are at least {percent(RULES['consulting'])} of an "
+    "organization's contract value. "
+    f"Tested: federal organizations with at least {dollars(RULES['min_contract_value'])} in contracts.",
+    "contract_growth": f"Raised when a contract's value rose by at least {percent(RULES['growth'])} and "
+    f"{dollars(RULES['min_growth_dollars'])} after award.",
+    "year_end_spike": f"Raised when the last month of the fiscal year holds at least {percent(RULES['year_end'])} of the year's "
+    f"records; an even month holds 8%. Tested: organizations with at least {RULES['min_records']} contracts in the year.",
+    "missed_target": f"Raised when at least {percent(RULES['missed_targets'])} of a department's results targets were not met. "
+    f"Tested: departments with at least {RULES['min_targets']} targets that have an outcome.",
+    "capital_delay": f"Raised when a project was not marked complete {RULES['months_late']} months or more after its target date.",
 }
 
 
@@ -106,9 +92,8 @@ def flags(db):
         )
 
     budget_flags(db, add, sources)
-    contract_rows = []
     if db.has("core.contracts"):
-        contract_rows = contract_flags(db, add)
+        contract_flags(db, add)
         for level in db.contract_years:
             for ref in refs(db, level):
                 sources.setdefault(ref["name"], ref)
@@ -125,25 +110,20 @@ def flags(db):
         {**ref, "caveat": f"{PROMPT} {ref['caveat'] or ''}".strip()} if i == 0 else ref
         for i, ref in enumerate(sources.values())
     ]
-    counts = {}
-    for row in rows:
-        counts[row["kind"]] = counts.get(row["kind"], 0) + 1
+    groups = [
+        {"kind": kind, "rule": rule, "records": sum(row["kind"] == kind for row in rows)}
+        for kind, rule in KINDS.items()
+    ]
+    groups = [group for group in groups if group["records"]]
+    profile = month_profile(db)
     return {
-        "counts_by_kind": ranked(
-            [
-                bar(KIND_LABEL[kind], n)
-                for kind, n in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
-            ],
-            "count",
-            "Newest complete year of each source",
-            references,
-        )
+        "answer": f"{len(rows):,} records match one of {len(groups)} fixed rules. Each is worth a closer look; none is proof of waste."
         if rows
         else None,
-        "sole_source_by_organization": sole_source_chart(db, contract_rows),
-        "monthly_contract_value": monthly_value(db),
+        "groups": groups or None,
+        "year_end": year_end(db, profile),
         "flags": table(rows[:2000], references, len(rows)),
-        "month_profile": month_profile(db),
+        "month_profile": profile,
         "notes": NOTES,
     }
 
@@ -158,7 +138,7 @@ def budget_flags(db, add, sources):
         "planned": "department's plan",
     }
     for level in ("federal", "ontario"):
-        picked = sp.pick_source(db, level, sp.PROGRAM_SOURCES[level], need_actual=True)
+        picked = sp.pick_source(db, level, GOVERNMENTS[level].program_source, need_actual=True)
         if not picked:
             continue
         source, year, _ = picked
@@ -189,7 +169,7 @@ def budget_flags(db, add, sources):
             )
         if found:
             remember(sources, source, date(year["year_start"].year + 1, 3, 31))
-    picked = sp.pick_source(db, "federal", sp.ORGANIZATION_SOURCES["federal"], need_actual=True)
+    picked = sp.pick_source(db, "federal", GOVERNMENTS["federal"].organization_source, need_actual=True)
     if picked and picked[1]["budget_measure"] == "authority":
         source, year, _ = picked
         for row in db.rows("organization_year", {"source": source, "fiscal_year": year["fiscal_year"]}):
@@ -217,16 +197,9 @@ def budget_flags(db, add, sources):
 
 
 def remember(sources, source, as_of):
-    from export.sources import SOURCES
-
     if source in SOURCES:
         ref = source_ref(source, as_of)
         sources.setdefault(ref["name"], ref)
-
-
-def dollars(amount):
-    size, word = (1e9, "billion") if abs(amount) >= 999.5e6 else (1e6, "million")
-    return f"${amount / size:,.1f} {word}"
 
 
 # --- Contracts -----------------------------------------------------------------
@@ -334,83 +307,51 @@ def contract_flags(db, add):
             row["month_value"],
             f"{month} held {row['share']:.0%} of the {what}. An even spread would be 8%.",
         )
-    return organizations
 
 
-def sole_source_chart(db, organizations):
-    rows = [
-        row
-        for row in organizations
-        if row["value"] >= RULES["min_contract_value"]
-        and row["contracts"] >= RULES["min_contracts"]
-        and row["nc_value"] is not None
-    ]
-    rows = sorted(rows, key=lambda row: (-row["nc_value"], row["organization"]))[:15]
-    if not rows:
+# One panel per kind of record: (MonthProfileRow field, label, level). Purchasing cards are
+# published as monthly totals, so they can only be shown by value.
+YEAR_END_PANELS = [
+    ("federal_contract_count", "federal contracts", "federal"),
+    ("toronto_contract_count", "Toronto contracts", "toronto"),
+    ("toronto_card_value", "Toronto purchasing-card spending", "toronto"),
+]
+
+
+def year_end(db, profile):
+    """The calendar profile, rearranged into fiscal years so the year-end month is last."""
+    if not profile:
         return None
     window = windows(db)
-    return ranked(
-        [
-            bar(
-                row["organization"],
-                share(row["nc_value"]),
-                row["level"],
-                f"{dollars(row['value'])} in contracts",
-            )
-            for row in rows
-        ],
-        "percent",
-        f"Federal {years_label(window['first'], window['last'])}; Toronto {years_label(window['first_toronto'], window['last_toronto'])}",
-        [
-            ref
-            for level in db.contract_years
-            for ref in refs(
-                db,
-                level,
-                "Organizations with at least $50 million in contracts and 50 "
-                "contracts. Advance contract award notices count as non-competitive.",
-            )[:1]
-        ],
-    )
-
-
-def monthly_value(db):
-    if not db.has("core.contracts"):
-        return None
-    lines = []
-    found = db.rows("monthly_contract_value")
-    for level in ("federal", "toronto"):
-        if level in db.contract_years:
-            through = db.contract_years[level]["through"]
-            lines.append(
-                (
-                    level,
-                    LEVEL_LABEL[level],
-                    level,
-                    {
-                        row["month"]: row["value"]
-                        for row in found
-                        if row["level"] == level and row["month"] <= through
-                    },
-                )
-            )
-    return time_series(
-        lines,
-        "month",
-        "cad",
-        [
-            ref
-            for level in db.contract_years
-            for ref in refs(
-                db,
-                level,
-                "One very large contract can make a month spike: March 2025 holds three shipbuilding contracts worth about $18 billion. The "
-                "table below also counts contracts, which is steadier."
-                if level == "federal"
-                else None,
-            )[:1]
-        ],
-    )
+    periods = {
+        "federal": years_label(window["first"], window["last"]),
+        "toronto": years_label(window["first_toronto"], window["last_toronto"]),
+    }
+    panels = []
+    for key, label, level in YEAR_END_PANELS:
+        shares = {row["month"]: row for row in profile["rows"] if row[key] is not None}
+        if not shares:
+            continue
+        first = GOVERNMENTS[level].first_month
+        panels.append(
+            {
+                "label": label,
+                "level": level,
+                "measure": "value" if key.endswith("_value") else "count",
+                "period_label": periods[level],
+                "months": [
+                    {"month_name": MONTHS[month - 1], "share": shares[month][key] if month in shares else 0}
+                    for month in [*range(first, 13), *range(1, first)]
+                ],
+            }
+        )
+    block = {
+        "headline": None,
+        "even_share": round(1 / 12, 4),
+        "panels": panels,
+        "sources": profile["sources"],
+    }
+    return titled(block, say.year_end(block)) if panels else None
 
 
 def month_profile(db):

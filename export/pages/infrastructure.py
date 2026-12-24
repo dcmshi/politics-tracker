@@ -3,7 +3,9 @@
 import json
 from datetime import date
 
-from export.common import LEVEL_LABEL, ROOT, cad, iso, source_ref, stat, table
+from export import headlines as say
+from export.common import ROOT, any_source_ref, bar, cad, iso, ranked, source_ref, stat, table, titled
+from export.config import LEVEL_LABEL, TOP_PROJECTS
 
 CAPITAL = "toronto.capital_budget"
 
@@ -11,26 +13,43 @@ CAPITAL = "toronto.capital_budget"
 def infrastructure(db):
     projects = db.rows("projects") if db.has("core.infrastructure_projects") else []
     wards = db.rows("ward_capital") if db.has("raw.toronto_capital_by_ward") else []
+    top = top_projects(db, projects)
     return {
+        "answer": top["headline"] if top else None,
         "stats": stats(db, projects, wards),
+        "top_projects": top,
         "projects": project_table(db, projects),
-        "ward_capital": ward_map(wards),
+        "ward_capital": ward_bars(wards),
+        "notes": [],
     }
 
 
 def project_refs(db):
-    from export.sources import SOURCES
-
     found = db.con.execute(
         "SELECT source, max(try_strptime(regexp_extract(source_file, '(20\\d{6})', 1), '%Y%m%d')::DATE) "
         "FROM core.infrastructure_projects GROUP BY source ORDER BY source"
     ).fetchall()
-    return [
-        source_ref(name, published)
-        if name in SOURCES
-        else {"name": name, "url": "", "as_of": None, "caveat": None}
-        for name, published in found
-    ]
+    return [any_source_ref(name, published) for name, published in found]
+
+
+def top_projects(db, projects):
+    """The costliest projects, including those the map cannot show."""
+    rows = [row for row in projects if row["total_cost"]][:TOP_PROJECTS]
+    block = ranked(
+        [
+            bar(
+                row["title"],
+                cad(row["total_cost"]),
+                None,
+                None if row["latitude"] is not None else "No published location, so not on the map",
+            )
+            for row in rows
+        ],
+        "cad",
+        "Newest list",
+        project_refs(db) if rows else [],
+    )
+    return titled(block, say.top_projects(block))
 
 
 def stats(db, projects, wards):
@@ -100,31 +119,37 @@ def project_table(db, projects):
     )
 
 
-def ward_map(wards):
+def ward_bars(wards):
     amounts = {
         int(row["ward_number"]): row["amount"] for row in wards if (row["ward_number"] or "").isdigit()
     }
     if not amounts:
         return None
-    # Names and codes come from the site's own boundary file, so they always match the map.
-    shapes = json.loads(
-        (ROOT / "web" / "static" / "geo" / "toronto-wards.geojson").read_text(encoding="utf-8")
-    )
-    names = sorted((f["properties"]["code"], f["properties"]["name"]) for f in shapes["features"])
     year = wards[0]["plan_year"]
     if year < 2019:  # an older plan uses the 44 former wards
         return None
-    return {
-        "geography": "toronto_wards",
-        "unit": "cad",
-        "period_label": f"{year}–{year + 9} capital plan",
-        "areas": [{"code": code, "name": name, "value": cad(amounts.get(int(code)))} for code, name in names],
-        "sources": [
+    # The plan has ward numbers only; names come from the City's boundary file.
+    shapes = json.loads(
+        (ROOT / "web" / "static" / "geo" / "toronto-wards.geojson").read_text(encoding="utf-8")
+    )
+    names = {int(f["properties"]["code"]): f["properties"]["name"] for f in shapes["features"]}
+    city_wide = sum(row["amount"] or 0 for row in wards if not (row["ward_number"] or "").isdigit())
+    block = ranked(
+        [
+            bar(f"{names.get(ward, 'Ward')} ({ward})", cad(amount))
+            for ward, amount in sorted(amounts.items(), key=lambda item: (-(item[1] or 0), item[0]))
+            if amount
+        ],
+        "cad",
+        f"{year}–{year + 9} capital plan",
+        [
             source_ref(
                 CAPITAL,
                 date(year, 12, 31),
-                "Shows only the 10–20% of the plan that is tied to one ward. Most large projects, such as transit "
-                "vehicles, water mains and road repair, are labelled “City Wide”.",
+                "Most large projects, such as transit vehicles, water mains and road repair, are labelled “City Wide” "
+                "even when the work is in particular places.",
             )
         ],
-    }
+        apart=bar("Not tied to a ward", cad(city_wide)) if city_wide else None,
+    )
+    return titled(block, say.wards(block))

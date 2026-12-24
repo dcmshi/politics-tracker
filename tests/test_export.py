@@ -7,27 +7,10 @@ import jsonschema
 import pytest
 
 import export.__main__ as exporter
+from export.bundles import BUNDLES
 from export.common import ROOT
 from export.pages import PAGES
 from ingest.common import connect
-
-
-@pytest.fixture
-def run_export(tmp_path, monkeypatch, capsys):
-    """Run the export on a test database; returns its output and the pages by name."""
-    out = tmp_path / "out"
-
-    def run(*arguments):
-        monkeypatch.setattr(
-            sys, "argv", ["export", "--db", str(tmp_path / "test.duckdb"), "--out", str(out), *arguments]
-        )
-        code = exporter.main()
-        captured = capsys.readouterr()
-        assert code == 0, captured.err
-        pages = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in out.glob("*.json")}
-        return captured.out.splitlines(), pages
-
-    return run
 
 
 def load_schema(name):
@@ -64,7 +47,7 @@ def test_empty_database_exports_every_page(tmp_path, run_export):
         assert {key: page[key] for key in sections} == dict.fromkeys(sections), name
 
     lines, again = run_export()
-    assert len(lines) == len(PAGES)
+    assert len(lines) == len(PAGES) + len(BUNDLES)
     assert all(line.startswith("unchanged") for line in lines)
     assert again == pages
 

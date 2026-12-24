@@ -1,10 +1,11 @@
-"""Run loaders:  uv run python -m ingest [--only name,name] [--force] [--db path] [--list]
+"""Run loaders:  uv run python -m ingest [--only name,name] [--force] [--db path] [--list] [--compact]
 
 Loader names look like ``federal.contracts``. Each module in LOADER_MODULES
 exposes ``LOADERS``, a dict of short name -> function taking a connection.
 
 Runs are incremental: a loader is skipped when neither its code nor the raw
 folders it read last time have changed. ``--force`` runs everything selected.
+``--compact`` runs no loader; it rewrites the file without unused space.
 """
 
 import argparse
@@ -18,7 +19,15 @@ from pathlib import Path
 from ingest import common
 from ingest.common import RAW_DIR, connect
 
-LOADER_MODULES = ["reference", "federal", "parliament", "ontario", "toronto", "legislatures"]
+LOADER_MODULES = [
+    "reference",
+    "federal",
+    "parliament",
+    "ontario",
+    "toronto",
+    "legislatures",
+    "accountability",
+]
 
 
 def collect():
@@ -73,7 +82,8 @@ def run_loader(con, name, function, module_file):
     function(con)
     inputs = sorted(common.inputs_read)
     con.execute(
-        "INSERT OR REPLACE INTO core.load_state (loader, fingerprint, inputs) VALUES (?, ?, ?)",
+        "INSERT OR REPLACE INTO core.load_state (loader, fingerprint, inputs, loaded_at) "
+        "VALUES (?, ?, ?, current_timestamp)",
         [name, fingerprint(module_file, inputs), json.dumps(inputs)],
     )
 
@@ -84,8 +94,15 @@ def main():
     parser.add_argument("--force", action="store_true", help="run even if inputs are unchanged")
     parser.add_argument("--db", default=None, help="database file (default data/tracker.duckdb)")
     parser.add_argument("--list", action="store_true", help="list loaders and exit")
+    parser.add_argument(
+        "--compact", action="store_true", help="rewrite the file without unused space and exit"
+    )
     args = parser.parse_args()
 
+    if args.compact:
+        before, after = common.compact(args.db)
+        print(f"compacted {before / 1e6:,.0f} MB to {after / 1e6:,.0f} MB")
+        return 0
     loaders = collect()
     if args.list:
         print("\n".join(loaders))

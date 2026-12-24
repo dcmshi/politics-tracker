@@ -1,6 +1,7 @@
 """Spending figures used by the overview, the three government pages and the sector page."""
 
-from export.common import source_ref
+from export.common import compared_stat, source_ref, year_end, year_label
+from export.config import GOVERNMENTS
 
 FUNCTION = "reference.cofog_component"
 CITY = "toronto.operating_budget"
@@ -9,12 +10,9 @@ QUARTERLY = "ontario.fao_spending"
 CITY_ACTUAL = "legislatures.fir_toronto"
 STATEMENTS = "ontario.ministry_statements"
 HOUSING_SECTOR = "Social services and housing"
+# A sector smaller than this in every year is a few stray dollars, not worth a line or a bar.
+MIN_SECTOR = 1e6
 
-# The source each page uses for organizations and programs. Sources repeat each other's
-# dollars, so exactly one is used at a time. If the preferred one is not loaded, the one
-# naming the most organizations is used instead.
-ORGANIZATION_SOURCES = {"federal": "federal.infobase_org", "ontario": QUARTERLY, "toronto": CITY}
-PROGRAM_SOURCES = {"federal": "federal.infobase_program", "ontario": QUARTERLY, "toronto": CITY}
 # Not a whole government: capital only, police only, or a different cut of the same money.
 # The City's yearly accounts are complete but count differently from its budget, so they are
 # only ever read by the annual-accounts and sector queries, which name them.
@@ -64,13 +62,6 @@ def quarterly(db):
     return {row["period_start"]: row["amount"] for row in db.rows("ontario_quarters")}
 
 
-def quarterly_years(quarters):
-    years = {}
-    for day, amount in quarters.items():
-        years.setdefault(fiscal_year_start(day), []).append(amount)
-    return {start: sum(amounts) for start, amounts in years.items() if len(amounts) == 4}
-
-
 def sector_years(db):
     """Spending by level, sector and year: {level: {sector name: {start: dollars}}}.
 
@@ -99,6 +90,41 @@ def chart_years(db, level, sector, years):
         if row["sector"] == sector
     }
     return {start: amount - housing.get(start, 0) for start, amount in years.items()}
+
+
+def annual_totals(db, level):
+    """(source, {year start: dollars actually spent}) for complete years only."""
+    source = GOVERNMENTS[level].totals_source
+    if source == MONTHLY:
+        return source, {start: row["expenses"] for start, row in monthly_years(monthly(db)).items()}
+    return source, {row["year_start"]: row["spending"] for row in accounts(db, source)}
+
+
+def total_stat(db, level, key="spending", label="Total spending"):
+    """Total spending in the newest complete year. Nothing when no year is loaded."""
+    source, years = annual_totals(db, level)
+    return compared_stat(key, label, "cad", years, lambda end: source_ref(source, end))
+
+
+def per_person_stat(db, level, key="per_person", label="Spending per person, after inflation"):
+    source, years = annual_totals(db, level)
+    real = {
+        start: db.deflator.per_person(amount, level, start, year_end(start))
+        for start, amount in years.items()
+    }
+    return compared_stat(
+        key,
+        label,
+        "cad",
+        real,
+        lambda end: source_ref(source, end),
+        lambda start: f"{year_label(start)}, in {db.deflator.base_year} dollars",
+    )
+
+
+def debt_stat(db, key="debt_charges", label="Interest on debt"):
+    years = {start: row["debt_charges"] for start, row in monthly_years(monthly(db)).items()}
+    return compared_stat(key, label, "cad", years, lambda end: source_ref(MONTHLY, end))
 
 
 def level_totals(by_sector):

@@ -179,6 +179,11 @@ def load_contracts(con):
 
     raw.federal_contracts keeps every published row, with contract_id and
     is_latest, for flag queries on columns core.contracts does not have.
+
+    The dataset's "legacy data" file (load-contracts-2020-10-01.csv, 2,470 rows
+    dated 2008 to 2020) is left out: 1,844 of its rows match a contract here by
+    number, or by two of supplier, date and value. The other 626 are worth
+    $41 million, and nothing shows whether they were withdrawn or renumbered.
     """
     path = _first_file("contracts", "contracts.csv")
     if path is None:
@@ -208,17 +213,20 @@ def load_contracts(con):
         "core.contracts",
         "federal.contracts",
         f"""
-        WITH award AS (  -- facts fixed at award, taken from the earliest report that has them
+        WITH reports AS (  -- oldest first; the award before amendments reported in the same quarter
+            SELECT *, (quarter_key, coalesce(instrument_type, '') = 'A', reference_number) AS age
+            FROM raw.federal_contracts
+        ), award AS (  -- facts fixed at award, taken from the earliest report that has them
             SELECT contract_id,
                 min(contract_date) AS contract_date,
                 min(contract_period_start) AS start_date,
-                arg_min(original_value, quarter_key) FILTER (original_value > 0) AS original_value,
-                arg_min(solicitation_procedure, quarter_key) AS procedure_code,
-                arg_min(limited_tendering_reason, quarter_key) AS limited_reason,
-                arg_min({COMMENT_METHOD}, quarter_key) AS comment_method,
-                arg_min(number_of_bids, quarter_key) AS number_of_bids,
-                arg_min(commodity_type, quarter_key) AS commodity_type
-            FROM raw.federal_contracts GROUP BY contract_id
+                arg_min(original_value, age) FILTER (original_value > 0) AS original_value,
+                arg_min(solicitation_procedure, age) AS procedure_code,
+                arg_min(limited_tendering_reason, age) AS limited_reason,
+                arg_min({COMMENT_METHOD}, age) AS comment_method,
+                arg_min(number_of_bids, age) AS number_of_bids,
+                arg_min(commodity_type, age) AS commodity_type
+            FROM reports GROUP BY contract_id
         )
         SELECT 'federal' AS level, contract_id, r.organization, r.vendor_name AS vendor,
             r.description_en AS description, a.contract_date, a.start_date,
@@ -240,7 +248,54 @@ def load_contracts(con):
     )
 
 
+def load_small_contracts(con):
+    """Contracts of $10,000 and under: yearly count and value per department.
+
+    raw only, because the publisher names no suppliers. One row per department,
+    calendar year and type: goods, services, construction, and purchases on
+    acquisition cards, which have no amendments. One department's file has the
+    year 0; its year is NULL here.
+    """
+    path = _first_file("contracts", "contractsa.csv")
+    if path is None:
+        return
+    # The published names vary: contract_goods_number_of, contracts_goods_original_value.
+    kinds = {
+        kind: (
+            f"contract_{kind}_number_of",
+            f"contracts_{kind}_original_value",
+            f"contracts_{kind}_amendment_value",
+        )
+        for kind in ("goods", "service", "construction")
+    }
+    kinds["acquisition_card"] = (
+        "acquisition_card_transactions_number_of",
+        "acquisition_card_transactions_total_value",
+        "NULL",
+    )
+    selects = " UNION ALL ".join(
+        f"""SELECT nullif(CAST(year AS INTEGER), 0) AS year, owner_org,
+                {_english("owner_org_title")} AS organization, '{kind}' AS kind,
+                CAST({count} AS INTEGER) AS number,
+                CAST({value} AS DECIMAL(18, 2)) AS original_value,
+                CAST({amendment} AS DECIMAL(18, 2)) AS amendment_value, '{path.name}' AS source_file
+            FROM published"""
+        for kind, (count, value, amendment) in kinds.items()
+    )
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.federal_small_contracts AS
+        WITH published AS (FROM read_csv({sql_path(path)}, {CSV_OPTIONS}))
+        {selects} ORDER BY ALL
+    """)
+
+
 # --- Grants and contributions ----------------------------------------------------
+
+
+# Words written in place of an agreement number: "N/A", "None\tNone", "Batch", "-", "0".
+NO_AGREEMENT_NUMBER = (
+    "regexp_full_match(lower(agreement_number), '(n/?a|none|aucun|nil|batch|withheld|0|[^a-z0-9])+')"
+)
 
 
 def load_grants(con):
@@ -253,8 +308,11 @@ def load_grants(con):
     - Some departments give every amendment a new ref_number; those rows are tied
       together by agreement_number and recipient. The research councils and
       Canadian Heritage reuse or split agreement numbers across separate awards,
-      so for them (and for numbers shared by many recipients, which are
-      placeholders) the ref_number identifies the award.
+      so for them (and for placeholders such as "N/A" and numbers shared by many
+      recipients) the ref_number identifies the award.
+    - A few agreements are renewed under the same number (TRIUMF's five-year
+      contribution). An original (amendment 0) that starts once everything
+      before it has ended is a new agreement, with ":2", ":3"... in its id.
     - Indigenous Services and Crown-Indigenous Relations report the amount *added*
       by each amendment, up to 2025-26. Their rows from 2026-27 (six-digit
       suffix) carry the running total. Value is that total when there is one,
@@ -277,7 +335,8 @@ def load_grants(con):
             recipient_country, recipient_province, {_english("recipient_city")} AS recipient_city,
             recipient_postal_code, {_english("federal_riding_name_en")} AS federal_riding_name_en,
             federal_riding_number, {_english("prog_name_en")} AS prog_name_en,
-            trim(agreement_title_en) AS agreement_title_en, trim(agreement_number) AS agreement_number,
+            trim(agreement_title_en) AS agreement_title_en,
+            CASE WHEN NOT {NO_AGREEMENT_NUMBER} THEN trim(agreement_number) END AS agreement_number,
             TRY_CAST(agreement_value AS DOUBLE) AS agreement_value,
             {_date("agreement_start_date")} AS agreement_start_date,
             {_date("agreement_end_date")} AS agreement_end_date,
@@ -300,15 +359,32 @@ def load_grants(con):
                     OR g.owner_org IN ('nserc-crsng', 'sshrc-crsh', 'cihr-irsc', 'pch')
                     THEN g.owner_org || ':' || g.ref_number
                 WHEN g.reports_additions THEN g.owner_org || ':' || g.agreement_number
-                ELSE concat_ws(':', g.owner_org, g.agreement_number, g.recipient_key) END AS grant_id
+                ELSE concat_ws(':', g.owner_org, g.agreement_number, g.recipient_key) END AS base_id
             FROM grant_rows g LEFT JOIN shared s USING (owner_org, agreement_number)
+        ), renewals AS (
+            SELECT *, NOT reports_additions AND amendment_number = 0
+                AND agreement_start_date > max(agreement_start_date) OVER earlier
+                AND agreement_start_date >= max(agreement_end_date) OVER earlier AS is_renewal
+            FROM keyed
+            WINDOW earlier AS (PARTITION BY base_id
+                ORDER BY agreement_start_date, agreement_end_date, ref_number, amendment_number
+                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)
+        ), terms AS (
+            SELECT *, 1 + count(*) FILTER (is_renewal) OVER (PARTITION BY base_id
+                ORDER BY agreement_start_date, agreement_end_date, ref_number, amendment_number
+                ROWS UNBOUNDED PRECEDING) AS term
+            FROM renewals
+        ), identified AS (
+            SELECT * EXCLUDE (recipient_key, base_id, is_renewal, term),
+                base_id || CASE WHEN term > 1 THEN ':' || term ELSE '' END AS grant_id
+            FROM terms
         )
-        SELECT * EXCLUDE (recipient_key),
+        SELECT *,
             row_number() OVER (PARTITION BY grant_id
                 ORDER BY has_total DESC, amendment_number DESC,
                     coalesce(amendment_date, agreement_start_date) DESC NULLS LAST,
-                    ref_number DESC) = 1 AS is_latest
-        FROM keyed
+                    ref_number DESC, agreement_value DESC, recipient_legal_name, prog_name_en) = 1 AS is_latest
+        FROM identified
     """)
     con.execute("DROP TABLE grant_rows")
     replace_source(
@@ -316,17 +392,29 @@ def load_grants(con):
         "core.grants",
         "federal.grants",
         f"""
-        WITH additions AS (
+        WITH numbered AS (
+            SELECT *, split_part(ref_number, '-', 1) AS office,
+                regexp_extract(ref_number, '20[0-9]{{2}}-20[0-9]{{2}}-Qrt[1-4]') AS quarter,
+                row_number() OVER (PARTITION BY grant_id, office, quarter, amendment_number, amendment_date,
+                    agreement_start_date, agreement_value ORDER BY ref_number) AS copy
+            FROM raw.federal_grants WHERE reports_additions
+        ), reported AS (
+            -- When the department split in 2019, both halves reported some of the same
+            -- amounts (references 910A-... and 1910-...). Those count once.
+            SELECT * FROM numbered
+            QUALIFY row_number() OVER (PARTITION BY grant_id, quarter, amendment_number, amendment_date,
+                agreement_start_date, agreement_value, copy ORDER BY office) = 1
+        ), additions AS (
             SELECT grant_id,
                 -- One amendment can be split over several rows, so all rows of
                 -- the last amendment that carries a total are added together.
                 coalesce(
                     sum(agreement_value) FILTER (has_total AND amendment_number = last_total),
                     sum(agreement_value)) AS value,
-                arg_max(prog_name_en, agreement_value) AS main_program
+                arg_max(prog_name_en, (agreement_value, prog_name_en)) AS main_program
             FROM (SELECT *, max(amendment_number) FILTER (has_total)
                       OVER (PARTITION BY grant_id) AS last_total
-                  FROM raw.federal_grants WHERE reports_additions)
+                  FROM reported)
             GROUP BY grant_id
         )
         SELECT 'federal' AS level, g.grant_id, g.organization,
@@ -508,7 +596,7 @@ def load_infobase(con):
         "federal.infobase_program",
         f"""
         WITH names AS (
-            SELECT org_id, any_value(org_name) AS org_name FROM raw.infobase_votes GROUP BY org_id
+            SELECT org_id, max(org_name) AS org_name FROM raw.infobase_votes GROUP BY org_id
         ), latest AS (SELECT max(year) AS y FROM raw.infobase_programs_spending
         ), amounts AS (
             SELECT year, year AS y, organization_id, program_id, program_code, 'actual' AS measure,
@@ -535,9 +623,63 @@ def load_infobase(con):
     )
 
 
+# --- Infrastructure projects ---------------------------------------------------------
+
+
+def load_infrastructure_projects(con):
+    """Projects funded by Housing, Infrastructure and Communities Canada since 2002.
+
+    The bilingual list is used; the second file in the folder is an older
+    extract of it. total_cost is the cost that qualifies for federal money,
+    which can be less than the whole project's. A start or end date is the
+    actual one, or the forecast while there is none. No status is published, so
+    it is read from which actual dates are filled in. No coordinates are
+    published. raw.federal_infrastructure_projects keeps both kinds of date.
+    """
+    path = _first_file("infrastructure_projects", "project-list-liste-de-projets-bil.csv")
+    if path is None:
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        # Published in Windows-1252, which DuckDB reads only with an extension.
+        csv = Path(folder) / "projects.csv"
+        csv.write_text(path.read_text(encoding="cp1252"), encoding="utf-8")
+        con.execute(f"""
+            CREATE OR REPLACE TABLE raw.federal_infrastructure_projects AS
+            SELECT PROJECT_NUMBER AS project_id, trim(PROJECT_TITLE, E' \t') AS title,
+                PROGRAM_EN AS program, STANDARD_CATEGORY AS category, LOCATION AS location,
+                upper(REGION_CD) AS province, ULTIMATE_RECIPIENT_EN AS recipient,
+                {_date("APPROVED_DATE")} AS approved_date, {_date("ANNOUNCEMENT_DATE")} AS announcement_date,
+                {_date("CONSTRUCTION_START_DATE")} AS actual_start, {_date("CONSTRUCTION_END_DATE")} AS actual_end,
+                {_date("CONST_START_FORECAST_DATE")} AS forecast_start, {_date("CONST_END_FORECAST_DATE")} AS forecast_end,
+                TRY_CAST(FEDERAL_CONTRIBUTION AS DECIMAL(18, 2)) AS federal_contribution,
+                TRY_CAST(TOTAL_ELIGIBLE_COST AS DECIMAL(18, 2)) AS total_eligible_cost,
+                '{path.name}' AS source_file
+            FROM read_csv({sql_path(csv)}, {CSV_OPTIONS})
+        """)
+    replace_source(
+        con,
+        "core.infrastructure_projects",
+        "federal.infrastructure_projects",
+        """
+        SELECT 'federal' AS level, project_id, title, category, program,
+            'Department of Housing, Infrastructure and Communities' AS organization, recipient,
+            location AS municipality, province,
+            CASE WHEN actual_end IS NOT NULL THEN 'Complete'
+                 WHEN actual_start IS NOT NULL THEN 'Under construction'
+                 ELSE 'Planning' END AS status,
+            coalesce(actual_start, forecast_start) AS start_date,
+            coalesce(actual_end, forecast_end) AS end_date,
+            total_eligible_cost AS total_cost, federal_contribution AS government_contribution, source_file
+        FROM raw.federal_infrastructure_projects
+    """,
+    )
+
+
 LOADERS = {
     "contracts": load_contracts,
+    "small_contracts": load_small_contracts,
     "grants": load_grants,
     "fiscal_monitor": load_fiscal_monitor,
     "infobase": load_infobase,
+    "infrastructure_projects": load_infrastructure_projects,
 }

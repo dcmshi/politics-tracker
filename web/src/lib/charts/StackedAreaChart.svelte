@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { Column } from '#lib/components/DataTable.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import type { Series, StackedAreaData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
@@ -8,7 +7,8 @@
 	import Chart from './Chart.svelte';
 	import ChartFrame from './ChartFrame.svelte';
 	import Legend from './Legend.svelte';
-	import { timeAxis, tipRow, tipTitle, tooltip, valueAxis } from './options.ts';
+	import { altText, timeAxis, tipRow, tipTitle, tooltip, valueAxis } from './options.ts';
+	import { seriesTable } from './tables.ts';
 
 	interface Props {
 		title: string;
@@ -87,24 +87,10 @@
 		}))
 	}));
 
-	type TableRow = Record<string, string | number | null>;
-	const table = $derived.by(() => {
-		const byDate = new Map<string, TableRow>();
-		for (const s of data?.series ?? [])
-			for (const [d, v] of s.points) {
-				const row = byDate.get(d) ?? { date: d, period: fmt.period(d, data!.grain) };
-				row[s.key] = v;
-				byDate.set(d, row);
-			}
-		const columns: Column<TableRow>[] = [
-			{ key: 'period', label: 'Period', sortKey: 'date' },
-			...(data?.series ?? []).map((s) => ({ key: s.key, label: s.label, format: 'cad' as const }))
-		];
-		return { columns, rows: [...byDate.values()].sort((a, b) => (String(a.date) < String(b.date) ? 1 : -1)) };
-	});
+	const table = $derived(seriesTable(data?.series ?? [], data?.grain ?? 'year', 'cad'));
 </script>
 
-<ChartFrame {title} {description} sources={data?.sources} state={!data ? 'missing' : hasValues ? 'ready' : 'empty'} {table}>
+<ChartFrame {title} {description} block={data} empty={!hasValues} {table}>
 	{#snippet controls()}
 		<Segmented
 			legend="Measure"
@@ -116,5 +102,5 @@
 		/>
 	{/snippet}
 	<Legend items={series.map((s, i) => ({ key: s.key, label: s.label, color: seriesCssColor(s.key, i) }))} />
-	<Chart {option} {height} label="Stacked area chart: {title}. {description}" />
+	<Chart {option} {height} label={altText('Stacked area chart', title, data, description)} />
 </ChartFrame>

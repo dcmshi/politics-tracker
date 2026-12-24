@@ -9,7 +9,7 @@ WITH scope AS (
                          AND CASE WHEN level = 'toronto' THEN $last_toronto ELSE $last END
       AND organization IS NOT NULL
 ), vendor_totals AS (
-    SELECT level, organization, vendor_key, mode(vendor_name) AS vendor, sum(value) AS vendor_value
+    SELECT level, organization, vendor_key, mode(vendor_name ORDER BY vendor_name) AS vendor, sum(value) AS vendor_value
     FROM scope WHERE value > 0 GROUP BY level, organization, vendor_key
 ), vendors AS (
     SELECT *, row_number() OVER (PARTITION BY level, organization ORDER BY vendor_value DESC, vendor_key) AS place

@@ -1,73 +1,119 @@
 """Download files with a real browser (Playwright), for links Scrapy won't take.
 
-Toronto's open-data portal lists its spreadsheet files through its API but its
-robots.txt disallows the download path, so the spiders (which obey robots.txt)
-skip them. The project owner decided those public files should be fetched with
-a browser instead. This script does only that: it takes a list of links and
-saves each file where the spider would have put it.
+The spiders obey robots.txt, and list the files it keeps from them in
+data/raw/_blocked/<spider>.json. This script fetches the listed files whose
+dataset is marked ``browser: true`` in sources.yaml, which the project owner
+decides per dataset; it leaves the others alone.
 
-The list is a JSON array of {"spider", "subdir", "name", "url"}.
+Files are saved where the spider would have put them, and as with the spiders a
+file is fetched again only when its publisher has changed it (see FileState in
+pipelines.py). Delete a file to fetch it again regardless.
 
 Usage:
-    uv run python -m tracker_scrapers.browser_fetch data/raw/_blocked/toronto_open_data.json
-    uv run python -m tracker_scrapers.browser_fetch <list.json> --force   # re-download existing files
+    uv run python -m tracker_scrapers.browser_fetch                          # every list
+    uv run python -m tracker_scrapers.browser_fetch toronto_open_data        # one spider's
 """
 
 import argparse
-import contextlib
 import json
 import sys
 import time
-from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlparse
+from collections import Counter
+from contextlib import contextmanager
 
 from playwright.sync_api import Error, sync_playwright
+from scrapy.settings import Settings
 
-RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
+from tracker_scrapers.base import ROOT, browser_datasets, load_sources
+from tracker_scrapers.pipelines import FileState, target_path
+
 PAUSE_SECONDS = 1.0  # one file at a time, with a pause, like the spiders
 
 
-def target(entry):
-    name = PurePosixPath(unquote(urlparse(entry["url"]).path)).name
-    return RAW_DIR / entry["spider"] / entry["subdir"] / name
+def listed_files(store, spiders=()):
+    """The blocked files as spider items, from every list or the named spiders'."""
+    return [
+        {**entry, "source": entry["spider"]}
+        for path in sorted((store / "_blocked").glob("*.json"))
+        if not spiders or path.stem in spiders
+        for entry in json.loads(path.read_text(encoding="utf-8"))
+    ]
 
 
-def fetch(page, url, path):
-    """Open a download link in the browser and save what it delivers."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # Navigating to a file link "fails" because it becomes a download.
-    with page.expect_download(timeout=180_000) as pending, contextlib.suppress(Error):
-        page.goto(url)
-    pending.value.save_as(path)
+def is_opted_in(item, datasets):
+    """Whether the item's dataset is in ``datasets``. A yearly one has a folder per year."""
+    return (item["source"], item["subdir"].split("/")[0]) in datasets
+
+
+@contextmanager
+def browser_download():
+    """A function that saves what a download link delivers to a path."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_context(accept_downloads=True).new_page()
+
+        def download(url, path):
+            with page.expect_download(timeout=180_000) as pending:
+                try:
+                    page.goto(url)
+                except Error as error:
+                    # Opening a file link "fails" because it becomes a download.
+                    if not any(sign in error.message for sign in ("Download is starting", "ERR_ABORTED")):
+                        raise
+                else:
+                    raise OSError(f"the site showed a web page instead of the file: {page.title()!r}")
+            pending.value.save_as(path)
+
+        yield download
+        browser.close()
+
+
+def fetch_all(items, state, download, pause=PAUSE_SECONDS):
+    """Fetch the items that are new or changed; returns how many had each outcome."""
+    counts = Counter()
+    for item in items:
+        url = item["url"]
+        relative = target_path(item, url)
+        # The headers it may return are not needed: a browser sends its own.
+        if state.request_headers(item, url, relative) is None:
+            counts["unchanged"] += 1
+            continue
+        path = state.store / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_name(path.name + ".part")
+        try:
+            download(url, partial)
+            result = state.store_download(partial, relative, item, url, {})
+        except (OSError, Error) as error:
+            counts["failed"] += 1
+            print(f"FAILED   {relative}: {str(error).splitlines()[0]}")
+        else:
+            outcome = "unchanged" if result["status"] == "uptodate" else "downloaded"
+            counts[outcome] += 1
+            print(f"{outcome}  {relative}  ({path.stat().st_size:,} bytes)")
+        time.sleep(pause)
+    return counts
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("list_file")
-    parser.add_argument("--force", action="store_true", help="re-download files already on disk")
+    parser.add_argument("spiders", nargs="*", help="spiders whose blocked files to fetch (default: all)")
     args = parser.parse_args()
 
-    entries = json.loads(Path(args.list_file).read_text(encoding="utf-8"))
-    failed = []
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        page = browser.new_context(accept_downloads=True).new_page()
-        for entry in entries:
-            path = target(entry)
-            label = f"{entry['subdir']}/{path.name}"
-            if path.exists() and path.stat().st_size > 0 and not args.force:
-                print(f"have     {label}")
-                continue
-            try:
-                fetch(page, entry["url"], path)
-                print(f"saved    {label}  ({path.stat().st_size:,} bytes)")
-            except Exception as error:
-                failed.append(label)
-                print(f"FAILED   {label}: {type(error).__name__}: {str(error).splitlines()[0]}")
-            time.sleep(PAUSE_SECONDS)
-        browser.close()
-    print(f"{len(entries) - len(failed)} of {len(entries)} files present; {len(failed)} failed")
-    return 1 if failed else 0
+    settings = Settings()
+    settings.setmodule("tracker_scrapers.settings")
+    state = FileState(ROOT / settings["FILES_STORE"], settings)
+    approved = browser_datasets(load_sources())
+    items = listed_files(state.store, args.spiders)
+    wanted = [item for item in items if is_opted_in(item, approved)]
+    left = Counter(f"{item['source']}/{item['subdir']}" for item in items if not is_opted_in(item, approved))
+    for dataset, count in sorted(left.items()):
+        print(f"not fetched  {dataset}: {count} files, no browser: true in sources.yaml")
+
+    with browser_download() as download:
+        counts = fetch_all(wanted, state, download)
+    print(", ".join(f"{counts[key]} {key}" for key in ("downloaded", "unchanged", "failed")))
+    return 1 if counts["failed"] else 0
 
 
 if __name__ == "__main__":

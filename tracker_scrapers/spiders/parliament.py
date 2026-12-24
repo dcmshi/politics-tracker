@@ -1,7 +1,9 @@
 """Parliament of Canada: bills (LEGISinfo) and House of Commons recorded votes.
 
 By default this saves one bill list and one vote list per session. Each vote
-list says what was voted on and the totals, not how each MP voted.
+list says what was voted on and the totals, not how each MP voted. The lists of
+the newest session in sources.yaml are checked on every run; earlier sessions
+are over, so their lists are final.
 
 Add -a ballots=1 to also save how every MP voted on every vote. That is one
 request per vote (several hundred per session), so it takes a while the first
@@ -27,6 +29,11 @@ class ParliamentSpider(TrackerSpider):
         super().__init__(**kwargs)
         self.ballots = bool(ballots)
 
+    def list_expiry(self, session):
+        """When to fetch a session's bill and vote lists again (see file_item)."""
+        newest = max(self.config["sessions"], key=lambda name: [int(part) for part in name.split("-")])
+        return {"expires_days": 0} if session == newest else {"immutable": True}
+
     async def start(self):
         for session in self.config["sessions"]:
             if self.wanted("bills") or self.wanted(session):
@@ -36,10 +43,17 @@ class ParliamentSpider(TrackerSpider):
                     self.config["bills_url"].format(session=session),
                     filename=f"legisinfo-bills-{session}.json",
                     session=session,
+                    **self.list_expiry(session),
                 )
             if self.wanted("votes") or self.wanted(session):
                 url = self.config["votes_url"].format(session=session)
-                yield self.file_item("votes", url, filename=f"votes-{session}.xml", session=session)
+                yield self.file_item(
+                    "votes",
+                    url,
+                    filename=f"votes-{session}.xml",
+                    session=session,
+                    **self.list_expiry(session),
+                )
                 if self.ballots:
                     yield scrapy.Request(
                         url,

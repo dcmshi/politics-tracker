@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
+	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
 	import type { TreemapData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
-	import { inkOn, seriesColor } from '#lib/design/palette.ts';
+	import { inkOn, NEUTRAL_KEYS, seriesColor, seriesCssColor } from '#lib/design/palette.ts';
 	import type { ChartTheme } from '#lib/design/theme.svelte.ts';
 	import Chart from './Chart.svelte';
 	import ChartFrame from './ChartFrame.svelte';
-	import { tipRow, tipTitle, tooltip } from './options.ts';
+	import Legend from './Legend.svelte';
+	import { altText, tipRow, tipTitle, tooltip } from './options.ts';
 
 	interface Props {
 		title: string;
@@ -17,6 +19,16 @@
 	let { title, description, data, height = 420 }: Props = $props();
 
 	const word = $derived(data?.measure === 'budget' ? 'Approved budget' : 'Spending');
+	/** Sectors in the picture, for the colour key. */
+	const sectors = $derived.by(() => {
+		const used = new Set((data?.nodes ?? []).flatMap((n) => (n.children.length ? n.children : [n]).map((x) => x.sector)));
+		const present = (Object.keys(SECTOR_LABEL) as (keyof typeof SECTOR_LABEL)[]).filter((s) => used.has(s));
+		const grey = present.filter((s) => NEUTRAL_KEYS.has(s));
+		return [
+			...present.filter((s) => !NEUTRAL_KEYS.has(s)).map((s) => ({ key: s as string, label: SECTOR_LABEL[s], color: seriesCssColor(s) })),
+			...(grey.length ? [{ key: 'other', label: grey.map((s) => SECTOR_LABEL[s]).join(' or '), color: seriesCssColor('other') }] : [])
+		];
+	});
 	const total = $derived((data?.nodes ?? []).reduce((a, n) => a + n.value, 0));
 	const rows = $derived(
 		(data?.nodes ?? []).flatMap((n) => [
@@ -54,21 +66,25 @@
 					{ itemStyle: { gapWidth: 1 }, upperLabel: { show: true, height: 24 } }
 				],
 				data: data!.nodes.map((n) => {
-					const color = seriesColor(t, n.sector ?? 'other', 99);
-					const ink = inkOn(color);
-					const label = { color: ink, fontFamily: t.font, fontSize: 12, overflow: 'truncate' as const };
+					// Money inside one organization can serve several sectors, so each program has
+					// its own colour and the organization around them is a neutral frame.
+					const color = n.children.length ? t.colors['pair-1'] : seriesColor(t, n.sector ?? 'other');
+					const label = { color: inkOn(color), fontFamily: t.font, fontSize: 12, overflow: 'truncate' as const };
 					return {
 						name: n.label,
 						value: n.value,
 						itemStyle: { color, borderColor: color },
 						label: { ...label, formatter: `{b}\n${fmt.cadCompact(n.value)}`, lineHeight: 16 },
 						upperLabel: { ...label, show: true, fontWeight: 650, formatter: big(n.value / 2) ? `{b}  ${fmt.cadCompact(n.value)}` : ' ' },
-						children: n.children.map((c) => ({
-							name: c.label,
-							value: c.value,
-							itemStyle: { color, borderColor: t.surface },
-							label: { ...label, formatter: `{b}\n${fmt.cadCompact(c.value)}`, lineHeight: 16, show: big(c.value) }
-						}))
+						children: n.children.map((c) => {
+							const own = seriesColor(t, c.sector ?? 'other');
+							return {
+								name: c.label,
+								value: c.value,
+								itemStyle: { color: own, borderColor: t.surface },
+								label: { ...label, color: inkOn(own), formatter: `{b}\n${fmt.cadCompact(c.value)}`, lineHeight: 16, show: big(c.value) }
+							};
+						})
 					};
 				})
 			}
@@ -87,9 +103,10 @@
 <ChartFrame
 	{title}
 	description="{description}{data ? ` ${word}, ${data.fiscal_year}.` : ''}"
-	sources={data?.sources}
-	state={!data ? 'missing' : rows.length ? 'ready' : 'empty'}
+	block={data}
+	empty={!rows.length}
 	table={{ columns, rows }}
 >
-	<Chart {option} {height} label="Treemap: {title}. {description}" />
+	<Legend items={sectors} />
+	<Chart {option} {height} label={altText('Treemap', title, data, description)} />
 </ChartFrame>

@@ -6,11 +6,15 @@ people: names are public, but ranking them says nothing about how money is manag
 
 from datetime import date
 
-from export.common import bar, cad, ranked, source_ref, stat, table, time_series, year_ranges
+from export import headlines as say
+from export.common import bar, cad, ranked, source_ref, stat, table, time_series, titled, year_ranges
+from export.config import PAY_BAND, PAY_TOP_CODE
 from export.sources import SOURCES
 
 SOURCE = "ontario.public_salaries"
 FIRST_YEAR = 1996
+# The line the law sets.
+THRESHOLD = 100_000
 
 
 def public_salaries(db):
@@ -46,10 +50,36 @@ def public_salaries(db):
         )
         for i, name in enumerate(biggest)
     ]
+    headcount = time_series(
+        [
+            (
+                "listed",
+                "Paid $100,000 or more",
+                "ontario",
+                {day(year): row["listed"] for year, row in years.items()},
+            ),
+            (
+                "indexed",
+                f"Paid $100,000 or more in {FIRST_YEAR} buying power",
+                "ontario",
+                {day(year): row["indexed"] for year, row in years.items()},
+            ),
+        ],
+        "year",
+        "count",
+        [source],
+    )
+    groups = time_series(sector_lines, "year", "count", [source])
+    top = ranked(
+        [bar(row["employer"], row["headcount"], None, row["sector"]) for row in employers[:15]],
+        "count",
+        label,
+        [source],
+    )
     return {
         "latest_year": latest,
         "real_base_year": base,
-        "threshold_today": cad(100000 * factor[FIRST_YEAR]),
+        "threshold_today": cad(THRESHOLD * factor[FIRST_YEAR]),
         "stats": [
             stat(
                 "listed",
@@ -82,31 +112,11 @@ def public_salaries(db):
                 prior,
             ),
         ],
-        "headcount": time_series(
-            [
-                (
-                    "listed",
-                    "Paid $100,000 or more",
-                    "ontario",
-                    {day(year): row["listed"] for year, row in years.items()},
-                ),
-                (
-                    "indexed",
-                    f"Paid $100,000 or more in {FIRST_YEAR} buying power",
-                    "ontario",
-                    {day(year): row["indexed"] for year, row in years.items()},
-                ),
-            ],
-            "year",
-            "count",
-            [source],
-        ),
-        "headcount_by_sector": time_series(sector_lines, "year", "count", [source]),
-        "top_employers": ranked(
-            [bar(row["employer"], row["headcount"], None, row["sector"]) for row in employers[:15]],
-            "count",
-            label,
-            [source],
+        "headcount": titled(headcount, say.listed(headcount)),
+        "pay_distribution": pay_distribution(db, years, source),
+        "headcount_by_sector": titled(groups, say.largest_line(groups, "on the list")),
+        "top_employers": titled(
+            top, say.top_bar(top, "{name} has {value} people on the {period} list, the most of any employer")
         ),
         "by_sector": table(
             [
@@ -159,6 +169,34 @@ def public_salaries(db):
             jobs[0]["total_rows"] if jobs else 0,
         ),
     }
+
+
+def pay_distribution(db, years, source):
+    """People per pay band and year, with the threshold as it would be after inflation."""
+    bands = (PAY_TOP_CODE - THRESHOLD) // PAY_BAND + 1
+    counts = {year: [0] * bands for year in years}
+    params = {"floor": THRESHOLD, "width": PAY_BAND, "last": bands - 1}
+    for row in db.rows("salaries_histogram", params):
+        if row["year"] in counts:
+            counts[row["year"]][row["band"]] = row["people"]
+    block = {
+        "headline": None,
+        "bin_start": THRESHOLD,
+        "bin_width": PAY_BAND,
+        "top_code": PAY_TOP_CODE,
+        "years": [
+            {
+                "year": year,
+                "headcount": row["listed"],
+                "indexed_threshold": cad(row["indexed_threshold"]),
+                "indexed": row["indexed"],
+                "bins": counts[year],
+            }
+            for year, row in sorted(years.items())
+        ],
+        "sources": [source],
+    }
+    return titled(block, say.pay_distribution(block))
 
 
 def day(year):

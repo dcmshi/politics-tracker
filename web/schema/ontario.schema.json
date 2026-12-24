@@ -8,12 +8,39 @@
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
 				"stats": {
 					"type": "array",
 					"items": {
 						"$ref": "#/definitions/Stat"
 					},
-					"description": "Four to six."
+					"description": "Four to six, the three most useful first: phones show three."
+				},
+				"per_hundred": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/HundredData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The lead chart: the newest year of each government's spending by sector."
+				},
+				"federal_balance": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/BalanceData"
+						},
+						{
+							"type": "null"
+						}
+					]
 				},
 				"federal_monthly": {
 					"anyOf": [
@@ -57,7 +84,10 @@
 			},
 			"required": [
 				"meta",
+				"answer",
 				"stats",
+				"per_hundred",
+				"federal_balance",
 				"federal_monthly",
 				"spending_by_level",
 				"money_flow",
@@ -194,7 +224,183 @@
 		},
 		"IsoDate": {
 			"type": "string",
-			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` at the bottom of this file maps each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`.\n- Titles and explanations live in the pages; the files carry only data, sources   and caveats."
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` at the bottom of this file maps each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"HundredData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"panels": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/HundredPanel"
+					}
+				}
+			},
+			"required": [
+				"headline",
+				"panels",
+				"sources"
+			],
+			"additionalProperties": false,
+			"description": "Read side by side, never added."
+		},
+		"HundredPanel": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"total": {
+					"type": "number",
+					"description": "Raw dollars spent in all sectors."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"sector": {
+								"$ref": "#/definitions/SectorKey"
+							},
+							"label": {
+								"type": "string"
+							},
+							"value": {
+								"type": "number"
+							},
+							"amount": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"sector",
+							"label",
+							"value",
+							"amount"
+						],
+						"additionalProperties": false
+					},
+					"description": "Largest first. `value` is a fraction of the total: 0.27 is $27 of every $100. `amount` is raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"total",
+				"rows"
+			],
+			"additionalProperties": false,
+			"description": "One government's sectors as parts of $100."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"SectorKey": {
+			"type": "string",
+			"enum": [
+				"health",
+				"education",
+				"social_services_and_housing",
+				"transportation_and_infrastructure",
+				"public_safety_and_justice",
+				"defence",
+				"environment",
+				"economy_and_jobs",
+				"culture_and_recreation",
+				"general_government",
+				"debt_charges",
+				"other"
+			],
+			"description": "The twelve sectors in core.sectors (ingest/sectors.py), written as ids: lower case, words joined by underscores. Another key still displays, in a neutral colour."
+		},
+		"BalanceData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/BalanceRow"
+					},
+					"description": "Oldest first. Raw dollars, not adjusted for inflation."
+				}
+			},
+			"required": [
+				"headline",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"BalanceRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"revenue": {
+					"type": "number"
+				},
+				"spending": {
+					"type": "number"
+				},
+				"balance": {
+					"type": "number",
+					"description": "revenue - spending. Below zero is a deficit."
+				},
+				"partial_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "e.g. \"April to September only\" for a year still running. Null for a full year."
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"revenue",
+				"spending",
+				"balance",
+				"partial_label"
+			],
+			"additionalProperties": false,
+			"description": "One year of revenue minus spending."
 		},
 		"TimeSeriesData": {
 			"type": "object",
@@ -205,6 +411,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
 				},
 				"grain": {
 					"$ref": "#/definitions/Grain"
@@ -246,12 +459,37 @@
 						"$ref": "#/definitions/EventMarker"
 					},
 					"description": "Extra markers. General elections are already built into the site (src/lib/data/events.ts), so this is usually []."
+				},
+				"incomplete_before": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
+				},
+				"partial_after": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Periods starting on or after this date are not finished: shaded and labelled. Null when all are."
 				}
 			},
 			"required": [
 				"events",
 				"grain",
+				"headline",
+				"incomplete_before",
 				"nominal",
+				"partial_after",
 				"real_base_year",
 				"real_per_capita",
 				"sources",
@@ -327,8 +565,14 @@
 						"election",
 						"government_change",
 						"policy",
+						"break",
 						"other"
-					]
+					],
+					"description": "break: the way of counting changed on this date. The line stops before it and a new one starts, and no change is worked out across it."
+				},
+				"series_key": {
+					"type": "string",
+					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
 				}
 			},
 			"required": [
@@ -348,6 +592,13 @@
 					},
 					"description": "At least one."
 				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
 				"fiscal_year": {
 					"type": "string"
 				},
@@ -366,6 +617,7 @@
 			},
 			"required": [
 				"fiscal_year",
+				"headline",
 				"links",
 				"nodes",
 				"sources"
@@ -414,32 +666,6 @@
 			],
 			"additionalProperties": false
 		},
-		"Level": {
-			"type": "string",
-			"enum": [
-				"federal",
-				"ontario",
-				"toronto"
-			]
-		},
-		"SectorKey": {
-			"type": "string",
-			"enum": [
-				"health",
-				"education",
-				"social_services_and_housing",
-				"transportation_and_infrastructure",
-				"public_safety_and_justice",
-				"defence",
-				"environment",
-				"economy_and_jobs",
-				"culture_and_recreation",
-				"general_government",
-				"debt_charges",
-				"other"
-			],
-			"description": "The twelve sectors in core.sectors (ingest/sectors.py), written as ids: lower case, words joined by underscores. Another key still displays, in a neutral colour."
-		},
 		"SankeyLink": {
 			"type": "object",
 			"properties": {
@@ -471,20 +697,34 @@
 				},
 				"text": {
 					"type": "string"
+				},
+				"about": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
 				}
 			},
 			"required": [
 				"title",
-				"text"
+				"text",
+				"about"
 			],
 			"additionalProperties": false,
-			"description": "A short plain-language caution shown in a page's \"Read this first\" list."
+			"description": "A short plain-language caution."
 		},
 		"LevelPageData": {
 			"type": "object",
 			"properties": {
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
+				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
 				},
 				"level": {
 					"$ref": "#/definitions/Level"
@@ -494,6 +734,17 @@
 					"items": {
 						"$ref": "#/definitions/Stat"
 					}
+				},
+				"annual_spending": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The lead chart: actual spending in complete years. One series, keyed by the Level."
 				},
 				"spending_timeline": {
 					"anyOf": [
@@ -560,6 +811,35 @@
 						}
 					],
 					"description": "Latest complete fiscal year. Up to 2,000 rows, largest actual first."
+				},
+				"programs_budget_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "What the programs' `budget` column is. Null with programs."
+				},
+				"results_by_year": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TargetsByYearData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only. Null hides the chart."
+				},
+				"results_by_department": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TargetsByDepartmentData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only. Null hides the chart."
 				},
 				"spending_by_type": {
 					"anyOf": [
@@ -636,14 +916,19 @@
 			},
 			"required": [
 				"meta",
+				"answer",
 				"level",
 				"stats",
+				"annual_spending",
 				"spending_timeline",
 				"sector_spending",
 				"sector_share",
 				"budget_vs_actual",
 				"organizations",
 				"programs",
+				"programs_budget_label",
+				"results_by_year",
+				"results_by_department",
 				"spending_by_type",
 				"revenue_sources",
 				"annual_accounts",
@@ -664,6 +949,13 @@
 					},
 					"description": "At least one."
 				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
 				"grain": {
 					"$ref": "#/definitions/Grain"
 				},
@@ -676,6 +968,7 @@
 			},
 			"required": [
 				"grain",
+				"headline",
 				"series",
 				"sources"
 			],
@@ -692,9 +985,27 @@
 					},
 					"description": "At least one."
 				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
 				"fiscal_year": {
 					"type": "string",
 					"description": "As published, e.g. \"2024-25\"."
+				},
+				"scope": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Set when the rows are one part of the government, e.g. \"Police\". Null for all of it."
+				},
+				"budget_label": {
+					"type": "string",
+					"description": "What `budget` is, e.g. \"Approved by year-end\" or \"Planned at start\"."
 				},
 				"rows": {
 					"type": "array",
@@ -704,8 +1015,11 @@
 				}
 			},
 			"required": [
+				"budget_label",
 				"fiscal_year",
+				"headline",
 				"rows",
+				"scope",
 				"sources"
 			],
 			"additionalProperties": false,
@@ -742,6 +1056,13 @@
 					},
 					"description": "At least one."
 				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
 				"fiscal_year": {
 					"type": "string"
 				},
@@ -763,6 +1084,7 @@
 			},
 			"required": [
 				"fiscal_year",
+				"headline",
 				"measure",
 				"nodes",
 				"sources"
@@ -788,7 +1110,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Sets the colour of a top-level node; null for neutral. Ignored on children."
+					"description": "Sets the box's colour; null for neutral. A parent with children is drawn as a neutral frame."
 				},
 				"children": {
 					"type": "array",
@@ -892,6 +1214,146 @@
 			],
 			"additionalProperties": false
 		},
+		"TargetsByYearData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/TargetYearRow"
+					},
+					"description": "Oldest first."
+				}
+			},
+			"required": [
+				"headline",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"TargetYearRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"met": {
+					"type": "number"
+				},
+				"not_met": {
+					"type": "number"
+				},
+				"not_available": {
+					"type": "number",
+					"description": "The department published no result."
+				},
+				"to_be_achieved": {
+					"type": "number",
+					"description": "The target date is still ahead."
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"met",
+				"not_met",
+				"not_available",
+				"to_be_achieved"
+			],
+			"additionalProperties": false,
+			"description": "Outcomes of the targets federal departments set themselves, one year. The four add up to all targets."
+		},
+		"TargetsByDepartmentData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"fiscal_year": {
+					"type": "string"
+				},
+				"min_targets": {
+					"type": "number",
+					"description": "Departments with fewer assessed targets are left out."
+				},
+				"left_out": {
+					"type": "number",
+					"description": "How many were left out for that reason."
+				},
+				"overall": {
+					"type": "number",
+					"description": "The same share for all departments together."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/TargetDepartmentRow"
+					},
+					"description": "Most targets first: an order by size, not by result."
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"headline",
+				"left_out",
+				"min_targets",
+				"overall",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"TargetDepartmentRow": {
+			"type": "object",
+			"properties": {
+				"organization": {
+					"type": "string"
+				},
+				"met": {
+					"type": "number"
+				},
+				"assessed": {
+					"type": "number",
+					"description": "Targets with an outcome: met plus not met."
+				},
+				"share_met": {
+					"type": "number",
+					"description": "met / assessed."
+				}
+			},
+			"required": [
+				"organization",
+				"met",
+				"assessed",
+				"share_met"
+			],
+			"additionalProperties": false
+		},
 		"RankedBarData": {
 			"type": "object",
 			"properties": {
@@ -902,8 +1364,26 @@
 					},
 					"description": "At least one."
 				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
 				"unit": {
 					"$ref": "#/definitions/Unit"
+				},
+				"apart": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarRow"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
 				},
 				"period_label": {
 					"type": "string",
@@ -917,13 +1397,15 @@
 				}
 			},
 			"required": [
+				"apart",
+				"headline",
 				"period_label",
 				"rows",
 				"sources",
 				"unit"
 			],
 			"additionalProperties": false,
-			"description": "Rows descend by value; about 15 at most."
+			"description": "Rows descend by value, or follow a natural order when the labels have one (one bid, two bids, ...). About 25 at most. Never a ranking of named people."
 		},
 		"RankedBarRow": {
 			"type": "object",
@@ -1148,6 +1630,9 @@
 					"$ref": "#/definitions/TimeSeriesData",
 					"description": "Unit 'count'. Series keys: 'listed' (everyone on the list) and 'indexed' (those who would be on it had the $100,000 line risen with prices since 1996)."
 				},
+				"pay_distribution": {
+					"$ref": "#/definitions/PayDistributionData"
+				},
 				"headcount_by_sector": {
 					"$ref": "#/definitions/TimeSeriesData",
 					"description": "Headcount by sector, unit 'count', at most 8 series."
@@ -1171,6 +1656,7 @@
 				"threshold_today",
 				"stats",
 				"headcount",
+				"pay_distribution",
 				"headcount_by_sector",
 				"top_employers",
 				"by_sector",
@@ -1178,6 +1664,87 @@
 				"job_titles"
 			],
 			"additionalProperties": false
+		},
+		"PayDistributionData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"bin_start": {
+					"type": "number",
+					"description": "Bottom of the first band: 100000."
+				},
+				"bin_width": {
+					"type": "number"
+				},
+				"top_code": {
+					"type": "number",
+					"description": "The last band is this amount and up."
+				},
+				"years": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PayYear"
+					},
+					"description": "Oldest first."
+				}
+			},
+			"required": [
+				"bin_start",
+				"bin_width",
+				"headline",
+				"sources",
+				"top_code",
+				"years"
+			],
+			"additionalProperties": false
+		},
+		"PayYear": {
+			"type": "object",
+			"properties": {
+				"year": {
+					"type": "number"
+				},
+				"headcount": {
+					"type": "number"
+				},
+				"indexed_threshold": {
+					"type": "number",
+					"description": "What $100,000 of 1996 is worth in this year's dollars."
+				},
+				"indexed": {
+					"type": "number",
+					"description": "People paid that or more."
+				},
+				"bins": {
+					"type": "array",
+					"items": {
+						"type": "number"
+					},
+					"description": "People per band; the last holds everyone at top_code or more. Adds up to headcount."
+				}
+			},
+			"required": [
+				"year",
+				"headcount",
+				"indexed_threshold",
+				"indexed",
+				"bins"
+			],
+			"additionalProperties": false,
+			"description": "How many listed people fall in each pay band, one year."
 		},
 		"TableData<SalarySectorRow>": {
 			"type": "object",
@@ -1364,6 +1931,47 @@
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"by_government": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SectorsByLevelData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"panel_headlines": {
+					"type": "object",
+					"properties": {
+						"federal": {
+							"type": [
+								"string",
+								"null"
+							]
+						},
+						"ontario": {
+							"type": [
+								"string",
+								"null"
+							]
+						},
+						"toronto": {
+							"type": [
+								"string",
+								"null"
+							]
+						}
+					},
+					"additionalProperties": false,
+					"description": "Per government: which sector's spending per person changed most. Heads the small multiples."
+				},
 				"comparisons": {
 					"anyOf": [
 						{
@@ -1378,52 +1986,24 @@
 					],
 					"description": "Largest sector first."
 				},
-				"period_label": {
-					"type": "string",
-					"description": "Year the table covers, e.g. \"2024-25 (Toronto: 2024)\"."
-				},
-				"table": {
-					"anyOf": [
-						{
-							"$ref": "#/definitions/TableData%3CSectorLevelRow%3E"
-						},
-						{
-							"type": "null"
-						}
-					]
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
 				"meta",
+				"answer",
+				"by_government",
+				"panel_headlines",
 				"comparisons",
-				"period_label",
-				"table"
+				"notes"
 			],
 			"additionalProperties": false
 		},
-		"SectorComparison": {
-			"type": "object",
-			"properties": {
-				"sector": {
-					"$ref": "#/definitions/SectorKey"
-				},
-				"label": {
-					"type": "string",
-					"description": "Reader-facing name, e.g. \"Health\"."
-				},
-				"series": {
-					"$ref": "#/definitions/TimeSeriesData",
-					"description": "One series per Level (keys are Levels); leave out a level that spends nothing here. Grain 'year'."
-				}
-			},
-			"required": [
-				"sector",
-				"label",
-				"series"
-			],
-			"additionalProperties": false
-		},
-		"TableData<SectorLevelRow>": {
+		"SectorsByLevelData": {
 			"type": "object",
 			"properties": {
 				"sources": {
@@ -1433,24 +2013,32 @@
 					},
 					"description": "At least one."
 				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2024-25 (Toronto: 2024)\"."
+				},
 				"rows": {
 					"type": "array",
 					"items": {
 						"$ref": "#/definitions/SectorLevelRow"
-					},
-					"description": "Sorted so that the most relevant rows come first."
-				},
-				"total_rows": {
-					"type": "number",
-					"description": "Rows that exist in the database, which can exceed rows.length."
+					}
 				}
 			},
 			"required": [
+				"headline",
+				"period_label",
 				"rows",
-				"sources",
-				"total_rows"
+				"sources"
 			],
-			"additionalProperties": false
+			"additionalProperties": false,
+			"description": "The lead chart and its table. Largest sector first."
 		},
 		"SectorLevelRow": {
 			"type": "object",
@@ -1512,17 +2100,56 @@
 			],
 			"additionalProperties": false
 		},
+		"SectorComparison": {
+			"type": "object",
+			"properties": {
+				"sector": {
+					"$ref": "#/definitions/SectorKey"
+				},
+				"label": {
+					"type": "string",
+					"description": "Reader-facing name, e.g. \"Health\"."
+				},
+				"series": {
+					"$ref": "#/definitions/TimeSeriesData",
+					"description": "One series per Level (keys are Levels); leave out a level that spends nothing here. Grain 'year'."
+				}
+			},
+			"required": [
+				"sector",
+				"label",
+				"series"
+			],
+			"additionalProperties": false
+		},
 		"ContractsData": {
 			"type": "object",
 			"properties": {
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
 				"stats": {
 					"type": "array",
 					"items": {
 						"$ref": "#/definitions/Stat"
 					}
+				},
+				"size_bands": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SizeBandsData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The lead chart."
 				},
 				"contracts_by_year": {
 					"anyOf": [
@@ -1533,7 +2160,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Value of contracts by year signed, one series per Level. Grain 'year'."
+					"description": "Value of contracts by year signed, one series per Level, in total dollars only. Grain 'year'."
 				},
 				"non_competitive_share": {
 					"anyOf": [
@@ -1545,6 +2172,17 @@
 						}
 					],
 					"description": "Non-competitive share of contract value, one series per Level. Unit 'percent', grain 'year' or 'quarter'. Leave 'unknown' methods out of the denominator and say in the caveat how much was unknown."
+				},
+				"non_competitive_share_by_count": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The same share, counting contracts. Same series and dates, so the two can be stacked."
 				},
 				"value_by_method": {
 					"anyOf": [
@@ -1588,7 +2226,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Federal competitive contracts by number of bids received. Unit 'count'."
+					"description": "Federal competitive contracts by number of bids, one to four or more. Blank or zero is `apart`. Unit 'count'."
 				},
 				"organizations": {
 					"anyOf": [
@@ -1599,6 +2237,17 @@
 							"type": "null"
 						}
 					]
+				},
+				"growth_chart": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/DumbbellData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Value at award and now, for the 20 largest increases."
 				},
 				"contract_growth": {
 					"anyOf": [
@@ -1706,14 +2355,18 @@
 			},
 			"required": [
 				"meta",
+				"answer",
 				"stats",
+				"size_bands",
 				"contracts_by_year",
 				"non_competitive_share",
+				"non_competitive_share_by_count",
 				"value_by_method",
 				"top_vendors",
 				"top_vendors_toronto",
 				"bids_received",
 				"organizations",
+				"growth_chart",
 				"contract_growth",
 				"consulting",
 				"grants_by_year",
@@ -1726,6 +2379,77 @@
 				"notes"
 			],
 			"additionalProperties": false
+		},
+		"SizeBandsData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SizeBandRow"
+					},
+					"description": "Smallest first."
+				}
+			},
+			"required": [
+				"headline",
+				"period_label",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"SizeBandRow": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "e.g. \"$25,000 to $100,000\"."
+				},
+				"contracts": {
+					"type": "number"
+				},
+				"value": {
+					"type": "number"
+				},
+				"non_competitive_value": {
+					"type": "number"
+				},
+				"contract_share": {
+					"type": "number",
+					"description": "Fractions of all contracts and of all dollars; each column adds up to 1."
+				},
+				"value_share": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"label",
+				"contracts",
+				"value",
+				"non_competitive_value",
+				"contract_share",
+				"value_share"
+			],
+			"additionalProperties": false,
+			"description": "Federal contracts of one size, over the newest five complete years."
 		},
 		"TableData<ContractOrgRow>": {
 			"type": "object",
@@ -1819,6 +2543,74 @@
 			],
 			"additionalProperties": false,
 			"description": "One organization's contracts over the period in the source caveat."
+		},
+		"DumbbellData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"start_label": {
+					"type": "string"
+				},
+				"end_label": {
+					"type": "string"
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DumbbellRow"
+					},
+					"description": "Largest difference first, 20 at most."
+				}
+			},
+			"required": [
+				"end_label",
+				"headline",
+				"rows",
+				"sources",
+				"start_label"
+			],
+			"additionalProperties": false
+		},
+		"DumbbellRow": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"note": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"start": {
+					"type": "number"
+				},
+				"end": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"label",
+				"note",
+				"start",
+				"end"
+			],
+			"additionalProperties": false,
+			"description": "Two values of the same thing, joined by a line."
 		},
 		"TableData<GrowthRow>": {
 			"type": "object",
@@ -2134,11 +2926,66 @@
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
 				"stats": {
 					"type": "array",
 					"items": {
 						"$ref": "#/definitions/Stat"
 					}
+				},
+				"expense_spread": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/ExpenseSpreadData"
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The lead chart (MPs), then senators and MPPs. One entry per group loaded."
+				},
+				"party_agreement": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/PartyAgreementData"
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest Parliament first, federal before Ontario."
+				},
+				"dissent": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CDissentRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Most dissent first within each Parliament; ten per Parliament at most."
+				},
+				"council_division": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/CouncilDivisionData"
+						},
+						{
+							"type": "null"
+						}
+					]
 				},
 				"expenses_over_time": {
 					"anyOf": [
@@ -2160,7 +3007,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Every sitting member whose name is published, highest total_expenses first."
+					"description": "Every sitting member whose name is published, by level, role and name: not a ranking."
 				},
 				"votes": {
 					"anyOf": [
@@ -2257,7 +3104,12 @@
 			},
 			"required": [
 				"meta",
+				"answer",
 				"stats",
+				"expense_spread",
+				"party_agreement",
+				"dissent",
+				"council_division",
 				"expenses_over_time",
 				"people",
 				"votes",
@@ -2271,6 +3123,352 @@
 				"notes"
 			],
 			"additionalProperties": false
+		},
+		"ExpenseSpreadData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"role": {
+					"type": "string",
+					"enum": [
+						"mp",
+						"senator",
+						"mpp"
+					]
+				},
+				"label": {
+					"type": "string",
+					"description": "e.g. \"MPs\"."
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"measures": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SpreadMeasure"
+					}
+				}
+			},
+			"required": [
+				"label",
+				"measures",
+				"period_label",
+				"role",
+				"sources"
+			],
+			"additionalProperties": false,
+			"description": "One group only: MPs, senators and MPPs report different things and never share an axis."
+		},
+		"SpreadMeasure": {
+			"type": "object",
+			"properties": {
+				"key": {
+					"type": "string",
+					"enum": [
+						"total_expenses",
+						"staff_salaries",
+						"travel",
+						"hospitality",
+						"office_other"
+					],
+					"description": "The PersonRow field it summarizes."
+				},
+				"label": {
+					"type": "string"
+				},
+				"members": {
+					"type": "number",
+					"description": "Members with a figure."
+				},
+				"median": {
+					"type": "number"
+				},
+				"low": {
+					"type": "number",
+					"description": "The middle 80% of members lie between these two."
+				},
+				"high": {
+					"type": "number"
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"required": [
+				"key",
+				"label",
+				"members",
+				"median",
+				"low",
+				"high",
+				"headline"
+			],
+			"additionalProperties": false,
+			"description": "How one expense is spread across the members of one group."
+		},
+		"PartyAgreementData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"45th Parliament\"."
+				},
+				"votes": {
+					"type": "number",
+					"description": "Recorded votes held."
+				},
+				"parties": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							},
+							"short": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"key",
+							"name",
+							"short"
+						],
+						"additionalProperties": false
+					},
+					"description": "Most ballots cast first. `short` fits a narrow column."
+				},
+				"pairs": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PartyPair"
+					},
+					"description": "Every ordered pair of different parties, so the grid is symmetric."
+				}
+			},
+			"required": [
+				"headline",
+				"level",
+				"pairs",
+				"parties",
+				"period_label",
+				"sources",
+				"votes"
+			],
+			"additionalProperties": false,
+			"description": "One Parliament. Independents are left out."
+		},
+		"PartyPair": {
+			"type": "object",
+			"properties": {
+				"a": {
+					"type": "string",
+					"description": "PartyAgreementData.parties"
+				},
+				"b": {
+					"type": "string"
+				},
+				"share": {
+					"type": "number",
+					"description": "Fraction of `votes` where the two majorities took the same side."
+				},
+				"votes": {
+					"type": "number",
+					"description": "Votes where both parties had a majority side."
+				}
+			},
+			"required": [
+				"a",
+				"b",
+				"share",
+				"votes"
+			],
+			"additionalProperties": false
+		},
+		"TableData<DissentRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DissentRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"DissentRow": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"vote_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"subject": {
+					"type": "string"
+				},
+				"bill_number": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"dissenters": {
+					"type": "number",
+					"description": "Members on the other side from their party's majority."
+				},
+				"party_ballots": {
+					"type": "number",
+					"description": "Yes and no votes cast by the parties counted."
+				},
+				"by_party": {
+					"type": "string",
+					"description": "e.g. \"Liberal 12, NDP 1\"."
+				},
+				"url": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"vote_date",
+				"subject",
+				"bill_number",
+				"dissenters",
+				"party_ballots",
+				"by_party",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "A vote where members of a party voted against most of their own party."
+		},
+		"CouncilDivisionData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CouncilTermRow"
+					},
+					"description": "Oldest first."
+				}
+			},
+			"required": [
+				"headline",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"CouncilTermRow": {
+			"type": "object",
+			"properties": {
+				"term": {
+					"type": "string",
+					"description": "e.g. \"2022–2026\"."
+				},
+				"votes": {
+					"type": "number",
+					"description": "City Council votes with a yes or a no."
+				},
+				"unanimous": {
+					"type": "number",
+					"description": "Fractions of `votes`; the three add up to 1."
+				},
+				"lopsided": {
+					"type": "number",
+					"description": "Fewer than a quarter of the ballots were on the losing side."
+				},
+				"divided": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"term",
+				"votes",
+				"unanimous",
+				"lopsided",
+				"divided"
+			],
+			"additionalProperties": false,
+			"description": "Toronto has no parties, so its council is described by how split its votes were."
 		},
 		"TableData<PersonRow>": {
 			"type": "object",
@@ -3018,38 +4216,35 @@
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
-				"counts_by_kind": {
-					"anyOf": [
-						{
-							"$ref": "#/definitions/RankedBarData"
-						},
-						{
-							"type": "null"
-						}
-					],
-					"description": "One row per FlagKind. Unit 'count'."
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
 				},
-				"sole_source_by_organization": {
+				"groups": {
 					"anyOf": [
 						{
-							"$ref": "#/definitions/RankedBarData"
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/FlagGroup"
+							}
 						},
 						{
 							"type": "null"
 						}
 					],
-					"description": "Non-competitive share of contract value by organization. Unit 'percent'."
+					"description": "One per rule that raised at least one flag, in a fixed order that does not depend on the count."
 				},
-				"monthly_contract_value": {
+				"year_end": {
 					"anyOf": [
 						{
-							"$ref": "#/definitions/TimeSeriesData"
+							"$ref": "#/definitions/YearEndData"
 						},
 						{
 							"type": "null"
 						}
-					],
-					"description": "Contract value signed per month. Shows year-end spikes. One series per Level."
+					]
 				},
 				"flags": {
 					"anyOf": [
@@ -3082,14 +4277,140 @@
 			},
 			"required": [
 				"meta",
-				"counts_by_kind",
-				"sole_source_by_organization",
-				"monthly_contract_value",
+				"answer",
+				"groups",
+				"year_end",
 				"flags",
 				"month_profile",
 				"notes"
 			],
 			"additionalProperties": false
+		},
+		"FlagGroup": {
+			"type": "object",
+			"properties": {
+				"kind": {
+					"$ref": "#/definitions/FlagKind"
+				},
+				"rule": {
+					"type": "string",
+					"description": "When the flag is raised, in words, with the threshold and who is tested."
+				},
+				"records": {
+					"type": "number",
+					"description": "Records in `flags`. Not a score: it depends on how much is published."
+				}
+			},
+			"required": [
+				"kind",
+				"rule",
+				"records"
+			],
+			"additionalProperties": false,
+			"description": "One rule."
+		},
+		"FlagKind": {
+			"type": "string",
+			"enum": [
+				"lapsed_budget",
+				"overspent_budget",
+				"capital_delay",
+				"sole_source",
+				"contract_growth",
+				"vendor_concentration",
+				"consultant_reliance",
+				"year_end_spike",
+				"missed_target",
+				"audit_finding"
+			]
+		},
+		"YearEndData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"even_share": {
+					"type": "number",
+					"description": "An even spread: 1/12."
+				},
+				"panels": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/YearEndPanel"
+					}
+				}
+			},
+			"required": [
+				"even_share",
+				"headline",
+				"panels",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"YearEndPanel": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "As read inside a sentence, e.g. \"federal contracts\". The site capitalizes it."
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"measure": {
+					"type": "string",
+					"enum": [
+						"count",
+						"value"
+					],
+					"description": "'value' where the source has no count of records; the site says so."
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"months": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"month_name": {
+								"type": "string"
+							},
+							"share": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"month_name",
+							"share"
+						],
+						"additionalProperties": false
+					},
+					"description": "In fiscal-year order, so the year-end month is last. `share` is a fraction; they add up to 1."
+				}
+			},
+			"required": [
+				"label",
+				"level",
+				"measure",
+				"period_label",
+				"months"
+			],
+			"additionalProperties": false,
+			"description": "The twelve months of one kind of record, over complete years."
 		},
 		"TableData<FlagRow>": {
 			"type": "object",
@@ -3198,21 +4519,6 @@
 			],
 			"additionalProperties": false
 		},
-		"FlagKind": {
-			"type": "string",
-			"enum": [
-				"lapsed_budget",
-				"overspent_budget",
-				"capital_delay",
-				"sole_source",
-				"contract_growth",
-				"vendor_concentration",
-				"consultant_reliance",
-				"year_end_spike",
-				"missed_target",
-				"audit_finding"
-			]
-		},
 		"TableData<MonthProfileRow>": {
 			"type": "object",
 			"properties": {
@@ -3302,11 +4608,28 @@
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
 				"stats": {
 					"type": "array",
 					"items": {
 						"$ref": "#/definitions/Stat"
 					}
+				},
+				"top_projects": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The 20 largest published costs. `note` says when a project has no published location."
 				},
 				"projects": {
 					"anyOf": [
@@ -3322,20 +4645,29 @@
 				"ward_capital": {
 					"anyOf": [
 						{
-							"$ref": "#/definitions/AreaMapData"
+							"$ref": "#/definitions/RankedBarData"
 						},
 						{
 							"type": "null"
 						}
 					],
-					"description": "Approved capital plan by ward."
+					"description": "Toronto's approved capital plan by ward. `apart` is the part not tied to a ward."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
 				"meta",
+				"answer",
 				"stats",
+				"top_projects",
 				"projects",
-				"ward_capital"
+				"ward_capital",
+				"notes"
 			],
 			"additionalProperties": false
 		},
@@ -3464,69 +4796,6 @@
 			],
 			"additionalProperties": false,
 			"description": "From core.infrastructure_projects."
-		},
-		"AreaMapData": {
-			"type": "object",
-			"properties": {
-				"sources": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/SourceRef"
-					},
-					"description": "At least one."
-				},
-				"geography": {
-					"type": "string",
-					"const": "toronto_wards",
-					"description": "toronto_wards: the 25-ward model in force since December 2018."
-				},
-				"unit": {
-					"$ref": "#/definitions/Unit"
-				},
-				"period_label": {
-					"type": "string",
-					"description": "e.g. \"2026-2035 capital plan\"."
-				},
-				"areas": {
-					"type": "array",
-					"items": {
-						"$ref": "#/definitions/AreaValue"
-					}
-				}
-			},
-			"required": [
-				"areas",
-				"geography",
-				"period_label",
-				"sources",
-				"unit"
-			],
-			"additionalProperties": false,
-			"description": "Shaded areas. The site bundles the boundary file, so only values are needed."
-		},
-		"AreaValue": {
-			"type": "object",
-			"properties": {
-				"code": {
-					"type": "string",
-					"description": "Matches properties.code in the boundary file: Toronto wards are '01' to '25'."
-				},
-				"name": {
-					"type": "string"
-				},
-				"value": {
-					"type": [
-						"number",
-						"null"
-					]
-				}
-			},
-			"required": [
-				"code",
-				"name",
-				"value"
-			],
-			"additionalProperties": false
 		},
 		"AboutData": {
 			"type": "object",

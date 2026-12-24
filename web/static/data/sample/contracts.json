@@ -5,6 +5,7 @@
 		"is_sample": true
 	},
 	"contracts_by_year": {
+		"headline": null,
 		"grain": "year",
 		"unit": "cad",
 		"nominal": [
@@ -14,63 +15,63 @@
 				"points": [
 					[
 						"2011-04-01",
-						14917700000
+						14775600000
 					],
 					[
 						"2012-04-01",
-						15435200000
+						16077700000
 					],
 					[
 						"2013-04-01",
-						16493900000
+						16232200000
 					],
 					[
 						"2014-04-01",
-						17470100000
+						16865500000
 					],
 					[
 						"2015-04-01",
-						17650400000
+						17934600000
 					],
 					[
 						"2016-04-01",
-						19172000000
+						18833300000
 					],
 					[
 						"2017-04-01",
-						19132700000
+						19644700000
 					],
 					[
 						"2018-04-01",
-						20385900000
+						20257400000
 					],
 					[
 						"2019-04-01",
-						21235300000
+						20891700000
 					],
 					[
 						"2020-04-01",
-						27764600000
+						27262800000
 					],
 					[
 						"2021-04-01",
-						26297300000
+						25402600000
 					],
 					[
 						"2022-04-01",
-						25038900000
+						25235200000
 					],
 					[
 						"2023-04-01",
-						26008900000
+						25400900000
 					],
 					[
 						"2024-04-01",
-						26659900000
+						27460300000
 					],
 					[
 						"2025-04-01",
-						27458900000
+						27888500000
 					]
 				]
 			},
@@ -80,203 +81,72 @@
 				"points": [
 					[
 						"2011-01-01",
-						1091400000
+						1108100000
 					],
 					[
 						"2012-01-01",
-						1102900000
+						1102000000
 					],
 					[
 						"2013-01-01",
-						1179400000
+						1171100000
 					],
 					[
 						"2014-01-01",
-						1224300000
+						1239000000
 					],
 					[
 						"2015-01-01",
-						1286100000
+						1275300000
 					],
 					[
 						"2016-01-01",
-						1363800000
+						1349500000
 					],
 					[
 						"2017-01-01",
-						1422800000
+						1435000000
 					],
 					[
 						"2018-01-01",
-						1468700000
+						1462300000
 					],
 					[
 						"2019-01-01",
-						1527400000
+						1563700000
 					],
 					[
 						"2020-01-01",
-						1920700000
+						1942600000
 					],
 					[
 						"2021-01-01",
-						1799400000
+						1852400000
 					],
 					[
 						"2022-01-01",
-						1802400000
+						1762600000
 					],
 					[
 						"2023-01-01",
-						1832200000
+						1785800000
 					],
 					[
 						"2024-01-01",
-						1933000000
+						1899500000
 					],
 					[
 						"2025-01-01",
-						2012200000
+						2055500000
 					]
 				]
 			}
 		],
-		"real_per_capita": [
-			{
-				"key": "federal",
-				"label": "Federal",
-				"points": [
-					[
-						"2011-04-01",
-						583.12
-					],
-					[
-						"2012-04-01",
-						583.36
-					],
-					[
-						"2013-04-01",
-						602.72
-					],
-					[
-						"2014-04-01",
-						617.24
-					],
-					[
-						"2015-04-01",
-						602.95
-					],
-					[
-						"2016-04-01",
-						633.24
-					],
-					[
-						"2017-04-01",
-						611
-					],
-					[
-						"2018-04-01",
-						629.46
-					],
-					[
-						"2019-04-01",
-						633.96
-					],
-					[
-						"2020-04-01",
-						801.43
-					],
-					[
-						"2021-04-01",
-						733.93
-					],
-					[
-						"2022-04-01",
-						675.66
-					],
-					[
-						"2023-04-01",
-						678.58
-					],
-					[
-						"2024-04-01",
-						672.52
-					],
-					[
-						"2025-04-01",
-						669.73
-					]
-				]
-			},
-			{
-				"key": "toronto",
-				"label": "Toronto",
-				"points": [
-					[
-						"2011-01-01",
-						564.24
-					],
-					[
-						"2012-01-01",
-						551.29
-					],
-					[
-						"2013-01-01",
-						570
-					],
-					[
-						"2014-01-01",
-						572.1
-					],
-					[
-						"2015-01-01",
-						581.07
-					],
-					[
-						"2016-01-01",
-						595.76
-					],
-					[
-						"2017-01-01",
-						600.94
-					],
-					[
-						"2018-01-01",
-						599.78
-					],
-					[
-						"2019-01-01",
-						603.09
-					],
-					[
-						"2020-01-01",
-						733.25
-					],
-					[
-						"2021-01-01",
-						664.19
-					],
-					[
-						"2022-01-01",
-						643.26
-					],
-					[
-						"2023-01-01",
-						632.23
-					],
-					[
-						"2024-01-01",
-						644.91
-					],
-					[
-						"2025-01-01",
-						649.1
-					]
-				]
-			}
-		],
-		"real_base_year": 2025,
+		"real_per_capita": null,
+		"real_base_year": null,
 		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
 		"sources": [
 			{
 				"name": "SAMPLE of Proactive Publication, Contracts",
@@ -287,68 +157,70 @@
 		]
 	},
 	"top_vendors_toronto": {
+		"headline": null,
 		"unit": "cad",
 		"period_label": "2021 to 2025",
+		"apart": null,
 		"rows": [
 			{
+				"label": "Sample Vendor 3 Inc.",
+				"value": 21823500,
+				"level": null,
+				"note": "8 contracts"
+			},
+			{
 				"label": "Sample Vendor 8 Inc.",
-				"value": 21208900,
-				"level": null,
-				"note": "9 contracts"
-			},
-			{
-				"label": "Sample Vendor 14 Inc.",
-				"value": 18568200,
-				"level": null,
-				"note": "10 contracts"
-			},
-			{
-				"label": "Sample Vendor 22 Inc.",
-				"value": 13825100,
-				"level": null,
-				"note": "7 contracts"
-			},
-			{
-				"label": "Sample Vendor 12 Inc.",
-				"value": 13206000,
+				"value": 19515800,
 				"level": null,
 				"note": "8 contracts"
 			},
 			{
 				"label": "Sample Vendor 18 Inc.",
-				"value": 11386200,
+				"value": 17809100,
 				"level": null,
 				"note": "5 contracts"
 			},
 			{
-				"label": "Sample Vendor 24 Inc.",
-				"value": 10276300,
+				"label": "Sample Vendor 20 Inc.",
+				"value": 15457000,
 				"level": null,
-				"note": "6 contracts"
+				"note": "8 contracts"
 			},
 			{
 				"label": "Sample Vendor 13 Inc.",
-				"value": 9835800,
+				"value": 15180900,
+				"level": null,
+				"note": "4 contracts"
+			},
+			{
+				"label": "Sample Vendor 24 Inc.",
+				"value": 14207200,
+				"level": null,
+				"note": "7 contracts"
+			},
+			{
+				"label": "Sample Vendor 6 Inc.",
+				"value": 13643500,
 				"level": null,
 				"note": "5 contracts"
 			},
 			{
-				"label": "Sample Vendor 1 Inc.",
-				"value": 9045500,
+				"label": "Sample Vendor 14 Inc.",
+				"value": 13293600,
 				"level": null,
-				"note": "9 contracts"
+				"note": "11 contracts"
 			},
 			{
-				"label": "Sample Vendor 19 Inc.",
-				"value": 9045400,
+				"label": "Sample Vendor 11 Inc.",
+				"value": 10005600,
+				"level": null,
+				"note": "7 contracts"
+			},
+			{
+				"label": "Sample Vendor 23 Inc.",
+				"value": 9092500,
 				"level": null,
 				"note": "3 contracts"
-			},
-			{
-				"label": "Sample Vendor 4 Inc.",
-				"value": 8043500,
-				"level": null,
-				"note": "8 contracts"
 			}
 		],
 		"sources": [
@@ -361,8 +233,10 @@
 		]
 	},
 	"bids_received": {
+		"headline": null,
 		"unit": "count",
 		"period_label": "2021-22 to 2025-26",
+		"apart": null,
 		"rows": [
 			{
 				"label": "One bid",
@@ -449,23 +323,112 @@
 			}
 		]
 	},
+	"size_bands": {
+		"headline": null,
+		"period_label": "2021-22 to 2025-26",
+		"rows": [
+			{
+				"label": "Under $25,000",
+				"contracts": 30000,
+				"value": 600000000,
+				"non_competitive_value": 180000000,
+				"contract_share": 0.5,
+				"value_share": 0.02
+			},
+			{
+				"label": "$25,000 to $1 million",
+				"contracts": 27000,
+				"value": 6000000000,
+				"non_competitive_value": 1800000000,
+				"contract_share": 0.45,
+				"value_share": 0.2
+			},
+			{
+				"label": "$1 million or more",
+				"contracts": 3000,
+				"value": 23400000000,
+				"non_competitive_value": 7020000000,
+				"contract_share": 0.05,
+				"value_share": 0.78
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"growth_chart": {
+		"headline": null,
+		"start_label": "Value at award",
+		"end_label": "Value now",
+		"rows": [
+			{
+				"label": "Sample Vendor 16 Inc.",
+				"note": "Sample Department A",
+				"start": 34303800,
+				"end": 102911400
+			},
+			{
+				"label": "Sample Vendor 5 Inc.",
+				"note": "Sample Division A",
+				"start": 45355900,
+				"end": 136067700
+			},
+			{
+				"label": "Sample Vendor 3 Inc.",
+				"note": "Sample Department D",
+				"start": 38698700,
+				"end": 116096100
+			},
+			{
+				"label": "Sample Vendor 22 Inc.",
+				"note": "Sample Ministry D",
+				"start": 59318400,
+				"end": 177955200
+			},
+			{
+				"label": "Sample Vendor 5 Inc.",
+				"note": "Sample Division B",
+				"start": 22671400,
+				"end": 68014200
+			},
+			{
+				"label": "Sample Vendor 19 Inc.",
+				"note": "Sample Ministry B",
+				"start": 22620800,
+				"end": 67862400
+			},
+			{
+				"label": "Sample Vendor 2 Inc.",
+				"note": "Sample Ministry B",
+				"start": 50614300,
+				"end": 151842900
+			},
+			{
+				"label": "Sample Vendor 22 Inc.",
+				"note": "Sample Department D",
+				"start": 37055200,
+				"end": 111165600
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
 	"contract_growth": {
 		"rows": [
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-25",
-				"organization": "Sample Department A",
-				"vendor": "Sample Vendor 15 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2024-10-08",
-				"original_value": 57742600,
-				"value": 173227800,
-				"increase": 115485200,
-				"growth": 2
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-65",
+				"contract_id": "SAMPLE-C-60",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Medical supplies",
@@ -477,7 +440,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-150",
+				"contract_id": "SAMPLE-C-145",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Road resurfacing",
@@ -489,7 +452,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-93",
+				"contract_id": "SAMPLE-C-88",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Road resurfacing",
@@ -501,31 +464,31 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-21",
-				"organization": "Sample Department B",
-				"vendor": "Sample Vendor 21 Inc.",
-				"description": "Management consulting",
-				"contract_date": "2023-11-22",
-				"original_value": 60749500,
-				"value": 182248500,
-				"increase": 121499000,
+				"contract_id": "SAMPLE-C-22",
+				"organization": "Sample Ministry D",
+				"vendor": "Sample Vendor 22 Inc.",
+				"description": "Medical supplies",
+				"contract_date": "2023-05-09",
+				"original_value": 59318400,
+				"value": 177955200,
+				"increase": 118636800,
 				"growth": 2
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-14",
+				"contract_id": "SAMPLE-C-15",
 				"organization": "Sample Division B",
-				"vendor": "Sample Vendor 18 Inc.",
-				"description": "Software licences",
-				"contract_date": "2025-06-02",
-				"original_value": 29294800,
-				"value": 87884400,
-				"increase": 58589600,
+				"vendor": "Sample Vendor 5 Inc.",
+				"description": "Building maintenance",
+				"contract_date": "2023-10-20",
+				"original_value": 22671400,
+				"value": 68014200,
+				"increase": 45342800,
 				"growth": 2
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-64",
+				"contract_id": "SAMPLE-C-59",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 19 Inc.",
 				"description": "Medical supplies",
@@ -537,7 +500,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-40",
+				"contract_id": "SAMPLE-C-35",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Road resurfacing",
@@ -549,19 +512,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-24",
-				"organization": "Sample Division C",
-				"vendor": "Sample Vendor 19 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2024-03-01",
-				"original_value": 50533600,
-				"value": 151600800,
-				"increase": 101067200,
-				"growth": 2
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-118",
+				"contract_id": "SAMPLE-C-113",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Fleet vehicles",
@@ -573,7 +524,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-96",
+				"contract_id": "SAMPLE-C-91",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Temporary staff",
@@ -585,7 +536,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-52",
+				"contract_id": "SAMPLE-C-47",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 23 Inc.",
 				"description": "Legal services",
@@ -597,7 +548,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-120",
+				"contract_id": "SAMPLE-C-115",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Software licences",
@@ -609,7 +560,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-91",
+				"contract_id": "SAMPLE-C-86",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Building maintenance",
@@ -621,7 +572,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-106",
+				"contract_id": "SAMPLE-C-101",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Building maintenance",
@@ -633,19 +584,19 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-28",
-				"organization": "Sample Division A",
-				"vendor": "Sample Vendor 9 Inc.",
-				"description": "Building maintenance",
-				"contract_date": "2026-10-24",
-				"original_value": 25167300,
-				"value": 75501900,
-				"increase": 50334600,
+				"contract_id": "SAMPLE-C-30",
+				"organization": "Sample Department D",
+				"vendor": "Sample Vendor 12 Inc.",
+				"description": "Software licences",
+				"contract_date": "2024-08-07",
+				"original_value": 38345000,
+				"value": 115035000,
+				"increase": 76690000,
 				"growth": 2
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-107",
+				"contract_id": "SAMPLE-C-102",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Management consulting",
@@ -657,7 +608,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-72",
+				"contract_id": "SAMPLE-C-67",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Management consulting",
@@ -669,19 +620,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-09",
-				"organization": "Sample Ministry A",
-				"vendor": "Sample Vendor 12 Inc.",
-				"description": "Legal services",
-				"contract_date": "2025-09-27",
-				"original_value": 13372600,
-				"value": 40117800,
-				"increase": 26745200,
-				"growth": 2
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-125",
+				"contract_id": "SAMPLE-C-120",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Management consulting",
@@ -689,6 +628,42 @@
 				"original_value": 22534100,
 				"value": 67602300,
 				"increase": 45068200,
+				"growth": 2
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-07",
+				"organization": "Sample Ministry C",
+				"vendor": "Sample Vendor 2 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2025-01-11",
+				"original_value": 31545100,
+				"value": 94635300,
+				"increase": 63090200,
+				"growth": 2
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-127",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 18 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2024-09-08",
+				"original_value": 30558800,
+				"value": 91676400,
+				"increase": 61117600,
+				"growth": 2
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-06",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 14 Inc.",
+				"description": "Software licences",
+				"contract_date": "2023-11-14",
+				"original_value": 12443700,
+				"value": 37331100,
+				"increase": 24887400,
 				"growth": 2
 			}
 		],
@@ -703,6 +678,7 @@
 		]
 	},
 	"consulting": {
+		"headline": null,
 		"grain": "year",
 		"unit": "cad",
 		"nominal": [
@@ -712,15 +688,15 @@
 				"points": [
 					[
 						"2011-01-01",
-						33000000
+						32500000
 					],
 					[
 						"2012-01-01",
-						34800000
+						33900000
 					],
 					[
 						"2013-01-01",
-						35300000
+						35600000
 					],
 					[
 						"2014-01-01",
@@ -728,47 +704,47 @@
 					],
 					[
 						"2015-01-01",
-						38100000
+						38400000
 					],
 					[
 						"2016-01-01",
-						41300000
+						39300000
 					],
 					[
 						"2017-01-01",
-						42100000
+						41600000
 					],
 					[
 						"2018-01-01",
-						45300000
+						43800000
 					],
 					[
 						"2019-01-01",
-						47400000
+						45500000
 					],
 					[
 						"2020-01-01",
-						59400000
+						59200000
 					],
 					[
 						"2021-01-01",
-						54700000
+						55800000
 					],
 					[
 						"2022-01-01",
-						52200000
+						53900000
 					],
 					[
 						"2023-01-01",
-						55200000
+						54000000
 					],
 					[
 						"2024-01-01",
-						57100000
+						57200000
 					],
 					[
 						"2025-01-01",
-						58600000
+						61800000
 					]
 				]
 			}
@@ -780,15 +756,15 @@
 				"points": [
 					[
 						"2011-01-01",
-						17.06
+						16.8
 					],
 					[
 						"2012-01-01",
-						17.4
+						16.95
 					],
 					[
 						"2013-01-01",
-						17.06
+						17.21
 					],
 					[
 						"2014-01-01",
@@ -796,53 +772,55 @@
 					],
 					[
 						"2015-01-01",
-						17.21
+						17.35
 					],
 					[
 						"2016-01-01",
-						18.04
+						17.17
 					],
 					[
 						"2017-01-01",
-						17.78
+						17.57
 					],
 					[
 						"2018-01-01",
-						18.5
+						17.89
 					],
 					[
 						"2019-01-01",
-						18.72
+						17.97
 					],
 					[
 						"2020-01-01",
-						22.68
+						22.6
 					],
 					[
 						"2021-01-01",
-						20.19
+						20.6
 					],
 					[
 						"2022-01-01",
-						18.63
+						19.24
 					],
 					[
 						"2023-01-01",
-						19.05
+						18.63
 					],
 					[
 						"2024-01-01",
-						19.05
+						19.08
 					],
 					[
 						"2025-01-01",
-						18.9
+						19.94
 					]
 				]
 			}
 		],
 		"real_base_year": 2025,
 		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
 		"sources": [
 			{
 				"name": "SAMPLE of City of Toronto open data",
@@ -853,6 +831,7 @@
 		]
 	},
 	"grants_by_year": {
+		"headline": null,
 		"grain": "year",
 		"unit": "cad",
 		"nominal": [
@@ -862,63 +841,63 @@
 				"points": [
 					[
 						"2011-04-01",
-						29976000000
+						29470300000
 					],
 					[
 						"2012-04-01",
-						30940200000
+						31052600000
 					],
 					[
 						"2013-04-01",
-						33225000000
+						31614400000
 					],
 					[
 						"2014-04-01",
-						33559000000
+						34501700000
 					],
 					[
 						"2015-04-01",
-						35890800000
+						34902200000
 					],
 					[
 						"2016-04-01",
-						36145300000
+						36985700000
 					],
 					[
 						"2017-04-01",
-						37525500000
+						38818000000
 					],
 					[
 						"2018-04-01",
-						39926700000
+						40012500000
 					],
 					[
 						"2019-04-01",
-						41233100000
+						41582400000
 					],
 					[
 						"2020-04-01",
-						55048100000
+						54123500000
 					],
 					[
 						"2021-04-01",
-						50022100000
+						48820700000
 					],
 					[
 						"2022-04-01",
-						47126300000
+						47744500000
 					],
 					[
 						"2023-04-01",
-						50316900000
+						49243200000
 					],
 					[
 						"2024-04-01",
-						52812500000
+						52083800000
 					],
 					[
 						"2025-04-01",
-						54257100000
+						54853700000
 					]
 				]
 			}
@@ -930,69 +909,71 @@
 				"points": [
 					[
 						"2011-04-01",
-						1171.74
+						1151.97
 					],
 					[
 						"2012-04-01",
-						1169.36
+						1173.61
 					],
 					[
 						"2013-04-01",
-						1214.11
+						1155.26
 					],
 					[
 						"2014-04-01",
-						1185.69
+						1219
 					],
 					[
 						"2015-04-01",
-						1226.06
+						1192.29
 					],
 					[
 						"2016-04-01",
-						1193.85
+						1221.61
 					],
 					[
 						"2017-04-01",
-						1198.38
+						1239.65
 					],
 					[
 						"2018-04-01",
-						1232.82
+						1235.47
 					],
 					[
 						"2019-04-01",
-						1230.98
+						1241.41
 					],
 					[
 						"2020-04-01",
-						1588.97
+						1562.28
 					],
 					[
 						"2021-04-01",
-						1396.06
+						1362.53
 					],
 					[
 						"2022-04-01",
-						1271.67
+						1288.35
 					],
 					[
 						"2023-04-01",
-						1312.78
+						1284.77
 					],
 					[
 						"2024-04-01",
-						1332.25
+						1313.86
 					],
 					[
 						"2025-04-01",
-						1323.34
+						1337.9
 					]
 				]
 			}
 		],
 		"real_base_year": 2025,
 		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
 		"sources": [
 			{
 				"name": "SAMPLE of Proactive Disclosure, Grants and Contributions",
@@ -1003,8 +984,10 @@
 		]
 	},
 	"grants_by_organization": {
+		"headline": null,
 		"unit": "cad",
 		"period_label": "2018-19 to 2025-26",
+		"apart": null,
 		"rows": [
 			{
 				"label": "Sample Department A",
@@ -1029,8 +1012,10 @@
 		]
 	},
 	"grants_by_program": {
+		"headline": null,
 		"unit": "cad",
 		"period_label": "2018-19 to 2025-26",
+		"apart": null,
 		"rows": [
 			{
 				"label": "Sample program A",
@@ -1055,8 +1040,10 @@
 		]
 	},
 	"grants_by_recipient_type": {
+		"headline": null,
 		"unit": "cad",
 		"period_label": "2018-19 to 2025-26",
+		"apart": null,
 		"rows": [
 			{
 				"label": "Government",
@@ -1083,7 +1070,8 @@
 	"notes": [
 		{
 			"title": "Sample note",
-			"text": "A made-up caution, to show the layout."
+			"text": "A made-up caution, to show the layout.",
+			"about": null
 		}
 	],
 	"stats": [
@@ -1134,6 +1122,7 @@
 		}
 	],
 	"non_competitive_share": {
+		"headline": null,
 		"grain": "year",
 		"unit": "percent",
 		"nominal": [
@@ -1142,90 +1131,40 @@
 				"label": "Federal",
 				"points": [
 					[
-						"2016-04-01",
-						0.2636
-					],
-					[
 						"2017-04-01",
-						0.2573
+						0.3052
 					],
 					[
 						"2018-04-01",
-						0.2976
+						0.2642
 					],
 					[
 						"2019-04-01",
-						0.2631
+						0.2591
 					],
 					[
 						"2020-04-01",
-						0.2575
+						0.2681
 					],
 					[
 						"2021-04-01",
-						0.2747
+						0.2725
 					],
 					[
 						"2022-04-01",
-						0.2796
+						0.285
 					],
 					[
 						"2023-04-01",
-						0.2777
+						0.2564
 					],
 					[
 						"2024-04-01",
-						0.2646
+						0.2987
 					],
 					[
 						"2025-04-01",
-						0.2517
-					]
-				]
-			},
-			{
-				"key": "ontario",
-				"label": "Ontario",
-				"points": [
-					[
-						"2016-04-01",
-						null
-					],
-					[
-						"2017-04-01",
-						null
-					],
-					[
-						"2018-04-01",
-						null
-					],
-					[
-						"2019-04-01",
-						0.2046
-					],
-					[
-						"2020-04-01",
-						0.2026
-					],
-					[
-						"2021-04-01",
-						0.2385
-					],
-					[
-						"2022-04-01",
-						0.2007
-					],
-					[
-						"2023-04-01",
-						0.2349
-					],
-					[
-						"2024-04-01",
-						0.206
-					],
-					[
-						"2025-04-01",
-						0.2361
+						0.2802
 					]
 				]
 			},
@@ -1234,44 +1173,40 @@
 				"label": "Toronto",
 				"points": [
 					[
-						"2016-01-01",
-						0.1165
-					],
-					[
 						"2017-01-01",
-						0.133
+						0.2102
 					],
 					[
 						"2018-01-01",
-						0.1453
+						0.2236
 					],
 					[
 						"2019-01-01",
-						0.1303
+						0.2137
 					],
 					[
 						"2020-01-01",
-						0.1428
+						0.2208
 					],
 					[
 						"2021-01-01",
-						0.1603
+						0.2156
 					],
 					[
 						"2022-01-01",
-						0.135
+						0.2222
 					],
 					[
 						"2023-01-01",
-						0.1582
+						0.2144
 					],
 					[
 						"2024-01-01",
-						0.1321
+						0.2092
 					],
 					[
 						"2025-01-01",
-						0.1533
+						0.188
 					]
 				]
 			}
@@ -1279,6 +1214,112 @@
 		"real_per_capita": null,
 		"real_base_year": null,
 		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"non_competitive_share_by_count": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "federal",
+				"label": "Federal",
+				"points": [
+					[
+						"2017-04-01",
+						0.2792
+					],
+					[
+						"2018-04-01",
+						0.3187
+					],
+					[
+						"2019-04-01",
+						0.3201
+					],
+					[
+						"2020-04-01",
+						0.2918
+					],
+					[
+						"2021-04-01",
+						0.3049
+					],
+					[
+						"2022-04-01",
+						0.2751
+					],
+					[
+						"2023-04-01",
+						0.3167
+					],
+					[
+						"2024-04-01",
+						0.2854
+					],
+					[
+						"2025-04-01",
+						0.3204
+					]
+				]
+			},
+			{
+				"key": "toronto",
+				"label": "Toronto",
+				"points": [
+					[
+						"2017-01-01",
+						0.2371
+					],
+					[
+						"2018-01-01",
+						0.228
+					],
+					[
+						"2019-01-01",
+						0.242
+					],
+					[
+						"2020-01-01",
+						0.2418
+					],
+					[
+						"2021-01-01",
+						0.2476
+					],
+					[
+						"2022-01-01",
+						0.2573
+					],
+					[
+						"2023-01-01",
+						0.2115
+					],
+					[
+						"2024-01-01",
+						0.2486
+					],
+					[
+						"2025-01-01",
+						0.2506
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
 		"sources": [
 			{
 				"name": "SAMPLE of Proactive Publication, Contracts",
@@ -1289,6 +1330,7 @@
 		]
 	},
 	"value_by_method": {
+		"headline": null,
 		"grain": "year",
 		"series": [
 			{
@@ -1297,43 +1339,43 @@
 				"points": [
 					[
 						"2016-04-01",
-						12459000000
+						13266000000
 					],
 					[
 						"2017-04-01",
-						11080000000
+						12520000000
 					],
 					[
 						"2018-04-01",
-						12731000000
+						12064000000
 					],
 					[
 						"2019-04-01",
-						15739000000
+						13867000000
 					],
 					[
 						"2020-04-01",
-						14692000000
+						15520000000
 					],
 					[
 						"2021-04-01",
-						15089000000
+						15894000000
 					],
 					[
 						"2022-04-01",
-						16281000000
+						16163000000
 					],
 					[
 						"2023-04-01",
-						17518000000
+						18613000000
 					],
 					[
 						"2024-04-01",
-						16632000000
+						17961000000
 					],
 					[
 						"2025-04-01",
-						15650000000
+						15617000000
 					]
 				]
 			},
@@ -1343,43 +1385,43 @@
 				"points": [
 					[
 						"2016-04-01",
-						4372000000
+						4008000000
 					],
 					[
 						"2017-04-01",
-						4746000000
+						4558000000
 					],
 					[
 						"2018-04-01",
-						4816000000
+						5645000000
 					],
 					[
 						"2019-04-01",
-						5571000000
+						4805000000
 					],
 					[
 						"2020-04-01",
-						6124000000
+						6200000000
 					],
 					[
 						"2021-04-01",
-						6602000000
+						6365000000
 					],
 					[
 						"2022-04-01",
-						5625000000
+						5945000000
 					],
 					[
 						"2023-04-01",
-						6289000000
+						5457000000
 					],
 					[
 						"2024-04-01",
-						7691000000
+						5775000000
 					],
 					[
 						"2025-04-01",
-						6731000000
+						7268000000
 					]
 				]
 			},
@@ -1389,43 +1431,43 @@
 				"points": [
 					[
 						"2016-04-01",
-						2024000000
+						2261000000
 					],
 					[
 						"2017-04-01",
-						1844000000
+						1843000000
 					],
 					[
 						"2018-04-01",
-						2403000000
+						2505000000
 					],
 					[
 						"2019-04-01",
-						2137000000
+						2073000000
 					],
 					[
 						"2020-04-01",
-						2400000000
+						2588000000
 					],
 					[
 						"2021-04-01",
-						2562000000
+						2561000000
 					],
 					[
 						"2022-04-01",
-						2498000000
+						2623000000
 					],
 					[
 						"2023-04-01",
-						2535000000
+						2984000000
 					],
 					[
 						"2024-04-01",
-						2945000000
+						2566000000
 					],
 					[
 						"2025-04-01",
-						2567000000
+						2916000000
 					]
 				]
 			}
@@ -1440,68 +1482,70 @@
 		]
 	},
 	"top_vendors": {
+		"headline": null,
 		"unit": "cad",
 		"period_label": "Jan 2023 to Dec 2026",
+		"apart": null,
 		"rows": [
 			{
 				"label": "Sample Vendor 5 Inc.",
-				"value": 178773100,
+				"value": 237383300,
 				"level": null,
-				"note": "12 contracts"
-			},
-			{
-				"label": "Sample Vendor 15 Inc.",
-				"value": 147321100,
-				"level": null,
-				"note": "5 contracts"
-			},
-			{
-				"label": "Sample Vendor 18 Inc.",
-				"value": 126452600,
-				"level": null,
-				"note": "8 contracts"
-			},
-			{
-				"label": "Sample Vendor 19 Inc.",
-				"value": 124718100,
-				"level": null,
-				"note": "6 contracts"
-			},
-			{
-				"label": "Sample Vendor 3 Inc.",
-				"value": 112822400,
-				"level": null,
-				"note": "6 contracts"
+				"note": "11 contracts"
 			},
 			{
 				"label": "Sample Vendor 22 Inc.",
-				"value": 107321300,
+				"value": 193167500,
 				"level": null,
-				"note": "9 contracts"
+				"note": "11 contracts"
 			},
 			{
-				"label": "Sample Vendor 16 Inc.",
-				"value": 106291000,
-				"level": null,
-				"note": "7 contracts"
-			},
-			{
-				"label": "Sample Vendor 17 Inc.",
-				"value": 100977300,
-				"level": null,
-				"note": "7 contracts"
-			},
-			{
-				"label": "Sample Vendor 12 Inc.",
-				"value": 88121000,
+				"label": "Sample Vendor 3 Inc.",
+				"value": 129639200,
 				"level": null,
 				"note": "10 contracts"
 			},
 			{
-				"label": "Sample Vendor 8 Inc.",
-				"value": 71655400,
+				"label": "Sample Vendor 17 Inc.",
+				"value": 114660100,
 				"level": null,
-				"note": "11 contracts"
+				"note": "7 contracts"
+			},
+			{
+				"label": "Sample Vendor 16 Inc.",
+				"value": 106076800,
+				"level": null,
+				"note": "6 contracts"
+			},
+			{
+				"label": "Sample Vendor 12 Inc.",
+				"value": 85856400,
+				"level": null,
+				"note": "9 contracts"
+			},
+			{
+				"label": "Sample Vendor 2 Inc.",
+				"value": 85184100,
+				"level": null,
+				"note": "7 contracts"
+			},
+			{
+				"label": "Sample Vendor 19 Inc.",
+				"value": 74184500,
+				"level": null,
+				"note": "5 contracts"
+			},
+			{
+				"label": "Sample Vendor 8 Inc.",
+				"value": 69962300,
+				"level": null,
+				"note": "10 contracts"
+			},
+			{
+				"label": "Sample Vendor 23 Inc.",
+				"value": 54174100,
+				"level": null,
+				"note": "4 contracts"
 			}
 		],
 		"sources": [
@@ -1514,68 +1558,70 @@
 		]
 	},
 	"top_recipients": {
+		"headline": null,
 		"unit": "cad",
 		"period_label": "Jan 2023 to Dec 2026",
+		"apart": null,
 		"rows": [
 			{
 				"label": "Sample Recipient 7",
-				"value": 40132400,
+				"value": 43967200,
 				"level": null,
-				"note": "4 grants"
-			},
-			{
-				"label": "Sample Recipient 28",
-				"value": 30719900,
-				"level": null,
-				"note": "6 grants"
+				"note": "5 grants"
 			},
 			{
 				"label": "Sample Recipient 20",
-				"value": 30574000,
-				"level": null,
-				"note": "2 grants"
-			},
-			{
-				"label": "Sample Recipient 18",
-				"value": 27680300,
+				"value": 34395700,
 				"level": null,
 				"note": "3 grants"
 			},
 			{
-				"label": "Sample Recipient 4",
-				"value": 26729100,
+				"label": "Sample Recipient 12",
+				"value": 31253100,
 				"level": null,
-				"note": "5 grants"
+				"note": "7 grants"
+			},
+			{
+				"label": "Sample Recipient 14",
+				"value": 30656400,
+				"level": null,
+				"note": "4 grants"
+			},
+			{
+				"label": "Sample Recipient 4",
+				"value": 26803000,
+				"level": null,
+				"note": "4 grants"
 			},
 			{
 				"label": "Sample Recipient 2",
-				"value": 26699300,
+				"value": 26712300,
 				"level": null,
-				"note": "1 grant"
+				"note": "2 grants"
 			},
 			{
 				"label": "Sample Recipient 10",
-				"value": 26364300,
+				"value": 25418600,
 				"level": null,
-				"note": "5 grants"
+				"note": "2 grants"
 			},
 			{
-				"label": "Sample Recipient 29",
-				"value": 26227300,
+				"label": "Sample Recipient 30",
+				"value": 23976000,
 				"level": null,
-				"note": "4 grants"
+				"note": "6 grants"
+			},
+			{
+				"label": "Sample Recipient 17",
+				"value": 19626500,
+				"level": null,
+				"note": "2 grants"
 			},
 			{
 				"label": "Sample Recipient 27",
-				"value": 20782100,
+				"value": 19381400,
 				"level": null,
-				"note": "5 grants"
-			},
-			{
-				"label": "Sample Recipient 9",
-				"value": 20567900,
-				"level": null,
-				"note": "4 grants"
+				"note": "3 grants"
 			}
 		],
 		"sources": [
@@ -1591,19 +1637,7 @@
 		"rows": [
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-25",
-				"organization": "Sample Department A",
-				"vendor": "Sample Vendor 15 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2024-10-08",
-				"value": 140231300,
-				"original_value": 57742600,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-65",
+				"contract_id": "SAMPLE-C-60",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Medical supplies",
@@ -1615,7 +1649,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-150",
+				"contract_id": "SAMPLE-C-145",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Road resurfacing",
@@ -1627,7 +1661,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-93",
+				"contract_id": "SAMPLE-C-88",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Road resurfacing",
@@ -1638,32 +1672,32 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-21",
-				"organization": "Sample Department B",
-				"vendor": "Sample Vendor 21 Inc.",
-				"description": "Management consulting",
-				"contract_date": "2023-11-22",
-				"value": 60749500,
-				"original_value": 60749500,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-22",
+				"organization": "Sample Ministry D",
+				"vendor": "Sample Vendor 22 Inc.",
+				"description": "Medical supplies",
+				"contract_date": "2023-05-09",
+				"value": 59318400,
+				"original_value": 59318400,
+				"procurement_method": "unknown",
+				"number_of_bids": null
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-14",
+				"contract_id": "SAMPLE-C-15",
 				"organization": "Sample Division B",
-				"vendor": "Sample Vendor 18 Inc.",
-				"description": "Software licences",
-				"contract_date": "2025-06-02",
-				"value": 54543400,
-				"original_value": 29294800,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"vendor": "Sample Vendor 5 Inc.",
+				"description": "Building maintenance",
+				"contract_date": "2023-10-20",
+				"value": 58794400,
+				"original_value": 22671400,
+				"procurement_method": "competitive",
+				"number_of_bids": 5
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-64",
+				"contract_id": "SAMPLE-C-59",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 19 Inc.",
 				"description": "Medical supplies",
@@ -1675,7 +1709,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-40",
+				"contract_id": "SAMPLE-C-35",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Road resurfacing",
@@ -1686,20 +1720,8 @@
 				"number_of_bids": 4
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-24",
-				"organization": "Sample Division C",
-				"vendor": "Sample Vendor 19 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2024-03-01",
-				"value": 50533600,
-				"original_value": 50533600,
-				"procurement_method": "unknown",
-				"number_of_bids": null
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-118",
+				"contract_id": "SAMPLE-C-113",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Fleet vehicles",
@@ -1711,7 +1733,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-96",
+				"contract_id": "SAMPLE-C-91",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Temporary staff",
@@ -1723,7 +1745,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-52",
+				"contract_id": "SAMPLE-C-47",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 23 Inc.",
 				"description": "Legal services",
@@ -1735,7 +1757,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-120",
+				"contract_id": "SAMPLE-C-115",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Software licences",
@@ -1747,7 +1769,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-91",
+				"contract_id": "SAMPLE-C-86",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Building maintenance",
@@ -1759,7 +1781,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-106",
+				"contract_id": "SAMPLE-C-101",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Building maintenance",
@@ -1770,20 +1792,20 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-28",
-				"organization": "Sample Division A",
-				"vendor": "Sample Vendor 9 Inc.",
-				"description": "Building maintenance",
-				"contract_date": "2026-10-24",
-				"value": 38971700,
-				"original_value": 25167300,
+				"level": "federal",
+				"contract_id": "SAMPLE-C-30",
+				"organization": "Sample Department D",
+				"vendor": "Sample Vendor 12 Inc.",
+				"description": "Software licences",
+				"contract_date": "2024-08-07",
+				"value": 38345000,
+				"original_value": 38345000,
 				"procurement_method": "non_competitive",
 				"number_of_bids": 1
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-107",
+				"contract_id": "SAMPLE-C-102",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Management consulting",
@@ -1795,7 +1817,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-72",
+				"contract_id": "SAMPLE-C-67",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Management consulting",
@@ -1806,20 +1828,8 @@
 				"number_of_bids": 4
 			},
 			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-09",
-				"organization": "Sample Ministry A",
-				"vendor": "Sample Vendor 12 Inc.",
-				"description": "Legal services",
-				"contract_date": "2025-09-27",
-				"value": 34335700,
-				"original_value": 13372600,
-				"procurement_method": "unknown",
-				"number_of_bids": null
-			},
-			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-125",
+				"contract_id": "SAMPLE-C-120",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Management consulting",
@@ -1830,8 +1840,20 @@
 				"number_of_bids": 6
 			},
 			{
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-07",
+				"organization": "Sample Ministry C",
+				"vendor": "Sample Vendor 2 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2025-01-11",
+				"value": 31545100,
+				"original_value": 31545100,
+				"procurement_method": "competitive",
+				"number_of_bids": 4
+			},
+			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-132",
+				"contract_id": "SAMPLE-C-127",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 18 Inc.",
 				"description": "Fleet vehicles",
@@ -1843,19 +1865,19 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-26",
+				"contract_id": "SAMPLE-C-06",
 				"organization": "Sample Department C",
-				"vendor": "Sample Vendor 18 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2025-01-10",
-				"value": 29964200,
-				"original_value": 29964200,
-				"procurement_method": "unknown",
-				"number_of_bids": null
+				"vendor": "Sample Vendor 14 Inc.",
+				"description": "Software licences",
+				"contract_date": "2023-11-14",
+				"value": 30521200,
+				"original_value": 12443700,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-103",
+				"contract_id": "SAMPLE-C-98",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Building maintenance",
@@ -1867,7 +1889,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-151",
+				"contract_id": "SAMPLE-C-146",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Building maintenance",
@@ -1879,7 +1901,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-171",
+				"contract_id": "SAMPLE-C-166",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Management consulting",
@@ -1891,7 +1913,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-137",
+				"contract_id": "SAMPLE-C-132",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Fleet vehicles",
@@ -1903,7 +1925,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-139",
+				"contract_id": "SAMPLE-C-134",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 6 Inc.",
 				"description": "Building maintenance",
@@ -1915,7 +1937,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-41",
+				"contract_id": "SAMPLE-C-36",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 10 Inc.",
 				"description": "Road resurfacing",
@@ -1927,7 +1949,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-44",
+				"contract_id": "SAMPLE-C-39",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Temporary staff",
@@ -1939,7 +1961,19 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-71",
+				"contract_id": "SAMPLE-C-16",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 22 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2026-03-21",
+				"value": 17846000,
+				"original_value": 17846000,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-66",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 10 Inc.",
 				"description": "Legal services",
@@ -1951,7 +1985,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-131",
+				"contract_id": "SAMPLE-C-126",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Legal services",
@@ -1963,7 +1997,19 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-142",
+				"contract_id": "SAMPLE-C-23",
+				"organization": "Sample Division B",
+				"vendor": "Sample Vendor 17 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2024-02-01",
+				"value": 15257800,
+				"original_value": 15257800,
+				"procurement_method": "competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "toronto",
+				"contract_id": "SAMPLE-C-137",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Management consulting",
@@ -1974,8 +2020,20 @@
 				"number_of_bids": 1
 			},
 			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-20",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 22 Inc.",
+				"description": "Software licences",
+				"contract_date": "2026-11-17",
+				"value": 13872600,
+				"original_value": 13872600,
+				"procurement_method": "competitive",
+				"number_of_bids": 4
+			},
+			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-73",
+				"contract_id": "SAMPLE-C-68",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Building maintenance",
@@ -1987,7 +2045,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-82",
+				"contract_id": "SAMPLE-C-77",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 7 Inc.",
 				"description": "Temporary staff",
@@ -1999,7 +2057,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-145",
+				"contract_id": "SAMPLE-C-140",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 13 Inc.",
 				"description": "Software licences",
@@ -2011,7 +2069,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-127",
+				"contract_id": "SAMPLE-C-122",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 13 Inc.",
 				"description": "Management consulting",
@@ -2023,7 +2081,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-109",
+				"contract_id": "SAMPLE-C-104",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Management consulting",
@@ -2035,7 +2093,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-111",
+				"contract_id": "SAMPLE-C-106",
 				"organization": "Sample Ministry D",
 				"vendor": "Sample Vendor 19 Inc.",
 				"description": "Temporary staff",
@@ -2047,7 +2105,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-115",
+				"contract_id": "SAMPLE-C-110",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 9 Inc.",
 				"description": "Fleet vehicles",
@@ -2058,8 +2116,20 @@
 				"number_of_bids": 4
 			},
 			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-178",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 23 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2025-11-28",
+				"value": 9021700,
+				"original_value": 3892900,
+				"procurement_method": "competitive",
+				"number_of_bids": 3
+			},
+			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-126",
+				"contract_id": "SAMPLE-C-121",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 6 Inc.",
 				"description": "Legal services",
@@ -2071,7 +2141,43 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-84",
+				"contract_id": "SAMPLE-C-05",
+				"organization": "Sample Department B",
+				"vendor": "Sample Vendor 18 Inc.",
+				"description": "Management consulting",
+				"contract_date": "2026-06-01",
+				"value": 8488100,
+				"original_value": 8488100,
+				"procurement_method": "competitive",
+				"number_of_bids": 4
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-31",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 20 Inc.",
+				"description": "Building maintenance",
+				"contract_date": "2026-04-12",
+				"value": 7825200,
+				"original_value": 4676500,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-29",
+				"organization": "Sample Department D",
+				"vendor": "Sample Vendor 13 Inc.",
+				"description": "Software licences",
+				"contract_date": "2024-06-03",
+				"value": 7236300,
+				"original_value": 7236300,
+				"procurement_method": "unknown",
+				"number_of_bids": null
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-79",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Building maintenance",
@@ -2082,8 +2188,20 @@
 				"number_of_bids": 6
 			},
 			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-32",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 3 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2025-09-06",
+				"value": 6852300,
+				"original_value": 6852300,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-66",
+				"contract_id": "SAMPLE-C-61",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 19 Inc.",
 				"description": "Software licences",
@@ -2095,19 +2213,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-22",
-				"organization": "Sample Department D",
-				"vendor": "Sample Vendor 14 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2023-10-03",
-				"value": 6552500,
-				"original_value": 6552500,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-95",
+				"contract_id": "SAMPLE-C-90",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 13 Inc.",
 				"description": "Management consulting",
@@ -2118,20 +2224,20 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-16",
-				"organization": "Sample Ministry B",
-				"vendor": "Sample Vendor 12 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2024-07-14",
-				"value": 6060200,
-				"original_value": 6060200,
+				"level": "federal",
+				"contract_id": "SAMPLE-C-09",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 11 Inc.",
+				"description": "Software licences",
+				"contract_date": "2023-07-14",
+				"value": 5572200,
+				"original_value": 5572200,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 1
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-53",
+				"contract_id": "SAMPLE-C-48",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Legal services",
@@ -2143,7 +2249,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-87",
+				"contract_id": "SAMPLE-C-82",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Legal services",
@@ -2155,7 +2261,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-143",
+				"contract_id": "SAMPLE-C-138",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Road resurfacing",
@@ -2167,7 +2273,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-172",
+				"contract_id": "SAMPLE-C-167",
 				"organization": "Sample Ministry C",
 				"vendor": "Sample Vendor 6 Inc.",
 				"description": "Legal services",
@@ -2178,20 +2284,32 @@
 				"number_of_bids": 1
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-20",
-				"organization": "Sample Division D",
-				"vendor": "Sample Vendor 22 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2024-03-09",
-				"value": 4398300,
-				"original_value": 1886400,
-				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-28",
+				"organization": "Sample Ministry A",
+				"vendor": "Sample Vendor 3 Inc.",
+				"description": "Management consulting",
+				"contract_date": "2024-12-14",
+				"value": 4402900,
+				"original_value": 1879200,
+				"procurement_method": "unknown",
+				"number_of_bids": null
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-123",
+				"contract_id": "SAMPLE-C-25",
+				"organization": "Sample Department D",
+				"vendor": "Sample Vendor 7 Inc.",
+				"description": "Management consulting",
+				"contract_date": "2025-09-09",
+				"value": 4381200,
+				"original_value": 4381200,
+				"procurement_method": "unknown",
+				"number_of_bids": null
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-118",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Software licences",
@@ -2203,7 +2321,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-102",
+				"contract_id": "SAMPLE-C-97",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Medical supplies",
@@ -2215,19 +2333,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-33",
-				"organization": "Sample Department A",
-				"vendor": "Sample Vendor 15 Inc.",
-				"description": "Medical supplies",
-				"contract_date": "2025-10-03",
-				"value": 4131200,
-				"original_value": 2127300,
-				"procurement_method": "competitive",
-				"number_of_bids": 2
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-136",
+				"contract_id": "SAMPLE-C-131",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 18 Inc.",
 				"description": "Legal services",
@@ -2239,7 +2345,19 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-129",
+				"contract_id": "SAMPLE-C-02",
+				"organization": "Sample Division B",
+				"vendor": "Sample Vendor 24 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2023-02-18",
+				"value": 3930900,
+				"original_value": 3930900,
+				"procurement_method": "competitive",
+				"number_of_bids": 7
+			},
+			{
+				"level": "toronto",
+				"contract_id": "SAMPLE-C-124",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Legal services",
@@ -2251,7 +2369,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-173",
+				"contract_id": "SAMPLE-C-168",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 9 Inc.",
 				"description": "Legal services",
@@ -2263,7 +2381,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-130",
+				"contract_id": "SAMPLE-C-125",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Software licences",
@@ -2274,8 +2392,20 @@
 				"number_of_bids": 1
 			},
 			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-12",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 3 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2024-09-03",
+				"value": 3787200,
+				"original_value": 3787200,
+				"procurement_method": "unknown",
+				"number_of_bids": null
+			},
+			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-49",
+				"contract_id": "SAMPLE-C-44",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 24 Inc.",
 				"description": "Building maintenance",
@@ -2287,7 +2417,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-128",
+				"contract_id": "SAMPLE-C-123",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 24 Inc.",
 				"description": "Building maintenance",
@@ -2299,7 +2429,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-178",
+				"contract_id": "SAMPLE-C-173",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Fleet vehicles",
@@ -2311,7 +2441,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-67",
+				"contract_id": "SAMPLE-C-62",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Road resurfacing",
@@ -2323,7 +2453,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-63",
+				"contract_id": "SAMPLE-C-58",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Legal services",
@@ -2335,7 +2465,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-175",
+				"contract_id": "SAMPLE-C-170",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 18 Inc.",
 				"description": "Legal services",
@@ -2347,7 +2477,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-59",
+				"contract_id": "SAMPLE-C-54",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Software licences",
@@ -2359,7 +2489,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-47",
+				"contract_id": "SAMPLE-C-42",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Software licences",
@@ -2371,7 +2501,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-177",
+				"contract_id": "SAMPLE-C-172",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Management consulting",
@@ -2383,7 +2513,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-134",
+				"contract_id": "SAMPLE-C-129",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Fleet vehicles",
@@ -2395,7 +2525,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-176",
+				"contract_id": "SAMPLE-C-171",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 19 Inc.",
 				"description": "Management consulting",
@@ -2407,7 +2537,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-174",
+				"contract_id": "SAMPLE-C-169",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Building maintenance",
@@ -2419,7 +2549,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-119",
+				"contract_id": "SAMPLE-C-114",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Road resurfacing",
@@ -2431,7 +2561,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-168",
+				"contract_id": "SAMPLE-C-163",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 7 Inc.",
 				"description": "Fleet vehicles",
@@ -2443,7 +2573,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-160",
+				"contract_id": "SAMPLE-C-155",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Road resurfacing",
@@ -2454,20 +2584,8 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-35",
-				"organization": "Sample Department D",
-				"vendor": "Sample Vendor 18 Inc.",
-				"description": "Legal services",
-				"contract_date": "2024-01-13",
-				"value": 2065200,
-				"original_value": 2065200,
-				"procurement_method": "competitive",
-				"number_of_bids": 2
-			},
-			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-39",
+				"contract_id": "SAMPLE-C-34",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Temporary staff",
@@ -2479,7 +2597,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-165",
+				"contract_id": "SAMPLE-C-160",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 18 Inc.",
 				"description": "Building maintenance",
@@ -2491,7 +2609,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-58",
+				"contract_id": "SAMPLE-C-53",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 24 Inc.",
 				"description": "Software licences",
@@ -2503,31 +2621,31 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-32",
-				"organization": "Sample Division C",
-				"vendor": "Sample Vendor 15 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2023-05-18",
-				"value": 1735300,
-				"original_value": 1493600,
-				"procurement_method": "competitive",
-				"number_of_bids": 6
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-06",
-				"organization": "Sample Department B",
+				"contract_id": "SAMPLE-C-17",
+				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Software licences",
-				"contract_date": "2025-03-15",
-				"value": 1676600,
-				"original_value": 1676600,
+				"contract_date": "2025-10-02",
+				"value": 1801800,
+				"original_value": 1801800,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 5
+			},
+			{
+				"level": "toronto",
+				"contract_id": "SAMPLE-C-04",
+				"organization": "Sample Division D",
+				"vendor": "Sample Vendor 3 Inc.",
+				"description": "Legal services",
+				"contract_date": "2025-04-03",
+				"value": 1774400,
+				"original_value": 1774400,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-79",
+				"contract_id": "SAMPLE-C-74",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Medical supplies",
@@ -2538,44 +2656,20 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-17",
-				"organization": "Sample Division B",
-				"vendor": "Sample Vendor 17 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2025-02-22",
-				"value": 1575000,
-				"original_value": 1575000,
-				"procurement_method": "competitive",
-				"number_of_bids": 5
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-15",
-				"organization": "Sample Department D",
-				"vendor": "Sample Vendor 13 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2026-04-01",
-				"value": 1564500,
-				"original_value": 1564500,
-				"procurement_method": "competitive",
-				"number_of_bids": 4
-			},
-			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-38",
-				"organization": "Sample Ministry C",
-				"vendor": "Sample Vendor 1 Inc.",
-				"description": "Building maintenance",
-				"contract_date": "2026-12-12",
-				"value": 1548700,
-				"original_value": 1548700,
-				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"contract_id": "SAMPLE-C-08",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 20 Inc.",
+				"description": "Software licences",
+				"contract_date": "2025-11-26",
+				"value": 1546200,
+				"original_value": 1546200,
+				"procurement_method": "unknown",
+				"number_of_bids": null
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-124",
+				"contract_id": "SAMPLE-C-119",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Fleet vehicles",
@@ -2587,7 +2681,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-163",
+				"contract_id": "SAMPLE-C-158",
 				"organization": "Sample Ministry D",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Fleet vehicles",
@@ -2598,32 +2692,8 @@
 				"number_of_bids": 2
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-34",
-				"organization": "Sample Division D",
-				"vendor": "Sample Vendor 8 Inc.",
-				"description": "Medical supplies",
-				"contract_date": "2026-12-15",
-				"value": 1306200,
-				"original_value": 748100,
-				"procurement_method": "competitive",
-				"number_of_bids": 3
-			},
-			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-31",
-				"organization": "Sample Ministry B",
-				"vendor": "Sample Vendor 9 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2024-08-18",
-				"value": 1288100,
-				"original_value": 1288100,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-68",
+				"contract_id": "SAMPLE-C-63",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Building maintenance",
@@ -2635,7 +2705,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-101",
+				"contract_id": "SAMPLE-C-96",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Software licences",
@@ -2646,8 +2716,20 @@
 				"number_of_bids": 3
 			},
 			{
+				"level": "toronto",
+				"contract_id": "SAMPLE-C-19",
+				"organization": "Sample Division A",
+				"vendor": "Sample Vendor 1 Inc.",
+				"description": "Temporary staff",
+				"contract_date": "2023-12-20",
+				"value": 1176400,
+				"original_value": 583200,
+				"procurement_method": "competitive",
+				"number_of_bids": 6
+			},
+			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-78",
+				"contract_id": "SAMPLE-C-73",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Fleet vehicles",
@@ -2659,7 +2741,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-42",
+				"contract_id": "SAMPLE-C-37",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 15 Inc.",
 				"description": "Fleet vehicles",
@@ -2671,7 +2753,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-133",
+				"contract_id": "SAMPLE-C-128",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Software licences",
@@ -2683,19 +2765,19 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-19",
-				"organization": "Sample Division A",
-				"vendor": "Sample Vendor 11 Inc.",
-				"description": "Legal services",
-				"contract_date": "2023-04-24",
-				"value": 1095600,
-				"original_value": 1095600,
-				"procurement_method": "unknown",
-				"number_of_bids": null
+				"contract_id": "SAMPLE-C-10",
+				"organization": "Sample Division D",
+				"vendor": "Sample Vendor 7 Inc.",
+				"description": "Software licences",
+				"contract_date": "2026-06-19",
+				"value": 1069100,
+				"original_value": 1069100,
+				"procurement_method": "competitive",
+				"number_of_bids": 3
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-148",
+				"contract_id": "SAMPLE-C-143",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 13 Inc.",
 				"description": "Management consulting",
@@ -2707,7 +2789,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-45",
+				"contract_id": "SAMPLE-C-40",
 				"organization": "Sample Ministry D",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Medical supplies",
@@ -2719,7 +2801,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-147",
+				"contract_id": "SAMPLE-C-142",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Management consulting",
@@ -2731,7 +2813,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-149",
+				"contract_id": "SAMPLE-C-144",
 				"organization": "Sample Ministry C",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Medical supplies",
@@ -2743,7 +2825,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-166",
+				"contract_id": "SAMPLE-C-161",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Building maintenance",
@@ -2754,20 +2836,8 @@
 				"number_of_bids": 6
 			},
 			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-18",
-				"organization": "Sample Department B",
-				"vendor": "Sample Vendor 8 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2026-12-09",
-				"value": 965800,
-				"original_value": 965800,
-				"procurement_method": "unknown",
-				"number_of_bids": null
-			},
-			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-75",
+				"contract_id": "SAMPLE-C-70",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 24 Inc.",
 				"description": "Software licences",
@@ -2779,7 +2849,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-86",
+				"contract_id": "SAMPLE-C-81",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 21 Inc.",
 				"description": "Medical supplies",
@@ -2790,20 +2860,8 @@
 				"number_of_bids": 1
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-02",
-				"organization": "Sample Division C",
-				"vendor": "Sample Vendor 22 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2023-06-21",
-				"value": 871800,
-				"original_value": 393400,
-				"procurement_method": "competitive",
-				"number_of_bids": 3
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-46",
+				"contract_id": "SAMPLE-C-41",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Temporary staff",
@@ -2815,7 +2873,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-110",
+				"contract_id": "SAMPLE-C-105",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Software licences",
@@ -2827,7 +2885,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-169",
+				"contract_id": "SAMPLE-C-164",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Temporary staff",
@@ -2839,7 +2897,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-105",
+				"contract_id": "SAMPLE-C-100",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 22 Inc.",
 				"description": "Management consulting",
@@ -2851,7 +2909,19 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-81",
+				"contract_id": "SAMPLE-C-11",
+				"organization": "Sample Department B",
+				"vendor": "Sample Vendor 14 Inc.",
+				"description": "Temporary staff",
+				"contract_date": "2024-04-25",
+				"value": 703900,
+				"original_value": 703900,
+				"procurement_method": "competitive",
+				"number_of_bids": 4
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-76",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Legal services",
@@ -2863,19 +2933,19 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-13",
-				"organization": "Sample Department B",
-				"vendor": "Sample Vendor 10 Inc.",
-				"description": "Management consulting",
-				"contract_date": "2026-02-23",
-				"value": 681100,
-				"original_value": 343900,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"contract_id": "SAMPLE-C-18",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 14 Inc.",
+				"description": "Road resurfacing",
+				"contract_date": "2023-11-28",
+				"value": 648100,
+				"original_value": 648100,
+				"procurement_method": "competitive",
+				"number_of_bids": 4
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-104",
+				"contract_id": "SAMPLE-C-99",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 17 Inc.",
 				"description": "Temporary staff",
@@ -2887,7 +2957,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-88",
+				"contract_id": "SAMPLE-C-83",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 9 Inc.",
 				"description": "Software licences",
@@ -2899,7 +2969,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-122",
+				"contract_id": "SAMPLE-C-117",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 9 Inc.",
 				"description": "Road resurfacing",
@@ -2911,7 +2981,19 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-98",
+				"contract_id": "SAMPLE-C-14",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 8 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2024-12-17",
+				"value": 554200,
+				"original_value": 554200,
+				"procurement_method": "unknown",
+				"number_of_bids": null
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-93",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Software licences",
@@ -2922,20 +3004,8 @@
 				"number_of_bids": 5
 			},
 			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-27",
-				"organization": "Sample Ministry B",
-				"vendor": "Sample Vendor 12 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2025-09-28",
-				"value": 518800,
-				"original_value": 518800,
-				"procurement_method": "unknown",
-				"number_of_bids": null
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-83",
+				"contract_id": "SAMPLE-C-78",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Management consulting",
@@ -2947,7 +3017,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-99",
+				"contract_id": "SAMPLE-C-94",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 13 Inc.",
 				"description": "Building maintenance",
@@ -2959,7 +3029,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-85",
+				"contract_id": "SAMPLE-C-80",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Fleet vehicles",
@@ -2971,7 +3041,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-158",
+				"contract_id": "SAMPLE-C-153",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Software licences",
@@ -2983,7 +3053,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-154",
+				"contract_id": "SAMPLE-C-149",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Building maintenance",
@@ -2995,19 +3065,43 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-37",
+				"contract_id": "SAMPLE-C-26",
 				"organization": "Sample Department C",
-				"vendor": "Sample Vendor 13 Inc.",
-				"description": "Management consulting",
-				"contract_date": "2023-02-21",
-				"value": 326700,
-				"original_value": 326700,
+				"vendor": "Sample Vendor 12 Inc.",
+				"description": "Legal services",
+				"contract_date": "2025-05-21",
+				"value": 305100,
+				"original_value": 305100,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "toronto",
+				"contract_id": "SAMPLE-C-13",
+				"organization": "Sample Division A",
+				"vendor": "Sample Vendor 21 Inc.",
+				"description": "Legal services",
+				"contract_date": "2024-06-23",
+				"value": 288600,
+				"original_value": 288600,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 7
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-24",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 21 Inc.",
+				"description": "Building maintenance",
+				"contract_date": "2024-02-10",
+				"value": 246000,
+				"original_value": 246000,
+				"procurement_method": "unknown",
+				"number_of_bids": null
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-113",
+				"contract_id": "SAMPLE-C-108",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Road resurfacing",
@@ -3019,7 +3113,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-50",
+				"contract_id": "SAMPLE-C-45",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 10 Inc.",
 				"description": "Building maintenance",
@@ -3031,31 +3125,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-36",
-				"organization": "Sample Ministry C",
-				"vendor": "Sample Vendor 16 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2024-12-08",
-				"value": 214200,
-				"original_value": 214200,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
-			},
-			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-07",
-				"organization": "Sample Division B",
-				"vendor": "Sample Vendor 20 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2025-03-13",
-				"value": 197900,
-				"original_value": 197900,
-				"procurement_method": "competitive",
-				"number_of_bids": 1
-			},
-			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-92",
+				"contract_id": "SAMPLE-C-87",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Temporary staff",
@@ -3067,7 +3137,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-61",
+				"contract_id": "SAMPLE-C-56",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Management consulting",
@@ -3078,20 +3148,8 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-01",
-				"organization": "Sample Division D",
-				"vendor": "Sample Vendor 5 Inc.",
-				"description": "Software licences",
-				"contract_date": "2025-03-03",
-				"value": 170800,
-				"original_value": 170800,
-				"procurement_method": "competitive",
-				"number_of_bids": 1
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-55",
+				"contract_id": "SAMPLE-C-50",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 6 Inc.",
 				"description": "Fleet vehicles",
@@ -3102,32 +3160,8 @@
 				"number_of_bids": null
 			},
 			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-10",
-				"organization": "Sample Ministry C",
-				"vendor": "Sample Vendor 1 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2024-06-21",
-				"value": 165700,
-				"original_value": 165700,
-				"procurement_method": "competitive",
-				"number_of_bids": 7
-			},
-			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-30",
-				"organization": "Sample Division A",
-				"vendor": "Sample Vendor 9 Inc.",
-				"description": "Building maintenance",
-				"contract_date": "2023-09-26",
-				"value": 149000,
-				"original_value": 149000,
-				"procurement_method": "competitive",
-				"number_of_bids": 3
-			},
-			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-146",
+				"contract_id": "SAMPLE-C-141",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Software licences",
@@ -3139,7 +3173,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-170",
+				"contract_id": "SAMPLE-C-165",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 7 Inc.",
 				"description": "Management consulting",
@@ -3151,7 +3185,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-60",
+				"contract_id": "SAMPLE-C-55",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 10 Inc.",
 				"description": "Road resurfacing",
@@ -3163,7 +3197,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-94",
+				"contract_id": "SAMPLE-C-89",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Fleet vehicles",
@@ -3175,7 +3209,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-157",
+				"contract_id": "SAMPLE-C-152",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Management consulting",
@@ -3187,7 +3221,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-162",
+				"contract_id": "SAMPLE-C-157",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Legal services",
@@ -3199,7 +3233,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-179",
+				"contract_id": "SAMPLE-C-174",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 21 Inc.",
 				"description": "Software licences",
@@ -3211,7 +3245,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-121",
+				"contract_id": "SAMPLE-C-116",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Software licences",
@@ -3223,19 +3257,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-05",
-				"organization": "Sample Department C",
-				"vendor": "Sample Vendor 14 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2026-06-05",
-				"value": 87800,
-				"original_value": 50800,
-				"procurement_method": "unknown",
-				"number_of_bids": null
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-56",
+				"contract_id": "SAMPLE-C-51",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Medical supplies",
@@ -3247,7 +3269,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-156",
+				"contract_id": "SAMPLE-C-151",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Temporary staff",
@@ -3259,7 +3281,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-100",
+				"contract_id": "SAMPLE-C-95",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 6 Inc.",
 				"description": "Legal services",
@@ -3270,8 +3292,20 @@
 				"number_of_bids": 7
 			},
 			{
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-01",
+				"organization": "Sample Ministry C",
+				"vendor": "Sample Vendor 22 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2024-06-08",
+				"value": 79300,
+				"original_value": 79300,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-161",
+				"contract_id": "SAMPLE-C-156",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 15 Inc.",
 				"description": "Legal services",
@@ -3283,7 +3317,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-159",
+				"contract_id": "SAMPLE-C-154",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Fleet vehicles",
@@ -3295,7 +3329,19 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-43",
+				"contract_id": "SAMPLE-C-33",
+				"organization": "Sample Ministry A",
+				"vendor": "Sample Vendor 7 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2026-05-16",
+				"value": 63700,
+				"original_value": 63700,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-38",
 				"organization": "Sample Ministry C",
 				"vendor": "Sample Vendor 18 Inc.",
 				"description": "Road resurfacing",
@@ -3307,7 +3353,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-108",
+				"contract_id": "SAMPLE-C-103",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Legal services",
@@ -3318,8 +3364,20 @@
 				"number_of_bids": null
 			},
 			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-27",
+				"organization": "Sample Department C",
+				"vendor": "Sample Vendor 6 Inc.",
+				"description": "Software licences",
+				"contract_date": "2026-02-17",
+				"value": 57400,
+				"original_value": 51600,
+				"procurement_method": "competitive",
+				"number_of_bids": 5
+			},
+			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-117",
+				"contract_id": "SAMPLE-C-112",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 23 Inc.",
 				"description": "Management consulting",
@@ -3331,7 +3389,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-48",
+				"contract_id": "SAMPLE-C-43",
 				"organization": "Sample Ministry C",
 				"vendor": "Sample Vendor 4 Inc.",
 				"description": "Management consulting",
@@ -3343,7 +3401,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-57",
+				"contract_id": "SAMPLE-C-52",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Fleet vehicles",
@@ -3354,20 +3412,20 @@
 				"number_of_bids": 4
 			},
 			{
-				"level": "ontario",
-				"contract_id": "SAMPLE-C-29",
-				"organization": "Sample Ministry A",
-				"vendor": "Sample Vendor 1 Inc.",
-				"description": "Legal services",
-				"contract_date": "2023-01-10",
-				"value": 48000,
-				"original_value": 48000,
-				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"level": "federal",
+				"contract_id": "SAMPLE-C-03",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 20 Inc.",
+				"description": "Medical supplies",
+				"contract_date": "2026-10-06",
+				"value": 49200,
+				"original_value": 49200,
+				"procurement_method": "unknown",
+				"number_of_bids": null
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-180",
+				"contract_id": "SAMPLE-C-175",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 7 Inc.",
 				"description": "Temporary staff",
@@ -3379,7 +3437,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-69",
+				"contract_id": "SAMPLE-C-64",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 9 Inc.",
 				"description": "Legal services",
@@ -3391,7 +3449,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-140",
+				"contract_id": "SAMPLE-C-135",
 				"organization": "Sample Ministry D",
 				"vendor": "Sample Vendor 21 Inc.",
 				"description": "Temporary staff",
@@ -3403,7 +3461,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-155",
+				"contract_id": "SAMPLE-C-150",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Temporary staff",
@@ -3415,7 +3473,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-80",
+				"contract_id": "SAMPLE-C-75",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 1 Inc.",
 				"description": "Management consulting",
@@ -3426,8 +3484,32 @@
 				"number_of_bids": null
 			},
 			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-177",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 8 Inc.",
+				"description": "Management consulting",
+				"contract_date": "2024-12-11",
+				"value": 42600,
+				"original_value": 42600,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "toronto",
+				"contract_id": "SAMPLE-C-176",
+				"organization": "Sample Division D",
+				"vendor": "Sample Vendor 4 Inc.",
+				"description": "Fleet vehicles",
+				"contract_date": "2026-03-21",
+				"value": 41800,
+				"original_value": 41800,
+				"procurement_method": "competitive",
+				"number_of_bids": 5
+			},
+			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-76",
+				"contract_id": "SAMPLE-C-71",
 				"organization": "Sample Ministry D",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Building maintenance",
@@ -3439,7 +3521,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-77",
+				"contract_id": "SAMPLE-C-72",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 10 Inc.",
 				"description": "Legal services",
@@ -3451,7 +3533,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-51",
+				"contract_id": "SAMPLE-C-46",
 				"organization": "Sample Department B",
 				"vendor": "Sample Vendor 24 Inc.",
 				"description": "Software licences",
@@ -3463,7 +3545,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-135",
+				"contract_id": "SAMPLE-C-130",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Medical supplies",
@@ -3475,7 +3557,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-112",
+				"contract_id": "SAMPLE-C-107",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 16 Inc.",
 				"description": "Building maintenance",
@@ -3487,7 +3569,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-54",
+				"contract_id": "SAMPLE-C-49",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 2 Inc.",
 				"description": "Road resurfacing",
@@ -3499,7 +3581,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-152",
+				"contract_id": "SAMPLE-C-147",
 				"organization": "Sample Division A",
 				"vendor": "Sample Vendor 24 Inc.",
 				"description": "Road resurfacing",
@@ -3510,20 +3592,8 @@
 				"number_of_bids": 3
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-23",
-				"organization": "Sample Division C",
-				"vendor": "Sample Vendor 2 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2024-03-16",
-				"value": 31100,
-				"original_value": 22200,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
-			},
-			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-141",
+				"contract_id": "SAMPLE-C-136",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 19 Inc.",
 				"description": "Temporary staff",
@@ -3535,7 +3605,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-153",
+				"contract_id": "SAMPLE-C-148",
 				"organization": "Sample Division B",
 				"vendor": "Sample Vendor 21 Inc.",
 				"description": "Legal services",
@@ -3546,20 +3616,8 @@
 				"number_of_bids": 2
 			},
 			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-08",
-				"organization": "Sample Department C",
-				"vendor": "Sample Vendor 21 Inc.",
-				"description": "Temporary staff",
-				"contract_date": "2023-11-07",
-				"value": 28900,
-				"original_value": 28900,
-				"procurement_method": "non_competitive",
-				"number_of_bids": 1
-			},
-			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-70",
+				"contract_id": "SAMPLE-C-65",
 				"organization": "Sample Division C",
 				"vendor": "Sample Vendor 14 Inc.",
 				"description": "Building maintenance",
@@ -3571,7 +3629,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-144",
+				"contract_id": "SAMPLE-C-139",
 				"organization": "Sample Department A",
 				"vendor": "Sample Vendor 21 Inc.",
 				"description": "Fleet vehicles",
@@ -3582,32 +3640,8 @@
 				"number_of_bids": 7
 			},
 			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-12",
-				"organization": "Sample Department C",
-				"vendor": "Sample Vendor 23 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2025-01-07",
-				"value": 27000,
-				"original_value": 27000,
-				"procurement_method": "unknown",
-				"number_of_bids": null
-			},
-			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-03",
-				"organization": "Sample Division C",
-				"vendor": "Sample Vendor 4 Inc.",
-				"description": "Road resurfacing",
-				"contract_date": "2026-11-06",
-				"value": 25100,
-				"original_value": 21800,
-				"procurement_method": "competitive",
-				"number_of_bids": 7
-			},
-			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-138",
+				"contract_id": "SAMPLE-C-133",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 7 Inc.",
 				"description": "Medical supplies",
@@ -3619,7 +3653,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-167",
+				"contract_id": "SAMPLE-C-162",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 8 Inc.",
 				"description": "Legal services",
@@ -3631,7 +3665,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-164",
+				"contract_id": "SAMPLE-C-159",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 20 Inc.",
 				"description": "Management consulting",
@@ -3643,7 +3677,19 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-97",
+				"contract_id": "SAMPLE-C-179",
+				"organization": "Sample Ministry A",
+				"vendor": "Sample Vendor 1 Inc.",
+				"description": "Legal services",
+				"contract_date": "2025-10-04",
+				"value": 20900,
+				"original_value": 20900,
+				"procurement_method": "non_competitive",
+				"number_of_bids": 1
+			},
+			{
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-92",
 				"organization": "Sample Ministry A",
 				"vendor": "Sample Vendor 12 Inc.",
 				"description": "Legal services",
@@ -3655,7 +3701,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-90",
+				"contract_id": "SAMPLE-C-85",
 				"organization": "Sample Ministry B",
 				"vendor": "Sample Vendor 5 Inc.",
 				"description": "Medical supplies",
@@ -3667,7 +3713,7 @@
 			},
 			{
 				"level": "toronto",
-				"contract_id": "SAMPLE-C-89",
+				"contract_id": "SAMPLE-C-84",
 				"organization": "Sample Division D",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Temporary staff",
@@ -3679,7 +3725,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-116",
+				"contract_id": "SAMPLE-C-111",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 7 Inc.",
 				"description": "Building maintenance",
@@ -3691,19 +3737,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-11",
-				"organization": "Sample Department C",
-				"vendor": "Sample Vendor 8 Inc.",
-				"description": "Fleet vehicles",
-				"contract_date": "2025-08-17",
-				"value": 17900,
-				"original_value": 15200,
-				"procurement_method": "competitive",
-				"number_of_bids": 7
-			},
-			{
-				"level": "federal",
-				"contract_id": "SAMPLE-C-74",
+				"contract_id": "SAMPLE-C-69",
 				"organization": "Sample Department C",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Fleet vehicles",
@@ -3715,7 +3749,7 @@
 			},
 			{
 				"level": "federal",
-				"contract_id": "SAMPLE-C-114",
+				"contract_id": "SAMPLE-C-109",
 				"organization": "Sample Department D",
 				"vendor": "Sample Vendor 3 Inc.",
 				"description": "Management consulting",
@@ -3727,7 +3761,7 @@
 			},
 			{
 				"level": "ontario",
-				"contract_id": "SAMPLE-C-62",
+				"contract_id": "SAMPLE-C-57",
 				"organization": "Sample Ministry C",
 				"vendor": "Sample Vendor 11 Inc.",
 				"description": "Temporary staff",
@@ -3738,16 +3772,28 @@
 				"number_of_bids": 4
 			},
 			{
-				"level": "toronto",
-				"contract_id": "SAMPLE-C-04",
-				"organization": "Sample Division A",
-				"vendor": "Sample Vendor 5 Inc.",
-				"description": "Legal services",
-				"contract_date": "2025-02-13",
-				"value": 13400,
-				"original_value": 13400,
-				"procurement_method": "unknown",
-				"number_of_bids": null
+				"level": "ontario",
+				"contract_id": "SAMPLE-C-21",
+				"organization": "Sample Ministry C",
+				"vendor": "Sample Vendor 14 Inc.",
+				"description": "Temporary staff",
+				"contract_date": "2026-06-14",
+				"value": 13700,
+				"original_value": 13700,
+				"procurement_method": "competitive",
+				"number_of_bids": 5
+			},
+			{
+				"level": "federal",
+				"contract_id": "SAMPLE-C-180",
+				"organization": "Sample Department A",
+				"vendor": "Sample Vendor 23 Inc.",
+				"description": "Building maintenance",
+				"contract_date": "2024-03-02",
+				"value": 13600,
+				"original_value": 13600,
+				"procurement_method": "competitive",
+				"number_of_bids": 7
 			}
 		],
 		"total_rows": 1340000,
@@ -3764,7 +3810,7 @@
 		"rows": [
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-62",
+				"grant_id": "SAMPLE-G-55",
 				"organization": "Sample Department A",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 7",
@@ -3774,7 +3820,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-61",
+				"grant_id": "SAMPLE-G-54",
 				"organization": "Sample Department C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 20",
@@ -3783,8 +3829,18 @@
 				"value": 30257100
 			},
 			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-06",
+				"organization": "Sample Division A",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 14",
+				"recipient_province": "ON",
+				"agreement_date": "2024-02-14",
+				"value": 27724100
+			},
+			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-73",
+				"grant_id": "SAMPLE-G-66",
 				"organization": "Sample Department A",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 2",
@@ -3794,27 +3850,7 @@
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-19",
-				"organization": "Sample Division A",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 18",
-				"recipient_province": "ON",
-				"agreement_date": "2026-03-19",
-				"value": 26623900
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-41",
-				"organization": "Sample Department C",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 29",
-				"recipient_province": "AB",
-				"agreement_date": "2024-02-23",
-				"value": 25382500
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-58",
+				"grant_id": "SAMPLE-G-51",
 				"organization": "Sample Division A",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 10",
@@ -3824,7 +3860,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-82",
+				"grant_id": "SAMPLE-G-75",
 				"organization": "Sample Department C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 4",
@@ -3833,38 +3869,48 @@
 				"value": 20765100
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-30",
-				"organization": "Sample Division B",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 25",
-				"recipient_province": "ON",
-				"agreement_date": "2024-05-25",
-				"value": 20246400
+				"level": "federal",
+				"grant_id": "SAMPLE-G-20",
+				"organization": "Sample Department B",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 12",
+				"recipient_province": "NS",
+				"agreement_date": "2025-09-12",
+				"value": 20061800
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-42",
-				"organization": "Sample Division B",
+				"level": "federal",
+				"grant_id": "SAMPLE-G-18",
+				"organization": "Sample Department C",
 				"program": "Sample research fund",
-				"recipient": "Sample Recipient 16",
-				"recipient_province": "ON",
-				"agreement_date": "2025-10-28",
-				"value": 14344000
+				"recipient": "Sample Recipient 17",
+				"recipient_province": "QC",
+				"agreement_date": "2024-08-10",
+				"value": 19391200
 			},
 			{
 				"level": "federal",
 				"grant_id": "SAMPLE-G-37",
-				"organization": "Sample Department C",
-				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 28",
+				"organization": "Sample Department B",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 30",
 				"recipient_province": "ON",
-				"agreement_date": "2026-11-15",
-				"value": 14199000
+				"agreement_date": "2023-05-04",
+				"value": 17588000
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-89",
+				"grant_id": "SAMPLE-G-10",
+				"organization": "Sample Department A",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 3",
+				"recipient_province": "AB",
+				"agreement_date": "2025-10-18",
+				"value": 16112300
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-82",
 				"organization": "Sample Department C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 9",
@@ -3873,18 +3919,28 @@
 				"value": 13293100
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-24",
-				"organization": "Sample Division B",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 5",
-				"recipient_province": "ON",
-				"agreement_date": "2025-08-18",
-				"value": 10763900
+				"level": "federal",
+				"grant_id": "SAMPLE-G-12",
+				"organization": "Sample Department C",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 13",
+				"recipient_province": "NS",
+				"agreement_date": "2024-12-16",
+				"value": 11498300
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-59",
+				"grant_id": "SAMPLE-G-09",
+				"organization": "Sample Department B",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 7",
+				"recipient_province": "AB",
+				"agreement_date": "2024-12-25",
+				"value": 10314600
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-52",
 				"organization": "Sample Department A",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 27",
@@ -3894,7 +3950,27 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-79",
+				"grant_id": "SAMPLE-G-30",
+				"organization": "Sample Department C",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 24",
+				"recipient_province": "AB",
+				"agreement_date": "2026-01-26",
+				"value": 9825100
+			},
+			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-22",
+				"organization": "Sample Division B",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 6",
+				"recipient_province": "ON",
+				"agreement_date": "2023-10-09",
+				"value": 9371000
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-72",
 				"organization": "Sample Department C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 27",
@@ -3904,57 +3980,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-29",
-				"organization": "Sample Department A",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 23",
-				"recipient_province": "QC",
-				"agreement_date": "2026-06-14",
-				"value": 8729000
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-34",
-				"organization": "Sample Department B",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 7",
-				"recipient_province": "AB",
-				"agreement_date": "2023-01-18",
-				"value": 8695200
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-17",
-				"organization": "Sample Division C",
-				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 28",
-				"recipient_province": "ON",
-				"agreement_date": "2025-11-17",
-				"value": 8392900
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-05",
-				"organization": "Sample Division A",
-				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 1",
-				"recipient_province": "ON",
-				"agreement_date": "2023-12-20",
-				"value": 8162900
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-13",
-				"organization": "Sample Department C",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 28",
-				"recipient_province": "AB",
-				"agreement_date": "2023-09-13",
-				"value": 7748700
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-77",
+				"grant_id": "SAMPLE-G-70",
 				"organization": "Sample Department B",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 8",
@@ -3963,18 +3989,8 @@
 				"value": 7055900
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-36",
-				"organization": "Sample Department A",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 9",
-				"recipient_province": "ON",
-				"agreement_date": "2023-09-13",
-				"value": 6912200
-			},
-			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-84",
+				"grant_id": "SAMPLE-G-77",
 				"organization": "Sample Division C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 12",
@@ -3983,18 +3999,18 @@
 				"value": 6877100
 			},
 			{
-				"level": "toronto",
+				"level": "federal",
 				"grant_id": "SAMPLE-G-21",
-				"organization": "Sample Division C",
-				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 21",
-				"recipient_province": "ON",
-				"agreement_date": "2025-01-06",
-				"value": 6322500
+				"organization": "Sample Department C",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 15",
+				"recipient_province": "QC",
+				"agreement_date": "2026-10-18",
+				"value": 6161500
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-67",
+				"grant_id": "SAMPLE-G-60",
 				"organization": "Sample Department A",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 1",
@@ -4003,18 +4019,48 @@
 				"value": 6086900
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-10",
-				"organization": "Sample Department A",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 12",
-				"recipient_province": "NS",
-				"agreement_date": "2026-05-18",
-				"value": 5623200
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-16",
+				"organization": "Sample Division B",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 24",
+				"recipient_province": "ON",
+				"agreement_date": "2023-05-24",
+				"value": 4900200
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-71",
+				"grant_id": "SAMPLE-G-35",
+				"organization": "Sample Department C",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 30",
+				"recipient_province": "BC",
+				"agreement_date": "2024-07-20",
+				"value": 4388700
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-15",
+				"organization": "Sample Department C",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 20",
+				"recipient_province": "QC",
+				"agreement_date": "2026-09-24",
+				"value": 3821700
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-29",
+				"organization": "Sample Department B",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 1",
+				"recipient_province": "ON",
+				"agreement_date": "2024-01-02",
+				"value": 3783200
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-64",
 				"organization": "Sample Department C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 4",
@@ -4024,7 +4070,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-80",
+				"grant_id": "SAMPLE-G-73",
 				"organization": "Sample Department A",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 4",
@@ -4034,7 +4080,17 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-76",
+				"grant_id": "SAMPLE-G-19",
+				"organization": "Sample Department B",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 12",
+				"recipient_province": "ON",
+				"agreement_date": "2024-11-12",
+				"value": 2676700
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-69",
 				"organization": "Sample Department C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 26",
@@ -4044,7 +4100,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-52",
+				"grant_id": "SAMPLE-G-45",
 				"organization": "Sample Department C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 14",
@@ -4054,7 +4110,7 @@
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-85",
+				"grant_id": "SAMPLE-G-78",
 				"organization": "Sample Division B",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 16",
@@ -4063,38 +4119,38 @@
 				"value": 2414800
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-27",
-				"organization": "Sample Department B",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 22",
-				"recipient_province": "AB",
-				"agreement_date": "2024-12-17",
-				"value": 2325800
-			},
-			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-16",
-				"organization": "Sample Division C",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 17",
-				"recipient_province": "ON",
-				"agreement_date": "2023-07-02",
-				"value": 2238600
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-40",
-				"organization": "Sample Department A",
+				"grant_id": "SAMPLE-G-87",
+				"organization": "Sample Division B",
 				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 3",
-				"recipient_province": "NS",
-				"agreement_date": "2026-06-24",
-				"value": 2056400
+				"recipient": "Sample Recipient 19",
+				"recipient_province": "ON",
+				"agreement_date": "2026-12-14",
+				"value": 2402100
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-75",
+				"grant_id": "SAMPLE-G-24",
+				"organization": "Sample Division C",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 7",
+				"recipient_province": "ON",
+				"agreement_date": "2025-11-23",
+				"value": 2215400
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-17",
+				"organization": "Sample Department B",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 26",
+				"recipient_province": "BC",
+				"agreement_date": "2024-02-16",
+				"value": 2040400
+			},
+			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-68",
 				"organization": "Sample Division A",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 11",
@@ -4103,18 +4159,58 @@
 				"value": 1734400
 			},
 			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-05",
+				"organization": "Sample Division B",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 30",
+				"recipient_province": "ON",
+				"agreement_date": "2023-06-23",
+				"value": 1676100
+			},
+			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-23",
+				"grant_id": "SAMPLE-G-27",
+				"organization": "Sample Department B",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 25",
+				"recipient_province": "QC",
+				"agreement_date": "2025-01-02",
+				"value": 1571400
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-31",
 				"organization": "Sample Department C",
 				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 11",
+				"recipient": "Sample Recipient 25",
+				"recipient_province": "QC",
+				"agreement_date": "2025-03-06",
+				"value": 1473600
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-02",
+				"organization": "Sample Department A",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 12",
+				"recipient_province": "QC",
+				"agreement_date": "2023-10-04",
+				"value": 1300400
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-88",
+				"organization": "Sample Department C",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 29",
 				"recipient_province": "NS",
-				"agreement_date": "2026-02-19",
-				"value": 1207700
+				"agreement_date": "2025-06-11",
+				"value": 1082700
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-57",
+				"grant_id": "SAMPLE-G-50",
 				"organization": "Sample Division C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 18",
@@ -4123,8 +4219,18 @@
 				"value": 1026600
 			},
 			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-26",
+				"organization": "Sample Department A",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 13",
+				"recipient_province": "ON",
+				"agreement_date": "2026-11-11",
+				"value": 966900
+			},
+			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-55",
+				"grant_id": "SAMPLE-G-48",
 				"organization": "Sample Division A",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 16",
@@ -4133,68 +4239,8 @@
 				"value": 932400
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-31",
-				"organization": "Sample Division A",
-				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 27",
-				"recipient_province": "ON",
-				"agreement_date": "2026-09-01",
-				"value": 921200
-			},
-			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-22",
-				"organization": "Sample Department B",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 30",
-				"recipient_province": "AB",
-				"agreement_date": "2026-09-20",
-				"value": 727400
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-25",
-				"organization": "Sample Department B",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 10",
-				"recipient_province": "AB",
-				"agreement_date": "2024-12-19",
-				"value": 714100
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-03",
-				"organization": "Sample Department B",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 12",
-				"recipient_province": "AB",
-				"agreement_date": "2023-09-07",
-				"value": 653100
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-20",
-				"organization": "Sample Department A",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 24",
-				"recipient_province": "ON",
-				"agreement_date": "2024-08-03",
-				"value": 574600
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-43",
-				"organization": "Sample Division C",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 24",
-				"recipient_province": "ON",
-				"agreement_date": "2026-06-14",
-				"value": 569400
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-66",
+				"grant_id": "SAMPLE-G-59",
 				"organization": "Sample Department A",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 8",
@@ -4204,27 +4250,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-28",
-				"organization": "Sample Department B",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 27",
-				"recipient_province": "AB",
-				"agreement_date": "2025-10-27",
-				"value": 479500
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-07",
-				"organization": "Sample Department A",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 29",
-				"recipient_province": "ON",
-				"agreement_date": "2024-03-23",
-				"value": 479100
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-50",
+				"grant_id": "SAMPLE-G-43",
 				"organization": "Sample Department A",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 7",
@@ -4234,7 +4260,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-46",
+				"grant_id": "SAMPLE-G-39",
 				"organization": "Sample Department A",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 10",
@@ -4243,38 +4269,48 @@
 				"value": 442500
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-09",
-				"organization": "Sample Department C",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 19",
-				"recipient_province": "AB",
-				"agreement_date": "2024-04-28",
-				"value": 441200
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-11",
-				"organization": "Sample Department A",
-				"program": "Sample research fund",
-				"recipient": "Sample Recipient 29",
-				"recipient_province": "BC",
-				"agreement_date": "2024-12-04",
-				"value": 325300
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-18",
-				"organization": "Sample Department B",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 22",
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-36",
+				"organization": "Sample Division C",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 24",
 				"recipient_province": "ON",
-				"agreement_date": "2023-10-07",
-				"value": 323400
+				"agreement_date": "2023-10-26",
+				"value": 390300
+			},
+			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-34",
+				"organization": "Sample Division B",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 23",
+				"recipient_province": "ON",
+				"agreement_date": "2026-12-20",
+				"value": 389100
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-74",
+				"grant_id": "SAMPLE-G-25",
+				"organization": "Sample Department B",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 25",
+				"recipient_province": "NS",
+				"agreement_date": "2025-03-06",
+				"value": 385700
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-04",
+				"organization": "Sample Department C",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 13",
+				"recipient_province": "AB",
+				"agreement_date": "2026-02-08",
+				"value": 352100
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-67",
 				"organization": "Sample Department B",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 20",
@@ -4283,8 +4319,18 @@
 				"value": 316900
 			},
 			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-33",
+				"organization": "Sample Department A",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 3",
+				"recipient_province": "AB",
+				"agreement_date": "2023-11-28",
+				"value": 311200
+			},
+			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-56",
+				"grant_id": "SAMPLE-G-49",
 				"organization": "Sample Division C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 22",
@@ -4294,7 +4340,17 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-69",
+				"grant_id": "SAMPLE-G-08",
+				"organization": "Sample Department A",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 24",
+				"recipient_province": "NS",
+				"agreement_date": "2023-03-25",
+				"value": 305700
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-62",
 				"organization": "Sample Department A",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 14",
@@ -4303,18 +4359,8 @@
 				"value": 289600
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-26",
-				"organization": "Sample Department B",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 9",
-				"recipient_province": "NS",
-				"agreement_date": "2024-09-04",
-				"value": 274100
-			},
-			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-72",
+				"grant_id": "SAMPLE-G-65",
 				"organization": "Sample Division B",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 8",
@@ -4323,28 +4369,8 @@
 				"value": 258300
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-06",
-				"organization": "Sample Department C",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 1",
-				"recipient_province": "ON",
-				"agreement_date": "2023-12-08",
-				"value": 257500
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-35",
-				"organization": "Sample Department B",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 5",
-				"recipient_province": "QC",
-				"agreement_date": "2026-01-07",
-				"value": 237800
-			},
-			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-65",
+				"grant_id": "SAMPLE-G-58",
 				"organization": "Sample Division C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 17",
@@ -4354,7 +4380,7 @@
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-68",
+				"grant_id": "SAMPLE-G-61",
 				"organization": "Sample Division B",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 30",
@@ -4363,18 +4389,18 @@
 				"value": 233600
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-04",
-				"organization": "Sample Division A",
-				"program": "Sample arts fund",
+				"level": "federal",
+				"grant_id": "SAMPLE-G-23",
+				"organization": "Sample Department B",
+				"program": "Sample community fund",
 				"recipient": "Sample Recipient 28",
-				"recipient_province": "ON",
-				"agreement_date": "2026-02-23",
-				"value": 218700
+				"recipient_province": "AB",
+				"agreement_date": "2023-10-09",
+				"value": 232800
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-86",
+				"grant_id": "SAMPLE-G-79",
 				"organization": "Sample Division A",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 12",
@@ -4384,37 +4410,37 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-08",
-				"organization": "Sample Department A",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 10",
-				"recipient_province": "QC",
-				"agreement_date": "2024-11-11",
-				"value": 191700
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-15",
-				"organization": "Sample Division B",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 13",
-				"recipient_province": "ON",
-				"agreement_date": "2025-03-20",
-				"value": 172400
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-33",
-				"organization": "Sample Division B",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 26",
-				"recipient_province": "ON",
-				"agreement_date": "2026-05-16",
-				"value": 150800
+				"grant_id": "SAMPLE-G-07",
+				"organization": "Sample Department C",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 8",
+				"recipient_province": "AB",
+				"agreement_date": "2024-10-04",
+				"value": 165800
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-64",
+				"grant_id": "SAMPLE-G-13",
+				"organization": "Sample Department B",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 4",
+				"recipient_province": "QC",
+				"agreement_date": "2023-10-05",
+				"value": 146500
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-01",
+				"organization": "Sample Department A",
+				"program": "Sample housing fund",
+				"recipient": "Sample Recipient 24",
+				"recipient_province": "BC",
+				"agreement_date": "2025-04-06",
+				"value": 135000
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-57",
 				"organization": "Sample Department A",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 28",
@@ -4424,7 +4450,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-88",
+				"grant_id": "SAMPLE-G-81",
 				"organization": "Sample Department A",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 27",
@@ -4434,7 +4460,7 @@
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-53",
+				"grant_id": "SAMPLE-G-46",
 				"organization": "Sample Division C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 24",
@@ -4444,7 +4470,7 @@
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-63",
+				"grant_id": "SAMPLE-G-56",
 				"organization": "Sample Division C",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 12",
@@ -4453,18 +4479,18 @@
 				"value": 114500
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-02",
-				"organization": "Sample Division C",
-				"program": "Sample arts fund",
-				"recipient": "Sample Recipient 3",
+				"level": "federal",
+				"grant_id": "SAMPLE-G-84",
+				"organization": "Sample Department A",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 22",
 				"recipient_province": "ON",
-				"agreement_date": "2023-09-07",
-				"value": 109400
+				"agreement_date": "2026-01-10",
+				"value": 106900
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-81",
+				"grant_id": "SAMPLE-G-74",
 				"organization": "Sample Department B",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 25",
@@ -4474,7 +4500,7 @@
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-90",
+				"grant_id": "SAMPLE-G-83",
 				"organization": "Sample Division B",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 13",
@@ -4484,7 +4510,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-87",
+				"grant_id": "SAMPLE-G-80",
 				"organization": "Sample Department B",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 9",
@@ -4493,28 +4519,38 @@
 				"value": 88500
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-01",
-				"organization": "Sample Division A",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 30",
-				"recipient_province": "ON",
-				"agreement_date": "2023-10-27",
-				"value": 68300
+				"level": "federal",
+				"grant_id": "SAMPLE-G-86",
+				"organization": "Sample Department B",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 22",
+				"recipient_province": "AB",
+				"agreement_date": "2024-05-06",
+				"value": 68400
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-45",
-				"organization": "Sample Division C",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 15",
-				"recipient_province": "ON",
+				"level": "federal",
+				"grant_id": "SAMPLE-G-38",
+				"organization": "Sample Department C",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 24",
+				"recipient_province": "BC",
 				"agreement_date": "2024-03-05",
 				"value": 66300
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-49",
+				"grant_id": "SAMPLE-G-90",
+				"organization": "Sample Department A",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 13",
+				"recipient_province": "ON",
+				"agreement_date": "2024-07-08",
+				"value": 61900
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-42",
 				"organization": "Sample Department A",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 30",
@@ -4523,28 +4559,8 @@
 				"value": 56700
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-32",
-				"organization": "Sample Department C",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 23",
-				"recipient_province": "ON",
-				"agreement_date": "2023-06-16",
-				"value": 54000
-			},
-			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-14",
-				"organization": "Sample Department B",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 5",
-				"recipient_province": "ON",
-				"agreement_date": "2026-11-02",
-				"value": 52800
-			},
-			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-78",
+				"grant_id": "SAMPLE-G-71",
 				"organization": "Sample Division B",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 7",
@@ -4553,18 +4569,18 @@
 				"value": 50300
 			},
 			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-44",
-				"organization": "Sample Division C",
-				"program": "Sample housing fund",
-				"recipient": "Sample Recipient 4",
+				"level": "federal",
+				"grant_id": "SAMPLE-G-11",
+				"organization": "Sample Department C",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 26",
 				"recipient_province": "ON",
-				"agreement_date": "2024-02-26",
-				"value": 49900
+				"agreement_date": "2024-12-20",
+				"value": 46300
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-60",
+				"grant_id": "SAMPLE-G-53",
 				"organization": "Sample Department C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 29",
@@ -4573,18 +4589,18 @@
 				"value": 40400
 			},
 			{
-				"level": "federal",
-				"grant_id": "SAMPLE-G-39",
-				"organization": "Sample Department C",
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-03",
+				"organization": "Sample Division A",
 				"program": "Sample research fund",
-				"recipient": "Sample Recipient 10",
+				"recipient": "Sample Recipient 30",
 				"recipient_province": "ON",
-				"agreement_date": "2023-02-14",
-				"value": 39900
+				"agreement_date": "2024-02-03",
+				"value": 32900
 			},
 			{
 				"level": "toronto",
-				"grant_id": "SAMPLE-G-83",
+				"grant_id": "SAMPLE-G-76",
 				"organization": "Sample Division A",
 				"program": "Sample arts fund",
 				"recipient": "Sample Recipient 28",
@@ -4594,7 +4610,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-47",
+				"grant_id": "SAMPLE-G-40",
 				"organization": "Sample Department A",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 18",
@@ -4604,7 +4620,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-48",
+				"grant_id": "SAMPLE-G-41",
 				"organization": "Sample Department C",
 				"program": "Sample research fund",
 				"recipient": "Sample Recipient 12",
@@ -4613,8 +4629,18 @@
 				"value": 28300
 			},
 			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-85",
+				"organization": "Sample Division C",
+				"program": "Sample community fund",
+				"recipient": "Sample Recipient 23",
+				"recipient_province": "ON",
+				"agreement_date": "2024-03-19",
+				"value": 26700
+			},
+			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-70",
+				"grant_id": "SAMPLE-G-63",
 				"organization": "Sample Department B",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 1",
@@ -4624,7 +4650,7 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-54",
+				"grant_id": "SAMPLE-G-47",
 				"organization": "Sample Department C",
 				"program": "Sample housing fund",
 				"recipient": "Sample Recipient 8",
@@ -4634,33 +4660,53 @@
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-38",
-				"organization": "Sample Department C",
+				"grant_id": "SAMPLE-G-32",
+				"organization": "Sample Department A",
 				"program": "Sample research fund",
-				"recipient": "Sample Recipient 22",
-				"recipient_province": "QC",
-				"agreement_date": "2023-08-01",
-				"value": 24200
-			},
-			{
-				"level": "toronto",
-				"grant_id": "SAMPLE-G-12",
-				"organization": "Sample Division B",
-				"program": "Sample community fund",
-				"recipient": "Sample Recipient 4",
-				"recipient_province": "ON",
-				"agreement_date": "2025-06-09",
-				"value": 22700
+				"recipient": "Sample Recipient 24",
+				"recipient_province": "BC",
+				"agreement_date": "2024-01-07",
+				"value": 22400
 			},
 			{
 				"level": "federal",
-				"grant_id": "SAMPLE-G-51",
+				"grant_id": "SAMPLE-G-44",
 				"organization": "Sample Department B",
 				"program": "Sample community fund",
 				"recipient": "Sample Recipient 11",
 				"recipient_province": "NS",
 				"agreement_date": "2025-11-06",
 				"value": 13100
+			},
+			{
+				"level": "toronto",
+				"grant_id": "SAMPLE-G-28",
+				"organization": "Sample Division B",
+				"program": "Sample research fund",
+				"recipient": "Sample Recipient 2",
+				"recipient_province": "ON",
+				"agreement_date": "2023-05-25",
+				"value": 13000
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-14",
+				"organization": "Sample Department A",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 26",
+				"recipient_province": "NS",
+				"agreement_date": "2025-09-21",
+				"value": 11600
+			},
+			{
+				"level": "federal",
+				"grant_id": "SAMPLE-G-89",
+				"organization": "Sample Department A",
+				"program": "Sample arts fund",
+				"recipient": "Sample Recipient 14",
+				"recipient_province": "NS",
+				"agreement_date": "2024-09-04",
+				"value": 10400
 			}
 		],
 		"total_rows": 1380000,
@@ -4672,5 +4718,6 @@
 				"caveat": "Made-up figures for layout only."
 			}
 		]
-	}
+	},
+	"answer": null
 }

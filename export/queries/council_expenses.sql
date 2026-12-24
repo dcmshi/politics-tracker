@@ -5,4 +5,4 @@ SELECT person_name AS name, max(district) AS district, year(period_start) AS yea
     category, sum(amount) AS amount
 FROM core.expenses
 WHERE level = 'toronto' AND role IN ('councillor', 'mayor') AND person_name IS NOT NULL
-GROUP BY person_name, year(period_start), category ORDER BY year DESC, amount DESC, name;
+GROUP BY person_name, year(period_start), category ORDER BY year DESC, amount DESC, name, category;

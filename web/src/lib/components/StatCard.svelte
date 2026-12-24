@@ -66,4 +66,30 @@
 	.source a {
 		color: var(--ink-2);
 	}
+	/* One compact line per number: name and period on the left, value on the right. */
+	@media (max-width: 40rem) {
+		.card {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: var(--s3);
+			padding: var(--s2) var(--s4);
+		}
+		.value {
+			grid-area: 1 / 2 / span 2;
+			align-self: center;
+			font-size: 1.375rem;
+		}
+		.sub,
+		.source {
+			grid-column: 1;
+			line-height: 1.35;
+			padding-top: 0;
+		}
+		.change {
+			display: inline;
+		}
+		.change::before {
+			content: ' · ';
+		}
+	}
 </style>

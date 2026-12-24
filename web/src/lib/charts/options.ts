@@ -1,6 +1,10 @@
 import type { Grain } from '#lib/data/types.ts';
 import type { ChartTheme } from '#lib/design/theme.svelte.ts';
 
+/** What a screen reader says for a chart: the kind, the finding (or the topic), then how to read it. */
+export const altText = (kind: string, title: string, block: { headline?: string | null } | null | undefined, description: string) =>
+	`${kind}. ${block?.headline ? `${block.headline}. ` : ''}${title}. ${description}`;
+
 /** Tooltips are HTML, and names in them come from published data: always escape. */
 export const esc = (s: unknown) =>
 	String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

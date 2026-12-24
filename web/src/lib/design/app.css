@@ -30,12 +30,13 @@
 	--cat-9: light-dark(#3d4b49, #c3d0cd);
 	--cat-other: light-dark(#8b9794, #6f7f7c);
 
-	/* Sequential (map shading), least to most */
-	--seq-1: light-dark(#d5ebe8, #1d3f3c);
-	--seq-2: light-dark(#a3d3ce, #1f5c57);
-	--seq-3: light-dark(#66b3ac, #218079);
-	--seq-4: light-dark(#2b8a83, #3aaaa0);
-	--seq-5: light-dark(#0b5c56, #86dcd2);
+	/* Everything that is neither a government nor a sector: one accent for what the
+	   chart is about, greys for the rest. Spending and revenue are the two neutrals.
+	   Never put --mark in one chart with the three government colours. */
+	--mark: light-dark(#2f6db5, #5b92dd);
+	--pair-1: light-dark(#3d4b49, #c3d0cd);
+	--pair-2: light-dark(#8b9794, #6f7f7c);
+	--quiet: light-dark(#c3ccca, #4a5e5b);
 
 	/* Notices: always paired with an icon and words */
 	--notice-bg: light-dark(#fdf3d9, #33290f);
@@ -157,6 +158,35 @@ select {
 .btn:disabled {
 	opacity: 0.45;
 	cursor: default;
+}
+
+/* The one tooltip for HTML-drawn marks: put the text in data-tip. It repeats what the
+   table holds; nothing essential may live only here. */
+[data-tip] {
+	position: relative;
+}
+[data-tip]:is(:hover, :focus-visible)::after {
+	content: attr(data-tip);
+	position: absolute;
+	z-index: 5;
+	bottom: calc(100% + 4px);
+	left: 0;
+	width: max-content;
+	max-width: 16rem;
+	white-space: pre-line;
+	background: var(--ink);
+	color: var(--surface);
+	border-radius: var(--radius);
+	padding: 0.3rem 0.55rem;
+	font-size: var(--text-xs);
+	font-weight: 400;
+	line-height: 1.35;
+	text-align: left;
+	pointer-events: none;
+}
+[data-tip].tip-left:is(:hover, :focus-visible)::after {
+	left: auto;
+	right: 0;
 }
 
 .visually-hidden {

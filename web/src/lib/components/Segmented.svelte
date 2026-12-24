@@ -22,6 +22,7 @@
 <style>
 	fieldset {
 		display: inline-flex;
+		justify-self: start;
 		flex-wrap: wrap;
 		border: 1px solid var(--rule);
 		border-radius: var(--radius);

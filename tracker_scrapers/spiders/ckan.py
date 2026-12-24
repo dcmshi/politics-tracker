@@ -90,14 +90,22 @@ class CkanSpider(TrackerSpider):
                 else:
                     url = f"{base}/api/3/action/package_show?id={dataset_id}"
                     callback = self.parse_package
-                yield scrapy.Request(url, callback=callback, cb_kwargs={"dataset": dataset, "folder": folder})
+                yield scrapy.Request(
+                    url,
+                    callback=callback,
+                    errback=self.page_failed,
+                    cb_kwargs={"dataset": dataset, "folder": folder},
+                )
+
+    def page_failed(self, failure):
+        """Count a page that could not be read: its files are missing from this run."""
+        self.crawler.stats.inc_value("pages_failed")
+        self.logger.error("Could not read %s: %s", failure.request.url, failure.value)
 
     def _accept(self, dataset, name, url, fmt):
         formats = [f.upper() for f in dataset.get("formats", DEFAULT_FORMATS)]
-        if fmt.upper() not in formats:
-            return False
-        pattern = dataset.get("match")
-        return not pattern or bool(re.search(pattern, name or "") or re.search(pattern, url))
+        pattern = dataset.get("match", "")  # an empty pattern matches everything
+        return fmt.upper() in formats and any(re.search(pattern, text) for text in (name or "", url))
 
     def parse_package(self, response, dataset, folder):
         """Read a dataset's file list from the portal API."""
@@ -184,7 +192,10 @@ class CkanSpider(TrackerSpider):
                 yield self.file_item(folder, record["url"], **details)
             else:
                 yield scrapy.Request(
-                    url, callback=self.parse_resource_page, cb_kwargs={"folder": folder, "details": details}
+                    url,
+                    callback=self.parse_resource_page,
+                    errback=self.page_failed,
+                    cb_kwargs={"folder": folder, "details": details, "fmt": fmt},
                 )
 
     def _recorded_files(self, folder):
@@ -198,14 +209,17 @@ class CkanSpider(TrackerSpider):
                 found[resource[1]] = record
         return found
 
-    def parse_resource_page(self, response, folder, details):
-        href = response.css('a[href*="/download/"]::attr(href)').get()
-        if href:
-            yield self.file_item(folder, response.urljoin(href), **details)
-        else:
-            self.logger.warning(
-                "Skipped %s/%s: no download link on %s", folder, details["resource_name"], response.url
-            )
+    def parse_resource_page(self, response, folder, details, fmt):
+        """Find the download link; a few files are on another Ontario site."""
+        for href in response.css("a::attr(href)").getall():
+            url = response.urljoin(href)
+            path = urlparse(url).path.lower()
+            if "/download/" in path or path.endswith(f".{fmt.lower()}"):
+                yield self.file_item(folder, url, **details)
+                return
+        self.logger.warning(
+            "Skipped %s/%s: no download link on %s", folder, details["resource_name"], response.url
+        )
 
 
 class CanadaOpenDataSpider(CkanSpider):
@@ -214,6 +228,9 @@ class CanadaOpenDataSpider(CkanSpider):
 
 class OntarioOpenDataSpider(CkanSpider):
     name = "ontario_open_data"
+    # Under a long crawl the portal answers about one request in eight with a
+    # passing "502 Bad Gateway".
+    custom_settings = {"RETRY_TIMES": 8}
 
 
 class TorontoOpenDataSpider(CkanSpider):

@@ -17,6 +17,8 @@ Per site:
                for sites that reuse file names in different folders (default 1)
     date_from: regex with a year and a month group, matched against the file
                name, for sites whose page date is not the report's (optional)
+    immutable: true if the files never change once published, so that one
+               already saved is not fetched again (optional)
     save_page: true to save a followed page when nothing on it matches `files`
     documents: fixed list of {url, title, filename, date} to download, for
                files that no reachable page lists (optional)
@@ -106,8 +108,11 @@ class ReportsSpider(TrackerSpider):
 
     def page_request(self, url, site, level, link_text=""):
         return scrapy.Request(
-            url, callback=self.parse_page, errback=self.page_failed,
-            cb_kwargs={"site": site, "level": level, "link_text": link_text})
+            url,
+            callback=self.parse_page,
+            errback=self.page_failed,
+            cb_kwargs={"site": site, "level": level, "link_text": link_text},
+        )
 
     def page_failed(self, failure):
         self.logger.error("Could not read %s: %s", failure.request.url, failure.value)
@@ -124,6 +129,8 @@ class ReportsSpider(TrackerSpider):
             self.logger.warning("%s: %s is used twice, set name_parts", site["name"], filename)
             path = PurePosixPath(filename)
             filename = f"{path.stem}~{tag}{path.suffix}"
+        if site.get("immutable"):
+            meta["immutable"] = True
         return self.file_item(site["name"], url, filename=filename, title=title, **meta)
 
     def links(self, response, site):
@@ -149,12 +156,18 @@ class ReportsSpider(TrackerSpider):
             yield self.report_item(site, response.url, title=link_text)
             return
 
-        title = clean(response.css("main h1 *::text, main h1::text").getall()
-                      or response.css("h1 *::text, h1::text").getall()
-                      or response.css("title::text").getall())
+        title = clean(
+            response.css("main h1 *::text, main h1::text").getall()
+            or response.css("h1 *::text, h1::text").getall()
+            or response.css("title::text").getall()
+        )
         # A list page's own date says nothing about the reports on it.
-        date = level and response.css('meta[name="dcterms.issued"]::attr(content), '
-                            'meta[property="article:published_time"]::attr(content)').get() or None
+        date = None
+        if level:
+            date = response.css(
+                'meta[name="dcterms.issued"]::attr(content), '
+                'meta[property="article:published_time"]::attr(content)'
+            ).get()
         links = self.links(response, site)
         files = {u: t for u, t in links.items() if re.search(site["files"], u, re.IGNORECASE)}
 
@@ -164,10 +177,15 @@ class ReportsSpider(TrackerSpider):
                 continue
             self.seen.add(key)
             yield self.report_item(
-                site, url, title=title, listed_as=link_text, link_text=text, date=date,
+                site,
+                url,
+                title=title,
+                listed_as=link_text,
+                link_text=text,
+                date=date,
                 found_on=response.url,
-                filename=file_name(url, response.url if level else None,
-                                   parts=site.get("name_parts", 1)))
+                filename=file_name(url, response.url if level else None, parts=site.get("name_parts", 1)),
+            )
 
         followed = 0
         for url, text in links.items():
@@ -175,17 +193,22 @@ class ReportsSpider(TrackerSpider):
                 continue
             if level == 0 and site.get("next") and re.search(site["next"], url):
                 yield self.page_request(url, site, level=0)
-            elif level < site.get("depth", 1) and site.get("follow") \
-                    and re.search(site["follow"], url):
+            elif level < site.get("depth", 1) and site.get("follow") and re.search(site["follow"], url):
                 followed += 1
                 yield self.page_request(url, site, level + 1, link_text=text)
 
         if files or followed:
             return
         if level and site.get("save_page"):
-            yield self.report_item(site, response.url, title=title, listed_as=link_text,
-                                   date=date, found_on=response.url,
-                                   filename=page_slug(response.url) + ".html")
+            yield self.report_item(
+                site,
+                response.url,
+                title=title,
+                listed_as=link_text,
+                date=date,
+                found_on=response.url,
+                filename=page_slug(response.url) + ".html",
+            )
         else:
             # Either a report published without a file, or the site changed.
             self.logger.warning("%s: nothing to save on %s", site["name"], response.url)

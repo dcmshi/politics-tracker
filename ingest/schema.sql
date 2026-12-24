@@ -1,5 +1,7 @@
 -- Standard tables every source is loaded into. Amounts are Canadian dollars
--- (not thousands or millions). "level" is federal | ontario | toronto.
+-- (not thousands or millions), stored as exact cents so that a sum does not
+-- depend on the order of the rows. "level" is federal | ontario | toronto.
+-- There are no primary keys: one on contracts made a reload 40 times slower.
 -- Every row keeps "source" (which loader wrote it) and "source_file".
 
 CREATE SCHEMA IF NOT EXISTS raw;   -- source files as published, one table each
@@ -7,18 +9,18 @@ CREATE SCHEMA IF NOT EXISTS core;  -- standard tables below
 
 -- Money planned or spent by a government body in a period.
 CREATE TABLE IF NOT EXISTS core.spending (
-    level         VARCHAR NOT NULL,
+    level         VARCHAR NOT NULL CHECK (level IN ('federal', 'ontario', 'toronto')),
     source        VARCHAR NOT NULL,
     fiscal_year   VARCHAR,          -- label as published, e.g. '2024-25' or '2025'
     period_start  DATE NOT NULL,
     period_end    DATE NOT NULL,
-    grain         VARCHAR NOT NULL, -- month | quarter | year
+    grain         VARCHAR NOT NULL CHECK (grain IN ('month', 'quarter', 'year')),
     organization  VARCHAR,          -- department, ministry, city division
     program       VARCHAR,
     category      VARCHAR,          -- expense type, e.g. salaries, transfers
     sector        VARCHAR,          -- filled from core.sector_map after loading
-    measure       VARCHAR NOT NULL, -- actual | budget | planned | authority | revenue
-    amount        DOUBLE,
+    measure       VARCHAR NOT NULL CHECK (measure IN ('actual', 'budget', 'planned', 'authority', 'revenue')),
+    amount        DECIMAL(18, 2),
     source_file   VARCHAR
 );
 
@@ -32,10 +34,10 @@ CREATE TABLE IF NOT EXISTS core.contracts (
     contract_date      DATE,
     start_date         DATE,
     end_date           DATE,
-    value              DOUBLE,   -- current total value
-    original_value     DOUBLE,
-    amendment_value    DOUBLE,
-    procurement_method VARCHAR,  -- competitive | non_competitive | unknown
+    value              DECIMAL(18, 2),   -- current total value
+    original_value     DECIMAL(18, 2),
+    amendment_value    DECIMAL(18, 2),
+    procurement_method VARCHAR CHECK (procurement_method IN ('competitive', 'non_competitive', 'unknown')),
     method_detail      VARCHAR,  -- the publisher's own wording or code
     number_of_bids     INTEGER,
     commodity_type     VARCHAR,  -- goods | services | construction | other
@@ -56,7 +58,7 @@ CREATE TABLE IF NOT EXISTS core.grants (
     description        VARCHAR,
     agreement_date     DATE,
     end_date           DATE,
-    value              DOUBLE,
+    value              DECIMAL(18, 2),
     source_file        VARCHAR
 );
 
@@ -72,7 +74,7 @@ CREATE TABLE IF NOT EXISTS core.payments (
     program       VARCHAR,
     payee         VARCHAR,
     payment_type  VARCHAR,          -- vendor | transfer | other
-    amount        DOUBLE,
+    amount        DECIMAL(18, 2),
     source_file   VARCHAR
 );
 
@@ -86,8 +88,8 @@ CREATE TABLE IF NOT EXISTS core.public_salaries (
     last_name    VARCHAR,
     first_name   VARCHAR,
     job_title    VARCHAR,
-    salary       DOUBLE,
-    benefits     DOUBLE,
+    salary       DECIMAL(18, 2),
+    benefits     DECIMAL(18, 2),
     source_file  VARCHAR
 );
 
@@ -106,7 +108,7 @@ CREATE TABLE IF NOT EXISTS core.expenses (
     period_end    DATE,
     category      VARCHAR NOT NULL, -- travel | hospitality | office | staff_salaries | contracts | purchasing_card | other
     description   VARCHAR,
-    amount        DOUBLE,
+    amount        DECIMAL(18, 2),
     source_file   VARCHAR
 );
 
@@ -147,7 +149,7 @@ CREATE TABLE IF NOT EXISTS core.vote_ballots (
     person_name  VARCHAR,
     party        VARCHAR,
     district     VARCHAR,
-    ballot       VARCHAR,           -- yes | no | absent | paired | other
+    ballot       VARCHAR CHECK (ballot IN ('yes', 'no', 'absent', 'paired', 'other')),
     source_file  VARCHAR
 );
 
@@ -158,16 +160,18 @@ CREATE TABLE IF NOT EXISTS core.infrastructure_projects (
     title                   VARCHAR,
     category                VARCHAR,
     program                 VARCHAR,
-    organization            VARCHAR,
+    organization            VARCHAR,  -- ministry or department giving the money
+    recipient               VARCHAR,
     municipality            VARCHAR,
+    province                VARCHAR,  -- two-letter code, for federal projects
     district                VARCHAR,  -- ward or riding, where published
     latitude                DOUBLE,
     longitude               DOUBLE,
     status                  VARCHAR,
     start_date              DATE,
     end_date                DATE,
-    total_cost              DOUBLE,
-    government_contribution DOUBLE,   -- this level's own share
+    total_cost              DECIMAL(18, 2),
+    government_contribution DECIMAL(18, 2),   -- this level's own share
     source_file             VARCHAR
 );
 

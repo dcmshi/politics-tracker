@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "explore-separate.schema.json",
+  "title": "explore/<level>/separate/<key>.json: accounts that count differently",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "level",
+    "label",
+    "why",
+    "source",
+    "years"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "common.schema.json#/$defs/meta"
+    },
+    "level": {
+      "$ref": "common.schema.json#/$defs/level"
+    },
+    "label": {
+      "type": "string"
+    },
+    "why": {
+      "type": "string"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/source"
+    },
+    "years": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fiscal_year",
+          "amount",
+          "change_real",
+          "change_status",
+          "nodes"
+        ],
+        "properties": {
+          "fiscal_year": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2})?$"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Whole Canadian dollars"
+          },
+          "change_real": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Change from the year before with inflation taken out, as a fraction: 0.05 is up 5%"
+          },
+          "change_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "first_year",
+              "new",
+              "not_comparable"
+            ],
+            "description": "Why change_real is or is not given: ok; first_year (no earlier data); new (no figure for the year before); not_comparable (the source or the organization changed what it counts, or the figures cannot be compared)"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/node"
+            }
+          }
+        }
+      }
+    }
+  }
+}

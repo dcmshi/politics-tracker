@@ -10,7 +10,7 @@
 	<svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"
 		><path d="M1.5 1v12M1.5 1.8h8.4L7.8 4.7l2.1 2.9H1.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
 	>
-	<span><strong>{info.label}</strong><small>Look closer; not proof of waste</small></span>
+	<span><strong>{info.label}</strong><small>Worth a closer look; not proof of waste</small></span>
 </span>
 
 <style>

@@ -9,6 +9,9 @@
 #   robots_blocked: true if the files sit where robots.txt forbids fetching but
 #            the spider cannot find that out itself; they are listed in
 #            data/raw/_blocked/ and not requested
+#   browser: true to have the "browser" step fetch the files robots.txt keeps
+#            from the spider. Set it only when the owner has approved that;
+#            without it such files are only listed in data/raw/_blocked/
 canada_open_data:
   base: https://open.canada.ca/data
   datasets:
@@ -21,7 +24,7 @@ canada_open_data:
     - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV]}
     # infrastructure.gc.ca disallows /alt-format/, but drops Scrapy's connection
     # before it can read that.
-    - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true}
+    - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true, browser: true}
 
 # data.ontario.ca asks crawlers not to use its API, so dataset pages are read
 # instead (html: true) and files are taken from the links on the page.
@@ -40,18 +43,18 @@ ontario_open_data:
 toronto_open_data:
   base: https://ckan0.cf.opendata.inter.prod-toronto.ca
   datasets:
-    - {name: operating_budget, id: budget-operating-budget-program-summary-by-expenditure-category}
-    - {name: capital_budget_by_ward, id: budget-capital-budget-plan-by-ward-10-yr-approved}
+    - {name: operating_budget, id: budget-operating-budget-program-summary-by-expenditure-category, browser: true}
+    - {name: capital_budget_by_ward, id: budget-capital-budget-plan-by-ward-10-yr-approved, browser: true}
     - {name: council_voting_record, id: members-of-toronto-city-council-voting-record}
-    - {name: councillor_office_expenses, id: councillors-constituency-services-office-expense-reporting}
+    - {name: councillor_office_expenses, id: councillors-constituency-services-office-expense-reporting, browser: true}
     - {name: council_travel_expenses, id: council-business-travel-expenses}
     - {name: pcard_expenditures, id: pcard-expenditures}
     - {name: bids_awarded_contracts, id: tobids-awarded-contracts}
     - {name: bids_non_competitive_contracts, id: tobids-non-competitive-contracts}
-    - {name: consulting_services, id: consulting-services-expenditures}
+    - {name: consulting_services, id: consulting-services-expenditures, browser: true}
     - {name: police_budget, id: toronto-police-budget}
     - {name: police_budget_by_command, id: toronto-police-budget-by-command}
-    - {name: community_grants, id: community-grants-allocations}
+    - {name: community_grants, id: community-grants-allocations, browser: true}
     - {name: economic_development_incentives, id: economic-development-and-growth-in-employment-incentive-program-recipients}
     - {name: imit_incentives, id: imagination-manufacturing-innovation-and-technology-imit-program-recipients}
 
@@ -131,12 +134,11 @@ reports:
       # Reports moved from the old site all carry the date of the move.
       date_from: '(20[12]\d)(0[1-9]|1[0-2])(?!\d)'
       save_page: true
-    # This host's firewall blocked us after about 190 quick downloads. Run it only
-    # with a long delay set for publications.gc.ca; see ACCESS_LOG.md.
     # The host's firewall blocked us after about 190 downloads, so this runs
     # only when asked for by name (-a only=fiscal_monitor). See ACCESS_LOG.md.
     - name: fiscal_monitor
       on_request: true
+      immutable: true
       start: https://publications.gc.ca/site/eng/9.505070/publication.html
       files: '/collections/.*\.pdf$'
       date_from: 'F12-4-(\d{4})-(\d{1,2})(?!\d)'
@@ -194,6 +196,7 @@ reports:
       files: '\.pdf$'
     # Ministry spending tables as web pages; no data files are offered.
     - name: ontario_estimates
+      immutable: true
       start: https://www.ontario.ca/page/expenditure-estimates
       follow: '/(page|document)/([^/]*(table-contents|estimates-volume-1)[^/]*|[^/]*supplementary-estimates[^/]*)$'
       depth: 2
@@ -309,4 +312,28 @@ reports:
       start:
         - https://www.ola.org/en/members/parliament-44
         - https://www.ola.org/en/members/parliament-43
+      files: '/en/members/all/[a-z0-9-]+$'
+
+    # --- Who held office (used by ingest/accountability.py) ---
+    # The Library of Parliament's ParlInfo pages fill their tables from this public
+    # service. The ministers file is about 60 MB: every minister, deputy and critic
+    # since 1867, with the department each one answered for.
+    # "refiners" in the members address are the page's own filters: 4-2 to 4-5 are the
+    # 45th to 42nd Parliaments and 5-4 is member of the House. Add one after an election;
+    # the current list is at /ParlinfoWebAPI/Refiner/GetRefiners.
+    - name: parlinfo
+      documents:
+        - {url: "https://loppublicservices.parl.ca/ParlInfoWebAPI/Organization/GetAreaOfResponsibilityList", title: "Ministers by area of responsibility (Library of Parliament)", filename: ministers.xml, found_on: "https://lop.parl.ca/en/parlinfo/departmentscommittees/departmentsroles"}
+        - {url: "https://loppublicservices.parl.ca/ParlinfowebAPI/Parliament/ListComplete", title: "Parliaments (Library of Parliament)", filename: parliaments.xml, found_on: "https://lop.parl.ca/en/parlinfo/parliament/parliaments"}
+        - {url: "https://loppublicservices.parl.ca/ParlinfoWebApi/Person/GetPrimeMinisters", title: "Prime ministers (Library of Parliament)", filename: prime-ministers.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/primeministers"}
+        - {url: "https://loppublicservices.parl.ca/ParlinfoWebAPI/Person/SearchAndRefine?expression=&refiners=4-2,4-3,4-4,4-5,5-4,", title: "Members of the 42nd to 45th Parliaments (Library of Parliament)", filename: members.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/parliamentarians"}
+    # MPPs of earlier Parliaments, for past premiers and ministers. Kept apart from
+    # ola_members, whose loader covers only the 43rd and 44th.
+    - name: ola_members_earlier
+      start:
+        - https://www.ola.org/en/members/parliament-42
+        - https://www.ola.org/en/members/parliament-41
+        - https://www.ola.org/en/members/parliament-40
+        - https://www.ola.org/en/members/parliament-39
+        - https://www.ola.org/en/members/parliament-38
       files: '/en/members/all/[a-z0-9-]+$'

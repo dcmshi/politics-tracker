@@ -6,7 +6,7 @@
 	import type { ChartTheme } from '#lib/design/theme.svelte.ts';
 	import Chart from './Chart.svelte';
 	import ChartFrame from './ChartFrame.svelte';
-	import { tipRow, tipTitle, tooltip } from './options.ts';
+	import { altText, tipRow, tipTitle, tooltip } from './options.ts';
 
 	interface Props {
 		title: string;
@@ -49,7 +49,7 @@
 				emphasis: { focus: 'adjacency' as const },
 				data: data!.nodes.map((n) => ({
 					name: n.id,
-					itemStyle: { color: seriesColor(t, n.level ?? n.sector ?? 'other', 99), borderWidth: 0 }
+					itemStyle: { color: seriesColor(t, n.level ?? n.sector ?? 'other'), borderWidth: 0 }
 				})),
 				links: data!.links,
 				lineStyle: { color: 'source' as const, opacity: 0.28, curveness: 0.5 },
@@ -73,9 +73,9 @@
 <ChartFrame
 	{title}
 	description="{description}{data ? ` Fiscal year ${data.fiscal_year}.` : ''}"
-	sources={data?.sources}
-	state={!data ? 'missing' : rows.length ? 'ready' : 'empty'}
+	block={data}
+	empty={!rows.length}
 	table={{ columns, rows }}
 >
-	<Chart {option} {height} minWidth={820} label="Flow diagram: {title}. {description}" />
+	<Chart {option} {height} minWidth={820} label={altText('Flow diagram', title, data, description)} />
 </ChartFrame>

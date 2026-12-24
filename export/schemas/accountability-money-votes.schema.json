@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "accountability-money-votes.schema.json",
+  "title": "accountability/money-votes/<level>.json: bills and votes on public money",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "level",
+    "label",
+    "kinds",
+    "items",
+    "votes",
+    "ballot_letters",
+    "members",
+    "coverage",
+    "cautions"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "common.schema.json#/$defs/meta"
+    },
+    "level": {
+      "$ref": "common.schema.json#/$defs/level"
+    },
+    "label": {
+      "type": "string"
+    },
+    "kinds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "description"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "items": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "description": "A bill, motion or council agenda item",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "session",
+          "number",
+          "title",
+          "kind",
+          "fiscal_year",
+          "fiscal_year_basis",
+          "status",
+          "introduced_date",
+          "latest_date",
+          "votes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "fiscal_year": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2})?$",
+            "description": "The year it funds; null when the source does not make that clear"
+          },
+          "fiscal_year_basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "stated",
+              "budget date",
+              "introduced",
+              "agenda year"
+            ],
+            "description": "stated in the title; from the date of the budget; from the date it was introduced or voted on; or the year of the council agenda"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "introduced_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "latest_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "votes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Indexes into votes. Empty: no recorded vote, usually a voice vote"
+          }
+        }
+      }
+    },
+    "votes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "item_id",
+          "date",
+          "subject",
+          "stage",
+          "decides",
+          "result",
+          "yeas",
+          "nays",
+          "url",
+          "parties"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stage": {
+            "type": "string"
+          },
+          "decides": {
+            "type": "boolean",
+            "description": "A yes is a vote for the measure itself"
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "yeas": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nays": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parties": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "party",
+                "yes",
+                "no",
+                "paired",
+                "absent",
+                "other"
+              ],
+              "properties": {
+                "party": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "yes": {
+                  "type": "integer"
+                },
+                "no": {
+                  "type": "integer"
+                },
+                "paired": {
+                  "type": "integer"
+                },
+                "absent": {
+                  "type": "integer"
+                },
+                "other": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "null when individual ballots are not loaded"
+          }
+        }
+      }
+    },
+    "ballot_letters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Letter in members.ballots -> meaning"
+    },
+    "members": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "parties",
+          "districts",
+          "ballots"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "In the order they first appear; the last is the newest"
+          },
+          "districts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ballots": {
+            "type": "string",
+            "description": "One letter per entry of votes, in the same order"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "items_with_votes",
+        "items_with_fiscal_year",
+        "votes",
+        "votes_with_ballots"
+      ],
+      "properties": {
+        "items": {
+          "type": "integer"
+        },
+        "items_with_votes": {
+          "type": "integer"
+        },
+        "items_with_fiscal_year": {
+          "type": "integer"
+        },
+        "votes": {
+          "type": "integer"
+        },
+        "votes_with_ballots": {
+          "type": "integer"
+        }
+      }
+    },
+    "cautions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Shown with the figures"
+    }
+  }
+}

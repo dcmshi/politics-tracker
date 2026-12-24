@@ -394,7 +394,7 @@ def _load_disclosure(con, folder, category, columns, description, same_claim):
         -- Rows with no name are all kept, as they may be different people.
         QUALIFY name IS NULL
              OR row_number() OVER (PARTITION BY owner_org, name, start_date, end_date, total,
-                                   {same_claim} ORDER BY ref_number) = 1
+                                   {same_claim} ORDER BY ref_number, title_en, disclosure_group) = 1
     """,
     )
 

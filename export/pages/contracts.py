@@ -4,11 +4,13 @@ Contract and grant values are commitments. They are never added to spending.
 """
 
 from datetime import date
+from itertools import pairwise
 
+from export import headlines as say
 from export.common import (
-    LEVEL_LABEL,
     bar,
     cad,
+    compared_stat,
     iso,
     note,
     ranked,
@@ -18,23 +20,33 @@ from export.common import (
     stat,
     table,
     time_series,
+    titled,
     year_after,
     year_end,
     year_label,
     years_label,
+)
+from export.config import (
+    CITY_CONTRACTS_FROM,
+    CONTRACTS_FROM,
+    GOVERNMENTS,
+    INCOMPLETE_BEFORE,
+    LEVEL_LABEL,
+    LEVELS,
+    METHOD_FROM,
+    MIN_INCREASE,
+    MIN_ORIGINAL,
+    SIZE_BANDS,
+    WINDOW,
 )
 from export.pages.spending import real_caveat
 
 FEDERAL = "federal.contracts"
 CITY = "toronto.awarded_contracts"
 CITY_SOLE = "toronto.non_competitive_contracts"
-# The award method is mostly unknown before this fiscal year, so no share starts earlier.
-METHOD_FROM = date(2017, 4, 1)
-FIRST_YEAR = date(2010, 4, 1)
-# Rankings cover this many complete years.
-WINDOW = 5
-GRANTS_FROM = date(2018, 4, 1)
-MIN_ORIGINAL, MIN_INCREASE = 100_000, 1_000_000
+FEDERAL_GRANTS = "federal.grants"
+# As written by queries/contracts_bids.sql.
+NOT_STATED = "Number not stated"
 
 
 def windows(db):
@@ -63,18 +75,28 @@ def refs(db, level, caveat=None):
 def contracts(db):
     result = {**contract_sections(db), **grant_sections(db)}
     contract_stats, grant_stats = result.pop("contract_stats"), result.pop("grant_stats")
-    return {"stats": contract_stats + grant_stats, **result, "consulting": consulting(db), "notes": notes(db)}
+    bands = result["size_bands"]
+    return {
+        "answer": bands["headline"] if bands else None,
+        "stats": contract_stats + grant_stats,
+        **result,
+        "consulting": consulting(db),
+        "notes": notes(db),
+    }
 
 
 EMPTY_CONTRACTS = dict.fromkeys(
     [
+        "size_bands",
         "contracts_by_year",
         "non_competitive_share",
+        "non_competitive_share_by_count",
         "value_by_method",
         "top_vendors",
         "top_vendors_toronto",
         "bids_received",
         "organizations",
+        "growth_chart",
         "contract_growth",
         "contracts",
     ]
@@ -85,70 +107,75 @@ def contract_sections(db):
     if not db.has("core.contracts"):
         return {"contract_stats": [], **EMPTY_CONTRACTS}
     window = windows(db)
-    levels = [level for level in ("federal", "toronto") if level in db.contract_years]
+    levels = [level for level in LEVELS if level in db.contract_years]
     yearly = {level: {} for level in levels}
     for row in db.rows("contracts_by_year"):
         level, start = row["level"], row["year_start"]
         if (
             level in yearly
             and start <= db.contract_years[level]["complete"]
-            and start.year >= FIRST_YEAR.year
+            and start.year >= CONTRACTS_FROM.year
         ):
             yearly[level][start] = row
-    # The City's list only became complete in 2012, its sole-source list in 2014.
-    yearly["toronto"] = {start: row for start, row in yearly.get("toronto", {}).items() if start.year >= 2012}
-
-    by_year = [
-        (level, LEVEL_LABEL[level], level, {start: row["value"] for start, row in yearly[level].items()})
-        for level in levels
-    ]
-    method = {
-        "federal": {s: r for s, r in yearly.get("federal", {}).items() if s >= METHOD_FROM},
-        "toronto": {s: r for s, r in yearly.get("toronto", {}).items() if s.year >= 2014},
+    yearly["toronto"] = {
+        start: row for start, row in yearly.get("toronto", {}).items() if start >= CITY_CONTRACTS_FROM
     }
-    shares = [
-        (
-            level,
-            LEVEL_LABEL[level],
-            level,
-            {
-                start: (row["non_competitive"] or 0) / (row["value"] - (row["unknown"] or 0))
-                for start, row in method[level].items()
-            },
-        )
-        for level in levels
-        if method[level]
-    ]
+
+    # Both governments start in the same year, so the two charts share one time axis.
+    method = {
+        level: {start: row for start, row in years.items() if start.year >= METHOD_FROM.year}
+        for level, years in yearly.items()
+    }
+    by_value = {
+        level: {
+            start: (row["non_competitive"] or 0) / (row["value"] - (row["unknown"] or 0))
+            for start, row in years.items()
+            if row["value"] > (row["unknown"] or 0)
+        }
+        for level, years in method.items()
+    }
+    by_count = {
+        level: {start: row["non_competitive_count_share"] for start, row in years.items()}
+        for level, years in method.items()
+    }
+    grown = growth(db)
     all_refs = [ref for level in levels for ref in refs(db, level)]
     return {
         "contract_stats": contract_stats(db, yearly, window),
-        "contracts_by_year": time_series(
-            by_year,
-            "year",
+        "size_bands": size_bands(db, window),
+        # Total dollars only: a per-person view would rank a city that buys for itself above
+        # a federal government that mostly sends money on.
+        "contracts_by_year": yearly_chart(
+            {level: {start: row["value"] for start, row in years.items()} for level, years in yearly.items()},
             "cad",
-            [{**all_refs[0], "caveat": f"{all_refs[0]['caveat']} {real_caveat(db, *levels)}"}, *all_refs[1:]],
-            db,
+            all_refs,
+            lambda block: say.year_on_year(
+                block, "federal", "Federal contracts signed in {period} were worth {value}"
+            ),
         ),
-        "non_competitive_share": time_series(shares, "year", "percent", method_refs(db, levels, method)),
-        "value_by_method": stacked(
-            [
-                (key, words, {start: row[key] for start, row in method["federal"].items()})
-                for key, words in (
-                    ("competitive", "Competitive"),
-                    ("non_competitive", "Non-competitive"),
-                    ("unknown", "Not stated"),
-                )
-            ],
-            "year",
-            refs(db, "federal", METHOD_CAVEAT),
-        )
-        if method["federal"]
-        else None,
+        "non_competitive_share": yearly_chart(
+            by_value,
+            "percent",
+            method_refs(db, levels),
+            lambda block: say.share_range(
+                block, "federal", "By value, the federal share awarded without competition"
+            ),
+        ),
+        "non_competitive_share_by_count": yearly_chart(
+            by_count,
+            "percent",
+            method_refs(db, levels),
+            lambda block: say.share_range(
+                block, "federal", "By number of contracts, the federal share awarded without competition"
+            ),
+        ),
+        "value_by_method": value_by_method(db, method.get("federal")),
         "top_vendors": top_vendors(db, "federal", window["first"], window["last"]),
         "top_vendors_toronto": top_vendors(db, "toronto", window["first_toronto"], window["last_toronto"]),
         "bids_received": bids(db, window),
         "organizations": organizations(db, window, levels),
-        "contract_growth": growth(db),
+        "growth_chart": growth_chart(grown),
+        "contract_growth": grown,
         "contracts": largest(db, all_refs),
     }
 
@@ -160,7 +187,80 @@ METHOD_CAVEAT = (
 )
 
 
-def method_refs(db, levels, method):
+def yearly_chart(values, unit, sources, headline, **options):
+    """One line per government from {level: {year start: value}}, in nominal terms."""
+    lines = [(level, LEVEL_LABEL[level], level, years) for level, years in values.items()]
+    block = time_series(lines, "year", unit, sources, **options)
+    return titled(block, headline(block))
+
+
+def value_by_method(db, years):
+    if not years:
+        return None
+    block = stacked(
+        [
+            (key, words, {start: row[key] for start, row in years.items()})
+            for key, words in (
+                ("competitive", "Competitive contracts"),
+                ("non_competitive", "Non-competitive contracts"),
+                ("unknown", "Not stated"),
+            )
+        ],
+        "year",
+        refs(db, "federal", METHOD_CAVEAT),
+    )
+    return titled(block, say.shares(block, "federal contract value"))
+
+
+def band_labels():
+    def words(amount):
+        return f"${amount / 1e6:,.0f} million" if amount >= 1e6 else f"${amount:,.0f}"
+
+    edges = [words(edge) for edge in SIZE_BANDS]
+    return [
+        f"Under {edges[0]}",
+        *(f"{low} to {high}" for low, high in pairwise(edges)),
+        f"{edges[-1]} or more",
+    ]
+
+
+def size_bands(db, window):
+    """Share of federal contracts and of their dollars by contract size."""
+    found = {}
+    params = {"first": window["first"], "last": window["last"], "edges": list(SIZE_BANDS)}
+    for row in db.rows("contracts_size_bands", params):
+        found[row["band"]] = row
+    if not found:
+        return None
+    contracts = sum(row["contracts"] for row in found.values())
+    value = sum(row["value"] for row in found.values())
+    empty = {"contracts": 0, "value": 0, "non_competitive_value": 0}
+    block = {
+        "headline": None,
+        "period_label": years_label(window["first"], window["last"]),
+        "rows": [
+            {
+                "label": label,
+                "contracts": row["contracts"],
+                "value": cad(row["value"]),
+                "non_competitive_value": cad(row["non_competitive_value"]),
+                "contract_share": share(row["contracts"], contracts),
+                "value_share": share(row["value"], value),
+            }
+            for band, label in enumerate(band_labels())
+            for row in [found.get(band, empty)]
+        ],
+        "sources": refs(
+            db,
+            "federal",
+            "Contracts at their value now, with amendments. Entries with no positive value are left out. A deal held jointly by two "
+            "suppliers can be listed once under each, and then counts twice.",
+        ),
+    }
+    return titled(block, say.size_bands(block))
+
+
+def method_refs(db, levels):
     result = []
     if "federal" in levels:
         result += refs(db, "federal", METHOD_CAVEAT)
@@ -168,8 +268,8 @@ def method_refs(db, levels, method):
         result += refs(
             db,
             "toronto",
-            "Shares compare the City's two published lists. The non-competitive list starts part-way through "
-            "2013, so shares start in 2014.",
+            "Shares compare the City's two published lists of contracts. The City and the federal government "
+            "publish contracts above different amounts, so compare each line with itself over time.",
         )
     return result
 
@@ -237,23 +337,10 @@ def contract_stats(db, yearly, window):
                     ),
                 )
             )
-    city = yearly.get("toronto", {})
-    if city:
-        now = max(city)
-        before = year_after(now, -1)
-        result.append(
-            stat(
-                "toronto_value",
-                "Toronto contracts awarded",
-                cad(city[now]["value"]),
-                "cad",
-                year_label(now),
-                refs(db, "toronto")[0],
-                cad(city[before]["value"]) if before in city else None,
-                year_label(before),
-            )
-        )
-    return result
+    city = {start: row["value"] for start, row in yearly.get("toronto", {}).items()}
+    return result + compared_stat(
+        "toronto_value", "Toronto contracts awarded", "cad", city, lambda _: refs(db, "toronto")[0]
+    )
 
 
 def top_vendors(db, level, first, last):
@@ -276,15 +363,22 @@ def top_vendors(db, level, first, last):
         if level == "federal"
         else "Award ceilings, not payments. Three amounts that look like typing errors are left out; see the note above."
     )
-    return ranked(rows, "cad", years_label(first, last), refs(db, level, caveat))
+    block = ranked(rows, "cad", years_label(first, last), refs(db, level, caveat))
+    text = f"{{name}} holds {{value}} in {GOVERNMENTS[level].mid_name} contracts signed {{period}}, the most of any vendor"
+    return titled(block, say.top_bar(block, text))
 
 
 def bids(db, window):
     if "federal" not in db.contract_years:
         return None
-    rows = db.rows("contracts_bids", {"first": window["first"], "last": window["last"]})
-    return ranked(
-        [bar(row["label"], row["contracts"]) for row in rows],
+    counts = {
+        row["label"]: row["contracts"]
+        for row in db.rows("contracts_bids", {"first": window["first"], "last": window["last"]})
+    }
+    missing = counts.pop(NOT_STATED, None)
+    order = ["One bid", "Two bids", "Three bids", "Four or more bids"]
+    block = ranked(
+        [bar(label, counts.get(label, 0)) for label in order] if counts else [],
         "count",
         years_label(window["first"], window["last"]),
         refs(
@@ -293,7 +387,9 @@ def bids(db, window):
             "Competitive contracts only. Departments often leave the number blank or enter zero, so the true "
             "share with one bid is not known. Buying from a pre-qualified supplier list can also be recorded as one bid.",
         ),
+        apart=bar(NOT_STATED, missing) if missing else None,
     )
+    return titled(block, say.bids(block))
 
 
 def organizations(db, window, levels):
@@ -364,6 +460,28 @@ def growth(db):
     )
 
 
+def growth_chart(grown):
+    """The largest increases, with the value at award and now."""
+    if not grown:
+        return None
+    block = {
+        "headline": None,
+        "start_label": "Value at award",
+        "end_label": "Value now",
+        "rows": [
+            {
+                "label": row["vendor"] or "Not stated",
+                "note": ", ".join(filter(None, [row["organization"], f"signed {row['contract_date'][:4]}"])),
+                "start": row["original_value"],
+                "end": row["value"],
+            }
+            for row in grown["rows"][:20]
+        ],
+        "sources": grown["sources"],
+    }
+    return titled(block, say.growth(block, grown["total_rows"]))
+
+
 def largest(db, all_refs):
     total = db.con.execute("SELECT count(*) FROM contracts").fetchone()[0]
     return table(
@@ -387,6 +505,14 @@ def largest(db, all_refs):
     )
 
 
+RANK_HEADLINES = {
+    "grants_by_organization": "{name} agreed to {value} in grants, {period}, the most of any department",
+    "grants_by_program": "{name} is the largest program, at {value} in grants, {period}",
+    "grants_by_recipient_type": "The largest group of recipients is “{name}”, at {value}, {period}",
+    "top_recipients": "{name} was promised {value} in grants, {period}, the most of any named recipient",
+}
+
+
 def grant_sections(db):
     empty = dict.fromkeys(
         [
@@ -400,20 +526,21 @@ def grant_sections(db):
     )
     if not db.has("core.grants"):
         return {"grant_stats": [], **empty}
-    federal, city = "federal.grants", "toronto.community_grants"
+    federal, city = FEDERAL_GRANTS, "toronto.community_grants"
+    complete_from = INCOMPLETE_BEFORE[federal]
     last = db.contract_years.get("federal", {}).get("complete")
     yearly = {"federal": {}, "toronto": {}}
     for row in db.rows("grants_by_year"):
         complete = last if row["level"] == "federal" else None
         if (
             row["level"] in yearly
-            and row["year_start"].year >= 2010
+            and row["year_start"].year >= CONTRACTS_FROM.year
             and (not complete or row["year_start"] <= complete)
         ):
             yearly[row["level"]][row["year_start"]] = row["value"]
     if not yearly["federal"]:
         last = None
-    period = {"first": GRANTS_FROM, "last": last} if last else None
+    period = {"first": complete_from, "last": last} if last else None
 
     def federal_ref(caveat=None):
         return source_ref(federal, year_end(last), caveat)
@@ -452,38 +579,34 @@ def grant_sections(db):
                     if row["value"] > 0
                 ],
                 "cad",
-                years_label(GRANTS_FROM, last),
+                years_label(complete_from, last),
                 [federal_ref(caveat)],
             )
             if rows
             else None
         )
-    grant_stats = []
-    if last:
-        before = year_after(last, -1)
-        grant_stats.append(
-            stat(
-                "grants",
-                "Federal grants and contributions agreed",
-                cad(yearly["federal"].get(last)),
-                "cad",
-                year_label(last),
-                federal_ref(),
-                cad(yearly["federal"].get(before)),
-                year_label(before),
-            )
-        )
+        ranks[key] = titled(ranks[key], say.top_bar(ranks[key], RANK_HEADLINES[key]))
+    grant_stats = compared_stat(
+        "grants",
+        "Federal grants and contributions agreed",
+        "cad",
+        yearly["federal"],
+        lambda _: federal_ref(),
+    )
     sources = ([federal_ref()] if last else []) + (
         [source_ref(city, year_end(max(yearly["toronto"])))] if yearly["toronto"] else []
     )
     total = db.con.execute("SELECT count(*) FROM core.grants").fetchone()[0]
     return {
         "grant_stats": grant_stats,
-        "grants_by_year": time_series(
-            [(level, LEVEL_LABEL[level], level, values) for level, values in yearly.items() if values],
-            "year",
+        "grants_by_year": yearly_chart(
+            yearly,
             "cad",
             sources,
+            lambda block: say.year_on_year(
+                block, "federal", "Federal grants agreed in {period} were worth {value}"
+            ),
+            incomplete_before=complete_from if last else None,
         ),
         **ranks,
         "grants": table(
@@ -512,7 +635,8 @@ def consulting(db):
         return None
     source = source_ref("toronto.consulting", year_end(max(values)))
     source["caveat"] += " " + real_caveat(db, "toronto")
-    return time_series([("toronto", "Toronto", "toronto", values)], "year", "cad", [source], db)
+    block = time_series([("toronto", "Toronto", "toronto", values)], "year", "cad", [source], db)
+    return titled(block, say.year_on_year(block, "toronto", "Toronto paid consultants {value} in {period}"))
 
 
 def notes(db):
@@ -525,10 +649,12 @@ def notes(db):
         note(
             "Some contracts are missing a value at award",
             "Growth after award is worked out only where both figures were published.",
+            "growth_chart",
         ),
         note(
             "Grants before 2018 are incomplete",
             "The jump in federal grants around 2018 is mostly better reporting, not new spending.",
+            "grants_by_year",
         ),
         note(
             "Ontario has no contract list here",
@@ -549,6 +675,7 @@ def notes(db):
                     "One very large Toronto award is unconfirmed",
                     "The City's list shows $605,322,700 for the Highland Creek treatment "
                     "plant, dated October 2026, its largest award on record. We have not found a council report that confirms it.",
+                    "top_vendors_toronto",
                 ),
             )
         db.setup("suspect_awards")
@@ -567,6 +694,7 @@ def notes(db):
                     if len(errors) == 3
                     else "Some Toronto amounts are left out",
                     f"They look like typing errors, probably a missing decimal point: {listed}. They are not in any total or list on this site.",
+                    "top_vendors_toronto",
                 ),
             )
     return result

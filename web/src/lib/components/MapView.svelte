@@ -1,14 +1,30 @@
 <!--
-	Points and/or shaded areas over bundled boundaries. Nothing is requested from an
+	Points over bundled boundaries. Nothing is requested from an
 	outside tile server, so visitors are not exposed to a third party.
 -->
+<script module lang="ts">
+	/** Areas the map can open on: west, south, east, north. */
+	export const MAP_AREAS = {
+		canada: { label: 'Canada', bounds: [-139, 42, -53, 62] },
+		ontario: { label: 'Ontario', bounds: [-95.2, 41.6, -74.3, 52] },
+		toronto: { label: 'Toronto', bounds: [-79.65, 43.57, -79.1, 43.87] }
+	} satisfies Record<string, { label: string; bounds: [number, number, number, number] }>;
+	export type MapArea = keyof typeof MAP_AREAS;
+
+	/** Largest circle, in pixels. Areas, not radii, are in proportion to dollars. */
+	const MAX_RADIUS = 24;
+	/** Smallest circle that can still be clicked. */
+	const MIN_RADIUS = 2.5;
+</script>
+
 <script lang="ts">
 	import type { FeatureCollection } from 'geojson';
 	import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
 	import { asset } from '$app/paths';
-	import type { AreaMapData, Level } from '#lib/data/types.ts';
-	import * as fmt from '#lib/design/format.ts';
-	import { levelCssColor } from '#lib/design/palette.ts';
+	import { whenNear } from '#lib/charts/when-near.ts';
+	import { LEVELS } from '#lib/data/levels.ts';
+	import type { Level } from '#lib/data/types.ts';
+	import { levelCssColor, seriesColor } from '#lib/design/palette.ts';
 	import { readChartTheme, theme, type ChartTheme } from '#lib/design/theme.svelte.ts';
 
 	export interface MapPoint {
@@ -24,18 +40,12 @@
 	interface Props {
 		/** Spoken description of the map. */
 		label: string;
-		points?: MapPoint[];
-		areas?: AreaMapData | null;
-		view?: 'canada' | 'ontario' | 'toronto';
+		points: MapPoint[];
+		view?: MapArea;
 		height?: number;
 	}
-	let { label, points = [], areas = null, view = 'canada', height = 480 }: Props = $props();
+	let { label, points, view = 'canada', height = 480 }: Props = $props();
 
-	const BOUNDS: Record<NonNullable<Props['view']>, [number, number, number, number]> = {
-		canada: [-139, 42, -53, 62],
-		ontario: [-95.2, 41.6, -74.3, 52],
-		toronto: [-79.65, 43.57, -79.1, 43.87]
-	};
 	const CITIES: [string, number, number][] = [
 		['Vancouver', -123.12, 49.28],
 		['Edmonton', -113.49, 53.55],
@@ -53,13 +63,6 @@
 	let geo = $state.raw<{ provinces: FeatureCollection; us: FeatureCollection; wards: FeatureCollection } | null>(null);
 	let failed = $state(false);
 
-	/** Upper edges of five equal-count classes, so one large ward does not wash out the rest. */
-	const breaks = $derived.by(() => {
-		const v = (areas?.areas ?? []).flatMap((a) => (a.value === null ? [] : [a.value])).sort((a, b) => a - b);
-		if (v.length < 5) return v.length ? [v[v.length - 1]] : [];
-		return [...new Set([0.2, 0.4, 0.6, 0.8, 1].map((q) => v[Math.ceil(q * v.length) - 1]))];
-	});
-	const classOf = (v: number) => breaks.findIndex((b) => v <= b);
 	const levels = $derived([...new Set(points.map((p) => p.level))]);
 
 	const pointData: FeatureCollection = $derived.by(() => {
@@ -72,21 +75,9 @@
 				.sort((a, b) => (b.p.amount ?? 0) - (a.p.amount ?? 0))
 				.map(({ p, i }) => ({
 					type: 'Feature' as const,
-					properties: { i, level: p.level, r: 5 + 17 * Math.sqrt((p.amount ?? 0) / max) },
+					properties: { i, level: p.level, r: Math.max(MIN_RADIUS, MAX_RADIUS * Math.sqrt((p.amount ?? 0) / max)) },
 					geometry: { type: 'Point' as const, coordinates: [p.longitude, p.latitude] }
 				}))
-		};
-	});
-
-	const wardData: FeatureCollection | null = $derived.by(() => {
-		if (!geo) return null;
-		const values = new Map((areas?.areas ?? []).map((a) => [a.code, a.value]));
-		return {
-			type: 'FeatureCollection',
-			features: geo.wards.features.map((f) => {
-				const v = values.get(f.properties?.code) ?? null;
-				return { ...f, properties: { ...f.properties, value: v, cls: v === null ? -1 : classOf(v) } };
-			})
 		};
 	});
 
@@ -96,7 +87,7 @@
 			sources: {
 				us: { type: 'geojson', data: geo!.us },
 				provinces: { type: 'geojson', data: geo!.provinces, attribution: 'Natural Earth' },
-				wards: { type: 'geojson', data: wardData!, attribution: 'City of Toronto (Open Government Licence)' },
+				wards: { type: 'geojson', data: geo!.wards, attribution: 'City of Toronto (Open Government Licence)' },
 				points: { type: 'geojson', data: pointData }
 			},
 			layers: [
@@ -104,29 +95,12 @@
 				{ id: 'us', type: 'fill', source: 'us', paint: { 'fill-color': t.rule } },
 				{ id: 'land', type: 'fill', source: 'provinces', paint: { 'fill-color': t.surface } },
 				{ id: 'borders', type: 'line', source: 'provinces', paint: { 'line-color': t.axis, 'line-width': 1 } },
-				...(areas
-					? [
-							{
-								id: 'areas',
-								type: 'fill' as const,
-								source: 'wards',
-								paint: {
-									'fill-color': [
-										'match',
-										['get', 'cls'],
-										...t.seq.flatMap((c, i) => [i, c]),
-										t.surface2
-									] as unknown as string
-								}
-							}
-						]
-					: []),
 				{
 					id: 'ward-lines',
 					type: 'line',
 					source: 'wards',
-					minzoom: areas ? 0 : 8,
-					paint: { 'line-color': areas ? t.surface : t.axis, 'line-width': 1 }
+					minzoom: 8,
+					paint: { 'line-color': t.axis, 'line-width': 1 }
 				},
 				{
 					id: 'points',
@@ -134,7 +108,7 @@
 					source: 'points',
 					paint: {
 						'circle-radius': ['get', 'r'],
-						'circle-color': ['match', ['get', 'level'], 'federal', t.cat[0], 'ontario', t.cat[1], 'toronto', t.cat[2], t.other],
+						'circle-color': ['match', ['get', 'level'], ...levels.flatMap((l) => [l, seriesColor(t, l)]), seriesColor(t, 'other')] as unknown as string,
 						'circle-opacity': 0.8,
 						'circle-stroke-color': t.surface,
 						'circle-stroke-width': 1.5
@@ -147,7 +121,7 @@
 	$effect(() => {
 		let disposed = false;
 		let instance: MapLibreMap | undefined;
-		(async () => {
+		const start = async () => {
 			const load = async (file: 'geo/canada-provinces.geojson' | 'geo/us-land.geojson' | 'geo/toronto-wards.geojson') => {
 				const r = await fetch(asset(file));
 				if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
@@ -166,7 +140,7 @@
 			geo = { provinces, us, wards };
 			instance = new gl.Map({
 				container: host!,
-				bounds: BOUNDS[view],
+				bounds: [...MAP_AREAS[view].bounds] as [number, number, number, number],
 				fitBoundsOptions: { padding: 12 },
 				// Ctrl + scroll or two fingers to zoom, so the page still scrolls normally.
 				cooperativeGestures: true,
@@ -196,32 +170,26 @@
 				popup.setLngLat(at).setDOMContent(box).addTo(instance!);
 			};
 			instance.on('click', (e) => {
-				const has = (id: string) => !!instance!.getLayer(id);
-				const hit = (id: string) => (has(id) ? instance!.queryRenderedFeatures(e.point, { layers: [id] })[0] : undefined);
-				const point = hit('points');
+				const point = instance!.getLayer('points') && instance!.queryRenderedFeatures(e.point, { layers: ['points'] })[0];
 				if (point) {
 					const p = points[point.properties.i];
-					return show({ lng: p.longitude, lat: p.latitude }, p.title, [fmt.LEVEL_LABEL[p.level], ...p.details]);
-				}
-				const area = hit('areas');
-				if (area && areas) {
-					const a = areas.areas.find((x) => x.code === area.properties.code);
-					show(e.lngLat, a?.name ?? area.properties.name, [`${fmt.byUnit(a?.value, areas.unit, true)} (${areas.period_label})`]);
+					show({ lng: p.longitude, lat: p.latitude }, p.title, [LEVELS[p.level].label, ...p.details]);
 				}
 			});
 			instance.on('mousemove', (e) => {
-				const layers = ['points', 'areas'].filter((id) => instance!.getLayer(id));
-				const over = layers.length > 0 && instance!.queryRenderedFeatures(e.point, { layers }).length > 0;
+				const over = !!instance!.getLayer('points') && instance!.queryRenderedFeatures(e.point, { layers: ['points'] }).length > 0;
 				instance!.getCanvas().style.cursor = over ? 'pointer' : '';
 			});
 			map = instance;
-		})().catch((e) => {
+		};
+		const cancel = whenNear(host!, () => start().catch((e) => {
 			// Most often: the browser has no WebGL2.
 			console.warn('Map could not start:', e);
 			failed = true;
-		});
+		}));
 		return () => {
 			disposed = true;
+			cancel();
 			map = null;
 			instance?.remove();
 		};
@@ -233,7 +201,7 @@
 		map.setStyle(style(readChartTheme()));
 	});
 	$effect(() => {
-		map?.fitBounds(BOUNDS[view], { padding: 12, animate: false });
+		map?.fitBounds([...MAP_AREAS[view].bounds] as [number, number, number, number], { padding: 12, animate: false });
 	});
 </script>
 
@@ -247,20 +215,9 @@
 	{#if points.length}
 		<ul>
 			{#each levels as level (level)}
-				<li><span class="key round" style:background={levelCssColor(level)}></span>{fmt.LEVEL_LABEL[level]}</li>
+				<li><span class="key round" style:background={levelCssColor(level)}></span>{LEVELS[level].label}</li>
 			{/each}
-			<li>Larger circles are larger amounts. Select a circle for details.</li>
-		</ul>
-	{/if}
-	{#if areas && breaks.length}
-		<ul>
-			{#each breaks as b, i (b)}
-				<li>
-					<span class="key" style:background="var(--seq-{i + 1})"></span>{i === 0 ? 'Up to' : 'to'}
-					{fmt.byUnit(b, areas.unit)}
-				</li>
-			{/each}
-			<li>Select an area for its figure.</li>
+			<li>The area of a circle is its cost. Select a circle for details.</li>
 		</ul>
 	{/if}
 </div>

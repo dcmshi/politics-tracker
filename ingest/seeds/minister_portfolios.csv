@@ -1,0 +1,106 @@
+level,scope,scope_name,minister_organization,minister_portfolio,note
+federal,ministry,Agriculture and Agri-Food,Agriculture and Agri-Food,Agriculture and Agri-Food,
+federal,ministry,Canadian Heritage,Canadian Heritage,Canadian Heritage,
+federal,ministry,Canadian Heritage,Canadian Heritage,Canadian Culture and Identity,Same post renamed in March 2025
+federal,ministry,Canadian Heritage,Canadian Heritage,Canadian Identity and Culture,Same post renamed in December 2025
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Indian Affairs and Northern Development,Indian Affairs,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Indian Affairs and Northern Development,Aboriginal Affairs and Northern Development,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Indian Affairs and Northern Development,Indigenous and Northern Affairs,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Indian Affairs and Northern Development,Crown-Indigenous Relations and Northern Affairs,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Indian Affairs and Northern Development,Crown-Indigenous Relations,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Indian Affairs and Northern Development,Northern Affairs,A second minister of the same department
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Crown-Indigenous Relations and Northern Affairs Canada,Crown-Indigenous Relations,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Crown-Indigenous Relations and Northern Affairs Canada,Crown-Indigenous Relations and Northern Affairs,
+federal,ministry,Crown-Indigenous Relations and Northern Affairs,Crown-Indigenous Relations and Northern Affairs Canada,Northern Affairs,A second minister of the same department
+federal,ministry,Indigenous Services,Indian Affairs and Northern Development,Indigenous Services,The new department's minister before its Act took effect
+federal,ministry,Indigenous Services,Indigenous Services,Indigenous Services,
+federal,ministry,Environment and Climate Change,Environment,Environment,
+federal,ministry,Environment and Climate Change,Environment,Environment and Climate Change,
+federal,ministry,Environment and Climate Change,Environment,"Environment, Climate Change and Nature",
+federal,ministry,"Families, Children and Social Development",Human Resources and Skills Development,Human Resources and Skills Development,
+federal,ministry,"Families, Children and Social Development",Human Resources and Skills Development,Employment and Social Development,
+federal,ministry,"Families, Children and Social Development",Employment and Social Development,Employment and Social Development,
+federal,ministry,"Families, Children and Social Development",Employment and Social Development,"Employment, Workforce Development and Labour",
+federal,ministry,"Families, Children and Social Development",Employment and Social Development,"Employment , Workforce Development and Labour",Spaced this way at the source
+federal,ministry,"Families, Children and Social Development",Employment and Social Development,"Employment, Workforce Development and Disability Inclusion",
+federal,ministry,"Families, Children and Social Development",Employment and Social Development,"Families, Children and Social Development",A second minister of the same department
+federal,ministry,"Families, Children and Social Development",Employment and Social Development,Jobs and Families,
+federal,ministry,Finance,Finance,Finance,
+federal,ministry,"Fisheries, Oceans and the Canadian Coast Guard",Fisheries and Oceans,Fisheries and Oceans,
+federal,ministry,"Fisheries, Oceans and the Canadian Coast Guard",Fisheries and Oceans,"Fisheries, Oceans and the Canadian Coast Guard",
+federal,ministry,"Fisheries, Oceans and the Canadian Coast Guard",Fisheries and Oceans,Fisheries,
+federal,ministry,Global Affairs,Foreign Affairs and International Trade,Foreign Affairs,
+federal,ministry,Global Affairs,Foreign Affairs and International Trade,International Trade,A second minister of the same department
+federal,ministry,Global Affairs,"Foreign Affairs, Trade and Development",Foreign Affairs,
+federal,ministry,Global Affairs,"Foreign Affairs, Trade and Development",Foreign Affairs and International Development,
+federal,ministry,Global Affairs,"Foreign Affairs, Trade and Development",International Trade,A second minister of the same department
+federal,ministry,Global Affairs,"Foreign Affairs, Trade and Development",Export Promotion and International Trade,A second minister of the same department
+federal,ministry,Global Affairs,"Foreign Affairs, Trade and Development",International Development,A third minister of the same department
+federal,ministry,Global Affairs,"Foreign Affairs, Trade and Development",International Development and La Francophonie,A third minister of the same department
+federal,ministry,Global Affairs,International Trade,International Trade,A second minister of the same department
+federal,ministry,Health,Health,Health,
+federal,ministry,"Immigration, Refugees and Citizenship",Citizenship and Immigration,Citizenship and Immigration,
+federal,ministry,"Immigration, Refugees and Citizenship",Citizenship and Immigration,"Immigration, Refugees and Citizenship",
+federal,ministry,Infrastructure and Communities,Transport,"Transport, Infrastructure and Communities",Infrastructure Canada answered to this minister until March 2013
+federal,ministry,Infrastructure and Communities,Privy Council Office,Infrastructure and Communities,
+federal,ministry,Infrastructure and Communities,Infrastructure and Communities,Infrastructure and Communities,
+federal,ministry,Infrastructure and Communities,Infrastructure and Communities,"Housing, Infrastructure and Communities",
+federal,ministry,"Innovation, Science and Economic Development",Industry,Industry,
+federal,ministry,"Innovation, Science and Economic Development",Industry,"Innovation, Science and Economic Development",
+federal,ministry,"Innovation, Science and Economic Development",Industry,"Innovation, Science and Industry",
+federal,ministry,Justice,Justice,Justice,
+federal,ministry,Justice,Justice,Justice and Attorney General,
+federal,ministry,National Defence,National Defence,National Defence,
+federal,ministry,National Revenue,National Revenue,National Revenue,
+federal,ministry,National Revenue,National Revenue,Canada Revenue Agency,
+federal,ministry,Natural Resources,Natural Resources,Natural Resources,
+federal,ministry,Natural Resources,Natural Resources,Energy and Natural Resources,
+federal,ministry,Public Safety and Emergency Preparedness,Public Safety and Emergency Preparedness,Public Safety and Emergency Preparedness,
+federal,ministry,Public Safety and Emergency Preparedness,Public Safety and Emergency Preparedness,Public Safety,
+federal,ministry,Public Services and Procurement,Public Works and Government Services,Public Works and Government Services,
+federal,ministry,Public Services and Procurement,Public Works and Government Services,Public Services and Procurement Canada,
+federal,ministry,Public Services and Procurement,Public Works and Government Services,Public Services and Procurement and Accessibility,
+federal,ministry,Public Services and Procurement,Public Works and Government Services,"Government Transformation, Public Services and Procurement",
+federal,ministry,Transport,Transport,Transport,
+federal,ministry,Transport,Transport,"Transport, Infrastructure and Communities",
+federal,ministry,Treasury Board,Treasury Board,Treasury Board,
+federal,ministry,Veterans Affairs,Veterans Affairs,Veterans Affairs,
+federal,ministry,Veterans Affairs,Veterans Affairs,National Defence,Filed under this portfolio name at the source from 2019 to 2023; the title is Minister of Veterans Affairs
+federal,ministry,Women and Gender Equality and Rural Economic Development,"Office of the Co-ordinator, Status of Women",Status of Women,
+federal,ministry,Women and Gender Equality and Rural Economic Development,Women and Gender Equality,Women and Gender Equality,
+federal,organization,Department for Women and Gender Equality,"Office of the Co-ordinator, Status of Women",Status of Women,GC InfoBase files it under Canadian Heritage before 2018
+federal,organization,Department for Women and Gender Equality,Women and Gender Equality,Women and Gender Equality,
+federal,organization,Department of Indigenous Services,Indian Affairs and Northern Development,Indigenous Services,
+federal,organization,Department of Indigenous Services,Indigenous Services,Indigenous Services,
+federal,organization,Atlantic Canada Opportunities Agency,Atlantic Canada Opportunities Agency,Atlantic Canada Opportunities Agency,Named with its own minister at the source
+federal,organization,Economic Development Agency of Canada for the Regions of Quebec,Economic Development Agency of Canada for the Regions of Quebec,Economic Development Agency of Canada for the Regions of Quebec,Named with its own minister at the source
+federal,organization,Economic Development Agency of Canada for the Regions of Quebec,Economic Development Agency of Canada for the Regions of Quebec,Economic Development for the Regions of Quebec,
+federal,organization,Department of Western Economic Diversification,Western Economic Diversification,Western Economic Diversification,Named with its own minister at the source
+federal,organization,Department of Western Economic Diversification,Western Economic Diversification,Prairies Economic Development Canada (PrairiesCan),
+federal,organization,Department of Western Economic Diversification,Crown-Indigenous Relations and Northern Affairs Canada,Prairies Economic Development Canada (PrairiesCan),
+federal,organization,Pacific Economic Development Agency of Canada,Western Economic Diversification,Pacific Economic Development Canada (PacifiCan),Named with its own minister at the source
+federal,organization,Federal Economic Development Agency for Southern Ontario,Industry,Federal Economic Development Agency for Southern Ontario,Named with its own minister at the source
+federal,organization,Federal Economic Development Agency for Southern Ontario,Industry,Federal Economic Development Agency for Southern Ontario (FedDev Ontario),
+federal,organization,Federal Economic Development Agency for Southern Ontario,Federal Economic Development Agency for Southern Ontario,Federal Economic Development Agency for Southern Ontario,
+federal,organization,Federal Economic Development Agency for Northern Ontario,Federal Economic Development Agency for Northern Ontario,Federal Economic Development Agency for Northern Ontario,Named with its own minister at the source
+federal,organization,Canadian Northern Economic Development Agency,Canadian Northern Economic Development Agency,Canadian Northern Economic Development Agency,Named with its own minister at the source
+federal,organization,Canada Mortgage and Housing Corporation,Human Resources and Skills Development,Canada Mortgage and Housing Corporation,Named with its minister at the source until November 2019
+federal,organization,Canada Mortgage and Housing Corporation,Employment and Social Development,Canada Mortgage and Housing Corporation,
+federal,organization,Canada Mortgage and Housing Corporation,Employment and Social Development,Housing,The housing minister; no minister is named for November 2019 to October 2021
+federal,organization,Canada Mortgage and Housing Corporation,Infrastructure and Communities,"Housing, Infrastructure and Communities",
+federal,organization,Canadian International Development Agency,Foreign Affairs and International Trade,International Cooperation,
+federal,organization,Canadian International Development Agency,"Foreign Affairs, Trade and Development",International Development,
+ontario,organization,Treasury Board Secretariat,,President of the Treasury Board,
+ontario,organization,Office of the Premier,,Premier,
+ontario,organization,Ministry of Energy,,Minister of Energy and Electrification,Title used from June 2024 to March 2025
+ontario,organization,"Ministry of Agriculture, Food and Agribusiness",,"Minister of Farming, Agriculture and Agribusiness",Title used for five days in June 2024
+ontario,organization,Ministry of Municipal Affairs and Housing,,Minister of Municipal Affairs,Two ministers from 2016 to 2018
+ontario,organization,Ministry of Municipal Affairs and Housing,,Minister of Housing,Two ministers from 2016 to 2018
+ontario,organization,"Ministry of Economic Development, Job Creation and Trade",,Minister of Research and Innovation,The accounts combine two ministries until 2018-19
+ontario,organization,"Ministry of Economic Development, Job Creation and Trade",,"Minister of Research, Innovation and Science",The accounts combine two ministries until 2018-19
+ontario,organization,"Ministry of Economic Development, Job Creation and Trade",,"Minister of Economic Development, Employment and Infrastructure",
+ontario,organization,"Ministry of Economic Development, Job Creation and Trade",,Minister of Economic Development and Growth,
+ontario,organization,"Ministry of Economic Development, Job Creation and Trade",,"Minister of Economic Development, Trade and Employment",
+ontario,organization,Ministry of Agriculture and Food/Ministry of Rural Affairs,,Minister of Agriculture and Food,
+ontario,organization,Ministry of Agriculture and Food/Ministry of Rural Affairs,,Minister of Rural Affairs,The accounts combine two ministries in 2014-15
+ontario,organization,Ministry of Francophone Affairs,,Minister Responsible for Francophone Affairs,

@@ -1,154 +1,157 @@
-<!-- Layout shared by the Federal, Ontario and Toronto pages. -->
+<!--
+	The page of every government. Which sections appear depends only on which blocks its data
+	file holds: a null block that not every government publishes is left out.
+-->
 <script lang="ts">
 	import BudgetVsActualBars from '#lib/charts/BudgetVsActualBars.svelte';
+	import LinePanels from '#lib/charts/LinePanels.svelte';
 	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
+	import ShareBarsChart from '#lib/charts/ShareBarsChart.svelte';
 	import StackedAreaChart from '#lib/charts/StackedAreaChart.svelte';
+	import TargetDots from '#lib/charts/TargetDots.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import Treemap from '#lib/charts/Treemap.svelte';
 	import { ELECTIONS } from '#lib/data/events.ts';
+	import { LEVELS } from '#lib/data/levels.ts';
 	import type { LoadResult } from '#lib/data/load.ts';
 	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
-	import type { AccountRow, Level, LevelPageData, PayeeRow, ProgramRow } from '#lib/data/types.ts';
-	import DataTable, { type Column } from './DataTable.svelte';
-	import Notes from './Notes.svelte';
+	import type { AccountRow, Level, LevelPageData, PayeeRow, ProgramRow, TargetYearRow } from '#lib/data/types.ts';
+	import Browse from './Browse.svelte';
+	import type { Column } from './DataTable.svelte';
 	import PageShell from './PageShell.svelte';
 	import PublicSalaries from './PublicSalaries.svelte';
 	import Section from './Section.svelte';
-	import StatRow from './StatRow.svelte';
 
-	interface Props {
-		level: Level;
-		title: string;
-		intro: string;
-		/** "Departments", "Ministries" or "City divisions". */
-		bodies: string;
-		timelineNote: string;
-		result: LoadResult<LevelPageData>;
-	}
-	let { level, title, intro, bodies, timelineNote, result }: Props = $props();
+	let { level, result }: { level: Level; result: LoadResult<LevelPageData> } = $props();
+	const { title, intro, bodies, body } = $derived(LEVELS[level]);
 
-	const columns: Column<ProgramRow>[] = [
+	const programs: Column<ProgramRow>[] = $derived([
 		{ key: 'organization', label: 'Organization', wide: true },
 		{ key: 'program', label: 'Program', wide: true },
 		{ key: 'sector', label: 'Sector', map: SECTOR_LABEL },
 		{ key: 'fiscal_year', label: 'Year' },
-		{ key: 'budget', label: 'Budget', format: 'cad_compact' },
-		{ key: 'actual', label: 'Actual', format: 'cad_compact' },
+		{ key: 'budget', label: result.data?.programs_budget_label ?? 'Budget', format: 'cad_compact' },
+		{ key: 'actual', label: 'Spent', format: 'cad_compact' },
 		{ key: 'variance', label: 'Difference', format: 'percent' }
-	];
-	const accountColumns: Column<AccountRow>[] = $derived([
+	]);
+	const grouped = $derived(result.data?.annual_accounts?.rows?.rows.some((r) => r.program));
+	const accounts: Column<AccountRow>[] = $derived([
 		{ key: 'fiscal_year', label: 'Year' },
-		{ key: 'organization', label: level === 'toronto' ? 'Service' : 'Ministry', wide: true },
-		...(level === 'toronto' ? [{ key: 'program', label: 'Group' } as const] : []),
+		{ key: 'organization', label: body, wide: true },
+		...(grouped ? [{ key: 'program', label: 'Group' } as const] : []),
 		{ key: 'sector', label: 'Sector', map: SECTOR_LABEL },
 		{ key: 'actual', label: 'Spent', format: 'cad' }
 	]);
-	const payeeColumns: Column<PayeeRow>[] = [
+	const payees: Column<PayeeRow>[] = [
 		{ key: 'payee', label: 'Paid to', wide: true },
 		{ key: 'organization', label: 'Paid by', wide: true },
 		{ key: 'payment_type', label: 'Kind', map: { vendor: 'Supplier', transfer: 'Transfer', other: 'Other' } },
 		{ key: 'amount', label: 'Amount', format: 'cad' }
 	];
+	const targets: Column<TargetYearRow>[] = [
+		{ key: 'fiscal_year', label: 'Year' },
+		{ key: 'met', label: 'Met', format: 'count' },
+		{ key: 'not_met', label: 'Not met', format: 'count' },
+		{ key: 'to_be_achieved', label: 'To be achieved later', format: 'count' },
+		{ key: 'not_available', label: 'No result published', format: 'count' }
+	];
 </script>
 
 <PageShell {title} {intro} {level} {result}>
-	{#snippet children(d)}
-		<StatRow stats={d.stats} />
-		<Notes notes={d.notes} />
+	{#snippet lead(d)}
 		<TimeSeriesChart
-			title={level === 'toronto' ? 'Approved budgets over time' : 'Total spending over time'}
-			description="{timelineNote} Dotted lines mark elections."
-			data={d.spending_timeline}
+			title="Actual spending per year"
+			description="Complete fiscal years. Dotted lines mark elections."
+			data={d.annual_spending}
 			events={ELECTIONS[level]}
 		/>
-		{#if d.annual_accounts}
-			<Section title="What was actually spent, year by year">
-				<TimeSeriesChart
-					title="Spending and revenue in the yearly accounts"
-					description={level === 'toronto'
-						? 'Everything the City and its agencies spent, including transit, police and depreciation of buildings and equipment.'
-						: 'All ministries together, from the audited Public Accounts.'}
-					data={d.annual_accounts.timeline}
-					events={ELECTIONS[level]}
-				/>
-				<DataTable
-					caption="{title}, actual spending by year"
-					columns={accountColumns}
-					rows={d.annual_accounts.rows?.rows}
-					totalRows={d.annual_accounts.rows?.total_rows}
-					sources={d.annual_accounts.rows?.sources}
-					searchLabel={level === 'toronto' ? 'Search service, sector or year' : 'Search ministry, sector or year'}
-				/>
-			</Section>
-		{/if}
-		<Section title="By sector" columns>
+	{/snippet}
+	{#snippet children(d)}
+		<Section title="By sector">
 			<StackedAreaChart
 				title="What the money is spent on"
 				description="Each band is one sector’s part of total spending."
 				data={d.sector_share}
 			/>
-			<TimeSeriesChart
+			<LinePanels
 				title="Spending in each sector"
-				description="Per-person figures after inflation show whether a sector really grew."
+				description="The largest sectors, one at a time against the others."
 				data={d.sector_spending}
-				height={360}
 			/>
 		</Section>
 		<Section title="By organization">
 			<Treemap
 				title="{bodies} by size"
-				description="The larger the box, the more money. Colours show the sector that gets most of it, and smaller boxes inside are programs."
+				description="The larger the box, the more money. Boxes inside are programs, coloured by the sector each one serves."
 				data={d.organizations}
 			/>
-			<BudgetVsActualBars
-				title="Budget and actual spending"
-				description="Bars show what was spent, and the dark tick shows the budget. The percentage is how far spending landed from budget."
-				data={d.budget_vs_actual}
-			/>
+			<BudgetVsActualBars title="Budget and actual spending" data={d.budget_vs_actual} />
 			{#if d.spending_by_type}
 				<RankedBarChart
 					title="What departments spend on"
-					description="Transfers to people, provinces and organizations are the largest part."
+					description="Transfers go to people, provinces and organizations."
 					data={d.spending_by_type}
 				/>
 			{/if}
 			{#if d.revenue_sources}
 				<RankedBarChart
 					title="Where the operating budget’s money comes from"
-					description="Subsidies are money passed down by Ontario and the federal government."
+					description="Subsidies are money passed down by other governments."
 					data={d.revenue_sources}
 				/>
 			{/if}
+			<Browse title="All programs" data={d.programs} columns={programs} searchLabel="Search programs" />
 		</Section>
-		<Section title="All programs">
-			<DataTable
-				caption="{title} programs, budget and actual"
-				{columns}
-				rows={d.programs?.rows}
-				totalRows={d.programs?.total_rows}
-				sources={d.programs?.sources}
-				searchLabel="Search programs"
+		{#if d.results_by_year || d.results_by_department}
+			<Section title="Results">
+				<ShareBarsChart
+					title="Targets departments set themselves"
+					description="Every published target, by outcome in each year’s results reports."
+					data={d.results_by_year}
+					parts={[
+						{ key: 'met', label: 'Met', tone: 'mark' },
+						{ key: 'not_met', label: 'Not met', tone: 'dark' },
+						{ key: 'to_be_achieved', label: 'To be achieved later', tone: 'grey' },
+						{ key: 'not_available', label: 'No result published', tone: 'light' }
+					]}
+					name={(r) => ({ label: r.fiscal_year })}
+					columns={targets}
+				/>
+				<TargetDots title="Targets met by department" data={d.results_by_department} />
+			</Section>
+		{/if}
+		<Section title="Through the year">
+			<TimeSeriesChart
+				title="Spending at the finest detail published"
+				description="Unaudited where it is monthly or quarterly. Dotted lines mark elections; a dashed line marks a change in what is counted."
+				data={d.spending_timeline}
+				events={ELECTIONS[level]}
 			/>
 		</Section>
-		{#if d.payees}
-			<Section title="Who was paid">
-				{#if d.top_suppliers}
-					<RankedBarChart
-						title="Largest suppliers"
-						description="Paid by ministries for goods and services."
-						data={d.top_suppliers}
-					/>
-				{/if}
-				<DataTable
-					caption="{title}, payments by payee"
-					columns={payeeColumns}
-					rows={d.payees.rows}
-					totalRows={d.payees.total_rows}
-					sources={d.payees.sources}
-					searchLabel="Search payee or organization"
+		{#if d.annual_accounts}
+			<Section title="Yearly accounts">
+				<TimeSeriesChart
+					title="Spending and revenue in the yearly accounts"
+					description="Everything the government reports for the year, from its filed accounts."
+					data={d.annual_accounts.timeline}
+					events={ELECTIONS[level]}
+				/>
+				<Browse
+					title="Actual spending by year"
+					data={d.annual_accounts.rows}
+					columns={accounts}
+					searchLabel="Search {body.toLowerCase()}, sector or year"
 				/>
 			</Section>
 		{/if}
-		{#if level === 'ontario'}<PublicSalaries data={d.public_salaries} />{/if}
+		{#if d.payees}
+			<Section title="Who was paid">
+				{#if d.top_suppliers}
+					<RankedBarChart title="Largest suppliers" description="Paid for goods and services." data={d.top_suppliers} />
+				{/if}
+				<Browse title="Payments by payee" data={d.payees} columns={payees} searchLabel="Search payee or organization" />
+			</Section>
+		{/if}
+		{#if d.public_salaries}<PublicSalaries data={d.public_salaries} />{/if}
 	{/snippet}
 </PageShell>

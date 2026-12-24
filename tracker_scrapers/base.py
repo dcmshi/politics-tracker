@@ -17,6 +17,18 @@ def load_sources():
         return yaml.safe_load(handle)
 
 
+def browser_datasets(sources):
+    """(spider, name) of every dataset marked ``browser: true`` in sources.yaml."""
+    return {
+        (spider, entry["name"])
+        for spider, section in sources.items()
+        for entries in section.values()
+        if isinstance(entries, list)
+        for entry in entries
+        if isinstance(entry, dict) and entry.get("browser")
+    }
+
+
 def split_arg(value):
     return [part.strip() for part in str(value).split(",") if part.strip()]
 
@@ -41,11 +53,13 @@ class TrackerSpider(scrapy.Spider):
     def file_item(self, subdir, url, filename=None, size=None, **meta):
         """Describe one file to download into data/raw/<spider>/<subdir>/.
 
-        Two optional extras decide when a file already on disk is fetched again:
+        Optional extras decide when a file already on disk is fetched again:
         last_modified: when the publisher last changed it (ISO date or time);
                        it is fetched again only when this differs
-        immutable:     True for a file that never changes once published; it
-                       is never fetched again
+        immutable:     True for a file that will not change any more; it is
+                       fetched again only if our copy dates from when it could
+        expires_days:  for a file whose publisher gives no date: how old our
+                       last check may be (default: the FILES_EXPIRES setting)
         """
         item = {"source": self.name, "subdir": str(subdir), "url": url, **meta}
         if filename:

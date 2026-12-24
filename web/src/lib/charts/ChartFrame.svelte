@@ -1,34 +1,48 @@
-<!-- Shared frame: title, description, controls, empty state, table view, source footer. -->
+<!--
+	Around every chart: the finding as title, the topic below it, controls, cautions, a table
+	of the same figures, and the source. `block` is the chart's data block as exported.
+-->
 <script lang="ts" generics="Row extends object">
 	import type { Snippet } from 'svelte';
+	import BesideNotes from '#lib/components/BesideNotes.svelte';
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import SourceFooter from '#lib/components/SourceFooter.svelte';
+	import { usePage } from '#lib/data/page-context.ts';
 	import type { SourceRef } from '#lib/data/types.ts';
+	import { keepYears } from '#lib/design/format.ts';
 
 	interface Props {
+		/** The topic, e.g. "Total spending over time". The title when the data gives no headline. */
 		title: string;
-		/** What the chart shows and how to read it. */
+		/** What, where, when and in what unit; how to read it. */
 		description: string;
-		sources: SourceRef[] | undefined;
-		/** 'missing': block is null. 'empty': loaded, but nothing to show. */
-		state: 'ready' | 'missing' | 'empty';
+		/** Null: not loaded yet. */
+		block: { headline?: string | null; sources: SourceRef[] } | null | undefined;
+		/** Loaded, but nothing to draw. */
+		empty?: boolean;
+		/** Replaces block.headline when a control on the chart changes the finding. */
+		headline?: string | null;
 		/** The same figures as a table, for screen readers and checking. */
 		table?: { columns: Column<Row>[]; rows: Row[] };
 		controls?: Snippet;
 		children: Snippet;
 	}
-	let { title, description, sources, state: status, table, controls, children }: Props = $props();
+	let { title, description, block, empty = false, headline = block?.headline, table, controls, children }: Props = $props();
 
 	const id = $props.id();
 	let showTable = $state(false);
+	const status = $derived(!block ? 'missing' : empty ? 'empty' : 'ready');
+	const page = usePage();
+	/** The page's opening sentence is already on screen above its lead chart. */
+	const finding = $derived(status === 'ready' && headline && headline !== page.answer() ? keepYears(headline) : null);
 </script>
 
 <figure aria-labelledby="{id}-t" aria-describedby="{id}-d">
 	<header>
 		<div>
-			<h3 id="{id}-t">{title}</h3>
-			<p id="{id}-d">{description}</p>
+			<h3 id="{id}-t">{finding ?? title}</h3>
+			<p id="{id}-d">{#if finding}<strong>{title}.</strong>{' '}{/if}{keepYears(description)}</p>
 		</div>
 		{#if table && status === 'ready'}
 			<button class="btn" onclick={() => (showTable = !showTable)}>{showTable ? 'Show chart' : 'Show table'}</button>
@@ -44,9 +58,10 @@
 		{:else}
 			{@render children()}
 		{/if}
+		<BesideNotes {block} />
 	{/if}
 
-	{#if sources?.length}<SourceFooter {sources} />{/if}
+	{#if block?.sources.length}<SourceFooter sources={block.sources} />{/if}
 </figure>
 
 <style>
@@ -73,7 +88,7 @@
 	header .btn {
 		flex-shrink: 0;
 	}
-	.controls:empty {
+	.controls:not(:has(*)) {
 		display: none;
 	}
 	header p {
@@ -81,6 +96,9 @@
 		font-size: var(--text-sm);
 		margin-top: var(--s1);
 		max-width: 65ch;
+	}
+	header strong {
+		font-weight: 600;
 	}
 	.controls {
 		display: flex;
@@ -91,6 +109,10 @@
 	@media (max-width: 40rem) {
 		figure {
 			padding: var(--s4);
+			gap: var(--s3);
+		}
+		h3 {
+			font-size: var(--text-md);
 		}
 	}
 </style>

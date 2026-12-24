@@ -1,19 +1,22 @@
 <script lang="ts">
 	import ChartFrame from '#lib/charts/ChartFrame.svelte';
-	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
+	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
+	import Browse from '#lib/components/Browse.svelte';
+	import type { Column } from '#lib/components/DataTable.svelte';
 	import LevelFilter from '#lib/components/LevelFilter.svelte';
-	import MapView from '#lib/components/MapView.svelte';
+	import MapView, { MAP_AREAS, type MapArea } from '#lib/components/MapView.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
-	import StatRow from '#lib/components/StatRow.svelte';
-	import type { AreaValue, Level, ProjectRow } from '#lib/data/types.ts';
+	import { filterRows, levelsIn } from '#lib/data/levels.ts';
+	import type { Level, ProjectRow } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
-	let view = $state<'canada' | 'ontario' | 'toronto'>('ontario');
-	const projects = $derived(data.result.data?.projects?.rows.filter((p) => level === 'all' || p.level === level));
+	let view = $state<MapArea>('ontario');
+	const all = $derived(data.result.data?.projects?.rows);
+	const projects = $derived(filterRows(all, level) ?? all);
 	const points = $derived(
 		(projects ?? []).flatMap((p) =>
 			p.latitude === null || p.longitude === null
@@ -46,64 +49,49 @@
 		{ key: 'total_cost', label: 'Total cost', format: 'cad' },
 		{ key: 'government_contribution', label: 'This government’s share', format: 'cad' }
 	];
-	const areaColumns: Column<AreaValue>[] = [
-		{ key: 'code', label: 'Ward' },
-		{ key: 'name', label: 'Name' },
-		{ key: 'value', label: 'Planned spending', format: 'cad' }
-	];
 </script>
 
 <PageShell
-	title="Infrastructure map"
+	title="Infrastructure"
 	intro="Projects funded by each government. One project can appear more than once when several governments pay for it."
 	result={data.result}
 >
+	{#snippet lead(d)}
+		<RankedBarChart
+			title="The costliest projects"
+			description="Total published cost. Several of the largest have no location, so they are missing from the map below."
+			data={d.top_projects}
+		/>
+	{/snippet}
 	{#snippet children(d)}
-		<StatRow stats={d.stats} />
-		<Section title="Projects" intro="The filter applies to the map and the table.">
-			{#snippet filters()}<LevelFilter bind:value={level} />{/snippet}
+		<Section title="Map of projects">
+			{#snippet filters()}<LevelFilter bind:value={level} levels={levelsIn(d.projects?.rows)} />{/snippet}
 			<ChartFrame
 				title="Where the projects are"
 				description={!d.projects
 					? 'Projects with a published location.'
 					: `${points.length.toLocaleString('en-CA')} projects on the map.${unmapped
-					? ` ${unmapped.toLocaleString('en-CA')} more have no published location and appear only in the table.`
-					: ''}`}
-				sources={d.projects?.sources}
-				state={!d.projects ? 'missing' : 'ready'}
+						? ` ${unmapped.toLocaleString('en-CA')} more have no published location and appear only in the list.`
+						: ''}`}
+				block={d.projects}
 			>
 				{#snippet controls()}
 					<Segmented
 						legend="Map area"
 						bind:value={view}
-						options={[
-							{ value: 'canada', label: 'Canada' },
-							{ value: 'ontario', label: 'Ontario' },
-							{ value: 'toronto', label: 'Toronto' }
-						]}
+						options={(Object.keys(MAP_AREAS) as MapArea[]).map((area) => ({ value: area, label: MAP_AREAS[area].label }))}
 					/>
 				{/snippet}
-				<MapView label="Map of infrastructure projects. The same projects are in the table below." {points} {view} />
+				<MapView label="Map of infrastructure projects. The same projects are in the list below." {points} {view} />
 			</ChartFrame>
-			<DataTable
-				caption="Infrastructure projects"
-				{columns}
-				rows={projects}
-				totalRows={d.projects?.total_rows}
-				sources={d.projects?.sources}
-				searchLabel="Search project or municipality"
-			/>
+			<Browse title="Infrastructure projects" data={d.projects} rows={filterRows(all, level)} {columns} searchLabel="Search project or municipality" />
 		</Section>
 		<Section title="Toronto, ward by ward">
-			<ChartFrame
+			<RankedBarChart
 				title="Planned capital spending by ward"
-				description="{d.ward_capital ? `${d.ward_capital.period_label}. ` : ''}City-wide projects are not tied to a ward and are left out."
-				sources={d.ward_capital?.sources}
-				state={!d.ward_capital ? 'missing' : d.ward_capital.areas.length ? 'ready' : 'empty'}
-				table={{ columns: areaColumns, rows: d.ward_capital?.areas ?? [] }}
-			>
-				<MapView label="Map of Toronto wards shaded by planned capital spending." areas={d.ward_capital} view="toronto" height={420} />
-			</ChartFrame>
+				description="The hatched bar is the part of the plan the City does not tie to any one ward."
+				data={d.ward_capital}
+			/>
 		</Section>
 	{/snippet}
 </PageShell>

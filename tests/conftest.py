@@ -1,10 +1,13 @@
 """Fixtures shared by the tests. No test needs the downloaded data or the network."""
 
+import json
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
 
+import export.__main__ as exporter
 import ingest.__main__ as runner
 from ingest import common, ontario, parliament
 
@@ -51,5 +54,23 @@ def rows():
         cursor = connection.execute(query)
         columns = [column[0] for column in cursor.description]
         return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+
+    return run
+
+
+@pytest.fixture
+def run_export(tmp_path, monkeypatch, capsys):
+    """Run the export on a test database; returns its output and the pages by name."""
+    out = tmp_path / "out"
+
+    def run(*arguments):
+        monkeypatch.setattr(
+            sys, "argv", ["export", "--db", str(tmp_path / "test.duckdb"), "--out", str(out), *arguments]
+        )
+        code = exporter.main()
+        captured = capsys.readouterr()
+        assert code == 0, captured.err
+        pages = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in out.glob("*.json")}
+        return captured.out.splitlines(), pages
 
     return run

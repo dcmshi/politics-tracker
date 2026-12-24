@@ -1,19 +1,20 @@
 <script lang="ts">
+	import DumbbellChart from '#lib/charts/DumbbellChart.svelte';
 	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
+	import SizeBandsChart from '#lib/charts/SizeBandsChart.svelte';
 	import StackedAreaChart from '#lib/charts/StackedAreaChart.svelte';
+	import StackedLineCharts from '#lib/charts/StackedLineCharts.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
-	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
+	import Browse from '#lib/components/Browse.svelte';
+	import type { Column } from '#lib/components/DataTable.svelte';
 	import LevelFilter from '#lib/components/LevelFilter.svelte';
-	import Notes from '#lib/components/Notes.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import StatRow from '#lib/components/StatRow.svelte';
+	import { filterRows, levelsIn } from '#lib/data/levels.ts';
 	import type { ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
-	const pick = <R extends { level: Level }>(rows: R[] | undefined, l: Level | 'all') =>
-		l === 'all' ? rows : rows?.filter((r) => r.level === l);
 
 	const contractColumns: Column<ContractRow>[] = [
 		{ key: 'contract_date', label: 'Date', format: 'date' },
@@ -67,19 +68,29 @@
 	intro="Who governments buy from and who they fund. Federal contracts are published above $10,000."
 	result={data.result}
 >
-	{#snippet children(d)}
-		<StatRow stats={d.stats} />
-		<Notes notes={d.notes} />
-		<TimeSeriesChart
-			title="Contracts signed each year"
-			description="Full value of contracts by the year they were signed. A single shipbuilding contract can move a year by billions."
-			data={d.contracts_by_year}
+	{#snippet lead(d)}
+		<SizeBandsChart
+			title="Federal contracts by size"
+			description="Each size’s part of all contracts, and of all the money."
+			data={d.size_bands}
 		/>
-		<Section title="How contracts are awarded" columns>
+	{/snippet}
+	{#snippet children(d)}
+		<Section title="Contracts by year">
 			<TimeSeriesChart
-				title="Contract value awarded without competition"
-				description="Share of contract value awarded with no open call. There can be good reasons, such as an emergency or a patent."
-				data={d.non_competitive_share}
+				title="Contracts signed each year"
+				description="Total dollars, at full value in the year they were signed. A single shipbuilding contract can move a year by billions."
+				data={d.contracts_by_year}
+			/>
+		</Section>
+		<Section title="How contracts are awarded" columns>
+			<StackedLineCharts
+				title="Contracts awarded without competition"
+				description="Counting contracts gives a steadier picture than counting dollars. There can be good reasons to skip an open call, such as an emergency or a patent."
+				panels={[
+					{ label: 'By number of contracts', data: d.non_competitive_share_by_count },
+					{ label: 'By value', data: d.non_competitive_share }
+				]}
 			/>
 			<StackedAreaChart
 				title="Federal contract value by award method"
@@ -88,39 +99,32 @@
 			/>
 			<RankedBarChart
 				title="Bids received on competitive federal contracts"
-				description="How many suppliers made an offer."
+				description="How many suppliers made an offer. The hatched bar is set apart because those contracts give no number."
 				data={d.bids_received}
+			/>
+		</Section>
+		<Section title="Growth after award">
+			<DumbbellChart
+				title="Federal contracts that grew the most"
+				description="The 20 largest increases among contracts that at least doubled, at award and now."
+				data={d.growth_chart}
+			/>
+			<Browse
+				title="Contracts that at least doubled"
+				data={d.contract_growth}
+				columns={growthColumns}
+				searchLabel="Search vendor, organization or purpose"
 			/>
 		</Section>
 		<Section title="Who receives the most" columns>
 			<RankedBarChart title="Largest federal vendors" description="Total contract value." data={d.top_vendors} />
 			<RankedBarChart title="Largest Toronto vendors" description="Total award value." data={d.top_vendors_toronto} />
+			<TimeSeriesChart title="Toronto spending on consultants" description="Paid to outside consultants each year." data={d.consulting} />
 		</Section>
-		<Section title="Contracts by organization">
-			<DataTable
-				caption="Contracts by organization"
-				columns={organizationColumns}
-				rows={d.organizations?.rows}
-				totalRows={d.organizations?.total_rows}
-				sources={d.organizations?.sources}
-				searchLabel="Search organization or vendor"
-			/>
-		</Section>
-		<Section title="Contracts that grew the most after award">
-			<DataTable
-				caption="Federal contracts that at least doubled after award"
-				columns={growthColumns}
-				rows={d.contract_growth?.rows}
-				totalRows={d.contract_growth?.total_rows}
-				sources={d.contract_growth?.sources}
-				searchLabel="Search vendor, organization or purpose"
-			/>
-		</Section>
-		<TimeSeriesChart title="Toronto spending on consultants" description="Paid to outside consultants each year." data={d.consulting} />
 		<Section title="Grants" columns>
 			<TimeSeriesChart
 				title="Grants agreed each year"
-				description="Full value of grant agreements by the year they start. Federal records before about 2018 are incomplete."
+				description="Full value of grant agreements by the year they start."
 				data={d.grants_by_year}
 			/>
 			<RankedBarChart title="Largest federal grant recipients" description="Total grant value." data={d.top_recipients} />
@@ -128,36 +132,23 @@
 			<RankedBarChart title="Federal grants by program" description="Total grant value." data={d.grants_by_program} />
 			<RankedBarChart title="Federal grants by type of recipient" description="Total grant value." data={d.grants_by_recipient_type} />
 		</Section>
-		<Section title="Records" intro="The filter applies to both tables below.">
-			{#snippet filters()}<LevelFilter bind:value={level} />{/snippet}
-			<div>
-				<h3>Contracts</h3>
-				<DataTable
-					caption="Contracts"
-					columns={contractColumns}
-					rows={pick(d.contracts?.rows, level)}
-					totalRows={d.contracts?.total_rows}
-					sources={d.contracts?.sources}
-					searchLabel="Search vendor, organization or purpose"
-				/>
-			</div>
-			<div>
-				<h3>Grants</h3>
-				<DataTable
-					caption="Grants"
-					columns={grantColumns}
-					rows={pick(d.grants?.rows, level)}
-					totalRows={d.grants?.total_rows}
-					sources={d.grants?.sources}
-					searchLabel="Search recipient or program"
-				/>
-			</div>
+		<Section title="Records" intro="The filter applies to all three lists.">
+			{#snippet filters()}<LevelFilter bind:value={level} levels={levelsIn(d.contracts?.rows)} />{/snippet}
+			<Browse
+				title="Organizations"
+				data={d.organizations}
+				rows={filterRows(d.organizations?.rows, level)}
+				columns={organizationColumns}
+				searchLabel="Search organization or vendor"
+			/>
+			<Browse
+				title="Contracts"
+				data={d.contracts}
+				rows={filterRows(d.contracts?.rows, level)}
+				columns={contractColumns}
+				searchLabel="Search vendor, organization or purpose"
+			/>
+			<Browse title="Grants" data={d.grants} rows={filterRows(d.grants?.rows, level)} columns={grantColumns} searchLabel="Search recipient or program" />
 		</Section>
 	{/snippet}
 </PageShell>
-
-<style>
-	h3 {
-		margin-bottom: var(--s3);
-	}
-</style>

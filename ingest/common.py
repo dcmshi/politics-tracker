@@ -22,7 +22,52 @@ def connect(db_path=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(path))
     con.execute(SCHEMA_SQL.read_text(encoding="utf-8"))
+    update_columns(con)
     return con
+
+
+def update_columns(con):
+    """Give an older database's core tables the columns and types in schema.sql.
+
+    CREATE TABLE IF NOT EXISTS leaves an existing table as it is, so without
+    this a change in schema.sql would only apply to new databases.
+    """
+    query = """SELECT table_name, column_name, data_type FROM duckdb_columns()
+               WHERE schema_name = 'core' AND database_name = current_database()"""
+    with duckdb.connect() as blank:
+        blank.execute(SCHEMA_SQL.read_text(encoding="utf-8"))
+        wanted = {(table, column): kind for table, column, kind in blank.execute(query).fetchall()}
+    present = {(table, column): kind for table, column, kind in con.execute(query).fetchall()}
+    for (table, column), kind in wanted.items():
+        if (table, column) not in present:
+            con.execute(f"ALTER TABLE core.{table} ADD COLUMN {column} {kind}")
+        elif present[table, column] != kind:
+            con.execute(f"ALTER TABLE core.{table} ALTER {column} SET DATA TYPE {kind}")
+
+
+def compact(db_path=None):
+    """Rewrite the database file without the space left by replaced rows.
+
+    Returns the size before and after, in bytes. The copy replaces the
+    original only once it holds the same number of rows in every table.
+    """
+    path = Path(db_path) if db_path else DEFAULT_DB
+    copy = path.with_suffix(".compact")
+    copy.unlink(missing_ok=True)
+    before = path.stat().st_size
+    with duckdb.connect() as con:
+        con.execute(f"ATTACH {sql_path(path)} AS old; ATTACH {sql_path(copy)} AS new")
+        con.execute("COPY FROM DATABASE old TO new")
+        counts = {"old": {}, "new": {}}
+        for name, schema, table in con.execute(
+            "SELECT database_name, schema_name, table_name FROM duckdb_tables() WHERE database_name IN ('old', 'new')"
+        ).fetchall():
+            row = con.execute(f'SELECT count(*) FROM {name}."{schema}"."{table}"').fetchone()
+            counts[name][schema, table] = row[0] if row else None
+        if counts["old"] != counts["new"]:
+            raise RuntimeError(f"{copy} does not match {path}; the original was kept")
+    copy.replace(path)
+    return before, path.stat().st_size
 
 
 # Folders the loader that is currently running has read, as (spider, name).
@@ -55,6 +100,14 @@ def first_match(pattern, text):
     return match[0]
 
 
+def full_match(pattern, text):
+    """The match of the whole of ``text`` with a regular expression; an error if it does not fit."""
+    match = re.fullmatch(pattern, text)
+    if not match:
+        raise ValueError(f"{text!r} does not fit {pattern!r}")
+    return match
+
+
 def sql_path(path):
     """A file path as a SQL string literal (forward slashes, quotes escaped)."""
     return "'" + Path(path).as_posix().replace("'", "''") + "'"
@@ -65,13 +118,14 @@ def replace_source(con, table, source, select_sql, params=None):
 
     ``select_sql`` must return columns named like the target table's columns
     (any order, missing ones become NULL). ``level`` must be in the select;
-    ``source`` is added here.
+    ``source`` is added here. Rows are stored sorted: the tables come out about
+    a fifth smaller, and the same rows always end up in the same order.
     """
     con.execute("BEGIN")
     try:
         con.execute(f"DELETE FROM {table} WHERE source = ?", [source])
         con.execute(
-            f"INSERT INTO {table} BY NAME SELECT ? AS source, q.* FROM ({select_sql}) AS q",
+            f"INSERT INTO {table} BY NAME SELECT ? AS source, q.* FROM ({select_sql}) AS q ORDER BY ALL",
             [source, *(params or [])],
         )
         count = con.execute(f"SELECT count(*) FROM {table} WHERE source = ?", [source]).fetchone()[0]

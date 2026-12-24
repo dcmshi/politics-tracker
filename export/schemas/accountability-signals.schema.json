@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "accountability-signals.schema.json",
+  "title": "accountability/signals.json: signals by initiative",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "signals",
+    "initiatives",
+    "cautions"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "common.schema.json#/$defs/meta"
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "description": "The registry, in display order",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "measure",
+          "rule",
+          "ordinary_reason",
+          "metric_label",
+          "metric_unit",
+          "amount_label",
+          "initiatives",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "measure": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string",
+            "description": "When it is raised, with the threshold"
+          },
+          "ordinary_reason": {
+            "type": "string"
+          },
+          "metric_label": {
+            "type": "string"
+          },
+          "metric_unit": {
+            "type": "string",
+            "enum": [
+              "percent",
+              "count"
+            ]
+          },
+          "amount_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "initiatives": {
+            "type": "integer"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/source"
+            }
+          }
+        }
+      }
+    },
+    "initiatives": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "description": "An organization, or one of its programs",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "level",
+          "organization_id",
+          "organization",
+          "program",
+          "program_id",
+          "amount_at_stake",
+          "signals",
+          "explore_path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "common.schema.json#/$defs/level"
+          },
+          "organization_id": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "program_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The node's id in the organization's file"
+          },
+          "amount_at_stake": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The largest signal's amount; signals can be about the same dollars, so they are not added"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "signal",
+                "metric",
+                "amount",
+                "years",
+                "cases",
+                "cases_total"
+              ],
+              "properties": {
+                "signal": {
+                  "type": "string"
+                },
+                "metric": {
+                  "type": "number",
+                  "description": "Over every year tested, or the highest year or case"
+                },
+                "amount": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Added over the years listed"
+                },
+                "years": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "fiscal_year",
+                      "metric",
+                      "amount",
+                      "base_amount",
+                      "count",
+                      "base_count"
+                    ],
+                    "properties": {
+                      "fiscal_year": {
+                        "type": "string",
+                        "pattern": "^\\d{4}(-\\d{2})?$",
+                        "description": "When it occurred"
+                      },
+                      "metric": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "base_amount": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "description": "What the amount is measured against: the plan, or all contracts tested"
+                      },
+                      "count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "base_count": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "cases": {
+                  "type": "array",
+                  "items": {
+                    "description": "Single contracts, projects or programs behind the signal, largest first",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "detail",
+                      "metric",
+                      "amount",
+                      "original_amount",
+                      "award_year",
+                      "years"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "metric": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "original_amount": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "award_year": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^\\d{4}(-\\d{2})?$",
+                        "description": "When the contract was signed"
+                      },
+                      "years": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "fiscal_year",
+                            "amount"
+                          ],
+                          "properties": {
+                            "fiscal_year": {
+                              "type": "string",
+                              "pattern": "^\\d{4}(-\\d{2})?$"
+                            },
+                            "amount": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "cases_total": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "explore_path": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Largest amount at stake first"
+    },
+    "cautions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Shown with the figures"
+    }
+  }
+}

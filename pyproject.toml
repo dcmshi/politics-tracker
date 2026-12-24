@@ -40,41 +40,6 @@ ignore = [
     "RUF012", # Scrapy settings are plain lists on the class (allowed_domains, start_urls)
 ]
 
-# TEMPORARY: these six files were being edited by other people when the checks
-# were added. To finish: delete the three blocks marked TEMPORARY, then run
-# "uv run ruff check --fix", "uv run ruff format" and "uv run ty check".
-[tool.ruff.lint.per-file-ignores]
-"ingest/legislatures.py" = ["B905"]
-"tracker_scrapers/pipelines.py" = ["UP017"]
-"tracker_scrapers/spiders/ckan.py" = ["SIM103"]
-"tracker_scrapers/spiders/reports.py" = ["RUF021"]
-
-[tool.ruff.format]
-# TEMPORARY, see above.
-exclude = [
-    "ingest/legislatures.py",
-    "tracker_scrapers/base.py",
-    "tracker_scrapers/pipelines.py",
-    "tracker_scrapers/settings.py",
-    "tracker_scrapers/spiders/ckan.py",
-    "tracker_scrapers/spiders/reports.py",
-]
-
 [tool.ty.environment]
 # The same answer on Windows and in CI.
 python-platform = "all"
-
-# TEMPORARY, see [tool.ruff.lint.per-file-ignores].
-[[tool.ty.overrides]]
-include = ["ingest/legislatures.py"]
-
-[tool.ty.overrides.rules]
-missing-union-attribute = "ignore"
-invalid-argument-type = "ignore"
-not-subscriptable = "ignore"
-
-[[tool.ty.overrides]]
-include = ["tracker_scrapers/pipelines.py"]
-
-[tool.ty.overrides.rules]
-missing-union-attribute = "ignore"

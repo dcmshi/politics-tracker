@@ -310,6 +310,27 @@ SOURCES = {
         STATCAN_LICENCE,
         "Covers the City of Toronto only, not the metropolitan area.",
     ),
+    "accountability.parlinfo": _source(
+        "Library of Parliament, ParlInfo",
+        "https://lop.parl.ca/en/parlinfo",
+        "Per person and period in office",
+        None,
+        "Which minister answers for which department is our reading, kept in a list in this project's code.",
+    ),
+    "accountability.ola_members": _source(
+        "Legislative Assembly of Ontario, member pages since 2003",
+        "https://www.ola.org/en/members/parliament-44",
+        "Per person and period in office",
+        None,
+        None,
+    ),
+    "accountability.toronto_mayors": _source(
+        "City of Toronto, mayors and council terms",
+        "https://www.toronto.ca/explore-enjoy/history-art-culture/mayors-councillors-reeves-chairmen/mayor-reeve-chairman/",
+        "Per term",
+        None,
+        "Dates were checked by hand on City news releases and in the Municipal Elections Act.",
+    ),
 }
 
 

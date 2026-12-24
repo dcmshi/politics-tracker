@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "explore-index.schema.json",
+  "title": "explore/index.json: the governments",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "real_base_year",
+    "levels"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "common.schema.json#/$defs/meta"
+    },
+    "real_base_year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Year whose prices real changes use"
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "label",
+          "path",
+          "amount_label",
+          "first_year",
+          "last_year"
+        ],
+        "properties": {
+          "level": {
+            "$ref": "common.schema.json#/$defs/level"
+          },
+          "label": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "amount_label": {
+            "type": "string",
+            "description": "What the amounts are: spending, or an approved budget"
+          },
+          "first_year": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2})?$"
+          },
+          "last_year": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}(-\\d{2})?$"
+          }
+        }
+      }
+    }
+  }
+}

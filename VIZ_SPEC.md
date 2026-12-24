@@ -104,3 +104,20 @@ What must not be implied:
 - Riding totals reflect where recipients are based, not an MP's influence; national organizations headquartered in a riding inflate it.
 - Party comparisons across periods must use real per-capita figures and mark elections, minority governments and the pandemic years.
 
+### Outputs
+
+`uv run python -m export --only explore,accountability` writes these under `web/static/data/`. Shapes are in `export/schemas/` (`common.schema.json` holds the parts they share). They need the tables made by `ingest/accountability.py`; without them the files hold nulls.
+
+| File | Schema | Contents |
+|---|---|---|
+| `explore/index.json` | `explore-index` | the three governments and their years |
+| `explore/<level>/index.json` | `explore-level` | which steps exist in which years, what is missing, every organization with its former names |
+| `explore/<level>/years/<year>.json` | `explore-year` | steps 1 and 2, with the governments of that year and each organization's ministers |
+| `explore/<level>/organizations/<id>.json` | `explore-organization` | steps 3 to 5 for every year of one organization |
+| `explore/<level>/separate/<key>.json` | `explore-separate` | accounts that count differently (Toronto's actual spending by service) |
+| `accountability/governments.json` | `accountability-governments` | who governed when, for bands behind time series |
+| `accountability/signals.json` | `accountability-signals` | every initiative with a signal, and the rule, amounts and ordinary reason for each |
+| `accountability/money-votes/<level>.json` | `accountability-money-votes` | bills and votes on public money, by party and by member |
+| `accountability/ridings.json` | `accountability-ridings` | federal grants by riding, with the member who held it on the day |
+
+A step's children add up to it, except step 5. A government is described in `EXPLORERS` (`export/bundles/explore.py`), a signal in `SIGNALS` (`export/signals.py`), and names, ministers and ridings in `ingest/seeds/`; adding one is adding an entry. Show each file's `cautions` with its figures.

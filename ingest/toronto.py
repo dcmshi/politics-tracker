@@ -119,6 +119,16 @@ def number(column):
     return f"try_cast({cleaned} AS DOUBLE)"
 
 
+def division_name(column):
+    """SQL for a division's usual spelling: '&' for 'and', and lost apostrophes put back.
+
+    The contract and grant lists write "City Clerks Office", "Children?s Services"
+    and "Information and Technology" beside the usual names.
+    """
+    name = f"replace(replace(trim({column}), ' and ', ' & '), 'Long Term', 'Long-Term')"
+    return f"regexp_replace({name}, '\\b(Children|Clerk|Manager)[^\\w\\s]?s\\b', '\\1''s')"
+
+
 def repair_text(value):
     """Undo UTF-8 text that the publisher re-encoded as Windows-1252 ('BailÃ£o')."""
     try:
@@ -185,13 +195,13 @@ def load_council_votes(con):
         "core.votes",
         "toronto.council_votes",
         """
-        SELECT 'toronto' AS level, vote_id, any_value(committee) AS body, any_value(term) AS session,
-               try_cast(left(any_value(voted_at), 10) AS DATE) AS vote_date,
-               concat_ws(' - ', any_value(title), any_value(motion_type)) AS subject,
-               regexp_extract(any_value(result), '^([^,]+)', 1) AS result,
-               CAST(regexp_extract(any_value(result), '(\\d+)-(\\d+)', 1) AS INTEGER) AS yeas,
-               CAST(regexp_extract(any_value(result), '(\\d+)-(\\d+)', 2) AS INTEGER) AS nays,
-               any_value(source_file) AS source_file
+        SELECT 'toronto' AS level, vote_id, min(committee) AS body, min(term) AS session,
+               try_cast(left(min(voted_at), 10) AS DATE) AS vote_date,
+               concat_ws(' - ', min(title), min(motion_type)) AS subject,
+               regexp_extract(min(result), '^([^,]+)', 1) AS result,
+               CAST(regexp_extract(min(result), '(\\d+)-(\\d+)', 1) AS INTEGER) AS yeas,
+               CAST(regexp_extract(min(result), '(\\d+)-(\\d+)', 2) AS INTEGER) AS nays,
+               min(source_file) AS source_file
         FROM toronto_ballots GROUP BY vote_id
     """,
     )
@@ -212,10 +222,10 @@ def load_council_votes(con):
     # marker for undated votes; the first meetings of a term carry next year's.
     con.execute("""
         CREATE OR REPLACE TABLE raw.toronto_vote_details AS
-        SELECT vote_id, any_value(agenda_item) AS agenda_item,
-               try_cast(left(any_value(agenda_item), 4) AS INTEGER) AS agenda_year,
-               any_value(motion_type) AS motion_type, any_value(description) AS description,
-               any_value(result) AS published_result
+        SELECT vote_id, min(agenda_item) AS agenda_item,
+               try_cast(left(min(agenda_item), 4) AS INTEGER) AS agenda_year,
+               min(motion_type) AS motion_type, min(description) AS description,
+               min(result) AS published_result
         FROM toronto_ballots GROUP BY vote_id
     """)
     con.execute("DROP TABLE toronto_ballots")
@@ -392,7 +402,7 @@ def load_awarded_contracts(con):
         return
     # - A solicitation with n winners is published n times, each time with all n.
     # - Since 2024 many awards appear twice in the list, spelled differently
-    #   ('GIP PAVING INC' / 'GIP Paving Inc'). Within one solicitation the same
+    #   ('GIP PAVING INC' / 'GIP Paving Inc', '&' / 'AND'). Within one solicitation the same
     #   name start and the same amount to the dollar is one award; the earliest is kept.
     # - 'OTP' rows are the City selling recyclables, not buying.
     # - Newer rows give only the initial contract value. Zero means not stated.
@@ -409,7 +419,7 @@ def load_awarded_contracts(con):
             WHERE "RFx (Solicitation) Type" <> 'OTP'
         ), awards AS (
             SELECT CAST(_id AS INTEGER) AS row_id, trim("Document Number") AS document_number,
-                   trim(Division) AS division, trim("Solicitation Document Description") AS description,
+                   {division_name("Division")} AS division, trim("Solicitation Document Description") AS description,
                    "RFx (Solicitation) Type" AS solicitation_type, "High Level Category" AS high_level_category,
                    trim(winner ->> 'Successful_Bidder') AS vendor,
                    CAST(coalesce(winner ->> 'Date_Awarded', winner ->> 'AwardedDate') AS DATE) AS award_date,
@@ -423,7 +433,7 @@ def load_awarded_contracts(con):
             FROM awards
             QUALIFY row_number() OVER (
                 PARTITION BY document_number, round(value),
-                             left(regexp_replace(lower(vendor), '[^a-z0-9]', '', 'g'), 8)
+                             left(regexp_replace(lower(vendor), '\\band\\b|[^a-z0-9]', '', 'g'), 8)
                 ORDER BY award_date, row_id) = 1
         )
         SELECT 'toronto' AS level, document_number AS contract_id, division AS organization, vendor,
@@ -451,7 +461,7 @@ def load_non_competitive_contracts(con):
         "toronto.non_competitive_contracts",
         f"""
         SELECT DISTINCT 'toronto' AS level, trim("Workspace Number") AS contract_id,
-               trim(Division) AS organization, trim("Supplier Name") AS vendor,
+               {division_name("Division")} AS organization, trim("Supplier Name") AS vendor,
                CASE WHEN "Contract Amount" LIKE '%USD%'
                     THEN 'Amount published as ' || trim("Contract Amount") END AS description,
                CAST("Contract Date" AS DATE) AS contract_date,
@@ -631,7 +641,7 @@ def load_community_grants(con):
         "toronto.community_grants",
         f"""
         WITH labels AS (
-            SELECT lower(code) AS code, arg_max(label, year) AS label FROM (
+            SELECT lower(code) AS code, arg_max(label, (year, label)) AS label FROM (
                 SELECT * FROM toronto_grant_labels
                 UNION ALL
                 SELECT CAST(date_from_filename AS INTEGER), "Field Name / Item / Column name",
@@ -662,7 +672,7 @@ def load_community_grants(con):
             FROM raw.toronto_older_grants AS older
             LEFT JOIN toronto_wards ON CAST(toronto_wards.number AS VARCHAR) = older.ward
         )
-        SELECT 'toronto' AS level, division AS organization, coalesce(label, program) AS program, recipient,
+        SELECT 'toronto' AS level, {division_name("division")} AS organization, coalesce(label, program) AS program, recipient,
                district, make_date(year, 1, 1) AS agreement_date, make_date(year, 12, 31) AS end_date,
                amount AS value, source_file
         FROM combined LEFT JOIN labels ON labels.code = lower(program)
@@ -1146,6 +1156,33 @@ def load_consulting(con):
     )
 
 
+def load_development_incentives(con):
+    """Properties approved for the City's EDGE and IMIT property-tax incentives.
+
+    raw only: the lists name the owner and property but give no amount, so they
+    cannot be rows of core.grants. EDGE is Economic Development and Growth in
+    Employment; IMIT, the program before it, is Imagination, Manufacturing,
+    Innovation and Technology. first_year is NULL when published as TBD or NA.
+    """
+    selects = []
+    for program, folder in (("EDGE", "economic_development_incentives"), ("IMIT", "imit_incentives")):
+        files = csv_files(folder)
+        if not files:
+            return
+        selects.append(f"""
+            SELECT '{program}' AS program, trim("Approved {program} Property") AS property,
+                   trim("Registered Property Owner") AS owner,
+                   try_cast("First Year of Grant Period" AS INTEGER) AS first_year,
+                   try_cast("Proposed Total Gross Floor Area (sq.ft.)" AS INTEGER) AS floor_area_sq_ft,
+                   "Is the site considered a Brownfield?" = 'Yes' AS is_brownfield,
+                   "{program} Eligible Use" AS eligible_use, {FILE_NAME}
+            FROM {read_csv(files)}
+        """)
+    con.execute(
+        f"CREATE OR REPLACE TABLE raw.toronto_development_incentives AS {' UNION ALL '.join(selects)} ORDER BY ALL"
+    )
+
+
 LOADERS = {
     "council_votes": load_council_votes,
     "office_expenses": load_office_expenses,
@@ -1158,4 +1195,5 @@ LOADERS = {
     "consulting": load_consulting,
     "police_budget": load_police_budget,
     "community_grants": load_community_grants,
+    "development_incentives": load_development_incentives,
 }

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "accountability-governments.schema.json",
+  "title": "accountability/governments.json: bands behind a time series",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "levels",
+    "cautions"
+  ],
+  "properties": {
+    "meta": {
+      "$ref": "common.schema.json#/$defs/meta"
+    },
+    "levels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "label",
+          "bands"
+        ],
+        "properties": {
+          "level": {
+            "$ref": "common.schema.json#/$defs/level"
+          },
+          "label": {
+            "type": "string"
+          },
+          "bands": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "description": "A leader's time in office under one Parliament or council term",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "leader",
+                "leader_title",
+                "party",
+                "term",
+                "is_majority",
+                "start_date",
+                "end_date",
+                "note",
+                "source_url"
+              ],
+              "properties": {
+                "leader": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "null while the office was vacant"
+                },
+                "leader_title": {
+                  "type": "string"
+                },
+                "party": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "null for Toronto, whose council has no parties"
+                },
+                "term": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Parliament number or council term"
+                },
+                "is_majority": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "start_date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "end_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "Last day, inclusive; null while still in office"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "description": "Oldest first"
+          }
+        }
+      }
+    },
+    "cautions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Shown with the figures"
+    }
+  }
+}

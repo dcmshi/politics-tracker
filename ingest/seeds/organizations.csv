@@ -1,0 +1,128 @@
+level,organization,published_name,relation,break_from,note
+federal,Office of the Chief Electoral Officer,Elections Canada,same,,Name used in public
+federal,Offices of the Information and Privacy Commissioners of Canada,Office of the Privacy Commissioner of Canada,part,,The spending accounts cover both commissioners together
+federal,Offices of the Information and Privacy Commissioners of Canada,Office of the Information Commissioner of Canada,part,,The spending accounts cover both commissioners together
+federal,Department of Indigenous Services,Indigenous Services Canada,same,,Name used in public
+federal,Invest in Canada Hub,Invest in Canada,same,,Name used in public
+federal,International Joint Commission (Canadian Section),International Joint Commission,same,,
+federal,Pacific Economic Development Agency of Canada,Pacific Economic Development Canada,same,,Name used in public
+federal,National Security and Intelligence Review Agency Secretariat,National Security and Intelligence Review Agency,same,,
+federal,Department for Women and Gender Equality,Status of Women Canada,renamed,,Became a department in December 2018
+ontario,"Agriculture, Food and Agribusiness","Agriculture, Food and Rural Affairs",renamed,,Rural Affairs became a separate ministry in 2025-26
+ontario,"Agriculture, Food and Agribusiness",Ministry of Agrigulture Food and Rural Affairs,same,,Misspelled at the source
+ontario,"Agriculture, Food and Agribusiness",Ministry of Agriculture and Food/Ministry of Rural Affairs,renamed,,
+ontario,Office of the Premier,Premier's Office,same,,
+ontario,"Children, Community and Social Services",Children and Youth Services,formed_from,,
+ontario,"Children, Community and Social Services",Community and Social Services,formed_from,,
+ontario,Citizenship and Immigration,"Citizenship, Immigration and International Trade",renamed,,International Trade became a separate ministry in 2017-18
+ontario,Citizenship and Immigration,Ministry of Citizenship and Immigration International Trade,same,,
+ontario,Citizenship and Multiculturalism,Citizenship and Multicul Turalism,same,,Broken word at the source
+ontario,"Colleges, Universities, Research Excellence and Security","Training, Colleges and Universities",renamed,,
+ontario,"Colleges, Universities, Research Excellence and Security",Advanced Education and Skills Development,renamed,,
+ontario,"Colleges, Universities, Research Excellence and Security",Colleges and Universities,renamed,2020-21,Job training moved to the labour ministry in 2020-21
+ontario,Solicitor General,Community Safety and Correctional Services,renamed,,
+ontario,"Economic Development, Job Creation and Trade","Economic Development, Trade and Employment/Research and Innovation",renamed,,
+ontario,"Economic Development, Job Creation and Trade","Economic Development, Employment and Infrastructure / Research and Innovation",renamed,2015-16,Included infrastructure in 2015-16 and 2016-17
+ontario,"Economic Development, Job Creation and Trade","Economic Development and Growth / Research, Innovation and Science",renamed,2017-18,Infrastructure became a separate ministry again in 2017-18
+ontario,"Energy, Northern Development and Mines",Energy,formed_from,,
+ontario,"Energy, Northern Development and Mines",Northern Development and Mines,formed_from,,
+ontario,Energy,Energy and Mines,renamed,2025-26,Took over Mines in 2025-26
+ontario,Energy,"Energy, Northern Development and Mines",formed_from,,
+ontario,Northern Economic Development and Growth,Northern Development and Mines,renamed,,Part of combined ministries from 2019-20 to 2022-23
+ontario,Northern Economic Development and Growth,Northern Development,renamed,,Mines was a separate ministry from 2023-24
+ontario,"Northern Development, Mines, Natural Resources and Forestry",Natural Resources and Forestry,formed_from,,
+ontario,"Northern Development, Mines, Natural Resources and Forestry","Energy, Northern Development and Mines",formed_from,,
+ontario,Natural Resources,Natural Resources and Forestry,renamed,,Combined with Northern Development in 2022-23
+ontario,"Environment, Conservation and Parks",Environment,renamed,,
+ontario,"Environment, Conservation and Parks",Environment and Climate Change,renamed,,
+ontario,Francophone Affairs,Office of Francophone Affairs,renamed,,
+ontario,Public and Business Service Delivery and Procurement,Government and Consumer Services,renamed,,
+ontario,Public and Business Service Delivery and Procurement,Government and Consumer Service,same,,
+ontario,Public and Business Service Delivery and Procurement,Public and Business Service Delivery,renamed,,
+ontario,Public and Business Service Delivery and Procurement,Government Services,formed_from,,
+ontario,Public and Business Service Delivery and Procurement,Consumer Services,formed_from,,
+ontario,Health,Health and Long-Term Care,formed_from,,
+ontario,Long-Term Care,Health and Long-Term Care,formed_from,,
+ontario,"Tourism, Culture and Gaming","Tourism, Culture and Sport",renamed,,
+ontario,"Tourism, Culture and Gaming","Heritage, Sport, Tourism and Culture Industries",renamed,,Sport became a separate ministry in 2025-26
+ontario,Indigenous Affairs and First Nations Economic Reconciliation,Aboriginal Affairs,renamed,,
+ontario,Indigenous Affairs and First Nations Economic Reconciliation,Indigenous Relations and Reconciliation,renamed,,
+ontario,Indigenous Affairs and First Nations Economic Reconciliation,Indigenous Affairs,renamed,,
+ontario,"Labour, Immigration, Training and Skills Development",Labour,renamed,,
+ontario,"Labour, Immigration, Training and Skills Development","Labour, Trade and Skills Development",renamed,2020-21,Job training moved here from the colleges ministry in 2020-21
+ontario,"Labour, Immigration, Training and Skills Development","Labour, Training and Skills Development",renamed,,
+ontario,Municipal Affairs and Housing,Municipal Affairs / Housing,same,,
+ontario,Municipal Affairs and Housing,Ministry of Municipal Affairs / Ministry of Housing,same,,
+ontario,Seniors and Accessibility,Seniors Affairs,formed_from,,
+ontario,Seniors and Accessibility,Accessibility Directorate of Ontario,formed_from,,
+ontario,Interest and Other Debt Servicing Charges,Interest on Debt,renamed,,
+toronto,Customer Experience,311 Toronto,renamed,,
+toronto,Customer Experience,Customer Experience - 311,same,,
+toronto,Housing Secretariat,Affordable Housing Office,renamed,,
+toronto,Housing Secretariat,Housing Secretariat,same,2022,About $0.6 billion of housing programs moved here from the shelter division in 2022 (seen in the budgets)
+toronto,City Manager Services,City Manager's Office,renamed,,
+toronto,City Manager Services,City Manager,same,,
+toronto,Corporate Real Estate Management,Facilities Management & Real Estate,renamed,,
+toronto,Corporate Real Estate Management,"Facilities, Real Estate, Environment & Energy",renamed,,Environment and energy became a separate division in 2020
+toronto,Court Services,Toronto Court Services,same,,
+toronto,Office of the Chief Financial Officer & Treasurer,Office of the Chief Financial Officer,renamed,,
+toronto,Office of the Chief Financial Officer & Treasurer,Chief Financial Officer,same,,
+toronto,Office of the Chief Financial Officer & Treasurer,Chief Financial Officers Office,same,,
+toronto,Financial Operations & Control,Office of the Treasurer,renamed,,
+toronto,Financial Operations & Control,Office of the Controller,renamed,,
+toronto,Financial Operations & Control,Controller,same,,
+toronto,Toronto Cyber Security,Office of the Chief Information Security Officer,renamed,,
+toronto,Toronto Cyber Security,Office of the Chief Information Security Officer (CISO),same,,
+toronto,Toronto Paramedic Services,Emergency Medical Services,renamed,,
+toronto,Toronto Emergency Management,Office of Emergency Management,renamed,,
+toronto,Engineering & Construction Services,Technical Services,renamed,,
+toronto,Engineering & Construction Services,Engineering & Construction Services - Engineering Services,part,,
+toronto,Engineering & Construction Services,Engineering & Construction Services - Capital Works Delivery,part,,
+toronto,Engineering & Construction Services,Engineering & Construction Services - Engineering Review,part,,
+toronto,Environment & Climate,Environment & Energy,renamed,,
+toronto,Environment & Climate,Environment & Energy Office,same,,
+toronto,"Environment, Climate & Forestry",Environment & Climate,formed_from,,
+toronto,"Environment, Climate & Forestry","Parks, Recreation & Forestry",formed_from,,
+toronto,Technology Services,Information & Technology,renamed,,
+toronto,Technology Services,Information Technology,same,,
+toronto,Seniors Services & Long-Term Care,Long-Term Care Homes & Services,renamed,,
+toronto,Parks & Recreation,"Parks, Forestry & Recreation",renamed,,
+toronto,Parks & Recreation,"Parks, Recreation & Forestry",renamed,,
+toronto,Parks & Recreation,Parks & Recreation,same,2026,Forestry moved to another division in 2026
+toronto,Sankofa Square,Yonge-Dundas Square,renamed,,
+toronto,Toronto Shelter & Support Services,"Shelter, Support & Housing Administration",renamed,2022,Housing programs moved to the Housing Secretariat in 2022 (seen in the budgets)
+toronto,Social Development,"Social Development, Finance & Administration",renamed,,
+toronto,Social Development,"Social Development, Finance & Admin",same,,
+toronto,TO Live,Theatres,renamed,,
+toronto,Theatres,Sony Centre for the Performing Arts,formed_from,,
+toronto,Theatres,St. Lawrence Centre for the Arts,formed_from,,
+toronto,Theatres,Toronto Centre for the Arts,formed_from,,
+toronto,Non-Program Expenditures,Non-Program,formed_from,,
+toronto,Non-Program Revenues,Non-Program,formed_from,,
+toronto,Toronto Public Health,Public Health,same,,
+toronto,Toronto Employment & Social Services,Employment & Social Services,same,,
+toronto,Toronto Public Library,Toronto Public Library Board,same,,
+toronto,Toronto Police Service,Toronto Police Service (TPS),same,,
+toronto,Toronto Police Service,Toronto Police Services (TPS),same,,
+toronto,Toronto Police Service,Toronto Police Servic (TPS),same,,
+toronto,Toronto Police Services Board,Toronto Police Services Board (TPSB),same,,
+toronto,Toronto Zoo,Board of Management of the Toronto Zoo,same,,
+toronto,Exhibition Place,Board of Governors of Exhibition Place,same,,
+toronto,CreateTO,Create TO,same,,
+toronto,Transit Expansion,Transit Expansion Office,same,,
+toronto,Solid Waste Management Services,Solid Waste Management,same,,
+toronto,Office of the Ombudsman,Ombudsman Toronto,same,,
+toronto,Office of the Lobbyist Registrar,Toronto Lobbyist Registrar,same,,
+toronto,Transportation Services,Transportation,same,,
+toronto,Auditor General's Office,Auditor General,same,,
+toronto,City Clerk's Office,City Clerks,same,,
+toronto,Children's Services,Children Services,same,,
+toronto,Children's Services,Toronto Children's Services,same,,
+toronto,City Clerk's Office,City Clerks's Office,same,,
+toronto,Engineering & Construction Services,Engineering & Construction,same,,
+toronto,Parks & Recreation,PFR,same,,Abbreviation
+toronto,Sankofa Square,Yonge-Dundas Square Board,same,,
+toronto,Social Development,SDFA,same,,Abbreviation
+toronto,Toronto Cyber Security,Office of the CISO,same,,Abbreviation
+toronto,Toronto Public Health,TPH,same,,Abbreviation
+toronto,Toronto Shelter & Support Services,SSHA,same,,Abbreviation

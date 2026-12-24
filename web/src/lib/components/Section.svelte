@@ -1,5 +1,7 @@
+<!-- A titled part of a page. Its title becomes a link at the top of the page. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { slug } from '#lib/data/csv.ts';
 	interface Props {
 		title: string;
 		intro?: string;
@@ -12,18 +14,19 @@
 	let { title, intro, filters, columns = false, children }: Props = $props();
 </script>
 
-<section>
+<section id={slug(title)}>
 	<div class="head">
 		<h2>{title}</h2>
 		{#if intro}<p>{intro}</p>{/if}
 	</div>
 	{#if filters}<div class="filters">{@render filters()}</div>{/if}
-	<div class={["items", { columns }]}>{@render children()}</div>
+	<div class={['items', { columns }]}>{@render children()}</div>
 </section>
 
 <style>
 	section {
 		margin-top: var(--s5);
+		scroll-margin-top: var(--s3);
 		display: flex;
 		flex-direction: column;
 		gap: var(--s4);
@@ -39,10 +42,21 @@
 		gap: var(--s3);
 		align-items: center;
 	}
+	.filters:not(:has(*)) {
+		display: none;
+	}
 	.items {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s5);
+	}
+	@media (max-width: 40rem) {
+		section {
+			margin-top: var(--s3);
+		}
+		.items {
+			gap: var(--s4);
+		}
 	}
 	@media (min-width: 80rem) {
 		.columns {

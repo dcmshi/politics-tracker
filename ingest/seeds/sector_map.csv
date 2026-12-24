@@ -472,3 +472,8 @@ toronto,%,Social Housing,Social services and housing,Financial Information Retur
 toronto,%,Recreation and cultural services,Culture and recreation,Financial Information Return function group; includes libraries
 toronto,%,Planning and development,Economy and jobs,Financial Information Return function group
 ontario,Transportation%,,Transportation and infrastructure,Short ministry name in ministry statements; must outrank the %Sport% rule
+ontario,"%Citizenship, Immigration%",,Social services and housing,"Ministry name 2014-2016, mostly newcomer settlement; must outrank the %International Trade% rule"
+ontario,%Finance%,Treasury,Debt charges,Interest on debt in the ministry statements
+ontario,%Finance%,Treasury Program,Debt charges,Interest on debt in the ministry statements
+federal,%VIA HFR%,,Transportation and infrastructure,High-speed rail corporation before it was named Alto
+federal,%Old Port of Montreal%,,Culture and recreation,

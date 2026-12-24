@@ -6,33 +6,35 @@
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import Segmented from '#lib/components/Segmented.svelte';
+	import { LEVELS, LEVEL_KEYS } from '#lib/data/levels.ts';
+	import type { Level } from '#lib/data/types.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
 	import { theme, type ThemeChoice } from '#lib/design/theme.svelte.ts';
 
 	let { children } = $props();
 
-	const NAV = [
-		{ heading: null, links: [{ to: '/', label: 'Overview' }] },
+	/** The menu. A new page is one line here, in the group it belongs to. */
+	const NAV: { heading: string | null; links: { href: string; label: string; level?: Level }[] }[] = [
+		{ heading: null, links: [{ href: resolve('/'), label: 'Overview' }] },
 		{
 			heading: 'Governments',
-			links: [
-				{ to: '/federal', label: 'Federal', level: 'federal' },
-				{ to: '/ontario', label: 'Ontario', level: 'ontario' },
-				{ to: '/toronto', label: 'Toronto', level: 'toronto' }
-			]
+			links: LEVEL_KEYS.map((level) => ({ href: resolve('/[level=level]', { level }), label: LEVELS[level].label, level }))
 		},
 		{
 			heading: 'Follow the money',
 			links: [
-				{ to: '/sectors', label: 'Sectors' },
-				{ to: '/contracts', label: 'Contracts and grants' },
-				{ to: '/infrastructure', label: 'Infrastructure map' },
-				{ to: '/politicians', label: 'Politicians' },
-				{ to: '/flags', label: 'Flags' }
+				{ href: resolve('/sectors'), label: 'Sectors' },
+				{ href: resolve('/contracts'), label: 'Contracts and grants' },
+				{ href: resolve('/infrastructure'), label: 'Infrastructure' },
+				{ href: resolve('/politicians'), label: 'Politicians' },
+				{ href: resolve('/flags'), label: 'Flags' }
 			]
 		},
-		{ heading: null, links: [{ to: '/about', label: 'About the data' }] }
-	] as const;
+		{ heading: null, links: [{ href: resolve('/about'), label: 'About the data' }] }
+	];
+
+	const plain = (path: string) => path.replace(/\/+$/, '');
+	const samePage = (href: string) => plain(href) === plain(page.url.pathname);
 
 	let open = $state(false);
 	afterNavigate(() => (open = false));
@@ -57,10 +59,10 @@
 				<div>
 					{#if group.heading}<h2>{group.heading}</h2>{/if}
 					<ul>
-						{#each group.links as link (link.to)}
+						{#each group.links as link (link.href)}
 							<li>
-								<a href={resolve(link.to)} aria-current={page.route.id === link.to ? 'page' : undefined}>
-									{#if 'level' in link}<span class="key" style:background={levelCssColor(link.level)}></span>{/if}{link.label}
+								<a href={link.href} aria-current={samePage(link.href) ? 'page' : undefined}>
+									{#if link.level}<span class="key" style:background={levelCssColor(link.level)}></span>{/if}{link.label}
 								</a>
 							</li>
 						{/each}

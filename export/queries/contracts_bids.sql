@@ -8,4 +8,4 @@ SELECT CASE WHEN coalesce(number_of_bids, 0) <= 0 THEN 'Number not stated'
     count(*) AS contracts, sum(value) AS value
 FROM contracts
 WHERE level = 'federal' AND procurement_method = 'competitive' AND year_start BETWEEN $first AND $last
-GROUP BY label ORDER BY contracts DESC;
+GROUP BY label ORDER BY contracts DESC, label;

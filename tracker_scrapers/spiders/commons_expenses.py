@@ -9,6 +9,7 @@ the year is the one the fiscal year ends in: 2026-1 is April to June 2025.
 
 The list starts at 2021-2 (July 2020). Older periods are on the site's
 "previous reports" page only as PDF and HTML, so they are not collected here.
+Only the newest quarter is still updated, so earlier ones are not fetched again.
 
 Add -a details=1 to also save each MP's line-item travel, hospitality and
 contract reports. That is roughly a thousand small files per quarter, so
@@ -63,10 +64,13 @@ class CommonsExpensesSpider(TrackerSpider):
         for quarter, url in sorted(quarters.items()):
             if self.wanted(quarter):
                 yield scrapy.Request(
-                    url, callback=self.parse_quarter, cb_kwargs={"quarter": quarter}, dont_filter=True
+                    url,
+                    callback=self.parse_quarter,
+                    cb_kwargs={"quarter": quarter, "is_past": quarter < max(quarters)},
+                    dont_filter=True,
                 )
 
-    def parse_quarter(self, response, quarter):
+    def parse_quarter(self, response, quarter, is_past=False):
         # The label comes from the link, so check it against the page itself
         # before saving anything under that name.
         shown = response.css("#quarters-dropdown")
@@ -94,11 +98,12 @@ class CommonsExpensesSpider(TrackerSpider):
             filename=f"members-summary-{quarter}.csv",
             quarter=quarter,
             period=period,
+            immutable=is_past,
         )
         if self.details:
-            yield from self.detail_items(response, hrefs, quarter, summary.group(1))
+            yield from self.detail_items(response, hrefs, quarter, summary.group(1), is_past)
 
-    def detail_items(self, response, hrefs, quarter, report_id):
+    def detail_items(self, response, hrefs, quarter, report_id, is_past):
         """One CSV per MP and kind that has a link (zero amounts have none).
 
         A detail page's CSV address is made of the quarter's report id and the
@@ -116,4 +121,5 @@ class CommonsExpensesSpider(TrackerSpider):
                 quarter=quarter,
                 kind=kind,
                 member_id=member_id,
+                immutable=is_past,
             )

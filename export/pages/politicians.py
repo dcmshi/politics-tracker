@@ -1,9 +1,12 @@
 """politicians.json"""
 
 import re
+import statistics
 from datetime import date
 
+from export import headlines as say
 from export.common import (
+    breaks,
     cad,
     iso,
     note,
@@ -13,10 +16,12 @@ from export.common import (
     stat,
     table,
     time_series,
+    titled,
     year_after,
     year_end,
     year_label,
 )
+from export.config import DISSENT_ROWS, LEVELS, MAYOR, PARTY_NAMES
 from export.sources import SOURCES
 
 EXPENSES = "parliament.commons_expenses"
@@ -27,9 +32,6 @@ CATEGORIES = [
     ("contracts", "Contracts"),
     ("hospitality", "Hospitality"),
 ]
-# The council data does not say who the mayor is. Source: City Clerk's declarations of
-# results for the 2023 by-election and the 2026 election. Update after the next election.
-MAYOR = "Olivia Chow"
 ROLES = {
     "mp": "Member of Parliament",
     "mpp": "Member of Provincial Parliament",
@@ -39,6 +41,7 @@ ROLES = {
     "nsicop_member_additional": "Member, National Security and Intelligence Committee",
 }
 ORDINAL = {1: "st", 2: "nd", 3: "rd"}
+ROLE_ORDER = ["minister", "mp", "senator", "mpp", "mayor", "councillor"]
 
 
 def politicians(db):
@@ -48,10 +51,18 @@ def politicians(db):
     quarters = {}
     for row in db.rows("commons_expenses_by_quarter"):
         quarters.setdefault(row["period_start"], {})[row["category"]] = row["amount"]
+    members = people(db, pay, quarters)
+    spread = expense_spread(members)
+    db.setup("party_sides")
     return {
+        "answer": spread[0]["measures"][0]["headline"] if spread else None,
         "stats": stats(db, pay, quarters, sessions),
+        "expense_spread": spread,
+        "party_agreement": party_agreement(db),
+        "dissent": dissent(db),
+        "council_division": council_division(db),
         "expenses_over_time": expenses_over_time(quarters),
-        "people": people(db, pay, quarters),
+        "people": members,
         "votes": votes(db),
         "scorecards": scorecards(db, sessions),
         "bills": bills(db),
@@ -139,7 +150,7 @@ def expenses_over_time(quarters):
     ]
     if not quarters:
         return None
-    return stacked(
+    block = stacked(
         lines,
         "quarter",
         [
@@ -150,6 +161,196 @@ def expenses_over_time(quarters):
             )
         ],
     )
+    return titled(block, say.shares(block, "MPs' office expenses"))
+
+
+# What each group's figures contain, in the order the switch shows them. The groups report
+# different things, so each has its own panel and scale: (role, words, {field: words}).
+SPREADS = [
+    (
+        "mp",
+        "MPs",
+        {
+            "total_expenses": "Total office expenses",
+            "travel": "Travel expenses",
+            "staff_salaries": "Staff salaries",
+        },
+    ),
+    (
+        "senator",
+        "senators",
+        {"total_expenses": "Total expenses", "travel": "Travel expenses", "office_other": "Office expenses"},
+    ),
+    (
+        "mpp",
+        "MPPs",
+        {
+            "total_expenses": "Travel and hospitality claims",
+            "travel": "Travel expenses",
+            "hospitality": "Hospitality claims",
+        },
+    ),
+]
+SPREAD_SOURCES = {
+    "mp": EXPENSES,
+    "senator": "legislatures.senate_expenses",
+    "mpp": "legislatures.mpp_expenses",
+}
+
+
+def expense_spread(members):
+    """Median and middle 80% of each group's expenses: how members compare, without ranking them."""
+    if not members:
+        return None
+    result = []
+    for role, words, fields in SPREADS:
+        found = [row for row in members["rows"] if row["role"] == role]
+        measures = []
+        for field, label in fields.items():
+            values = sorted(row[field] for row in found if row[field] is not None)
+            if len(values) < 10:  # too few to speak of a middle 80%
+                continue
+            tenths = statistics.quantiles(values, n=10, method="inclusive")
+            measure = {
+                "key": field,
+                "label": label,
+                "members": len(values),
+                "median": cad(statistics.median(values)),
+                "low": cad(tenths[0]),
+                "high": cad(tenths[-1]),
+            }
+            measures.append({**measure, "headline": say.spread(measure, words, found[0]["period_label"])})
+        if measures:
+            name = SOURCES[SPREAD_SOURCES[role]]["name"]
+            result.append(
+                {
+                    "role": role,
+                    "label": words[0].upper() + words[1:],
+                    "period_label": found[0]["period_label"],
+                    "measures": measures,
+                    "sources": [ref for ref in members["sources"] if ref["name"] == name],
+                }
+            )
+    return result or None
+
+
+def parliament_name(number):
+    return f"{ordinal(number)} Parliament"
+
+
+BALLOT_SOURCES = {"federal": "parliament.ballots", "ontario": "legislatures.ola_votes"}
+
+
+def party(published):
+    name, short = PARTY_NAMES.get(published, (published, published))
+    return {"key": published, "name": name, "short": short}
+
+
+def party_agreement(db):
+    """Per Parliament, how often each pair of parties' majorities took the same side."""
+    grids = {}
+    for row in db.rows("party_sizes"):
+        grid = grids.setdefault((row["level"], row["parliament"]), {"votes": row["votes"], "parties": []})
+        grid["parties"].append(party(row["party"]))
+    pairs = {}
+    for row in db.rows("party_agreement"):
+        pairs.setdefault((row["level"], row["parliament"]), []).append(
+            {"a": row["a"], "b": row["b"], "share": share(row["same"], row["votes"]), "votes": row["votes"]}
+        )
+    result = []
+    for (level, parliament), grid in grids.items():
+        if (level, parliament) not in pairs:
+            continue
+        block = {
+            "headline": None,
+            "level": level,
+            "period_label": parliament_name(parliament),
+            "votes": grid["votes"],
+            "parties": grid["parties"],
+            "pairs": pairs[level, parliament],
+            "sources": [
+                source_ref(
+                    BALLOT_SOURCES[level],
+                    None,
+                    "Recorded votes only; most routine business passes without one. A party's side is the one most of its voting "
+                    "members took, which for a party with one or two members is simply their vote. Ties and independents are left out.",
+                )
+            ],
+        }
+        result.append(titled(block, say.party_grid(block)))
+    return result or None
+
+
+def dissent(db):
+    rows = db.rows("dissent", {"keep": DISSENT_ROWS})
+    if not rows:
+        return None
+    totals = {
+        (row["level"], row["parliament"]): (
+            row["all_dissenters"],
+            row["all_ballots"],
+            row["votes_with_dissent"],
+        )
+        for row in rows
+    }
+    levels = [level for level in LEVELS if any(row["level"] == level for row in rows)]
+    refs = []
+    for level in levels:
+        words = " ".join(
+            f"{parliament_name(parliament)}: {against:,} of {ballots:,} ballots went against the member's own party."
+            for (found, parliament), (against, ballots, _) in totals.items()
+            if found == level
+        )
+        refs.append(source_ref(BALLOT_SOURCES[level], None, words))
+    return table(
+        [
+            {
+                "level": row["level"],
+                "period_label": parliament_name(row["parliament"]),
+                "vote_date": iso(row["vote_date"]),
+                "subject": row["subject"],
+                "bill_number": row["bill_number"],
+                "dissenters": row["dissenters"],
+                "party_ballots": row["party_ballots"],
+                "by_party": ", ".join(
+                    f"{party(item['party'])['name']} {item['n']}" for item in row["parties"]
+                ),
+                "url": vote_url(row),
+            }
+            for row in rows
+        ],
+        refs,
+        sum(total[2] for total in totals.values()),
+    )
+
+
+def council_division(db):
+    """Toronto has no parties; what can be said is how often council agreed."""
+    rows = db.rows("council_division")
+    if not rows:
+        return None
+    block = {
+        "headline": None,
+        "rows": [
+            {
+                "term": row["session"].replace("-", "–"),
+                "votes": row["votes"],
+                "unanimous": share(row["unanimous"], row["votes"]),
+                "lopsided": share(row["lopsided"], row["votes"]),
+                "divided": share(row["divided"], row["votes"]),
+            }
+            for row in rows
+        ],
+        "sources": [
+            source_ref(
+                "toronto.council_votes",
+                None,
+                "City Council votes only, grouped by term because most votes before November 2022 have no date. Absent members are "
+                "not counted.",
+            )
+        ],
+    }
+    return titled(block, say.council(block))
 
 
 def people(db, pay, quarters):
@@ -184,8 +385,9 @@ def people(db, pay, quarters):
         )
     add_senators(db, rows, refs)
     add_mpps(db, pay, rows, refs)
+    mayor = current_mayor(db)
     for name in [row["person_name"] for row in db.rows("council_current")]:
-        role = "mayor" if name == MAYOR else "councillor"
+        role = "mayor" if name == mayor else "councillor"
         rate = pay.get(role)
         rows.append(
             {
@@ -212,7 +414,17 @@ def people(db, pay, quarters):
         )
     if pay:
         refs.append(pay_ref(pay.get("mp") or next(iter(pay.values()))))
+    # By name: a list sorted by dollars would read as a ranking of people.
+    rows.sort(key=lambda row: (LEVELS.index(row["level"]), ROLE_ORDER.index(row["role"]), row["name"]))
     return table(rows, refs)
+
+
+def current_mayor(db):
+    """Council votes do not say who the mayor is; the list of governments does."""
+    if not db.has("core.governments"):
+        return MAYOR
+    found = [row["leader"] for row in db.rows("governments") if row["level"] == "toronto" and row["leader"]]
+    return found[-1] if found else MAYOR
 
 
 def add_senators(db, rows, refs):
@@ -335,7 +547,8 @@ def mp_pay_history(db):
     for start, rate in rates.items():
         factor = db.deflator.factor("federal", start, date(start.year, 12, 31))
         real[start] = rate * factor if factor else None
-    return time_series(
+    source = "legislatures.politician_pay_history"
+    block = time_series(
         [
             ("constant", f"In {db.deflator.base_year} dollars", "federal", real),
             ("as_paid", "As paid at the time", "federal", rates),
@@ -344,13 +557,15 @@ def mp_pay_history(db):
         "cad",
         [
             source_ref(
-                "legislatures.politician_pay_history",
+                source,
                 None,
                 "The rate in force on July 1 of each year. Until 2000, members also received a tax-free expense "
                 "allowance on top. It ended in 2001, when base pay nearly doubled, so that jump overstates the change. Before 1954 pay depended on sitting days.",
             )
         ],
+        events=breaks(source),
     )
+    return titled(block, say.pay_trend(block))
 
 
 def ontario_pay_rules(db):
@@ -441,10 +656,11 @@ def session_name(session):
         return session
     parliament, number = (int(part) for part in session.split("-"))
 
-    def ending(n):
-        return "th" if n % 100 in (11, 12, 13) else ORDINAL.get(n % 10, "th")
+    return f"{parliament_name(parliament)}, {ordinal(number)} session"
 
-    return f"{parliament}{ending(parliament)} Parliament, {number}{ending(number)} session"
+
+def ordinal(number):
+    return f"{number}{'th' if number % 100 in (11, 12, 13) else ORDINAL.get(number % 10, 'th')}"
 
 
 def scorecards(db, sessions):
@@ -565,6 +781,7 @@ def council_expenses(db):
     rows = db.rows("council_expenses")
     if not rows:
         return None
+    rows.sort(key=lambda row: (-row["year"], row["name"], row["category"]))  # not a ranking
     return table(
         [
             {key: row[key] for key in ("name", "district", "year", "period_label", "category")}
@@ -614,14 +831,17 @@ NOTES = [
     note(
         "Distance matters",
         "Members who represent large or remote ridings spend more on travel. High travel costs alone say little.",
+        "expense_spread",
     ),
     note(
         "Members, senators and MPPs cannot be compared",
         "MPs' figures include their staff's pay. Senators' and MPPs' figures do not, because it is not "
         "published for them. MPPs' figures cover only travel, lodging, meals and hospitality.",
+        "expense_spread",
     ),
     note(
         "A missed vote has many possible reasons",
         "Illness, parental leave, government travel and committee work all count as not voting here.",
+        "scorecards",
     ),
 ]

@@ -40,9 +40,10 @@ def create_table(con, table, columns, rows):
         path = Path(folder) / "rows.csv"
         with path.open("w", encoding="utf-8", newline="") as handle:
             csv.writer(handle).writerows(rows)
-        types = ", ".join(f"'{name}': '{kind}'" for name, kind in columns.items())
+        types = ", ".join(f"'{name}': '{sql_type}'" for name, sql_type in columns.items())
+        kind = "TEMP TABLE" if table.startswith("temp.") else "TABLE"
         con.execute(
-            f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv({sql_path(path)}, "
+            f"CREATE OR REPLACE {kind} {table} AS SELECT * FROM read_csv({sql_path(path)}, "
             f"columns={{{types}}}, header=false, delim=',', quote='\"', escape='\"', "
             "auto_detect=false, max_line_size=10000000)"
         )
@@ -247,7 +248,9 @@ def load_public_salaries(con):
     if not files:
         print("note    ontario.public_salaries: no files, skipped")
         return
-    create_table(con, "raw.ontario_public_salaries", SALARY_COLUMNS, salary_rows(files))
+    # Kept only while loading: core.public_salaries has the same rows and columns.
+    con.execute("DROP TABLE IF EXISTS raw.ontario_public_salaries")
+    create_table(con, "temp.salary_list", SALARY_COLUMNS, salary_rows(files))
     replace_source(
         con,
         "core.public_salaries",
@@ -255,13 +258,14 @@ def load_public_salaries(con):
         f"""
         SELECT 'ontario' AS level, year, {SALARY_SECTOR_SQL} AS sector, employer,
                last_name, first_name, job_title, salary, benefits, source_file
-        FROM raw.ontario_public_salaries
+        FROM temp.salary_list
         -- The 2001 file repeats 110 Cancer Care Ontario employees in full.
         QUALIFY NOT (year = 2001 AND employer = 'Cancer Care Ontario')
              OR row_number() OVER (PARTITION BY year, employer, last_name, first_name,
                                                 job_title, salary, benefits) = 1
     """,
     )
+    con.execute("DROP TABLE temp.salary_list")
 
 
 # --- Public Accounts: ministry statements -------------------------------------

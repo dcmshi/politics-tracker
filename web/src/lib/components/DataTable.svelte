@@ -32,6 +32,7 @@
 	} from '@tanstack/svelte-table';
 	import { untrack, type Snippet } from 'svelte';
 	import { downloadCsv, slug, type CsvValue } from '#lib/data/csv.ts';
+	import { LEVELS } from '#lib/data/levels.ts';
 	import type { Level, SourceRef } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import EmptyState from './EmptyState.svelte';
@@ -82,7 +83,7 @@
 			case 'date':
 				return fmt.date(v as string);
 			case 'level':
-				return fmt.LEVEL_LABEL[v as Level] ?? String(v);
+				return LEVELS[v as Level]?.label ?? String(v);
 			case 'yes_no':
 				return v ? 'Yes' : 'No';
 			default:

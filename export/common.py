@@ -2,16 +2,18 @@
 
 import re
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
 
 import duckdb
 
+from export.config import BREAKS, GOVERNMENTS
+from export.sources import SOURCES
 from export.sources import source_ref as source_ref  # the pages import it from here
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = Path(__file__).with_name("queries")
-LEVEL_LABEL = {"federal": "Federal", "ontario": "Ontario", "toronto": "Toronto"}
 
 
 class Database:
@@ -60,10 +62,20 @@ class Database:
             self._ready.add(name)
 
     def rows(self, name, params=None, **names):
-        """Run queries/<name>.sql and return its rows as dicts."""
+        """Run queries/<name>.sql and return its rows as dicts.
+
+        Money is stored as exact decimals, so the database's sums do not depend on the order
+        of the rows. They become floats only here, once added up.
+        """
         cursor = self.con.execute(self.sql(name, **names), params or {})
         columns = [column[0] for column in cursor.description]
-        return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+        return [
+            {
+                column: float(value) if isinstance(value, Decimal) else value
+                for column, value in zip(columns, row, strict=True)
+            }
+            for row in cursor.fetchall()
+        ]
 
     def _value(self, query, params=None):
         """The single value a query returns, or None if it returns no row."""
@@ -103,7 +115,7 @@ class Database:
     @cached_property
     def contract_years(self):
         """Newest complete contract year per level, and the last fully reported day."""
-        self.setup("suspect_awards", "contracts")
+        self.setup("suspect_awards", "vendor_key", "contracts")
         result = {}
         for row in self.rows("contracts_through"):
             through = row["through"]
@@ -184,9 +196,6 @@ class Deflator:
     The base year is the newest calendar year with all twelve months of prices.
     """
 
-    PRICE_PLACE = {"federal": "Canada", "ontario": "Ontario", "toronto": "Toronto"}
-    PEOPLE_PLACE = {"federal": "Canada", "ontario": "Ontario", "toronto": "Toronto (city)"}
-
     def __init__(self, con):
         self.series = {}
         for series, place, day, value in con.execute(
@@ -205,10 +214,10 @@ class Deflator:
         return sum(values) / len(values) if values else None
 
     def prices(self, level, start, end):
-        return self._mean(self.series.get(("cpi", self.PRICE_PLACE[level]), {}), start, end)
+        return self._mean(self.series.get(("cpi", GOVERNMENTS[level].price_place), {}), start, end)
 
     def people(self, level, start, end):
-        points = self.series.get(("population", self.PEOPLE_PLACE[level]), {})
+        points = self.series.get(("population", GOVERNMENTS[level].people_place), {})
         mean = self._mean(points, start, end)
         if mean:
             return mean
@@ -234,8 +243,14 @@ class Deflator:
 # --- Blocks -------------------------------------------------------------------
 
 
-def note(title, text):
-    return {"title": title, "text": text}
+def note(title, text, about=None):
+    """A caution. ``about`` is the block it belongs beside; None puts it at the top of the page."""
+    return {"title": title, "text": text, "about": about}
+
+
+def titled(block, headline):
+    """The block with its finding as headline. None stays None."""
+    return {**block, "headline": headline} if block else None
 
 
 def stat(key, label, value, unit, period, source, prior=None, prior_label=None):
@@ -258,8 +273,18 @@ def table(rows, sources, total=None):
     return {"rows": rows, "total_rows": total or len(rows), "sources": sources} if rows else None
 
 
-def ranked(rows, unit, period, sources):
-    return {"unit": unit, "period_label": period, "rows": rows, "sources": sources} if rows else None
+def ranked(rows, unit, period, sources, apart=None):
+    """Bars. ``apart`` is one bar() that is not part of the comparison, such as "Not stated"."""
+    if not rows:
+        return None
+    return {
+        "headline": None,
+        "unit": unit,
+        "period_label": period,
+        "apart": apart,
+        "rows": rows,
+        "sources": sources,
+    }
 
 
 def bar(label, value, level=None, remark=None):
@@ -290,7 +315,50 @@ def line_series(key, label, values, grain, convert=cad):
     }
 
 
-def time_series(lines, grain, unit, sources, db=None, events=()):
+def breaks(source, series_key=None):
+    """Events that cut a line where its source changed what it counts (config.BREAKS).
+
+    ``series_key`` limits the cut to one line of a chart that mixes sources.
+    """
+    if source not in BREAKS:
+        return []
+    day, label = BREAKS[source]
+    event = {"date": iso(day), "label": label, "kind": "break"}
+    return [{**event, "series_key": series_key} if series_key else event]
+
+
+def any_source_ref(source, as_of, extra=""):
+    """source_ref() that also accepts a loader export/sources.py does not describe yet."""
+    if source not in SOURCES:
+        return {"name": source, "url": "", "as_of": iso(as_of), "caveat": extra or None}
+    caveat = f"{extra} {SOURCES[source]['caveat'] or ''}".strip()
+    return source_ref(source, as_of, caveat or None)
+
+
+def compared_stat(key, label, unit, values, ref, period=year_label, convert=cad):
+    """The newest of {year start: value} as a headline number, beside the year before.
+
+    ``ref`` makes the source from the last day of that year.
+    """
+    if not values:
+        return []
+    now = max(values)
+    before = year_after(now, -1)
+    return [
+        stat(
+            key,
+            label,
+            convert(values[now]),
+            unit,
+            period(now),
+            ref(year_end(now)),
+            convert(values[before]) if values.get(before) is not None else None,
+            year_label(before),
+        )
+    ]
+
+
+def time_series(lines, grain, unit, sources, db=None, events=(), incomplete_before=None, partial_after=None):
     """A line chart block.
 
     ``lines`` is a list of (key, label, level, {period start: value}). With ``db`` the
@@ -316,12 +384,15 @@ def time_series(lines, grain, unit, sources, db=None, events=()):
             for key, label, level, values in lines
         ]
     return {
+        "headline": None,
         "grain": grain,
         "unit": unit,
         "nominal": nominal,
         "real_per_capita": real,
         "real_base_year": base,
         "events": list(events),
+        "incomplete_before": iso(incomplete_before),
+        "partial_after": iso(partial_after),
         "sources": sources,
     }
 
@@ -332,6 +403,7 @@ def stacked(lines, grain, sources):
     if not days:
         return None
     return {
+        "headline": None,
         "grain": grain,
         "sources": sources,
         "series": [

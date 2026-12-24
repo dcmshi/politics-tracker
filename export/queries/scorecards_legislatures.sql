@@ -9,8 +9,10 @@
 --   and votes where fewer than three party members took part, because two members can only
 --   agree or tie, which would always give 100%. Private members' bills are often free votes.
 -- * with_majority: yes/no votes on the side that won; shown for Ontario only.
+-- A name printed with and without its accents ("Leitão", "Leitao") is one member.
 WITH ballots AS (
-    SELECT v.level, v.session, v.vote_id, v.vote_date, v.is_spending, b.person_name, b.party, b.ballot
+    SELECT v.level, v.session, v.vote_id, v.vote_date, v.is_spending, b.party, b.ballot,
+        max(b.person_name) OVER (PARTITION BY v.level, lower(strip_accents(b.person_name))) AS person_name
     FROM core.vote_ballots b JOIN votes v ON v.vote_id = b.vote_id AND v.level = b.level
     WHERE b.level IN ('federal', 'ontario') AND v.vote_date IS NOT NULL
 ), held AS (
@@ -34,7 +36,7 @@ WITH ballots AS (
     SELECT level, vote_id, party, count(*) FILTER (ballot = 'yes') AS yes, count(*) FILTER (ballot = 'no') AS no
     FROM ballots WHERE party <> 'Independent' GROUP BY level, vote_id, party
 )
-SELECT b.level, b.session, b.person_name, arg_max(b.party, b.vote_date) AS party,
+SELECT b.level, b.session, b.person_name, arg_max(b.party, (b.vote_date, b.vote_id, b.party)) AS party,
     any_value(e.eligible) AS eligible,
     count(*) FILTER (ballot IN ('yes', 'no')) AS cast_votes,
     count(*) FILTER (ballot IN ('yes', 'no') AND s.yes <> s.no AND s.yes + s.no >= 3) AS party_votes,
