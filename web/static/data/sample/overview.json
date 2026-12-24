@@ -2013,9 +2013,9 @@
 				"sector": null
 			},
 			{
-				"id": "toronto",
-				"label": "Toronto",
-				"level": "toronto",
+				"id": "own",
+				"label": "Ontario’s own revenue",
+				"level": null,
 				"sector": null
 			},
 			{
@@ -2031,40 +2031,28 @@
 				"sector": "education"
 			},
 			{
-				"id": "social_protection",
-				"label": "Social protection",
+				"id": "social_services_and_housing",
+				"label": "Social services and housing",
 				"level": null,
-				"sector": "social_protection"
+				"sector": "social_services_and_housing"
 			},
 			{
-				"id": "economic_affairs",
-				"label": "Economy and transport",
+				"id": "economy_and_jobs",
+				"label": "Economy and jobs",
 				"level": null,
-				"sector": "economic_affairs"
+				"sector": "economy_and_jobs"
 			},
 			{
-				"id": "general_public_services",
-				"label": "General government and debt interest",
+				"id": "general_government",
+				"label": "General government",
 				"level": null,
-				"sector": "general_public_services"
+				"sector": "general_government"
 			},
 			{
-				"id": "public_order_safety",
-				"label": "Public order and safety",
+				"id": "public_safety_and_justice",
+				"label": "Public safety and justice",
 				"level": null,
-				"sector": "public_order_safety"
-			},
-			{
-				"id": "defence",
-				"label": "Defence",
-				"level": null,
-				"sector": "defence"
-			},
-			{
-				"id": "housing_community",
-				"label": "Housing and community",
-				"level": null,
-				"sector": "housing_community"
+				"sector": "public_safety_and_justice"
 			}
 		],
 		"links": [
@@ -2074,39 +2062,14 @@
 				"value": 34000000000
 			},
 			{
-				"source": "ontario",
-				"target": "toronto",
-				"value": 4600000000
-			},
-			{
-				"source": "federal",
-				"target": "toronto",
-				"value": 600000000
-			},
-			{
-				"source": "federal",
-				"target": "social_protection",
-				"value": 168000000000
-			},
-			{
-				"source": "federal",
-				"target": "general_public_services",
-				"value": 92000000000
-			},
-			{
-				"source": "federal",
-				"target": "defence",
-				"value": 38000000000
-			},
-			{
-				"source": "federal",
-				"target": "economic_affairs",
-				"value": 41000000000
+				"source": "own",
+				"target": "ontario",
+				"value": 170000000000
 			},
 			{
 				"source": "ontario",
 				"target": "health",
-				"value": 84000000000
+				"value": 90000000000
 			},
 			{
 				"source": "ontario",
@@ -2115,28 +2078,23 @@
 			},
 			{
 				"source": "ontario",
-				"target": "social_protection",
+				"target": "social_services_and_housing",
+				"value": 30000000000
+			},
+			{
+				"source": "ontario",
+				"target": "economy_and_jobs",
 				"value": 20000000000
 			},
 			{
 				"source": "ontario",
-				"target": "economic_affairs",
-				"value": 15000000000
+				"target": "general_government",
+				"value": 6000000000
 			},
 			{
-				"source": "toronto",
-				"target": "economic_affairs",
-				"value": 4000000000
-			},
-			{
-				"source": "toronto",
-				"target": "public_order_safety",
-				"value": 2900000000
-			},
-			{
-				"source": "toronto",
-				"target": "housing_community",
-				"value": 3100000000
+				"source": "ontario",
+				"target": "public_safety_and_justice",
+				"value": 6000000000
 			}
 		],
 		"sources": [
@@ -2153,5 +2111,11 @@
 				"caveat": "Made-up figures for layout only."
 			}
 		]
-	}
+	},
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout."
+		}
+	]
 }

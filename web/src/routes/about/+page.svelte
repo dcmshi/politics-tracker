@@ -2,12 +2,29 @@
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import type { SourceRow } from '#lib/data/types.ts';
+	import type { AccessIssueRow, SourceRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	const columns: Column<SourceRow>[] = [
 		{ key: 'name', label: 'Source', wide: true },
 		{ key: 'level', label: 'Government', format: 'level' },
+		{
+			key: 'core_table',
+			label: 'Holds',
+			map: {
+				spending: 'Spending',
+				contracts: 'Contracts',
+				grants: 'Grants',
+				payments: 'Payments',
+				public_salaries: 'Salaries',
+				expenses: 'Expenses',
+				bills: 'Bills',
+				votes: 'Votes',
+				vote_ballots: 'Each member’s votes',
+				infrastructure_projects: 'Projects',
+				reference_series: 'Prices or population'
+			}
+		},
 		{ key: 'granularity', label: 'Detail' },
 		{ key: 'data_through', label: 'Data through', format: 'date' },
 		{ key: 'loaded_at', label: 'Last updated', format: 'date' },
@@ -15,6 +32,13 @@
 		{ key: 'licence', label: 'Licence' },
 		{ key: 'caveat', label: 'Limits', wide: true },
 		{ key: 'url', label: 'Link', format: 'link' }
+	];
+	const missing: Column<AccessIssueRow>[] = [
+		{ key: 'source', label: 'Source', wide: true },
+		{ key: 'level', label: 'Government' },
+		{ key: 'status', label: 'Status', map: { blocked: 'Blocked', partial: 'Partly loaded', 'not built': 'Not started' } },
+		{ key: 'reason', label: 'What happened', wide: true },
+		{ key: 'checked', label: 'Last checked', format: 'date' }
 	];
 </script>
 
@@ -27,13 +51,16 @@
 		<Section title="Sources">
 			<DataTable caption="Data sources" {columns} rows={d.sources} searchLabel="Search sources" />
 		</Section>
+		<Section title="Not available yet" intro="Sources we want but could not get in full. Gaps on this site often trace back to one of these.">
+			<DataTable caption="Sources not available yet" columns={missing} rows={d.unavailable} searchLabel="Search missing sources" />
+		</Section>
 		<Section title="Reading the figures">
 			<dl>
 				<div>
 					<dt>Detail differs by government</dt>
 					<dd>
-						Only the federal government publishes monthly spending. Ontario is quarterly at best, and Toronto publishes
-						yearly budgets with periodic updates.
+						Only the federal government publishes monthly spending. Ontario is quarterly at best. Toronto’s data files hold
+						yearly budgets, not what was spent.
 					</dd>
 				</div>
 				<div>
@@ -57,8 +84,8 @@
 				<div>
 					<dt>Sectors are our own grouping</dt>
 					<dd>
-						Governments name their programs differently. We sort them into the ten functions Statistics Canada uses, and
-						some placements are judgement calls.
+						Governments name their programs differently. We sort them into twelve sectors based on Statistics Canada’s
+						functions of government, and some placements are judgement calls.
 					</dd>
 				</div>
 				<div>

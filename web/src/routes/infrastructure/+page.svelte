@@ -64,9 +64,11 @@
 			{#snippet filters()}<LevelFilter bind:value={level} />{/snippet}
 			<ChartFrame
 				title="Where the projects are"
-				description="{points.length.toLocaleString('en-CA')} projects on the map.{unmapped
+				description={!d.projects
+					? 'Projects with a published location.'
+					: `${points.length.toLocaleString('en-CA')} projects on the map.${unmapped
 					? ` ${unmapped.toLocaleString('en-CA')} more have no published location and appear only in the table.`
-					: ''}"
+					: ''}`}
 				sources={d.projects?.sources}
 				state={!d.projects ? 'missing' : 'ready'}
 			>

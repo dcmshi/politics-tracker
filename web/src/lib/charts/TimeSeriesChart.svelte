@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
-	import type { EventMarker, TimeSeriesData, Unit } from '#lib/data/types.ts';
+	import type { EventMarker, Series, TimeSeriesData, Unit } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { seriesColor, seriesCssColor } from '#lib/design/palette.ts';
 	import type { ChartTheme } from '#lib/design/theme.svelte.ts';
@@ -74,10 +74,11 @@
 				color: seriesColor(t, s.key, colorIndex.get(s.key) ?? 0),
 				lineStyle: { width: 2 },
 				symbol: 'circle',
-				symbolSize: 8,
+				symbolSize: (_: unknown, p: { dataIndex: number }) =>
+					s.points.length <= (narrow ? 8 : 16) || alone(s.points, p.dataIndex) ? 8 : 0,
 				itemStyle: { borderColor: t.surface, borderWidth: 2 },
-				// Dots only where there is room; the pointer still shows one.
-				showSymbol: s.points.length <= (narrow ? 8 : 16),
+				// Dots only where there is room, or where a dot is all there is.
+				showSymbol: s.points.length <= (narrow ? 8 : 16) || s.points.some((_, i) => alone(s.points, i)),
 				connectNulls: false
 			})),
 			// A separate series, so hiding a line in the legend keeps the markers.
@@ -96,6 +97,10 @@
 			}
 		]
 	}));
+
+	/** True when a value has no neighbour to draw a line to, so it needs a dot to be seen. */
+	const alone = (points: Series['points'], i: number) =>
+		points[i][1] !== null && (points[i - 1]?.[1] ?? null) === null && (points[i + 1]?.[1] ?? null) === null;
 
 	type TableRow = Record<string, string | number | null>;
 	const table = $derived.by(() => {

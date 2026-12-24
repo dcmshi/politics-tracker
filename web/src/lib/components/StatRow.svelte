@@ -5,7 +5,7 @@
 </script>
 
 {#if stats.length}
-	<dl>
+	<dl class={{ three: stats.length === 6 }}>
 		{#each stats as stat (stat.key)}<StatCard {stat} />{/each}
 	</dl>
 {/if}
@@ -19,5 +19,11 @@
 		border: 1px solid var(--rule);
 		border-radius: var(--radius);
 		overflow: hidden;
+	}
+	/* Six cards fill two rows of three instead of leaving a hole. */
+	@media (min-width: 64rem) {
+		.three {
+			grid-template-columns: repeat(3, 1fr);
+		}
 	}
 </style>

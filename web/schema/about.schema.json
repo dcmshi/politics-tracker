@@ -46,7 +46,13 @@
 							"type": "null"
 						}
 					],
-					"description": "Federal to Ontario to Toronto transfers, then out to sectors."
+					"description": "Where Ontario's money comes from (federal transfers, its own revenue, borrowing) and which sectors it goes to."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
@@ -54,7 +60,8 @@
 				"stats",
 				"federal_monthly",
 				"spending_by_level",
-				"money_flow"
+				"money_flow",
+				"notes"
 			],
 			"additionalProperties": false
 		},
@@ -420,17 +427,18 @@
 			"enum": [
 				"health",
 				"education",
-				"social_protection",
-				"economic_affairs",
-				"general_public_services",
-				"public_order_safety",
+				"social_services_and_housing",
+				"transportation_and_infrastructure",
+				"public_safety_and_justice",
 				"defence",
-				"housing_community",
 				"environment",
-				"recreation_culture",
+				"economy_and_jobs",
+				"culture_and_recreation",
+				"general_government",
+				"debt_charges",
 				"other"
 			],
-			"description": "Common sector list, following the ten StatCan CCOFOG divisions, plus `other` for money that has not been mapped. These are the values expected in core.sector_map.sector. Another key still displays, in a neutral colour."
+			"description": "The twelve sectors in core.sectors (ingest/sectors.py), written as ids: lower case, words joined by underscores. Another key still displays, in a neutral colour."
 		},
 		"SankeyLink": {
 			"type": "object",
@@ -454,6 +462,23 @@
 				"value"
 			],
 			"additionalProperties": false
+		},
+		"DataNote": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"title",
+				"text"
+			],
+			"additionalProperties": false,
+			"description": "A short plain-language caution shown in a page's \"Read this first\" list."
 		},
 		"LevelPageData": {
 			"type": "object",
@@ -479,7 +504,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Total spending at the finest grain published: month (federal), quarter (Ontario), year (Toronto)."
+					"description": "Total spending at the finest grain published: month (federal), quarter (Ontario), year (Toronto: approved operating and capital budgets, as two series)."
 				},
 				"sector_spending": {
 					"anyOf": [
@@ -490,7 +515,7 @@
 							"type": "null"
 						}
 					],
-					"description": "One series per sector (keys are SectorKeys). Grain 'year'."
+					"description": "One series per sector (keys are SectorKeys), the 8 largest. Grain 'year'."
 				},
 				"sector_share": {
 					"anyOf": [
@@ -535,6 +560,56 @@
 						}
 					],
 					"description": "Latest complete fiscal year. Up to 2,000 rows, largest actual first."
+				},
+				"spending_by_type": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only: departments' spending by type of expense. Null hides the chart."
+				},
+				"revenue_sources": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto only: where the operating budget's money comes from. Null hides the chart."
+				},
+				"payees": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CPayeeRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Payments to named payees in the newest year. Null hides the section."
+				},
+				"public_salaries": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/PublicSalariesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only; null on the other two pages, which leave the section out."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
@@ -546,7 +621,12 @@
 				"sector_share",
 				"budget_vs_actual",
 				"organizations",
-				"programs"
+				"programs",
+				"spending_by_type",
+				"revenue_sources",
+				"payees",
+				"public_salaries",
+				"notes"
 			],
 			"additionalProperties": false
 		},
@@ -641,6 +721,14 @@
 				"fiscal_year": {
 					"type": "string"
 				},
+				"measure": {
+					"type": "string",
+					"enum": [
+						"actual",
+						"budget"
+					],
+					"description": "'budget' when only the approved budget is published, as for most of Toronto."
+				},
 				"nodes": {
 					"type": "array",
 					"items": {
@@ -651,6 +739,7 @@
 			},
 			"required": [
 				"fiscal_year",
+				"measure",
 				"nodes",
 				"sources"
 			],
@@ -778,6 +867,370 @@
 				"variance"
 			],
 			"additionalProperties": false
+		},
+		"RankedBarData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"unit": {
+					"$ref": "#/definitions/Unit"
+				},
+				"period_label": {
+					"type": "string",
+					"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/RankedBarRow"
+					}
+				}
+			},
+			"required": [
+				"period_label",
+				"rows",
+				"sources",
+				"unit"
+			],
+			"additionalProperties": false,
+			"description": "Rows descend by value; about 15 at most."
+		},
+		"RankedBarRow": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"value": {
+					"type": "number",
+					"description": ">= 0."
+				},
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set to colour the bar by government; null for the default colour."
+				},
+				"note": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Short extra fact shown after the label, e.g. \"42 contracts\"."
+				}
+			},
+			"required": [
+				"label",
+				"value",
+				"level",
+				"note"
+			],
+			"additionalProperties": false
+		},
+		"TableData<PayeeRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PayeeRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"PayeeRow": {
+			"type": "object",
+			"properties": {
+				"organization": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"payee": {
+					"type": "string"
+				},
+				"payment_type": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "vendor, transfer or other."
+				},
+				"amount": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"organization",
+				"payee",
+				"payment_type",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "From core.payments."
+		},
+		"PublicSalariesData": {
+			"type": "object",
+			"properties": {
+				"latest_year": {
+					"type": "number"
+				},
+				"real_base_year": {
+					"type": "number"
+				},
+				"threshold_today": {
+					"type": "number",
+					"description": "What $100,000 in 1996 is worth in dollars of real_base_year."
+				},
+				"stats": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Stat"
+					}
+				},
+				"headcount": {
+					"$ref": "#/definitions/TimeSeriesData",
+					"description": "Unit 'count'. Series keys: 'listed' (everyone on the list) and 'indexed' (those who would be on it had the $100,000 line risen with prices since 1996)."
+				},
+				"headcount_by_sector": {
+					"$ref": "#/definitions/TimeSeriesData",
+					"description": "Headcount by sector, unit 'count', at most 8 series."
+				},
+				"top_employers": {
+					"$ref": "#/definitions/RankedBarData"
+				},
+				"by_sector": {
+					"$ref": "#/definitions/TableData%3CSalarySectorRow%3E"
+				},
+				"employers": {
+					"$ref": "#/definitions/TableData%3CSalaryEmployerRow%3E"
+				},
+				"job_titles": {
+					"$ref": "#/definitions/TableData%3CSalaryJobRow%3E"
+				}
+			},
+			"required": [
+				"latest_year",
+				"real_base_year",
+				"threshold_today",
+				"stats",
+				"headcount",
+				"headcount_by_sector",
+				"top_employers",
+				"by_sector",
+				"employers",
+				"job_titles"
+			],
+			"additionalProperties": false
+		},
+		"TableData<SalarySectorRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SalarySectorRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"SalarySectorRow": {
+			"type": "object",
+			"properties": {
+				"year": {
+					"type": "number"
+				},
+				"sector": {
+					"type": "string"
+				},
+				"headcount": {
+					"type": "number",
+					"description": "People paid $100,000 or more."
+				},
+				"total_salary": {
+					"type": "number"
+				},
+				"average_salary": {
+					"type": "number"
+				},
+				"average_salary_real": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "`average_salary` in dollars of PublicSalariesData.real_base_year."
+				}
+			},
+			"required": [
+				"year",
+				"sector",
+				"headcount",
+				"total_salary",
+				"average_salary",
+				"average_salary_real"
+			],
+			"additionalProperties": false,
+			"description": "One year of one sector in the Ontario salary disclosure (\"Sunshine List\")."
+		},
+		"TableData<SalaryEmployerRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SalaryEmployerRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"SalaryEmployerRow": {
+			"type": "object",
+			"properties": {
+				"employer": {
+					"type": "string"
+				},
+				"sector": {
+					"type": "string"
+				},
+				"headcount": {
+					"type": "number"
+				},
+				"total_salary": {
+					"type": "number"
+				},
+				"average_salary": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"employer",
+				"sector",
+				"headcount",
+				"total_salary",
+				"average_salary"
+			],
+			"additionalProperties": false,
+			"description": "Latest year only. Individuals are never listed."
+		},
+		"TableData<SalaryJobRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SalaryJobRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"SalaryJobRow": {
+			"type": "object",
+			"properties": {
+				"job_title": {
+					"type": "string"
+				},
+				"sector": {
+					"type": "string"
+				},
+				"headcount": {
+					"type": "number"
+				},
+				"average_salary": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"job_title",
+				"sector",
+				"headcount",
+				"average_salary"
+			],
+			"additionalProperties": false,
+			"description": "Latest year only, for titles held by at least five listed people."
 		},
 		"SectorsData": {
 			"type": "object",
@@ -945,6 +1398,17 @@
 						"$ref": "#/definitions/Stat"
 					}
 				},
+				"contracts_by_year": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Value of contracts by year signed, one series per Level. Grain 'year'."
+				},
 				"non_competitive_share": {
 					"anyOf": [
 						{
@@ -965,7 +1429,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Contract value by method. Series keys are ProcurementMethods."
+					"description": "Federal contract value by method. Series keys are ProcurementMethods."
 				},
 				"top_vendors": {
 					"anyOf": [
@@ -976,7 +1440,103 @@
 							"type": "null"
 						}
 					],
-					"description": "By total contract value."
+					"description": "Federal, by total contract value."
+				},
+				"top_vendors_toronto": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto, by total award value."
+				},
+				"bids_received": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal competitive contracts by number of bids received. Unit 'count'."
+				},
+				"organizations": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CContractOrgRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"contract_growth": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CGrowthRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Largest dollar increase first, up to 300 rows."
+				},
+				"consulting": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto: paid to consultants per year. Series key 'toronto'."
+				},
+				"grants_by_year": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Value of grant agreements by year started, one series per Level. Grain 'year'."
+				},
+				"grants_by_organization": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal, by total grant value."
+				},
+				"grants_by_program": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"grants_by_recipient_type": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
 				},
 				"top_recipients": {
 					"anyOf": [
@@ -987,7 +1547,7 @@
 							"type": "null"
 						}
 					],
-					"description": "By total grant value."
+					"description": "Federal, by total grant value."
 				},
 				"contracts": {
 					"anyOf": [
@@ -1010,21 +1570,38 @@
 						}
 					],
 					"description": "Up to 2,000 rows, largest value first."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
 				"meta",
 				"stats",
+				"contracts_by_year",
 				"non_competitive_share",
 				"value_by_method",
 				"top_vendors",
+				"top_vendors_toronto",
+				"bids_received",
+				"organizations",
+				"contract_growth",
+				"consulting",
+				"grants_by_year",
+				"grants_by_organization",
+				"grants_by_program",
+				"grants_by_recipient_type",
 				"top_recipients",
 				"contracts",
-				"grants"
+				"grants",
+				"notes"
 			],
 			"additionalProperties": false
 		},
-		"RankedBarData": {
+		"TableData<ContractOrgRow>": {
 			"type": "object",
 			"properties": {
 				"sources": {
@@ -1034,65 +1611,186 @@
 					},
 					"description": "At least one."
 				},
-				"unit": {
-					"$ref": "#/definitions/Unit"
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/ContractOrgRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
 				},
-				"period_label": {
-					"type": "string",
-					"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"ContractOrgRow": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"organization": {
+					"type": "string"
+				},
+				"contracts": {
+					"type": "number"
+				},
+				"value": {
+					"type": "number"
+				},
+				"non_competitive_share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Of contracts with a stated award method, by value."
+				},
+				"non_competitive_share_by_count": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "The same share, counting contracts instead of dollars."
+				},
+				"top3_vendor_share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Share of value held by the three largest vendors."
+				},
+				"top_vendor": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"growth": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "(value now - value at award) / value at award, where both are published."
+				}
+			},
+			"required": [
+				"level",
+				"organization",
+				"contracts",
+				"value",
+				"non_competitive_share",
+				"non_competitive_share_by_count",
+				"top3_vendor_share",
+				"top_vendor",
+				"growth"
+			],
+			"additionalProperties": false,
+			"description": "One organization's contracts over the period in the source caveat."
+		},
+		"TableData<GrowthRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
 				},
 				"rows": {
 					"type": "array",
 					"items": {
-						"$ref": "#/definitions/RankedBarRow"
-					}
+						"$ref": "#/definitions/GrowthRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
 				}
 			},
 			"required": [
-				"period_label",
 				"rows",
 				"sources",
-				"unit"
+				"total_rows"
 			],
-			"additionalProperties": false,
-			"description": "Rows descend by value; about 15 at most."
+			"additionalProperties": false
 		},
-		"RankedBarRow": {
+		"GrowthRow": {
 			"type": "object",
 			"properties": {
-				"label": {
-					"type": "string"
-				},
-				"value": {
-					"type": "number",
-					"description": ">= 0."
-				},
 				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"contract_id": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"organization": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"vendor": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"description": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"contract_date": {
 					"anyOf": [
 						{
-							"$ref": "#/definitions/Level"
+							"$ref": "#/definitions/IsoDate"
 						},
 						{
 							"type": "null"
 						}
-					],
-					"description": "Set to colour the bar by government; null for the default colour."
+					]
 				},
-				"note": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "Short extra fact shown after the label, e.g. \"42 contracts\"."
+				"original_value": {
+					"type": "number"
+				},
+				"value": {
+					"type": "number"
+				},
+				"increase": {
+					"type": "number"
+				},
+				"growth": {
+					"type": "number",
+					"description": "increase / original_value, a fraction."
 				}
 			},
 			"required": [
-				"label",
-				"value",
 				"level",
-				"note"
+				"contract_id",
+				"organization",
+				"vendor",
+				"description",
+				"contract_date",
+				"original_value",
+				"value",
+				"increase",
+				"growth"
 			],
-			"additionalProperties": false
+			"additionalProperties": false,
+			"description": "A contract whose value rose a lot after award."
 		},
 		"TableData<ContractRow>": {
 			"type": "object",
@@ -1325,7 +2023,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Expenses of all members, by category. Series keys: 'staff_salaries', 'travel', 'hospitality', 'contracts', 'other'. Grain 'quarter'."
+					"description": "Expenses of all MPs, by category. Series keys: 'staff_salaries', 'travel', 'hospitality', 'contracts', 'other'. Grain 'quarter'."
 				},
 				"people": {
 					"anyOf": [
@@ -1336,7 +2034,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Every sitting member, highest total_expenses first."
+					"description": "Every sitting member whose name is published, highest total_expenses first."
 				},
 				"votes": {
 					"anyOf": [
@@ -1347,7 +2045,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Newest first, up to 1,000 rows."
+					"description": "Newest first, up to 1,500 rows."
 				},
 				"scorecards": {
 					"anyOf": [
@@ -1358,6 +2056,45 @@
 							"type": "null"
 						}
 					]
+				},
+				"pay_rates": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CPayRateRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest rate per role."
+				},
+				"council_expenses": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CCouncilExpenseRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest year first."
+				},
+				"officials_expenses": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3COfficialsExpenseRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest year first, then largest."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
@@ -1366,7 +2103,11 @@
 				"expenses_over_time",
 				"people",
 				"votes",
-				"scorecards"
+				"scorecards",
+				"pay_rates",
+				"council_expenses",
+				"officials_expenses",
+				"notes"
 			],
 			"additionalProperties": false
 		},
@@ -1659,6 +2400,10 @@
 						"null"
 					]
 				},
+				"period_label": {
+					"type": "string",
+					"description": "Parliament and session, or council term, e.g. \"45th Parliament, 1st session\"."
+				},
 				"eligible_votes": {
 					"type": "number",
 					"description": "Votes they could have taken part in."
@@ -1677,6 +2422,13 @@
 					],
 					"description": "Fraction of cast votes that matched their party's majority. Null for Toronto."
 				},
+				"majority_agreement": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Toronto: fraction of cast votes on the side most of council took. Null for the Commons."
+				},
 				"spending_yes": {
 					"type": "number",
 					"description": "Yes votes on spending measures."
@@ -1690,14 +2442,223 @@
 				"level",
 				"name",
 				"party",
+				"period_label",
 				"eligible_votes",
 				"participation",
 				"party_agreement",
+				"majority_agreement",
 				"spending_yes",
 				"spending_no"
 			],
 			"additionalProperties": false,
 			"description": "One person's voting summary over the period in the source caveat."
+		},
+		"TableData<PayRateRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PayRateRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"PayRateRow": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"role": {
+					"type": "string",
+					"description": "e.g. \"Member of Parliament\" or \"Cabinet minister (on top of MP pay)\"."
+				},
+				"annual_salary": {
+					"type": "number"
+				},
+				"effective_date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"note": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"level",
+				"role",
+				"annual_salary",
+				"effective_date",
+				"note",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "From raw.politician_pay: rates checked by hand against an official page."
+		},
+		"TableData<CouncilExpenseRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CouncilExpenseRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"CouncilExpenseRow": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"district": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"year": {
+					"type": "number"
+				},
+				"period_label": {
+					"type": "string",
+					"description": "Usually the year; \"Jan to Mar 2016\" for a part year."
+				},
+				"category": {
+					"type": "string",
+					"enum": [
+						"travel",
+						"office"
+					]
+				},
+				"amount": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"name",
+				"district",
+				"year",
+				"period_label",
+				"category",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "One Toronto council member's published expenses of one kind in one year."
+		},
+		"TableData<OfficialsExpenseRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/OfficialsExpenseRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"OfficialsExpenseRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"organization": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"role": {
+					"type": "string"
+				},
+				"travel": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"hospitality": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"claims": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"organization",
+				"role",
+				"travel",
+				"hospitality",
+				"claims"
+			],
+			"additionalProperties": false,
+			"description": "Ministers, their staff and senior officials: claims per department and year."
 		},
 		"FlagsData": {
 			"type": "object",
@@ -1748,6 +2709,23 @@
 						}
 					],
 					"description": "Largest amount first, up to 2,000 rows."
+				},
+				"month_profile": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CMonthProfileRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Share of the yearly total in each calendar month. Twelve rows."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
 				}
 			},
 			"required": [
@@ -1755,7 +2733,9 @@
 				"counts_by_kind",
 				"sole_source_by_organization",
 				"monthly_contract_value",
-				"flags"
+				"flags",
+				"month_profile",
+				"notes"
 			],
 			"additionalProperties": false
 		},
@@ -1880,6 +2860,89 @@
 				"missed_target",
 				"audit_finding"
 			]
+		},
+		"TableData<MonthProfileRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/MonthProfileRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"MonthProfileRow": {
+			"type": "object",
+			"properties": {
+				"month": {
+					"type": "number",
+					"description": "1 to 12."
+				},
+				"month_name": {
+					"type": "string"
+				},
+				"federal_contract_count": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"federal_contract_value": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"toronto_contract_count": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"toronto_contract_value": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"toronto_card_value": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Toronto staff purchasing cards."
+				}
+			},
+			"required": [
+				"month",
+				"month_name",
+				"federal_contract_count",
+				"federal_contract_value",
+				"toronto_contract_count",
+				"toronto_contract_value",
+				"toronto_card_value"
+			],
+			"additionalProperties": false,
+			"description": "How a year's records spread over the calendar. An even spread is 8.3% a month."
 		},
 		"InfrastructureData": {
 			"type": "object",
@@ -2132,11 +3195,25 @@
 						}
 					],
 					"description": "Sorted by level, then name."
+				},
+				"unavailable": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/AccessIssueRow"
+							}
+						},
+						{
+							"type": "null"
+						}
+					]
 				}
 			},
 			"required": [
 				"meta",
-				"sources"
+				"sources",
+				"unavailable"
 			],
 			"additionalProperties": false
 		},
@@ -2227,6 +3304,42 @@
 			],
 			"additionalProperties": false,
 			"description": "One row per loaded source; from core.load_log plus sources.yaml."
+		},
+		"AccessIssueRow": {
+			"type": "object",
+			"properties": {
+				"source": {
+					"type": "string"
+				},
+				"level": {
+					"type": "string"
+				},
+				"status": {
+					"type": "string"
+				},
+				"reason": {
+					"type": "string"
+				},
+				"checked": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"source",
+				"level",
+				"status",
+				"reason",
+				"checked"
+			],
+			"additionalProperties": false,
+			"description": "A source we want but cannot fully fetch. From ACCESS_LOG.md."
 		}
 	}
 }

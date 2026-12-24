@@ -4,12 +4,12 @@ import type { FlagKind } from '#lib/data/types.ts';
 export const FLAG_KINDS: Record<FlagKind, { label: string; measures: string; benign: string }> = {
 	lapsed_budget: {
 		label: 'Underspent budget',
-		measures: 'Actual spending came in well below the approved budget.',
+		measures: 'Less was spent than was approved or planned for the year.',
 		benign: 'Projects slip for reasons such as weather or negotiations, and savings also show up this way.'
 	},
 	overspent_budget: {
 		label: 'Over budget',
-		measures: 'Actual spending came in well above the approved budget.',
+		measures: 'More was spent than the plan made before the year began.',
 		benign: 'Demand-driven programs grow with need, and budgets are often topped up during the year.'
 	},
 	capital_delay: {
@@ -34,17 +34,17 @@ export const FLAG_KINDS: Record<FlagKind, { label: string; measures: string; ben
 	},
 	consultant_reliance: {
 		label: 'Heavy consultant use',
-		measures: 'Consulting makes up a large share of spending.',
+		measures: 'Management and IT consultants make up a large share of contract value.',
 		benign: 'Short-term specialist work can cost less than hiring.'
 	},
 	year_end_spike: {
 		label: 'Year-end spike',
-		measures: 'Spending in the last month of the fiscal year was well above a usual month.',
+		measures: 'The last month of the fiscal year holds far more contracts or purchases than a usual month.',
 		benign: 'Annual renewals and grant payments are often scheduled for year-end.'
 	},
 	missed_target: {
-		label: 'Missed target',
-		measures: 'A published results target was not met.',
+		label: 'Missed targets',
+		measures: 'At least half of the organization’s published results targets were not met.',
 		benign: 'Targets can be ambitious, or outside the program’s control.'
 	},
 	audit_finding: {

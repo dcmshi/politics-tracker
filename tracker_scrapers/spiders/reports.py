@@ -73,6 +73,11 @@ def file_name(url, page_url=None, parts=1):
     return f"{page_slug(page_url)}--{name}" if page_url else name
 
 
+def same_file_key(url):
+    """The address without http/https; pages mix both for the same file."""
+    return url.partition("://")[2]
+
+
 def clean(parts):
     return " ".join(" ".join(parts).split())
 
@@ -109,7 +114,8 @@ class ReportsSpider(TrackerSpider):
         if stamp:
             meta["date"] = f"{stamp[1]}-{int(stamp[2]):02d}"
         # Never let two addresses overwrite each other's file.
-        if self.names.setdefault((site["name"], filename.lower()), url) != url:
+        key = same_file_key(url)
+        if self.names.setdefault((site["name"], filename.lower()), key) != key:
             tag = hashlib.sha1(url.encode()).hexdigest()[:6]
             self.logger.warning("%s: %s is used twice, set name_parts", site["name"], filename)
             path = PurePosixPath(filename)
@@ -149,9 +155,10 @@ class ReportsSpider(TrackerSpider):
         files = {u: t for u, t in links.items() if re.search(site["files"], u, re.IGNORECASE)}
 
         for url, text in files.items():
-            if (site["name"], url) in self.seen:
+            key = (site["name"], same_file_key(url))
+            if key in self.seen:
                 continue
-            self.seen.add((site["name"], url))
+            self.seen.add(key)
             yield self.report_item(
                 site, url, title=title, listed_as=link_text, link_text=text, date=date,
                 found_on=response.url,

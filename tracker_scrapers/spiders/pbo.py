@@ -17,6 +17,9 @@ from tracker_scrapers.base import TrackerSpider
 
 class PboSpider(TrackerSpider):
     name = "pbo"
+    # Each entry says when it last changed, and the file pipeline fetches again
+    # when that is newer than our copy, so age alone is no reason to.
+    custom_settings = {"FILES_EXPIRES": 36500}
 
     async def start(self):
         if self.wanted("publications"):

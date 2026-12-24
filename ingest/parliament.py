@@ -1,5 +1,6 @@
 """Federal politicians: bills, House of Commons votes, expenses and pay."""
 
+import csv
 import xml.etree.ElementTree as ET
 from contextlib import contextmanager
 from pathlib import Path
@@ -213,6 +214,70 @@ def load_commons_expenses(con):
     """)
 
 
+# The site has two layouts each for travel and hospitality, so several published
+# column names can feed one field. The first one present is used.
+DETAIL_FIELDS = {
+    "start_date": ["Travel start date", "Date"],
+    "end_date": ["Travel end date", "Date"],
+    "supplier": ["Supplier"],
+    "description": ["Purpose of Travel", "Purpose of Hospitality", "Description"],
+    "location": ["Location", "Places Visited", "Destination"],
+    "traveller_type": ["Traveller Type"],
+    "claim": ["Claim"],
+    "amount": ["Total"],
+}
+
+
+def _detail_rows(kind, path):
+    """The costed lines of one MP's detail report."""
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        # First line: "Members – Detailed Travel Expenditures Report – Yip, Jean – Q1 2026"
+        title = next(csv.reader(handle))[0].split(" – ")
+        lines = [
+            {field: next((line[c].strip() or None for c in names if c in line), None)
+             for field, names in DETAIL_FIELDS.items()}
+            for line in csv.DictReader(handle)
+        ]
+    # A travel claim is one line with the cost followed by one line per leg
+    # with the purpose, places and traveller, so take those from its first leg.
+    legs = {}
+    for line in lines:
+        if line["amount"] is None:
+            legs.setdefault(line["claim"], line)
+    for line in lines:
+        if line["amount"] is None:
+            continue
+        leg = legs.get(line["claim"], {}) if line["claim"] else {}
+        filled = {field: value if value is not None else leg.get(field)
+                  for field, value in line.items()}
+        yield {"kind": kind, "person_name": title[-2].strip(), "quarter": path.parent.name,
+               **filled, "source_file": _relative(path)}
+
+
+def load_commons_expense_details(con):
+    """Line items behind the Members' Expenditures summary, for downloaded quarters.
+
+    One row per claim or invoice, in raw.commons_expense_details only: the
+    summary already in core.expenses contains the same money.
+    """
+    rows = [
+        row
+        for kind in ["travel", "hospitality", "contract"]
+        for path in raw_files("commons_expenses", kind, "*/*.csv")
+        for row in _detail_rows(kind, path)
+    ]
+    if not rows:
+        print("note    parliament.commons_expense_details: no detail files found, skipped")
+        return
+    with _as_parquet(rows) as table:
+        con.execute(f"""
+            CREATE OR REPLACE TABLE raw.commons_expense_details AS
+            SELECT * REPLACE (start_date::DATE AS start_date, end_date::DATE AS end_date,
+                              amount::DOUBLE AS amount)
+            FROM {table}
+        """)
+
+
 # --- Travel and hospitality of ministers, their staff and senior officials ------
 
 # The publisher's groups: MPSES = ministers, parliamentary secretaries and their
@@ -319,6 +384,7 @@ LOADERS = {
     "votes": load_votes,
     "ballots": load_ballots,
     "commons_expenses": load_commons_expenses,
+    "commons_expense_details": load_commons_expense_details,
     "travel_expenses": load_travel_expenses,
     "hospitality_expenses": load_hospitality_expenses,
     "politician_pay": load_politician_pay,

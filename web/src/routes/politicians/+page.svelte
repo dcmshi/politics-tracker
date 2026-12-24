@@ -2,10 +2,11 @@
 	import StackedAreaChart from '#lib/charts/StackedAreaChart.svelte';
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import LevelFilter from '#lib/components/LevelFilter.svelte';
+	import Notes from '#lib/components/Notes.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import StatRow from '#lib/components/StatRow.svelte';
-	import type { Level, PersonRow, ScorecardRow, VoteRow } from '#lib/data/types.ts';
+	import type { CouncilExpenseRow, Level, OfficialsExpenseRow, PayRateRow, PersonRow, ScorecardRow, VoteRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
@@ -47,11 +48,36 @@
 		{ key: 'name', label: 'Name' },
 		{ key: 'level', label: 'Government', format: 'level' },
 		{ key: 'party', label: 'Party' },
+		{ key: 'period_label', label: 'Period' },
 		{ key: 'eligible_votes', label: 'Votes held', format: 'count' },
 		{ key: 'participation', label: 'Took part', format: 'percent' },
 		{ key: 'party_agreement', label: 'Voted with party', format: 'percent' },
+		{ key: 'majority_agreement', label: 'Voted with council majority', format: 'percent' },
 		{ key: 'spending_yes', label: 'Yes on spending', format: 'count' },
 		{ key: 'spending_no', label: 'No on spending', format: 'count' }
+	];
+	const payRates: Column<PayRateRow>[] = [
+		{ key: 'role', label: 'Role', wide: true },
+		{ key: 'level', label: 'Government', format: 'level' },
+		{ key: 'annual_salary', label: 'Yearly rate', format: 'cad' },
+		{ key: 'effective_date', label: 'In effect from', format: 'date' },
+		{ key: 'note', label: 'Note', wide: true },
+		{ key: 'url', label: 'Source', format: 'link' }
+	];
+	const councilExpenses: Column<CouncilExpenseRow>[] = [
+		{ key: 'name', label: 'Name' },
+		{ key: 'district', label: 'Ward' },
+		{ key: 'period_label', label: 'Period', sortKey: 'year' },
+		{ key: 'category', label: 'Type', map: { travel: 'Business travel', office: 'Office expenses' } },
+		{ key: 'amount', label: 'Amount', format: 'cad' }
+	];
+	const officials: Column<OfficialsExpenseRow>[] = [
+		{ key: 'fiscal_year', label: 'Year' },
+		{ key: 'organization', label: 'Department', wide: true },
+		{ key: 'role', label: 'Role', map: { minister: 'Minister', official: 'Senior official', staff: 'Minister’s staff', other: 'Other' } },
+		{ key: 'travel', label: 'Travel', format: 'cad' },
+		{ key: 'hospitality', label: 'Hospitality', format: 'cad' },
+		{ key: 'claims', label: 'Claims', format: 'count' }
 	];
 </script>
 
@@ -62,9 +88,10 @@
 >
 	{#snippet children(d)}
 		<StatRow stats={d.stats} />
+		<Notes notes={d.notes} />
 		<StackedAreaChart
-			title="Office expenses by type"
-			description="All members combined, by quarter. This leaves out members’ own pay."
+			title="MPs’ office expenses by type"
+			description="All members of the House of Commons combined, by quarter. This leaves out members’ own pay."
 			data={d.expenses_over_time}
 		/>
 		<Section title="Members and votes" intro="The filter applies to all three tables below.">
@@ -102,6 +129,36 @@
 					searchLabel="Search subject or bill"
 				/>
 			</div>
+		</Section>
+		<Section title="Pay rates">
+			<DataTable
+				caption="Pay rates by role"
+				columns={payRates}
+				rows={d.pay_rates?.rows}
+				totalRows={d.pay_rates?.total_rows}
+				sources={d.pay_rates?.sources}
+				searchLabel="Search role"
+			/>
+		</Section>
+		<Section title="Toronto council expenses">
+			<DataTable
+				caption="Toronto council expenses"
+				columns={councilExpenses}
+				rows={d.council_expenses?.rows}
+				totalRows={d.council_expenses?.total_rows}
+				sources={d.council_expenses?.sources}
+				searchLabel="Search name or year"
+			/>
+		</Section>
+		<Section title="Ministers and senior officials: travel and hospitality">
+			<DataTable
+				caption="Travel and hospitality by federal department"
+				columns={officials}
+				rows={d.officials_expenses?.rows}
+				totalRows={d.officials_expenses?.total_rows}
+				sources={d.officials_expenses?.sources}
+				searchLabel="Search department"
+			/>
 		</Section>
 	{/snippet}
 </PageShell>

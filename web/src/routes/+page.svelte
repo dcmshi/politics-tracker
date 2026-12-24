@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SankeyChart from '#lib/charts/SankeyChart.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
+	import Notes from '#lib/components/Notes.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import StatRow from '#lib/components/StatRow.svelte';
 	import { ELECTIONS } from '#lib/data/events.ts';
@@ -14,6 +15,7 @@
 >
 	{#snippet children(d)}
 		<StatRow stats={d.stats} />
+		<Notes notes={d.notes} />
 		<TimeSeriesChart
 			title="Federal spending and revenue, month by month"
 			description="Where the spending line sits above revenue, the government ran a deficit that month. Dotted lines mark federal elections."
@@ -21,8 +23,8 @@
 			events={ELECTIONS.federal}
 		/>
 		<SankeyChart
-			title="How money moves between governments"
-			description="Transfers pass from the federal government to Ontario and on to Toronto, then out to services. Money passed along is counted once, where it is finally spent."
+			title="Where Ontario’s money comes from and goes"
+			description="Federal transfers, Ontario’s own revenue and borrowing on the left; what the province spends on the right, including what it passes to cities, schools and hospitals."
 			data={d.money_flow}
 		/>
 		<TimeSeriesChart

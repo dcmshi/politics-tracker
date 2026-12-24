@@ -14,6 +14,10 @@ Add -a details=1 to also save each MP's line-item travel, hospitality and
 contract reports. That is roughly a thousand small files per quarter, so
 combine it with only=.
 
+Hospitality reports come in two layouts. Most have one Total per line; those
+with an Amount column repeat the claim's Total on each supplier's line, so add
+up Amount there, not Total.
+
 Usage:
     uv run scrapy crawl commons_expenses
     uv run scrapy crawl commons_expenses -a only=2026-1 -a details=1

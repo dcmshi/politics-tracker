@@ -25,13 +25,16 @@ const SECTOR_SLOT: Record<string, number> = {
 };
 export const SECTOR_ORDER = Object.keys(SECTOR_SLOT);
 
+/** Series that would otherwise take a government's colour by position. */
+const OTHER_SLOT: Record<string, number> = { capital: 4 };
+
 /** Keys drawn in the grey "other" colour. */
 export const NEUTRAL_KEYS = new Set(['other', 'unknown', 'environment', 'culture_and_recreation']);
 
 /** Palette slot, or null for grey. `index` applies to keys with no fixed colour. */
 function slot(key: string, index: number): number | null {
 	if (NEUTRAL_KEYS.has(key)) return null;
-	const fixed = LEVEL_SLOT[key as Level] ?? SECTOR_SLOT[key];
+	const fixed = LEVEL_SLOT[key as Level] ?? SECTOR_SLOT[key] ?? OTHER_SLOT[key];
 	if (fixed !== undefined) return fixed;
 	return index < 8 ? index : null;
 }

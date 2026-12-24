@@ -40,7 +40,7 @@ SOURCES = {
         "The same dollars as the department figures, sorted by type of expense."),
     "federal.infobase_program": _source(
         "GC InfoBase, spending by program", OPEN_CANADA + "a35cf382-690c-4221-a971-cf0fd189a46f", "Yearly, per program", OGL_CANADA,
-        "Compares spending with each department's own plan, set before the year began. Security agencies publish no program detail."),
+        "Security agencies publish no program detail."),
     "parliament.bills": _source(
         "Parliament of Canada, LEGISinfo", "https://www.parl.ca/legisinfo/en/bills", "Per bill", None, None),
     "parliament.votes": _source(

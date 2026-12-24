@@ -39,19 +39,21 @@ const levelSrc = { federal: SRC.infobase, ontario: SRC.ontario, toronto: SRC.tor
 const SECTORS = [
 	['health', 'Health'],
 	['education', 'Education'],
-	['social_protection', 'Social protection'],
-	['economic_affairs', 'Economy and transport'],
-	['general_public_services', 'General government and debt interest'],
-	['public_order_safety', 'Public order and safety'],
+	['social_services_and_housing', 'Social services and housing'],
+	['economy_and_jobs', 'Economy and jobs'],
+	['general_government', 'General government'],
+	['public_safety_and_justice', 'Public safety and justice'],
 	['defence', 'Defence'],
-	['housing_community', 'Housing and community'],
+	['transportation_and_infrastructure', 'Transportation and infrastructure'],
 	['environment', 'Environment'],
-	['recreation_culture', 'Recreation and culture']
+	['culture_and_recreation', 'Culture and recreation'],
+	['debt_charges', 'Debt charges'],
+	['other', 'Other']
 ];
 const WEIGHTS = {
-	federal: [0.13, 0.03, 0.34, 0.11, 0.22, 0.04, 0.08, 0.02, 0.02, 0.01],
-	ontario: [0.4, 0.25, 0.1, 0.08, 0.09, 0.03, 0, 0.02, 0.01, 0.02],
-	toronto: [0.05, 0, 0.17, 0.22, 0.12, 0.15, 0, 0.14, 0.07, 0.08]
+	federal: [0.13, 0.03, 0.34, 0.11, 0.22, 0.04, 0.08, 0.02, 0.02, 0.01, 0.09, 0.01],
+	ontario: [0.4, 0.25, 0.1, 0.08, 0.09, 0.03, 0, 0.02, 0.01, 0.02, 0.07, 0.01],
+	toronto: [0.05, 0, 0.17, 0.22, 0.12, 0.15, 0, 0.14, 0.07, 0.08, 0.04, 0.02]
 };
 const TOTAL = { federal: 500e9, ontario: 205e9, toronto: 17e9 };
 const PEOPLE = { federal: 41e6, ontario: 16e6, toronto: 3.1e6 };
@@ -89,6 +91,7 @@ const months = (from, to) => {
 };
 const stat = (key, label, value, unit, period_label, prior_value, prior_label, source) => ({ key, label, value, unit, period_label, prior_value, prior_label, source });
 const table = (rows, sources, total_rows = rows.length) => ({ rows, total_rows, sources });
+const notes = [{ title: 'Sample note', text: 'A made-up caution, to show the layout.' }];
 
 function monthlySpending(perMonth) {
 	return months(2011, 2026)
@@ -101,12 +104,38 @@ function monthlySpending(perMonth) {
 		});
 }
 
+/** A few bars that get shorter. */
+const bars = (unit, period_label, labels, top, source) => ({
+	unit,
+	period_label,
+	rows: labels.map((label, i) => ({ label, value: unit === 'percent' ? Number((top / (i + 1)).toFixed(3)) : round(top / (i + 1)), level: null, note: null })),
+	sources: [source]
+});
+const nominalOnly = (unit, nominal, source) => ({ grain: 'year', unit, nominal, real_per_capita: null, real_base_year: null, events: [], sources: [source] });
+
+function sampleSalaries() {
+	const groups = ['Sample schools', 'Sample hospitals', 'Sample cities'];
+	const people = (key, label, base) => ({ key, label, points: YEARS.map((y) => [`${y}-01-01`, round(base * 1.08 ** (y - 2025))]) });
+	return {
+		latest_year: 2025,
+		real_base_year: 2025,
+		threshold_today: 180000,
+		stats: [stat('listed', 'People paid $100,000 or more', 400000, 'count', '2025', 380000, '2024', SRC.ontario)],
+		headcount: nominalOnly('count', [people('listed', 'Paid $100,000 or more', 400000), people('indexed', 'After inflation', 30000)], SRC.ontario),
+		headcount_by_sector: nominalOnly('count', groups.map((g, i) => people(`employer_group_${i + 1}`, g, 150000 / (i + 1))), SRC.ontario),
+		top_employers: bars('count', '2025', ['Sample Employer A', 'Sample Employer B', 'Sample Employer C'], 14000, SRC.ontario),
+		by_sector: table(groups.map((sector, i) => ({ year: 2025, sector, headcount: 150000 - i * 40000, total_salary: 18e9 - i * 4e9, average_salary: 121000, average_salary_real: 121000 })), [SRC.ontario]),
+		employers: table(Array.from({ length: 20 }, (_, i) => ({ employer: `Sample Employer ${i + 1}`, sector: pick(groups), headcount: 9000 - i * 300, total_salary: 1e9 - i * 3e7, average_salary: 120000 })), [SRC.ontario]),
+		job_titles: table(['Sample teacher', 'Sample nurse', 'Sample engineer'].map((job_title, i) => ({ job_title, sector: groups[i], headcount: 20000 - i * 6000, average_salary: 118000 })), [SRC.ontario])
+	};
+}
+
 // --- overview ---------------------------------------------------------------
 const flowNodes = [
 	{ id: 'federal', label: 'Federal', level: 'federal', sector: null },
 	{ id: 'ontario', label: 'Ontario', level: 'ontario', sector: null },
-	{ id: 'toronto', label: 'Toronto', level: 'toronto', sector: null },
-	...SECTORS.slice(0, 8).map(([k, label]) => ({ id: k, label, level: null, sector: k }))
+	{ id: 'own', label: 'Ontario’s own revenue', level: null, sector: null },
+	...SECTORS.slice(0, 6).map(([k, label]) => ({ id: k, label, level: null, sector: k }))
 ];
 const flow = (source, target, value) => ({ source, target, value });
 write('overview', {
@@ -139,22 +168,17 @@ write('overview', {
 		nodes: flowNodes,
 		links: [
 			flow('federal', 'ontario', 34e9),
-			flow('ontario', 'toronto', 4.6e9),
-			flow('federal', 'toronto', 0.6e9),
-			flow('federal', 'social_protection', 168e9),
-			flow('federal', 'general_public_services', 92e9),
-			flow('federal', 'defence', 38e9),
-			flow('federal', 'economic_affairs', 41e9),
-			flow('ontario', 'health', 84e9),
+			flow('own', 'ontario', 170e9),
+			flow('ontario', 'health', 90e9),
 			flow('ontario', 'education', 52e9),
-			flow('ontario', 'social_protection', 20e9),
-			flow('ontario', 'economic_affairs', 15e9),
-			flow('toronto', 'economic_affairs', 4e9),
-			flow('toronto', 'public_order_safety', 2.9e9),
-			flow('toronto', 'housing_community', 3.1e9)
+			flow('ontario', 'social_services_and_housing', 30e9),
+			flow('ontario', 'economy_and_jobs', 20e9),
+			flow('ontario', 'general_government', 6e9),
+			flow('ontario', 'public_safety_and_justice', 6e9)
 		],
 		sources: [SRC.infobase, SRC.ontario]
-	}
+	},
+	notes
 });
 
 // --- federal, ontario, toronto ----------------------------------------------
@@ -202,6 +226,7 @@ for (const level of LEVELS) {
 		},
 		organizations: {
 			fiscal_year: fy,
+			measure: 'actual',
 			nodes: sorted.map((b) => ({
 				label: b.label,
 				value: b.actual,
@@ -210,7 +235,18 @@ for (const level of LEVELS) {
 			})),
 			sources: [levelSrc[level]]
 		},
-		programs: table(programs.sort((a, b) => b.actual - a.actual), [levelSrc[level]])
+		programs: table(programs.sort((a, b) => b.actual - a.actual), [levelSrc[level]]),
+		spending_by_type: level === 'federal' ? bars('cad', fy, ['Transfers', 'Salaries', 'Equipment'], 250e9, levelSrc[level]) : null,
+		revenue_sources: level === 'toronto' ? bars('cad', fy, ['Taxes', 'Subsidies', 'User fees'], 9e9, levelSrc[level]) : null,
+		payees:
+			level === 'federal'
+				? null
+				: table(
+						Array.from({ length: 12 }, (_, i) => ({ organization: bodies[i % bodies.length].label, payee: `Sample Payee ${i + 1}`, payment_type: 'vendor', amount: round(between(1e5, 9e6)) })),
+						[levelSrc[level]]
+					),
+		public_salaries: level === 'ontario' ? sampleSalaries() : null,
+		notes
 	});
 }
 
@@ -280,6 +316,23 @@ const ranked = (rows, key, noun) => sumBy(rows, key).map(([label, { v, n }]) => 
 const methodSeries = (key, label, base) => ({ key, label, points: YEARS.slice(5).map((y) => [`${y}-04-01`, round(base * growth(y) * between(0.85, 1.15), 1e6)]) });
 write('contracts', {
 	meta,
+	contracts_by_year: both([yearly('federal', 'federal', 'Federal', 28e9), yearly('toronto', 'toronto', 'Toronto', 2e9)], [SRC.contracts]),
+	top_vendors_toronto: { unit: 'cad', period_label: '2021 to 2025', rows: ranked(contracts.slice(40), 'vendor', 'contract'), sources: [SRC.toronto] },
+	bids_received: bars('count', '2021-22 to 2025-26', ['One bid', 'Two bids', 'Three bids'], 60000, SRC.contracts),
+	organizations: table(
+		['A', 'B', 'C', 'D'].map((x, i) => ({ level: 'federal', organization: `Sample Department ${x}`, contracts: 900 - i * 100, value: 4e9 - i * 6e8, non_competitive_share: 0.3, non_competitive_share_by_count: 0.25, top3_vendor_share: 0.4, top_vendor: vendors[i], growth: 0.2 })),
+		[SRC.contracts]
+	),
+	contract_growth: table(
+		contracts.slice(0, 20).map((c) => ({ level: 'federal', contract_id: c.contract_id, organization: c.organization, vendor: c.vendor, description: c.description, contract_date: c.contract_date, original_value: c.original_value, value: c.original_value * 3, increase: c.original_value * 2, growth: 2 })),
+		[SRC.contracts]
+	),
+	consulting: both([yearly('toronto', 'toronto', 'Toronto', 60e6)], SRC.toronto),
+	grants_by_year: both([yearly('federal', 'federal', 'Federal', 55e9)], SRC.grants),
+	grants_by_organization: bars('cad', '2018-19 to 2025-26', ['Sample Department A', 'Sample Department B'], 60e9, SRC.grants),
+	grants_by_program: bars('cad', '2018-19 to 2025-26', ['Sample program A', 'Sample program B'], 20e9, SRC.grants),
+	grants_by_recipient_type: bars('cad', '2018-19 to 2025-26', ['Government', 'For-profit'], 90e9, SRC.grants),
+	notes,
 	stats: [
 		stat('value', 'Contract value', 29.4e9, 'cad', '2025-26', 27.8e9, '2024-25', SRC.contracts),
 		stat('noncomp', 'Awarded without competition', 0.273, 'percent', '2025-26', 0.291, '2024-25', SRC.contracts),
@@ -370,14 +423,23 @@ write('politicians', {
 			level: p.level,
 			name: p.name,
 			party: p.party,
+			period_label: p.level === 'toronto' ? '2022–2026 council' : '45th Parliament, 1st session',
 			eligible_votes: 160,
 			participation: Number(between(0.7, 1).toFixed(3)),
 			party_agreement: p.party ? Number(between(0.94, 1).toFixed(3)) : null,
+			majority_agreement: p.level === 'toronto' ? Number(between(0.7, 1).toFixed(3)) : null,
 			spending_yes: Math.round(between(10, 50)),
 			spending_no: Math.round(between(2, 14))
 		})),
 		[SRC.commons]
-	)
+	),
+	pay_rates: table([{ level: 'federal', role: 'Sample role', annual_salary: 200000, effective_date: '2026-04-01', note: null, url: 'https://www.ourcommons.ca/' }], [SRC.commons]),
+	council_expenses: table(
+		Array.from({ length: 12 }, (_, i) => ({ name: `Sample Member ${46 + i}`, district: `Ward ${i + 1}`, year: 2020, period_label: '2020', category: i % 2 ? 'travel' : 'office', amount: round(between(100, 9000)) })),
+		[SRC.toronto]
+	),
+	officials_expenses: table([{ fiscal_year: '2025-26', organization: 'Sample Department A', role: 'minister', travel: 52000, hospitality: 3100, claims: 14 }], [SRC.commons]),
+	notes
 });
 
 // --- flags ------------------------------------------------------------------
@@ -442,7 +504,12 @@ write('flags', {
 		events: [],
 		sources: [SRC.contracts]
 	},
-	flags: table(flagRows, [SRC.contracts, SRC.infobase])
+	flags: table(flagRows, [SRC.contracts, SRC.infobase]),
+	month_profile: table(
+		['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((month_name, i) => ({ month: i + 1, month_name, federal_contract_count: 0.08, federal_contract_value: 0.08, toronto_contract_count: 0.08, toronto_contract_value: 0.08, toronto_card_value: 0.08 })),
+		[SRC.contracts]
+	),
+	notes
 });
 
 // --- infrastructure ---------------------------------------------------------
@@ -509,7 +576,8 @@ write('about', {
 		loaded_at: '2026-12-23',
 		caveat: s.caveat,
 		url: s.url
-	}))
+	})),
+	unavailable: [{ source: 'Sample missing source', level: 'Ontario', status: 'blocked', reason: 'Made-up reason.', checked: '2026-12-23' }]
 });
 
 function write(page, data) {

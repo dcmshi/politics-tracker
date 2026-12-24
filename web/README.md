@@ -25,7 +25,7 @@ Leave off the leading slash in Git Bash, which rewrites values that start with o
 
 ## Data
 
-The export step writes one file per page to `static/data/`. Until a file exists, its page shows
+The export step (`uv run python -m export` in the project root) writes one file per page to `static/data/`. Until a file exists, its page shows
 `static/data/sample/<page>.json` under a "Sample data" banner. Every number and name in the samples is made up.
 
 | Page | File |
@@ -71,5 +71,6 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | `src/routes` | One folder per page |
 | `static/geo` | Boundaries: Toronto wards (City of Toronto, Open Government Licence), Canada and US (Natural Earth, public domain) |
 
-The first three palette colours belong to the three governments, and each sector has a fixed colour. The order in
+The first three palette colours belong to the three governments, and the twelve sectors (the list in `ingest/sectors.py`)
+have fixed colours: eight hues, a dark neutral for debt charges, and one grey for the rest. The order in
 `app.css` was tested for colour blindness, so do not reorder it.

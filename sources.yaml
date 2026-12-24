@@ -128,13 +128,19 @@ reports:
       # Reports moved from the old site all carry the date of the move.
       date_from: '(20[12]\d)(0[1-9]|1[0-2])(?!\d)'
       save_page: true
+    # This host's firewall blocked us after about 190 quick downloads. Run it only
+    # with a long delay set for publications.gc.ca; see ACCESS_LOG.md.
     - name: fiscal_monitor
       start: https://publications.gc.ca/site/eng/9.505070/publication.html
       files: '/collections/.*\.pdf$'
       date_from: 'F12-4-(\d{4})-(\d{1,2})(?!\d)'
+    # Add three lines each year. Years before 2023 are only at Library and
+    # Archives Canada, behind a page asking the reader to accept its terms.
     - name: public_accounts_canada
       start:
-        - https://www.canada.ca/en/public-services-procurement/services/payments-accounting/public-accounts/2026.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol1/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol3/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol1/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol2/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol3/intro-eng.html
@@ -144,7 +150,6 @@ reports:
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol1/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol2/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol3/intro-eng.html
-      follow: '/cpc-pac/\d{4}/vol\d/intro-eng\.html$'
       files: '/cpc-pac/\d{4}/pdf/.*-eng\.pdf$'
     # The salaries page fills its table from this public service (XML: every
     # senator, MP and office-holder rate, by date).

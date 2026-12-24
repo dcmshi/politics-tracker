@@ -356,6 +356,10 @@ export interface LevelPageData {
 	organizations: TreemapData | null;
 	/** Latest complete fiscal year. Up to 2,000 rows, largest actual first. */
 	programs: TableData<ProgramRow> | null;
+	/** Federal only: departments' spending by type of expense. Null hides the chart. */
+	spending_by_type: RankedBarData | null;
+	/** Toronto only: where the operating budget's money comes from. Null hides the chart. */
+	revenue_sources: RankedBarData | null;
 	/** Payments to named payees in the newest year. Null hides the section. */
 	payees: TableData<PayeeRow> | null;
 	/** Ontario only; null on the other two pages, which leave the section out. */
@@ -616,7 +620,7 @@ export interface PoliticiansData {
 	expenses_over_time: StackedAreaData | null;
 	/** Every sitting member whose name is published, highest total_expenses first. */
 	people: TableData<PersonRow> | null;
-	/** Newest first, up to 1,000 rows. */
+	/** Newest first, up to 1,500 rows. */
 	votes: TableData<VoteRow> | null;
 	scorecards: TableData<ScorecardRow> | null;
 	/** Newest rate per role. */

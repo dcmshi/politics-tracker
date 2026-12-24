@@ -14,8 +14,8 @@
 	let { title, description, data }: Props = $props();
 
 	const rows = $derived(data?.rows ?? []);
-	// A share is read against 100%; other measures against the longest bar.
-	const max = $derived(data?.unit === 'percent' ? 1 : Math.max(...rows.map((r) => r.value), 0));
+	// A share is read against 100% (or the longest bar, if longer); other measures against the longest bar.
+	const max = $derived(Math.max(...rows.map((r) => r.value), data?.unit === 'percent' ? 1 : 0));
 	const levels = $derived([...new Set(rows.flatMap((r) => (r.level ? [r.level] : [])))]);
 
 	const columns: Column<RankedBarRow>[] = $derived([

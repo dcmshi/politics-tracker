@@ -57,6 +57,11 @@ class Database:
         columns = [column[0] for column in cursor.description]
         return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
+    def newest(self, source):
+        """Last day covered by a spending source's actual figures."""
+        return self.con.execute("SELECT max(period_end) FROM core.spending WHERE source = ? AND measure = 'actual'",
+                                [source]).fetchone()[0]
+
     def meta(self):
         """The database's own load time, so an unchanged database gives unchanged files."""
         loaded = self.con.execute("SELECT max(loaded_at) FROM core.load_log").fetchone()[0]
@@ -70,6 +75,8 @@ class Database:
     @cached_property
     def sectors(self):
         """Sector name -> id used by the website, in the order of core.sectors."""
+        if "core.sectors" not in self.tables:
+            return {}
         names = [row[0] for row in self.con.execute("SELECT sector FROM core.sectors ORDER BY sort_order").fetchall()]
         return {name: sector_key(name) for name in names}
 
@@ -112,6 +119,17 @@ def year_label(start):
 
 def years_label(first, last):
     return f"{year_label(first)} to {year_label(last)}"
+
+
+def year_ranges(years):
+    """[1997, 1998, 2004] -> '1997–1998, 2004'."""
+    groups = []
+    for year in years:
+        if groups and groups[-1][1] == year - 1:
+            groups[-1][1] = year
+        else:
+            groups.append([year, year])
+    return ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in groups)
 
 
 # --- Numbers ------------------------------------------------------------------

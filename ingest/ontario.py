@@ -181,6 +181,92 @@ def load_public_salaries(con):
     """)
 
 
+# --- Public Accounts: ministry statements -------------------------------------
+
+STATEMENT_FIELDS = {
+    # field -> words in the published header; the first match wins
+    "fiscal_year": ("year",), "amount": ("amount",), "organization": ("ministry",),
+    "expenditure_category": ("expenditure category",), "program": ("program",),
+    "sub_item": ("sub item",), "activity": ("activity",),
+    "standard_account": ("standard account",), "account_details": ("account details",),
+    "revenue_type": ("revenue type",), "revenue_detail": ("revenue detail",),
+}
+STATEMENT_COLUMNS = {
+    **{field: "DOUBLE" if field == "amount" else "VARCHAR" for field in STATEMENT_FIELDS},
+    "source_file": "VARCHAR",
+}
+
+
+def match_fields(header, fields):
+    """Field name (or None) for each published column header."""
+    return [
+        next((field for field, words in fields.items()
+              if any(word in clean(cell).lower() for word in words)), None)
+        for cell in header
+    ]
+
+
+def statement_rows(path):
+    header, *rows = read_csv_rows(path)
+    names = match_fields(header, STATEMENT_FIELDS)
+    for row in rows:
+        record = dict(zip(names, map(clean, row)))
+        if not record.get("organization"):
+            continue
+        # "No Value" is the publisher's filler for an empty cell.
+        values = {k: "" if v == "No Value" else v for k, v in record.items()}
+        if "expenditure_category" not in values and "revenue_type" not in values:
+            # 2016-17 has no such column; the file name says which schedule it is.
+            name = path.name.lower()
+            values["expenditure_category"] = (
+                "Capital Assets" if "capital_assets" in name
+                else "Operating Assets" if re.search("operating.?assets", name) else "Expense")
+        values["amount"] = money(values["amount"])
+        yield [*(values.get(field) for field in STATEMENT_FIELDS), path.name]
+
+
+def load_ministry_statements(con):
+    """Public Accounts of Ontario: Ministry Statements and Schedules (audited).
+
+    One row per ministry, program, activity and account for a fiscal year.
+    There are no total rows and no budget figures. Expense rows go to core as
+    measure 'actual', revenue rows as measure 'revenue'. "Recoveries" are
+    negative on purpose: they remove costs charged to another program.
+
+    Operating and capital *assets* (loans, prepaid amounts, purchases of
+    buildings and equipment) stay in raw.ontario_ministry_statements only: they
+    are balance-sheet items whose cost reaches expense later as amortization.
+    """
+    files = raw_files("ontario_open_data", "public_accounts_ministry_statements", "**/*.csv")
+    if not files:
+        print("note    ontario.ministry_statements: no files, skipped")
+        return
+    create_table(con, "raw.ontario_ministry_statements", STATEMENT_COLUMNS,
+                 (row for path in files for row in statement_rows(path)))
+    replace_source(con, "core.spending", "ontario.ministry_statements", """
+        SELECT 'ontario' AS level, fiscal_year, 'year' AS grain,
+               make_date(left(fiscal_year, 4)::INT, 4, 1) AS period_start,
+               make_date(left(fiscal_year, 4)::INT + 1, 3, 31) AS period_end,
+               organization, program,
+               -- One spelling per account; case and wording vary by year.
+               CASE
+                   WHEN account ILIKE 'Government of Canada' THEN 'Government of Canada'
+                   WHEN account ILIKE 'Recover%prior year%' THEN 'Recovery of prior years'' expenditures'
+                   WHEN account ILIKE 'Reimbursement%' THEN 'Reimbursements of expenditures'
+                   WHEN account ILIKE 'Transportation and communication%' THEN 'Transportation and communication'
+                   ELSE upper(left(account, 1)) || lower(substr(account, 2))
+               END AS category,
+               measure, amount, source_file
+        FROM (
+            SELECT *, coalesce(revenue_type, standard_account) AS account,
+                   CASE WHEN revenue_type IS NOT NULL THEN 'revenue' ELSE 'actual' END AS measure
+            FROM raw.ontario_ministry_statements
+            WHERE revenue_type IS NOT NULL OR expenditure_category ILIKE '%Expense'
+        )
+        WHERE amount <> 0
+    """)
+
+
 # --- Financial Accountability Office: quarterly spending ----------------------
 
 FAO_COLUMNS = {
@@ -391,6 +477,7 @@ def load_cihi_health(con):
 
 LOADERS = {
     "public_salaries": load_public_salaries,
+    "ministry_statements": load_ministry_statements,
     "fao_spending": load_fao_spending,
     "ontario_builds": load_ontario_builds,
     "cihi_health": load_cihi_health,

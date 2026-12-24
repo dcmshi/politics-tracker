@@ -16,6 +16,7 @@
 	}
 	let { title, description, data, height = 420 }: Props = $props();
 
+	const word = $derived(data?.measure === 'budget' ? 'Approved budget' : 'Spending');
 	const total = $derived((data?.nodes ?? []).reduce((a, n) => a + n.value, 0));
 	const rows = $derived(
 		(data?.nodes ?? []).flatMap((n) => [
@@ -34,7 +35,7 @@
 			...tooltip(t),
 			formatter: (p: { treePathInfo: { name: string }[]; value: number }) =>
 				tipTitle(p.treePathInfo.slice(1).map((x) => x.name).join(' / ')) +
-				tipRow('Spending', fmt.cadFull(p.value)) +
+				tipRow(word, fmt.cadFull(p.value)) +
 				tipRow('Share of total', fmt.percent(p.value / total))
 		},
 		series: [
@@ -75,17 +76,17 @@
 	};
 	});
 
-	const columns: Column<Row>[] = [
+	const columns: Column<Row>[] = $derived([
 		{ key: 'name', label: 'Name' },
 		{ key: 'part', label: 'Program' },
-		{ key: 'value', label: 'Spending', format: 'cad' },
+		{ key: 'value', label: word, format: 'cad' },
 		{ key: 'share', label: 'Share of total', format: 'percent' }
-	];
+	]);
 </script>
 
 <ChartFrame
 	{title}
-	description="{description}{data ? ` Fiscal year ${data.fiscal_year}.` : ''}"
+	description="{description}{data ? ` ${word}, ${data.fiscal_year}.` : ''}"
 	sources={data?.sources}
 	state={!data ? 'missing' : rows.length ? 'ready' : 'empty'}
 	table={{ columns, rows }}

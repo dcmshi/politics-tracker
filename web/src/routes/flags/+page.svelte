@@ -5,9 +5,10 @@
 	import FlagBadge from '#lib/components/FlagBadge.svelte';
 	import { FLAG_KINDS } from '#lib/components/flags.ts';
 	import LevelFilter from '#lib/components/LevelFilter.svelte';
+	import Notes from '#lib/components/Notes.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import type { FlagKind, FlagRow, Level } from '#lib/data/types.ts';
+	import type { FlagKind, FlagRow, Level, MonthProfileRow } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
 
@@ -26,6 +27,14 @@
 		{ key: 'amount', label: 'Amount', format: 'cad' },
 		{ key: 'url', label: 'Record', format: 'link' }
 	];
+	const monthColumns: Column<MonthProfileRow>[] = [
+		{ key: 'month_name', label: 'Month', sortKey: 'month' },
+		{ key: 'federal_contract_count', label: 'Federal contracts, by number', format: 'percent' },
+		{ key: 'federal_contract_value', label: 'By value', format: 'percent' },
+		{ key: 'toronto_contract_count', label: 'Toronto contracts, by number', format: 'percent' },
+		{ key: 'toronto_contract_value', label: 'Toronto, by value', format: 'percent' },
+		{ key: 'toronto_card_value', label: 'Toronto purchasing cards', format: 'percent' }
+	];
 </script>
 
 <PageShell
@@ -34,6 +43,7 @@
 	result={data.result}
 >
 	{#snippet children(d)}
+		<Notes notes={d.notes} />
 		<Section title="Flagged records">
 			{#snippet filters()}
 				<LevelFilter bind:value={level} />
@@ -78,9 +88,21 @@
 		</Section>
 		<TimeSeriesChart
 			title="Contract value signed each month"
-			description="Jumps in March (federal and Ontario) or December (Toronto) can point to year-end spending."
+			description="Jumps in March (federal) or December (Toronto) can point to year-end spending."
 			data={d.monthly_contract_value}
 		/>
+		<Section
+			title="Is there a year-end rush?"
+			intro="Share of the year’s total in each month. An even spread is 8.3%. The fiscal year ends in March federally and in December in Toronto."
+		>
+			<DataTable
+				caption="Share of the yearly total by month"
+				columns={monthColumns}
+				rows={d.month_profile?.rows}
+				sources={d.month_profile?.sources}
+				searchLabel="Search month"
+			/>
+		</Section>
 
 		<Section title="What each flag means">
 			<dl>

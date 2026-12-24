@@ -8,14 +8,16 @@ WITH scope AS (
     WHERE year_start BETWEEN CASE WHEN level = 'toronto' THEN $first_toronto ELSE $first END
                          AND CASE WHEN level = 'toronto' THEN $last_toronto ELSE $last END
       AND organization IS NOT NULL
+), vendor_totals AS (
+    SELECT level, organization, vendor_key, mode(vendor_name) AS vendor, sum(value) AS vendor_value
+    FROM scope WHERE value > 0 GROUP BY level, organization, vendor_key
 ), vendors AS (
-    SELECT level, organization, vendor_key, mode(vendor) AS vendor, sum(value) AS value,
-        row_number() OVER (PARTITION BY level, organization ORDER BY sum(value) DESC NULLS LAST) AS place
-    FROM scope WHERE value > 0 GROUP BY ALL
+    SELECT *, row_number() OVER (PARTITION BY level, organization ORDER BY vendor_value DESC, vendor_key) AS place
+    FROM vendor_totals
 ), top AS (
-    SELECT level, organization, sum(value) FILTER (place <= 3) AS top3, sum(value) AS total,
+    SELECT level, organization, sum(vendor_value) FILTER (place <= 3) AS top3, sum(vendor_value) AS total,
         any_value(vendor) FILTER (place = 1) AS top_vendor, count(*) AS vendor_count
-    FROM vendors GROUP BY ALL
+    FROM vendors GROUP BY level, organization
 )
 SELECT s.level, s.organization, count(*) AS contracts, coalesce(sum(s.value), 0) AS value,
     sum(s.value) FILTER (procurement_method = 'non_competitive')
