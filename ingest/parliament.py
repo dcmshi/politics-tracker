@@ -47,7 +47,11 @@ BILL_STAGE_DATES = [
 
 
 def load_bills(con):
-    """LEGISinfo bill list. One row per bill in the current session."""
+    """LEGISinfo bill list. One file per session, one row per bill in a session.
+
+    A bill carried over from the previous session is listed in both, and its
+    first reading may only be dated in the earlier one.
+    """
     files = raw_files("parliament", "bills", "*.json")
     if not files:
         print("note    parliament.bills: no bill list found, skipped")
@@ -63,7 +67,9 @@ def load_bills(con):
     )
     con.execute(f"""
         CREATE OR REPLACE TABLE raw.legisinfo_bills AS
-        SELECT * FROM read_json({_file_list(files)}, columns = {{{columns}}})
+        SELECT * EXCLUDE (filename),
+               'data/raw/parliament/bills/' || parse_filename(filename) AS source_file
+        FROM read_json({_file_list(files)}, columns = {{{columns}}}, filename = true)
     """)
     replace_source(con, "core.bills", "parliament.bills", f"""
         SELECT 'federal' AS level,
@@ -81,7 +87,7 @@ def load_bills(con):
                -- The file's own "latest event" date is always the 0001-01-01
                -- placeholder, so use the latest stage the bill has passed.
                greatest({dates}) AS latest_date,
-               '{_relative(files[0])}' AS source_file
+               source_file
         FROM raw.legisinfo_bills
     """)
 
@@ -224,7 +230,8 @@ DETAIL_FIELDS = {
     "location": ["Location", "Places Visited", "Destination"],
     "traveller_type": ["Traveller Type"],
     "claim": ["Claim"],
-    "amount": ["Total"],
+    # Where both exist, Total is the whole claim repeated on each supplier's line.
+    "amount": ["Amount", "Total"],
 }
 
 
@@ -322,8 +329,9 @@ def _load_disclosure(con, folder, category, columns, description, same_claim):
                start_date::DATE AS start_date, end_date::DATE AS end_date,
                total::DOUBLE AS total,
                -- "English | French"
-               trim(split_part(owner_org_title, ' | ', 1)) AS organization
-        FROM read_csv({_file_list(files)}, header = true, all_varchar = true,
+               trim(split_part(owner_org_title, ' | ', 1)) AS organization,
+               'data/raw/canada_open_data/{folder}/' || parse_filename(filename) AS source_file
+        FROM read_csv({_file_list(files)}, header = true, all_varchar = true, filename = true,
                       quote = '"', escape = '"')
     """)
     replace_source(con, "core.expenses", name, f"""
@@ -335,8 +343,7 @@ def _load_disclosure(con, folder, category, columns, description, same_claim):
                CASE WHEN start_date >= DATE '2003-01-01'
                      AND end_date BETWEEN start_date AND start_date + INTERVAL 1 YEAR
                     THEN end_date END AS period_end,
-               '{category}' AS category, {description} AS description, total AS amount,
-               '{_relative(files[0])}' AS source_file
+               '{category}' AS category, {description} AS description, total AS amount, source_file
         FROM raw.{folder}
         -- Zero and blank totals are "nothing to report" notices.
         WHERE coalesce(total, 0) <> 0

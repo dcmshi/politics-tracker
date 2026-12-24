@@ -96,12 +96,15 @@ def salary_field(header):
 
 
 def salary_files():
-    """(year, path) of every salary list, one source per year.
+    """(year, path) of every salary list, one source and one release per year.
 
     Left out: "no salaries" files (organizations with nothing to disclose) and
     addenda. Addenda were checked against the main list of their year: the list
     is re-issued with the additions, changes and deletions already applied, so
     applying them again would duplicate people.
+
+    A re-issued list differs from the old one only in the release date at the
+    end of its file name; both can be on disk, and only the latest is loaded.
     """
     found = {}
     for spider, name in (("ontario_open_data", "sunshine_list"), ("ontario_sunshine", "")):
@@ -111,10 +114,14 @@ def salary_files():
                 continue
             years = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", relative)
             if years:
-                found.setdefault((int(years[0]), spider), []).append(path)
+                release = re.search(r"\d{4}-\d\d-\d\d$", path.stem)
+                dated = (release[0] if release else "", path)
+                series = re.sub(r"[-_]?\d{4}-\d\d-\d\d$", "", path.stem.lower())
+                releases = found.setdefault((int(years[0]), spider), {})
+                releases[series] = max(releases.get(series, dated), dated)
     # Where both portals have a year, ontario.ca is the maintained copy.
-    by_year = {year: paths for (year, _), paths in sorted(found.items())}
-    return [(year, path) for year, paths in by_year.items() for path in paths]
+    by_year = {year: releases for (year, _), releases in sorted(found.items())}
+    return [(year, path) for year, releases in by_year.items() for _, path in releases.values()]
 
 
 def salary_rows(files):
@@ -357,8 +364,14 @@ def load_fao_spending(con):
     if not files:
         print("note    ontario.fao_spending: no files, skipped")
         return
+    # Keyed by the fiscal year and quarter stated inside the workbook, so an
+    # edition saved twice under different file names is loaded once.
+    editions = {}
+    for path in files:
+        rows = list(fao_rows(path))
+        editions[tuple(rows[0][:2])] = rows
     create_table(con, "raw.ontario_fao_spending", FAO_COLUMNS,
-                 (row for path in files for row in fao_rows(path)))
+                 (row for rows in editions.values() for row in rows))
     # Ministry totals repeat their programs, except for offices published as a
     # total only (Premier, Lieutenant Governor).
     con.execute("""
