@@ -15,12 +15,15 @@ Per site:
     rewrite:   [regex, replacement] applied to links before matching (optional)
     name_parts: how many trailing parts of a file's address to keep in its name,
                for sites that reuse file names in different folders (default 1)
+    date_from: regex with a year and a month group, matched against the file
+               name, for sites whose page date is not the report's (optional)
     save_page: true to save a followed page when nothing on it matches `files`
     documents: fixed list of {url, title, filename, date} to download, for
                files that no reachable page lists (optional)
 
-Item fields: title (of the page the link was on), link_text, date (if the page
-gives one), found_on (that page's address).
+Item fields: title (heading of the page the link was on), listed_as (how the
+list page named that page), link_text, date (if known), found_on (that page's
+address).
 
 Usage:
     uv run scrapy crawl reports
@@ -102,6 +105,9 @@ class ReportsSpider(TrackerSpider):
 
     def report_item(self, site, url, title, filename=None, **meta):
         filename = filename or file_name(url)
+        stamp = site.get("date_from") and re.search(site["date_from"], filename)
+        if stamp:
+            meta["date"] = f"{stamp[1]}-{int(stamp[2]):02d}"
         # Never let two addresses overwrite each other's file.
         if self.names.setdefault((site["name"], filename.lower()), url) != url:
             tag = hashlib.sha1(url.encode()).hexdigest()[:6]
@@ -147,7 +153,8 @@ class ReportsSpider(TrackerSpider):
                 continue
             self.seen.add((site["name"], url))
             yield self.report_item(
-                site, url, title=title, link_text=text, date=date, found_on=response.url,
+                site, url, title=title, listed_as=link_text, link_text=text, date=date,
+                found_on=response.url,
                 filename=file_name(url, response.url if level else None,
                                    parts=site.get("name_parts", 1)))
 
@@ -165,7 +172,7 @@ class ReportsSpider(TrackerSpider):
         if files or followed:
             return
         if level and site.get("save_page"):
-            yield self.report_item(site, response.url, title=title, link_text=link_text,
+            yield self.report_item(site, response.url, title=title, listed_as=link_text,
                                    date=date, found_on=response.url,
                                    filename=page_slug(response.url) + ".html")
         else:

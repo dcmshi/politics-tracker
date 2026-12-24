@@ -9,28 +9,31 @@ export const levelCssColor = (level: Level) => `var(--cat-${LEVEL_SLOT[level] + 
 /**
  * Sector order for stacks. Slots run in reverse palette order: neighbours stay
  * colour-blind safe, and the biggest sectors avoid the three government colours.
- * Sectors not listed share the neutral "other" colour.
+ * Debt charges take the dark neutral (slot 8), told apart by lightness. Sectors
+ * not listed share the grey "other" colour.
  */
 const SECTOR_SLOT: Record<string, number> = {
 	health: 7,
 	education: 6,
-	social_protection: 5,
-	economic_affairs: 4,
-	general_public_services: 3,
-	public_order_safety: 2,
+	social_services_and_housing: 5,
+	economy_and_jobs: 4,
+	general_government: 3,
+	public_safety_and_justice: 2,
 	defence: 1,
-	housing_community: 0
+	transportation_and_infrastructure: 0,
+	debt_charges: 8
 };
 export const SECTOR_ORDER = Object.keys(SECTOR_SLOT);
 
-/** Keys drawn in the neutral colour. */
-export const NEUTRAL_KEYS = new Set(['other', 'unknown', 'environment', 'recreation_culture']);
+/** Keys drawn in the grey "other" colour. */
+export const NEUTRAL_KEYS = new Set(['other', 'unknown', 'environment', 'culture_and_recreation']);
 
-/** Palette slot 0 to 7, or null for neutral. `index` applies to keys with no fixed colour. */
+/** Palette slot, or null for grey. `index` applies to keys with no fixed colour. */
 function slot(key: string, index: number): number | null {
 	if (NEUTRAL_KEYS.has(key)) return null;
-	const n = LEVEL_SLOT[key as Level] ?? SECTOR_SLOT[key] ?? index;
-	return n < 8 ? n : null;
+	const fixed = LEVEL_SLOT[key as Level] ?? SECTOR_SLOT[key];
+	if (fixed !== undefined) return fixed;
+	return index < 8 ? index : null;
 }
 
 /** For canvas drawing. */

@@ -1,15 +1,17 @@
 import type { SectorKey } from './types.ts';
 
+/** Names as in core.sectors, in the same order. */
 export const SECTOR_LABEL: Record<SectorKey, string> = {
 	health: 'Health',
 	education: 'Education',
-	social_protection: 'Social protection',
-	economic_affairs: 'Economy and transport',
-	general_public_services: 'General government and debt interest',
-	public_order_safety: 'Public order and safety',
+	social_services_and_housing: 'Social services and housing',
+	transportation_and_infrastructure: 'Transportation and infrastructure',
+	public_safety_and_justice: 'Public safety and justice',
 	defence: 'Defence',
-	housing_community: 'Housing and community',
 	environment: 'Environment',
-	recreation_culture: 'Recreation and culture',
-	other: 'Not classified'
+	economy_and_jobs: 'Economy and jobs',
+	culture_and_recreation: 'Culture and recreation',
+	general_government: 'General government',
+	debt_charges: 'Debt charges',
+	other: 'Other'
 };

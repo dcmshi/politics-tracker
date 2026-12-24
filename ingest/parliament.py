@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 import polars as pl
 
-from ingest.common import RAW_DIR, ROOT, raw_files, replace_source, sql_path
+from ingest.common import ROOT, raw_files, replace_source, sql_path
 
 SEED_PAY = ROOT / "ingest" / "seeds" / "politician_pay.csv"
 
@@ -140,7 +140,7 @@ def load_ballots(con):
 
     The House does not list absent MPs, so no ballot is ever "absent".
     """
-    files = sorted((RAW_DIR / "parliament" / "ballots").glob("*/*.xml"))
+    files = raw_files("parliament", "ballots", "*/*.xml")
     rows = [
         {
             "vote_id": _vote_id(r),
@@ -213,6 +213,92 @@ def load_commons_expenses(con):
     """)
 
 
+# --- Travel and hospitality of ministers, their staff and senior officials ------
+
+# The publisher's groups: MPSES = ministers, parliamentary secretaries and their
+# staff; SLE = senior level employees. MPSES mixes several roles and older rows
+# have no group, so the job title decides those. SLE is always an official:
+# "Minister (Political Affairs)" there is a diplomatic rank.
+DISCLOSURE_ROLE = r"""
+    CASE
+        WHEN disclosure_group ILIKE 'sle%' THEN 'official'
+        WHEN regexp_matches(title_en, '^(former |acting )?((deputy )?prime )?minister([ ,(-]|$)', 'i')
+          OR regexp_matches(title_en, '^(president of the (treasury board|(king|queen).s privy council)|secretary of state)', 'i')
+          OR disclosure_group ILIKE 'minister' THEN 'minister'
+        WHEN regexp_matches(title_en, '^(parliamentary secretary|member of parliament)', 'i')
+         AND title_en NOT ILIKE '%assistant%' THEN 'mp'
+        WHEN regexp_matches(title_en, 'chief of staff|press secretary|special assistant|parliamentary affairs', 'i')
+            THEN 'staff'
+        -- Some agencies file their heads and board members under MPSES.
+        WHEN disclosure_group ILIKE 'mpses'
+         AND NOT regexp_matches(title_en, '^(acting |interim |a/)?(chief executive officer|ceo$|board member|council member|chair|executive director|member of nsicop|(assistant |associate )?deputy minister)', 'i')
+            THEN 'staff'
+        ELSE 'official'
+    END
+"""
+
+
+def _load_disclosure(con, folder, category, columns, description, same_claim):
+    """Load one proactive-disclosure file: one row per trip or event.
+
+    ``same_claim`` lists the columns that identify a claim when its reference
+    number is ignored. The "-nil" files only list departments with nothing to
+    report, so they are not read.
+    """
+    name = f"parliament.{folder}"
+    files = [p for p in raw_files("canada_open_data", folder, "*.csv") if "-nil" not in p.name]
+    if not files:
+        print(f"note    {name}: no file found, skipped")
+        return
+    text_columns = ["ref_number", "disclosure_group", "title_en", "name", *columns, "owner_org"]
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.{folder} AS
+        SELECT {", ".join(f"nullif(trim({c}), '') AS {c}" for c in text_columns)},
+               start_date::DATE AS start_date, end_date::DATE AS end_date,
+               total::DOUBLE AS total,
+               -- "English | French"
+               trim(split_part(owner_org_title, ' | ', 1)) AS organization
+        FROM read_csv({_file_list(files)}, header = true, all_varchar = true,
+                      quote = '"', escape = '"')
+    """)
+    replace_source(con, "core.expenses", name, f"""
+        SELECT 'federal' AS level, name AS person_name, {DISCLOSURE_ROLE} AS role,
+               title_en AS title, organization,
+               -- Disclosure began in 2003; a few dates are typing errors such as
+               -- year 0206 or 3013, or end before they start. Leave those blank.
+               CASE WHEN start_date >= DATE '2003-01-01' THEN start_date END AS period_start,
+               CASE WHEN start_date >= DATE '2003-01-01'
+                     AND end_date BETWEEN start_date AND start_date + INTERVAL 1 YEAR
+                    THEN end_date END AS period_end,
+               '{category}' AS category, {description} AS description, total AS amount,
+               '{_relative(files[0])}' AS source_file
+        FROM raw.{folder}
+        -- Zero and blank totals are "nothing to report" notices.
+        WHERE coalesce(total, 0) <> 0
+        -- Departments sometimes file one claim twice under two reference numbers.
+        -- Rows with no name are all kept, as they may be different people.
+        QUALIFY name IS NULL
+             OR row_number() OVER (PARTITION BY owner_org, name, start_date, end_date, total,
+                                   {same_claim} ORDER BY ref_number) = 1
+    """)
+
+
+def load_travel_expenses(con):
+    """Federal proactive disclosure of travel. One row per trip."""
+    costs = ["airfare", "other_transport", "lodging", "meals", "other_expenses"]
+    _load_disclosure(con, "travel_expenses", "travel",
+                     columns=["purpose_en", "destination_en", *costs],
+                     description="purpose_en",
+                     same_claim=", ".join(["purpose_en", "destination_en", *costs]))
+
+
+def load_hospitality_expenses(con):
+    """Federal proactive disclosure of hospitality. One row per event."""
+    details = ["description_en", "location_en", "vendor_en", "employee_attendees", "guest_attendees"]
+    _load_disclosure(con, "hospitality_expenses", "hospitality",
+                     columns=details, description="description_en", same_claim=", ".join(details))
+
+
 # --- Pay ----------------------------------------------------------------------
 
 def load_politician_pay(con):
@@ -233,5 +319,7 @@ LOADERS = {
     "votes": load_votes,
     "ballots": load_ballots,
     "commons_expenses": load_commons_expenses,
+    "travel_expenses": load_travel_expenses,
+    "hospitality_expenses": load_hospitality_expenses,
     "politician_pay": load_politician_pay,
 }

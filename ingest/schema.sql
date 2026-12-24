@@ -196,3 +196,11 @@ CREATE TABLE IF NOT EXISTS core.load_log (
     row_count  BIGINT,
     loaded_at  TIMESTAMP DEFAULT current_timestamp
 );
+
+-- What each loader read last time it ran, so an unchanged loader is skipped.
+CREATE TABLE IF NOT EXISTS core.load_state (
+    loader      VARCHAR PRIMARY KEY,   -- e.g. federal.contracts
+    fingerprint VARCHAR NOT NULL,      -- hash of the loader's code and input files
+    inputs      VARCHAR NOT NULL,      -- JSON list of [spider, name] folders it read
+    loaded_at   TIMESTAMP DEFAULT current_timestamp
+);

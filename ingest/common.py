@@ -24,8 +24,24 @@ def connect(db_path=None):
     return con
 
 
+# Folders the loader that is currently running has read, as (spider, name).
+# The runner uses this to skip a loader next time if those folders (and the
+# loader's code) have not changed.
+inputs_read = set()
+
+
+def note_input(spider, name):
+    """Record that the running loader reads data/raw/<spider>/<name>/.
+
+    raw_files() does this automatically; call it directly only when a loader
+    lists a folder some other way.
+    """
+    inputs_read.add((spider, name))
+
+
 def raw_files(spider, name, pattern="*"):
     """Sorted files under data/raw/<spider>/<name>/ matching a glob pattern."""
+    note_input(spider, name)
     folder = RAW_DIR / spider / name
     return sorted(p for p in folder.glob(pattern) if p.is_file() and not p.name.endswith(".meta.json"))
 

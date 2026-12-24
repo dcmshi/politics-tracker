@@ -32,21 +32,22 @@ export type Grain = 'month' | 'quarter' | 'year';
 export type Unit = 'cad' | 'percent' | 'count';
 
 /**
- * Common sector list, following the ten StatCan CCOFOG divisions, plus `other`
- * for money that has not been mapped. These are the values expected in
- * core.sector_map.sector. Another key still displays, in a neutral colour.
+ * The twelve sectors in core.sectors (ingest/sectors.py), written as ids:
+ * lower case, words joined by underscores. Another key still displays, in a
+ * neutral colour.
  */
 export type SectorKey =
 	| 'health'
 	| 'education'
-	| 'social_protection'
-	| 'economic_affairs' // includes transport and transit
-	| 'general_public_services' // includes public debt interest
-	| 'public_order_safety'
+	| 'social_services_and_housing'
+	| 'transportation_and_infrastructure'
+	| 'public_safety_and_justice'
 	| 'defence'
-	| 'housing_community'
 	| 'environment'
-	| 'recreation_culture'
+	| 'economy_and_jobs'
+	| 'culture_and_recreation'
+	| 'general_government'
+	| 'debt_charges'
 	| 'other';
 
 // ---------------------------------------------------------------------------
@@ -71,6 +72,12 @@ export interface PageMeta {
 	generated_at: IsoDateTime;
 	/** True only in web/static/data/sample/. The export step always writes false. */
 	is_sample: boolean;
+}
+
+/** A short plain-language caution shown in a page's "Read this first" list. */
+export interface DataNote {
+	title: string;
+	text: string;
 }
 
 /** Fields every block has. */
@@ -191,6 +198,8 @@ export interface TreemapNode {
 
 export interface TreemapData extends Block {
 	fiscal_year: string;
+	/** 'budget' when only the approved budget is published, as for most of Toronto. */
+	measure: 'actual' | 'budget';
 	/** Descends by value. */
 	nodes: TreemapNode[];
 }
@@ -247,8 +256,12 @@ export interface OverviewData {
 	federal_monthly: TimeSeriesData | null;
 	/** One series per Level (keys are Levels). Grain 'year'. Total spending. */
 	spending_by_level: TimeSeriesData | null;
-	/** Federal to Ontario to Toronto transfers, then out to sectors. */
+	/**
+	 * Where Ontario's money comes from (federal transfers, its own revenue,
+	 * borrowing) and which sectors it goes to.
+	 */
 	money_flow: SankeyData | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------
@@ -267,13 +280,73 @@ export interface ProgramRow {
 	variance: number | null;
 }
 
+/** From core.payments. */
+export interface PayeeRow {
+	organization: string | null;
+	payee: string;
+	/** vendor, transfer or other. */
+	payment_type: string | null;
+	amount: number;
+}
+
+/** One year of one sector in the Ontario salary disclosure ("Sunshine List"). */
+export interface SalarySectorRow {
+	year: number;
+	sector: string;
+	/** People paid $100,000 or more. */
+	headcount: number;
+	total_salary: number;
+	average_salary: number;
+	/** `average_salary` in dollars of PublicSalariesData.real_base_year. */
+	average_salary_real: number | null;
+}
+
+/** Latest year only. Individuals are never listed. */
+export interface SalaryEmployerRow {
+	employer: string;
+	sector: string;
+	headcount: number;
+	total_salary: number;
+	average_salary: number;
+}
+
+/** Latest year only, for titles held by at least five listed people. */
+export interface SalaryJobRow {
+	job_title: string;
+	sector: string;
+	headcount: number;
+	average_salary: number;
+}
+
+export interface PublicSalariesData {
+	latest_year: number;
+	real_base_year: number;
+	/** What $100,000 in 1996 is worth in dollars of real_base_year. */
+	threshold_today: number;
+	stats: Stat[];
+	/**
+	 * Unit 'count'. Series keys: 'listed' (everyone on the list) and 'indexed'
+	 * (those who would be on it had the $100,000 line risen with prices since 1996).
+	 */
+	headcount: TimeSeriesData;
+	/** Headcount by sector, unit 'count', at most 8 series. */
+	headcount_by_sector: TimeSeriesData;
+	top_employers: RankedBarData;
+	by_sector: TableData<SalarySectorRow>;
+	employers: TableData<SalaryEmployerRow>;
+	job_titles: TableData<SalaryJobRow>;
+}
+
 export interface LevelPageData {
 	meta: PageMeta;
 	level: Level;
 	stats: Stat[];
-	/** Total spending at the finest grain published: month (federal), quarter (Ontario), year (Toronto). */
+	/**
+	 * Total spending at the finest grain published: month (federal), quarter (Ontario),
+	 * year (Toronto: approved operating and capital budgets, as two series).
+	 */
 	spending_timeline: TimeSeriesData | null;
-	/** One series per sector (keys are SectorKeys). Grain 'year'. */
+	/** One series per sector (keys are SectorKeys), the 8 largest. Grain 'year'. */
 	sector_spending: TimeSeriesData | null;
 	/** Same sectors, for the share-of-total chart. */
 	sector_share: StackedAreaData | null;
@@ -283,6 +356,11 @@ export interface LevelPageData {
 	organizations: TreemapData | null;
 	/** Latest complete fiscal year. Up to 2,000 rows, largest actual first. */
 	programs: TableData<ProgramRow> | null;
+	/** Payments to named payees in the newest year. Null hides the section. */
+	payees: TableData<PayeeRow> | null;
+	/** Ontario only; null on the other two pages, which leave the section out. */
+	public_salaries: PublicSalariesData | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------
@@ -352,25 +430,75 @@ export interface GrantRow {
 	value: number | null;
 }
 
+/** A contract whose value rose a lot after award. */
+export interface GrowthRow {
+	level: Level;
+	contract_id: string | null;
+	organization: string | null;
+	vendor: string | null;
+	description: string | null;
+	contract_date: IsoDate | null;
+	original_value: number;
+	value: number;
+	increase: number;
+	/** increase / original_value, a fraction. */
+	growth: number;
+}
+
+/** One organization's contracts over the period in the source caveat. */
+export interface ContractOrgRow {
+	level: Level;
+	organization: string;
+	contracts: number;
+	value: number;
+	/** Of contracts with a stated award method, by value. */
+	non_competitive_share: number | null;
+	/** The same share, counting contracts instead of dollars. */
+	non_competitive_share_by_count: number | null;
+	/** Share of value held by the three largest vendors. */
+	top3_vendor_share: number | null;
+	top_vendor: string | null;
+	/** (value now - value at award) / value at award, where both are published. */
+	growth: number | null;
+}
+
 export interface ContractsData {
 	meta: PageMeta;
 	stats: Stat[];
+	/** Value of contracts by year signed, one series per Level. Grain 'year'. */
+	contracts_by_year: TimeSeriesData | null;
 	/**
 	 * Non-competitive share of contract value, one series per Level. Unit 'percent',
 	 * grain 'year' or 'quarter'. Leave 'unknown' methods out of the denominator and
 	 * say in the caveat how much was unknown.
 	 */
 	non_competitive_share: TimeSeriesData | null;
-	/** Contract value by method. Series keys are ProcurementMethods. */
+	/** Federal contract value by method. Series keys are ProcurementMethods. */
 	value_by_method: StackedAreaData | null;
-	/** By total contract value. */
+	/** Federal, by total contract value. */
 	top_vendors: RankedBarData | null;
-	/** By total grant value. */
+	/** Toronto, by total award value. */
+	top_vendors_toronto: RankedBarData | null;
+	/** Federal competitive contracts by number of bids received. Unit 'count'. */
+	bids_received: RankedBarData | null;
+	organizations: TableData<ContractOrgRow> | null;
+	/** Largest dollar increase first, up to 300 rows. */
+	contract_growth: TableData<GrowthRow> | null;
+	/** Toronto: paid to consultants per year. Series key 'toronto'. */
+	consulting: TimeSeriesData | null;
+	/** Value of grant agreements by year started, one series per Level. Grain 'year'. */
+	grants_by_year: TimeSeriesData | null;
+	/** Federal, by total grant value. */
+	grants_by_organization: RankedBarData | null;
+	grants_by_program: RankedBarData | null;
+	grants_by_recipient_type: RankedBarData | null;
+	/** Federal, by total grant value. */
 	top_recipients: RankedBarData | null;
 	/** Up to 2,000 rows, largest value first. */
 	contracts: TableData<ContractRow> | null;
 	/** Up to 2,000 rows, largest value first. */
 	grants: TableData<GrantRow> | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------
@@ -430,31 +558,74 @@ export interface ScorecardRow {
 	level: Level;
 	name: string;
 	party: string | null;
+	/** Parliament and session, or council term, e.g. "45th Parliament, 1st session". */
+	period_label: string;
 	/** Votes they could have taken part in. */
 	eligible_votes: number;
 	/** Fraction of eligible votes with a recorded yes or no. */
 	participation: number | null;
 	/** Fraction of cast votes that matched their party's majority. Null for Toronto. */
 	party_agreement: number | null;
+	/** Toronto: fraction of cast votes on the side most of council took. Null for the Commons. */
+	majority_agreement: number | null;
 	/** Yes votes on spending measures. */
 	spending_yes: number;
 	/** No votes on spending measures. */
 	spending_no: number;
 }
 
+/** From raw.politician_pay: rates checked by hand against an official page. */
+export interface PayRateRow {
+	level: Level;
+	/** e.g. "Member of Parliament" or "Cabinet minister (on top of MP pay)". */
+	role: string;
+	annual_salary: number;
+	effective_date: IsoDate;
+	note: string | null;
+	url: string;
+}
+
+/** One Toronto council member's published expenses of one kind in one year. */
+export interface CouncilExpenseRow {
+	name: string;
+	district: string | null;
+	year: number;
+	/** Usually the year; "Jan to Mar 2016" for a part year. */
+	period_label: string;
+	category: 'travel' | 'office';
+	amount: number;
+}
+
+/** Ministers, their staff and senior officials: claims per department and year. */
+export interface OfficialsExpenseRow {
+	fiscal_year: string;
+	organization: string | null;
+	role: string;
+	travel: number | null;
+	hospitality: number | null;
+	claims: number;
+}
+
 export interface PoliticiansData {
 	meta: PageMeta;
 	stats: Stat[];
 	/**
-	 * Expenses of all members, by category. Series keys: 'staff_salaries', 'travel',
+	 * Expenses of all MPs, by category. Series keys: 'staff_salaries', 'travel',
 	 * 'hospitality', 'contracts', 'other'. Grain 'quarter'.
 	 */
 	expenses_over_time: StackedAreaData | null;
-	/** Every sitting member, highest total_expenses first. */
+	/** Every sitting member whose name is published, highest total_expenses first. */
 	people: TableData<PersonRow> | null;
 	/** Newest first, up to 1,000 rows. */
 	votes: TableData<VoteRow> | null;
 	scorecards: TableData<ScorecardRow> | null;
+	/** Newest rate per role. */
+	pay_rates: TableData<PayRateRow> | null;
+	/** Newest year first. */
+	council_expenses: TableData<CouncilExpenseRow> | null;
+	/** Newest year first, then largest. */
+	officials_expenses: TableData<OfficialsExpenseRow> | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------
@@ -495,6 +666,19 @@ export interface FlagRow {
 	url: string | null;
 }
 
+/** How a year's records spread over the calendar. An even spread is 8.3% a month. */
+export interface MonthProfileRow {
+	/** 1 to 12. */
+	month: number;
+	month_name: string;
+	federal_contract_count: number | null;
+	federal_contract_value: number | null;
+	toronto_contract_count: number | null;
+	toronto_contract_value: number | null;
+	/** Toronto staff purchasing cards. */
+	toronto_card_value: number | null;
+}
+
 export interface FlagsData {
 	meta: PageMeta;
 	/** One row per FlagKind. Unit 'count'. */
@@ -505,6 +689,9 @@ export interface FlagsData {
 	monthly_contract_value: TimeSeriesData | null;
 	/** Largest amount first, up to 2,000 rows. */
 	flags: TableData<FlagRow> | null;
+	/** Share of the yearly total in each calendar month. Twelve rows. */
+	month_profile: TableData<MonthProfileRow> | null;
+	notes: DataNote[];
 }
 
 // ---------------------------------------------------------------------------
@@ -579,10 +766,20 @@ export interface SourceRow {
 	url: string;
 }
 
+/** A source we want but cannot fully fetch. From ACCESS_LOG.md. */
+export interface AccessIssueRow {
+	source: string;
+	level: string;
+	status: string;
+	reason: string;
+	checked: IsoDate | null;
+}
+
 export interface AboutData {
 	meta: PageMeta;
 	/** Sorted by level, then name. */
 	sources: SourceRow[] | null;
+	unavailable: AccessIssueRow[] | null;
 }
 
 // ---------------------------------------------------------------------------

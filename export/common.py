@@ -1,0 +1,272 @@
+"""Shared by every page: the database wrapper, inflation adjustment and JSON block builders."""
+
+import re
+from datetime import date, datetime, timedelta
+from functools import cached_property
+from pathlib import Path
+
+import duckdb
+
+from export.sources import SOURCES, source_ref
+
+ROOT = Path(__file__).resolve().parent.parent
+QUERIES = Path(__file__).with_name("queries")
+LEVEL_LABEL = {"federal": "Federal", "ontario": "Ontario", "toronto": "Toronto"}
+
+
+class Database:
+    """Read-only access to the DuckDB file, plus the temporary views the queries share."""
+
+    def __init__(self, path):
+        if not Path(path).exists():
+            raise SystemExit(f"No database at {path}. Run the loaders first: uv run python -m ingest")
+        self.con = duckdb.connect(str(path), read_only=True)
+        # One thread-independent order for text aggregates such as mode() and any_value().
+        self.con.execute("SET preserve_insertion_order = true; SET threads = 1")
+        self.tables = {f"{schema}.{name}" for schema, name in self.con.execute(
+            "SELECT schema_name, table_name FROM duckdb_tables()").fetchall()}
+        self._ready = set()
+
+    def has(self, table):
+        """True if a table exists and has rows."""
+        return table in self.tables and self.con.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() is not None
+
+    def sql(self, name, **names):
+        """A query's text; ``names`` replaces {placeholders}, which are never user input."""
+        text = (QUERIES / f"{name}.sql").read_text(encoding="utf-8")
+        for key, value in names.items():
+            text = text.replace("{" + key + "}", value)
+        return text
+
+    def setup(self, *names):
+        """Create shared temporary tables once. They live in memory, not in the file."""
+        for name in names:
+            if name in self._ready:
+                continue
+            extra = {}
+            if name == "votes":
+                extra["vote_details"] = (
+                    "raw.toronto_vote_details" if "raw.toronto_vote_details" in self.tables else
+                    "(SELECT NULL AS vote_id, NULL AS agenda_item, NULL AS agenda_year, NULL AS motion_type WHERE false)")
+            self.con.execute(self.sql(f"setup_{name}", **extra))
+            self._ready.add(name)
+
+    def rows(self, name, params=None, **names):
+        """Run queries/<name>.sql and return its rows as dicts."""
+        cursor = self.con.execute(self.sql(name, **names), params or {})
+        columns = [column[0] for column in cursor.description]
+        return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+    def meta(self):
+        """The database's own load time, so an unchanged database gives unchanged files."""
+        loaded = self.con.execute("SELECT max(loaded_at) FROM core.load_log").fetchone()[0]
+        loaded = loaded or datetime(1970, 1, 1)
+        return {"schema_version": 1, "generated_at": loaded.strftime("%Y-%m-%dT%H:%M:%SZ"), "is_sample": False}
+
+    @cached_property
+    def deflator(self):
+        return Deflator(self.con)
+
+    @cached_property
+    def sectors(self):
+        """Sector name -> id used by the website, in the order of core.sectors."""
+        names = [row[0] for row in self.con.execute("SELECT sector FROM core.sectors ORDER BY sort_order").fetchall()]
+        return {name: sector_key(name) for name in names}
+
+    @cached_property
+    def contract_years(self):
+        """Newest complete contract year per level, and the last fully reported day."""
+        self.setup("suspect_awards", "contracts")
+        result = {}
+        for row in self.rows("contracts_through"):
+            through = row["through"]
+            if row["level"] == "toronto":
+                complete = date(through.year if (through.month, through.day) == (12, 31) else through.year - 1, 1, 1)
+            else:
+                year_end = date(through.year, 3, 31)
+                complete = date(through.year - 1 if through >= year_end else through.year - 2, 4, 1)
+            result[row["level"]] = {"through": through, "complete": complete}
+        return result
+
+
+def sector_key(name):
+    """'Social services and housing' -> 'social_services_and_housing'."""
+    return re.sub(r"[^a-z]+", "_", name.lower()).strip("_")
+
+
+# --- Dates and labels ---------------------------------------------------------
+
+
+def year_after(day, years=1):
+    return date(day.year + years, day.month, day.day)
+
+
+def year_end(start):
+    return year_after(start) - timedelta(days=1)
+
+
+def year_label(start):
+    """2024-04-01 -> '2024-25'; 2024-01-01 -> '2024'."""
+    return str(start.year) if start.month == 1 else f"{start.year}-{(start.year + 1) % 100:02d}"
+
+
+def years_label(first, last):
+    return f"{year_label(first)} to {year_label(last)}"
+
+
+# --- Numbers ------------------------------------------------------------------
+
+
+def cad(value):
+    """Whole dollars: finer amounts would suggest precision the totals do not have."""
+    return None if value is None else int(round(value))
+
+
+def share(part, whole=1):
+    return None if part is None or not whole else round(part / whole, 4)
+
+
+def iso(day):
+    return day.isoformat() if day else None
+
+
+# --- Inflation and population ---------------------------------------------------
+
+
+class Deflator:
+    """Turns nominal dollars into constant dollars per person.
+
+    Prices: Statistics Canada's all-items index for Canada, Ontario and, for the City, the
+    Toronto metropolitan area (the smallest place priced). Averaged over the period.
+    Population: quarterly estimates for Canada and Ontario averaged over the period; the
+    July 1 estimate of the City itself (not the metropolitan area) for Toronto. Where the
+    newest estimate is older than the period, it is used for up to 18 months.
+    The base year is the newest calendar year with all twelve months of prices.
+    """
+
+    PRICE_PLACE = {"federal": "Canada", "ontario": "Ontario", "toronto": "Toronto"}
+    PEOPLE_PLACE = {"federal": "Canada", "ontario": "Ontario", "toronto": "Toronto (city)"}
+
+    def __init__(self, con):
+        self.series = {}
+        for series, place, day, value in con.execute(
+                "SELECT series, geography, period_date, value FROM core.reference_series "
+                "WHERE value IS NOT NULL ORDER BY period_date").fetchall():
+            self.series.setdefault((series, place), {})[day] = value
+        months = {}
+        for day in self.series.get(("cpi", "Canada"), {}):
+            months.setdefault(day.year, set()).add(day.month)
+        self.base_year = max((year for year, found in months.items() if len(found) == 12), default=None)
+
+    @staticmethod
+    def _mean(points, start, end):
+        values = [value for day, value in points.items() if start <= day <= end]
+        return sum(values) / len(values) if values else None
+
+    def prices(self, level, start, end):
+        return self._mean(self.series.get(("cpi", self.PRICE_PLACE[level]), {}), start, end)
+
+    def people(self, level, start, end):
+        points = self.series.get(("population", self.PEOPLE_PLACE[level]), {})
+        mean = self._mean(points, start, end)
+        if mean:
+            return mean
+        earlier = [day for day in points if day <= start]
+        return points[earlier[-1]] if earlier and (start - earlier[-1]).days <= 550 else None
+
+    def factor(self, level, start, end):
+        """Multiply nominal dollars by this to get dollars of the base year."""
+        if self.base_year is None:
+            return None
+        base = self.prices(level, date(self.base_year, 1, 1), date(self.base_year, 12, 31))
+        now = self.prices(level, start, end)
+        return base / now if base and now else None
+
+    def per_person(self, amount, level, start, end, real=True):
+        people = self.people(level, start, end)
+        factor = self.factor(level, start, end) if real else 1
+        if amount is None or not people or not factor:
+            return None
+        return round(amount * factor / people, 2)
+
+
+# --- Blocks -------------------------------------------------------------------
+
+
+def note(title, text):
+    return {"title": title, "text": text}
+
+
+def stat(key, label, value, unit, period, source, prior=None, prior_label=None):
+    if value is None:
+        prior = None
+    return {"key": key, "label": label, "value": value, "unit": unit, "period_label": period,
+            "prior_value": prior, "prior_label": prior_label if prior is not None else None, "source": source}
+
+
+def table(rows, sources, total=None):
+    """A table block, or None when there are no rows."""
+    return {"rows": rows, "total_rows": total or len(rows), "sources": sources} if rows else None
+
+
+def ranked(rows, unit, period, sources):
+    return {"unit": unit, "period_label": period, "rows": rows, "sources": sources} if rows else None
+
+
+def bar(label, value, level=None, remark=None):
+    return {"label": label, "value": value, "level": level, "note": remark}
+
+
+def period_end(start, grain):
+    months = {"month": 1, "quarter": 3, "year": 12}[grain]
+    index = start.month - 1 + months
+    return date(start.year + index // 12, index % 12 + 1, 1) - timedelta(days=1)
+
+
+def all_starts(found, grain):
+    """Every period from the first to the last, so that missing ones show as gaps."""
+    starts, current = [], min(found)
+    while current <= max(found):
+        starts.append(current)
+        current = period_end(current, grain) + timedelta(days=1)
+    return starts
+
+
+def line_series(key, label, values, grain, convert=cad):
+    """One nominal series from {start: value}, with nulls for missing periods."""
+    return {"key": key, "label": label,
+            "points": [[iso(day), convert(values.get(day))] for day in all_starts(values, grain)]}
+
+
+def time_series(lines, grain, unit, sources, db=None, events=()):
+    """A line chart block.
+
+    ``lines`` is a list of (key, label, level, {period start: value}). With ``db`` the
+    real per-person version is added, using each line's own level.
+    """
+    lines = [line for line in lines if any(value is not None for value in line[3].values())]
+    if not lines:
+        return None
+    convert = cad if unit == "cad" else (lambda v: share(v)) if unit == "percent" else (lambda v: v)
+    nominal = [line_series(key, label, values, grain, convert) for key, label, _, values in lines]
+    real, base = None, None
+    if db is not None and db.deflator.base_year:
+        base = db.deflator.base_year
+        real = [{"key": key, "label": label, "points": [
+            [iso(day), db.deflator.per_person(values.get(day), level, day, period_end(day, grain))]
+            for day in all_starts(values, grain)]} for key, label, level, values in lines]
+    return {"grain": grain, "unit": unit, "nominal": nominal, "real_per_capita": real,
+            "real_base_year": base, "events": list(events), "sources": sources}
+
+
+def stacked(lines, grain, sources):
+    """A parts-of-a-whole block from (key, label, {start: value}); all lines share dates."""
+    days = sorted({day for _, _, values in lines for day in values})
+    if not days:
+        return None
+    return {"grain": grain, "sources": sources, "series": [
+        {"key": key, "label": label, "points": [[iso(day), max(0, cad(values.get(day) or 0))] for day in days]}
+        for key, label, values in lines]}
+
+
+__all__ = [name for name in dir() if not name.startswith("_")]

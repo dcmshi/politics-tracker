@@ -26,6 +26,8 @@
 	--cat-6: light-dark(#985120, #ad5d26);
 	--cat-7: light-dark(#3585b8, #2697ca);
 	--cat-8: light-dark(#b55065, #9e5062);
+	/* Debt charges only: a dark neutral, not a ninth hue. */
+	--cat-9: light-dark(#3d4b49, #c3d0cd);
 	--cat-other: light-dark(#8b9794, #6f7f7c);
 
 	/* Sequential (map shading), least to most */

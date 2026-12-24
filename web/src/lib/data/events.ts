@@ -2,7 +2,16 @@ import type { EventMarker, Level } from './types.ts';
 
 const election = (date: string, label = 'Election'): EventMarker => ({ date, label, kind: 'election' });
 
-/** General election days (for Toronto, also the 2023 mayoral by-election). */
+/**
+ * General election days (for Toronto, also the 2023 mayoral by-election).
+ * Checked 2026-12-23 against:
+ * - federal: House of Commons Procedure and Practice, 4th ed., Appendix 12
+ *   https://www.ourcommons.ca/procedure/procedure-and-practice-4/app12-e.html
+ * - Ontario: Elections Ontario, important dates (2018 on) and the 2014 post-event report (2011, 2014)
+ *   https://www.elections.on.ca/political-entities-in-ontario/important-dates-for-the-elections
+ * - Toronto: the City Clerk's declarations of results
+ *   https://www.toronto.ca/city-government/elections/election-results-reports/election-results/
+ */
 export const ELECTIONS: Record<Level, EventMarker[]> = {
 	federal: [
 		election('2011-05-02'),

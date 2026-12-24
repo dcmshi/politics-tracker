@@ -1,0 +1,6 @@
+-- Largest vendors by total contract value for one level and period. The label is the
+-- spelling used on the most contracts.
+SELECT mode(vendor) AS vendor, sum(value) AS value, count(*) AS contracts
+FROM contracts
+WHERE level = $level AND year_start BETWEEN $first AND $last AND vendor_key <> ''
+GROUP BY vendor_key ORDER BY value DESC NULLS LAST, vendor LIMIT 15;

@@ -17,6 +17,7 @@ from urllib.parse import unquote, urlparse
 import scrapy
 
 from tracker_scrapers.base import TrackerSpider
+from tracker_scrapers.pipelines import BLOCKED
 
 DEFAULT_FORMATS = ["CSV", "XLSX", "XLS", "ZIP"]
 # File names like "ontbuilds-all-fr-20260914.csv" or "fr-2005-pssd.csv".
@@ -131,7 +132,7 @@ class CkanSpider(TrackerSpider):
             if _is_french_only(resource):
                 self.logger.info("Skipped %s/%s: French-only copy", folder, name)
                 continue
-            yield self.file_item(
+            item = self.file_item(
                 folder,
                 url,
                 filename=filename,
@@ -139,6 +140,13 @@ class CkanSpider(TrackerSpider):
                 resource_name=name,
                 last_modified=stamp,
             )
+            if dataset.get("robots_blocked") and not self.dry_run:
+                # Requests nothing; only gets the file onto the blocked list.
+                item.pop("file_urls", None)
+                item.pop("stream_url", None)
+                item["not_downloaded"] = BLOCKED
+                self.logger.warning("Not downloaded (%s): %s", BLOCKED, url)
+            yield item
 
     def parse_dataset_page(self, response, dataset, folder):
         """Find a dataset's files from its web pages (no API).

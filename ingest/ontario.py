@@ -53,7 +53,9 @@ def money(text):
     """'$1,234.50', '(1,234)' or '1234.5' as a float; blank or a dash as None."""
     if text is None or isinstance(text, (int, float)):
         return text
-    cleaned = re.sub(r"[$,\s\u00a0]", "", text)
+    # "$128,059,85" is a published typo for "$128,059.85".
+    cleaned = re.sub(r",(\d\d)$", r".\1", text.strip())
+    cleaned = re.sub(r"[$,\s\u00a0]", "", cleaned)
     negative = cleaned.startswith("(") and cleaned.endswith(")")
     cleaned = cleaned.strip("()")
     if cleaned in ("", "-", "\u2013", "\u2014"):
@@ -335,14 +337,17 @@ def load_ontario_builds(con):
     records = (dict(zip(names, map(clean, row))) for row in rows if any(cell.strip() for cell in row))
     create_table(con, "raw.ontario_builds", {name: "VARCHAR" for name in (*BUILDS_COLUMNS, "source_file")},
                  ([*(record.get(name, "") for name in BUILDS_COLUMNS), path.name] for record in records))
-    # Completion dates are year-month ("19-Aug" is August 2019); the last day
-    # of that month is used.
+    # Completion dates are "19-Aug" (August 2019; a spreadsheet turned "Aug-19"
+    # around), "Sep-31" (September 2031) or a bare year. The last day of the
+    # month or year is used; "2028-2029" and "To Be Determined" become NULL.
+    # A budget of 0 means not published (e.g. projects still in planning).
     replace_source(con, "core.infrastructure_projects", "ontario.ontario_builds", """
         SELECT 'ontario' AS level, project AS title, category, supporting_ministry AS organization,
                community AS municipality, status,
-               last_day(try_strptime(target_completion_date, '%y-%b')::DATE) AS end_date,
+               coalesce(last_day(try_strptime(target_completion_date, ['%y-%b', '%b-%y'])::DATE),
+                        last_day(try_strptime(target_completion_date || '-12', '%Y-%m')::DATE)) AS end_date,
                try_cast(latitude AS DOUBLE) AS latitude, try_cast(longitude AS DOUBLE) AS longitude,
-               try_cast(regexp_replace(estimated_total_budget, '[$, ]', '', 'g') AS DOUBLE) AS total_cost,
+               nullif(try_cast(regexp_replace(estimated_total_budget, '[$, ]', '', 'g') AS DOUBLE), 0) AS total_cost,
                source_file
         FROM raw.ontario_builds
     """)

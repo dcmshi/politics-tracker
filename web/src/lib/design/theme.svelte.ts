@@ -62,7 +62,7 @@ export function readChartTheme(): ChartTheme {
 		ink2: read('ink-2'),
 		rule: read('rule'),
 		axis: read('axis'),
-		cat: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => read(`cat-${n}`)),
+		cat: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => read(`cat-${n}`)),
 		other: read('cat-other'),
 		seq: [1, 2, 3, 4, 5].map((n) => read(`seq-${n}`)),
 		font: getComputedStyle(document.body).fontFamily

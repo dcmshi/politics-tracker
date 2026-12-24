@@ -1,20 +1,28 @@
-"""Run loaders:  uv run python -m ingest [--only name,name] [--db path] [--list]
+"""Run loaders:  uv run python -m ingest [--only name,name] [--force] [--db path] [--list]
 
 Loader names look like ``federal.contracts``. Each module in LOADER_MODULES
 exposes ``LOADERS``, a dict of short name -> function taking a connection.
+
+Runs are incremental: a loader is skipped when neither its code nor the raw
+folders it read last time have changed. ``--force`` runs everything selected.
 """
 
 import argparse
+import hashlib
 import importlib
+import json
 import sys
 import time
+from pathlib import Path
 
-from ingest.common import connect
+from ingest import common
+from ingest.common import RAW_DIR, connect
 
 LOADER_MODULES = ["reference", "federal", "parliament", "ontario", "toronto"]
 
 
 def collect():
+    """All loaders as {"module.short_name": (function, module file path)}."""
     loaders = {}
     for module_name in LOADER_MODULES:
         try:
@@ -24,13 +32,55 @@ def collect():
                 raise
             continue
         for short, function in module.LOADERS.items():
-            loaders[f"{module_name}.{short}"] = function
+            loaders[f"{module_name}.{short}"] = (function, Path(module.__file__))
     return loaders
+
+
+def fingerprint(module_file, inputs):
+    """Hash of a loader's code and of every file in the raw folders it reads.
+
+    Files are identified by path, size and modification time, which is enough
+    to notice a new, removed or re-downloaded file without reading gigabytes.
+    """
+    digest = hashlib.sha256(module_file.read_bytes())
+    for spider, name in sorted(inputs):
+        folder = RAW_DIR / spider / name
+        if not folder.exists():
+            digest.update(f"{spider}/{name}:missing".encode())
+            continue
+        for path in sorted(folder.rglob("*")):
+            # Download bookkeeping files change without the data changing.
+            if path.is_file() and not path.name.endswith((".meta.json", ".part")):
+                stat = path.stat()
+                digest.update(f"{path.relative_to(RAW_DIR).as_posix()}|{stat.st_size}|{stat.st_mtime_ns}".encode())
+    return digest.hexdigest()
+
+
+def is_current(con, name, module_file):
+    row = con.execute(
+        "SELECT fingerprint, inputs FROM core.load_state WHERE loader = ?", [name]
+    ).fetchone()
+    if not row:
+        return False
+    inputs = [tuple(pair) for pair in json.loads(row[1])]
+    # A loader with no recorded inputs reads something we cannot watch, so run it.
+    return bool(inputs) and fingerprint(module_file, inputs) == row[0]
+
+
+def run_loader(con, name, function, module_file):
+    common.inputs_read.clear()
+    function(con)
+    inputs = sorted(common.inputs_read)
+    con.execute(
+        "INSERT OR REPLACE INTO core.load_state (loader, fingerprint, inputs) VALUES (?, ?, ?)",
+        [name, fingerprint(module_file, inputs), json.dumps(inputs)],
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", default="", help="comma-separated loader names or module prefixes")
+    parser.add_argument("--force", action="store_true", help="run even if inputs are unchanged")
     parser.add_argument("--db", default=None, help="database file (default data/tracker.duckdb)")
     parser.add_argument("--list", action="store_true", help="list loaders and exit")
     args = parser.parse_args()
@@ -41,26 +91,27 @@ def main():
         return 0
     wanted = [w.strip() for w in args.only.split(",") if w.strip()]
     if wanted:
-        loaders = {n: f for n, f in loaders.items()
-                   if n in wanted or n.split(".")[0] in wanted}
+        loaders = {n: v for n, v in loaders.items() if n in wanted or n.split(".")[0] in wanted}
 
     con = connect(args.db)
-    failed = []
-    for name, function in loaders.items():
+    failed, ran = [], 0
+    for name, (function, module_file) in loaders.items():
+        if not args.force and is_current(con, name, module_file):
+            print(f"same    {name}")
+            continue
         started = time.time()
         try:
-            function(con)
+            run_loader(con, name, function, module_file)
+            ran += 1
             print(f"ok      {name}  ({time.time() - started:.1f}s)")
         except Exception as error:  # keep going so one bad source doesn't block the rest
             failed.append(name)
             print(f"FAILED  {name}: {type(error).__name__}: {error}")
-    if "ingest.sectors" not in sys.modules:
-        try:
-            from ingest import sectors
-            sectors.apply(con)
-            print("ok      sector mapping applied")
-        except ModuleNotFoundError:
-            pass
+
+    # Sector mapping is cheap and depends on the seed file, so always re-apply.
+    from ingest import sectors
+    sectors.apply(con)
+    print(f"{ran} loaded, {len(loaders) - ran - len(failed)} unchanged, {len(failed)} failed")
     con.close()
     return 1 if failed else 0
 

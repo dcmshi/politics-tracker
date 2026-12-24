@@ -1,0 +1,32 @@
+-- Per organization over the period: value, non-competitive share, how much of the value
+-- the three largest vendors hold, and growth after award.
+-- * Shares leave out contracts with no stated method.
+-- * Growth covers only contracts that publish a value at award (Toronto's do not track later changes).
+-- Toronto divisions were renamed over time and appear under each name.
+WITH scope AS (
+    SELECT * FROM contracts
+    WHERE year_start BETWEEN CASE WHEN level = 'toronto' THEN $first_toronto ELSE $first END
+                         AND CASE WHEN level = 'toronto' THEN $last_toronto ELSE $last END
+      AND organization IS NOT NULL
+), vendors AS (
+    SELECT level, organization, vendor_key, mode(vendor) AS vendor, sum(value) AS value,
+        row_number() OVER (PARTITION BY level, organization ORDER BY sum(value) DESC NULLS LAST) AS place
+    FROM scope WHERE value > 0 GROUP BY ALL
+), top AS (
+    SELECT level, organization, sum(value) FILTER (place <= 3) AS top3, sum(value) AS total,
+        any_value(vendor) FILTER (place = 1) AS top_vendor, count(*) AS vendor_count
+    FROM vendors GROUP BY ALL
+)
+SELECT s.level, s.organization, count(*) AS contracts, coalesce(sum(s.value), 0) AS value,
+    sum(s.value) FILTER (procurement_method = 'non_competitive')
+        / nullif(sum(s.value) FILTER (procurement_method <> 'unknown'), 0) AS nc_value,
+    count(*) FILTER (procurement_method = 'non_competitive')
+        / nullif(count(*) FILTER (procurement_method <> 'unknown'), 0) AS nc_count,
+    any_value(t.top3) / nullif(any_value(t.total), 0) AS top3_share,
+    any_value(t.top_vendor) AS top_vendor, any_value(t.vendor_count) AS vendor_count,
+    CASE WHEN s.level = 'federal' THEN
+        sum(s.value - original_value) FILTER (original_value > 0)
+            / nullif(sum(original_value) FILTER (original_value > 0), 0) END AS growth,
+    count(*) FILTER (original_value > 0) AS growth_contracts
+FROM scope s LEFT JOIN top t USING (level, organization)
+GROUP BY s.level, s.organization ORDER BY value DESC, s.level, s.organization;

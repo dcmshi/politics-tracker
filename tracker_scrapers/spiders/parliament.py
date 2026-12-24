@@ -15,8 +15,6 @@ Usage:
     uv run scrapy crawl parliament -a only=44-1,45-1 -a ballots=1
 """
 
-from pathlib import Path
-
 import scrapy
 
 from tracker_scrapers.base import TrackerSpider
@@ -55,19 +53,13 @@ class ParliamentSpider(TrackerSpider):
         if not numbers:
             self.logger.warning("The vote list for session %s is empty", session)
         for number in map(int, numbers):
-            filename = f"ballots-{session}-{number:04d}.xml"
-            if self.on_disk(f"ballots/{session}", filename):
-                continue
             yield self.file_item(
                 f"ballots/{session}",
                 self.config["ballots_url"].format(
                     parliament=parliament, session=sitting, number=number
                 ),
-                filename=filename,
+                filename=f"ballots-{session}-{number:04d}.xml",
                 session=session,
                 vote_number=number,
+                immutable=True,
             )
-
-    def on_disk(self, subdir, filename):
-        path = Path(self.settings["FILES_STORE"]) / self.name / subdir / filename
-        return path.exists() and path.stat().st_size > 0

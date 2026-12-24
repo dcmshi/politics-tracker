@@ -6,6 +6,9 @@
 # Per dataset: id (portal id or slug), name (our folder name), and optionally
 #   formats: file types to take (default CSV, XLSX, XLS, ZIP)
 #   match:   regex a file's name or URL must match
+#   robots_blocked: true if the files sit where robots.txt forbids fetching but
+#            the spider cannot find that out itself; they are listed in
+#            data/raw/_blocked/ and not requested
 canada_open_data:
   base: https://open.canada.ca/data
   datasets:
@@ -16,7 +19,9 @@ canada_open_data:
     - {name: hospitality_expenses, id: b9f51ef4-4605-4ef2-8231-62a2edda1b54, formats: [CSV]}
     - {name: canadabuys_award_notices, id: a1acb126-9ce8-40a9-b889-5da2b1dd20cb, formats: [CSV]}
     - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV]}
-    - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV]}
+    # infrastructure.gc.ca disallows /alt-format/, but drops Scrapy's connection
+    # before it can read that.
+    - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true}
 
 # data.ontario.ca asks crawlers not to use its API, so dataset pages are read
 # instead (html: true) and files are taken from the links on the page.
@@ -120,10 +125,13 @@ reports:
       follow: '/our-work/audit-reports/[^/]+\.html$'
       files: '/oag-bvg/.*\.pdf$'
       skip: '/fr/|/content/canadasite/'
+      # Reports moved from the old site all carry the date of the move.
+      date_from: '(20[12]\d)(0[1-9]|1[0-2])(?!\d)'
       save_page: true
     - name: fiscal_monitor
       start: https://publications.gc.ca/site/eng/9.505070/publication.html
       files: '/collections/.*\.pdf$'
+      date_from: 'F12-4-(\d{4})-(\d{1,2})(?!\d)'
     - name: public_accounts_canada
       start:
         - https://www.canada.ca/en/public-services-procurement/services/payments-accounting/public-accounts/2026.html
@@ -220,3 +228,61 @@ reports:
       start: https://www.toronto.ca/city-government/council/budgets-and-expense-reports/
       files: '(legdocs/(mmis/)?\d{4}|Remuneration|Correction)[^?]*\.pdf$'
       name_parts: 4
+    # The council meeting system (secure.toronto.ca) refuses scripts, and nothing
+    # else lists these reports, so their addresses were found with a web search.
+    # Not complete: see ACCESS_LOG.md for the missing periods. Add new ones here.
+    - name: toronto_variance_reports
+      documents:
+        - {url: "https://www.toronto.ca/legdocs/mmis/2027/cc/bgrd/backgroundfile-291522.pdf", title: "Operating variance to 2026-09-30 (presentation)", filename: operating-2026-09-30-presentation--291522.pdf, period_end: "2026-09-30", date: "2026-12-09"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2027/ex/bgrd/backgroundfile-291067.pdf", title: "Operating variance to 2026-09-30 (dashboard)", filename: operating-2026-09-30-dashboard--291067.pdf, period_end: "2026-09-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/ex/bgrd/backgroundfile-289543.pdf", title: "Operating variance to 2026-04-30", filename: operating-2026-04-30-report--289543.pdf, period_end: "2026-04-30", date: "2026-07-07"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/ex/bgrd/backgroundfile-289545.pdf", title: "Operating variance to 2026-04-30 (dashboard)", filename: operating-2026-04-30-dashboard--289545.pdf, period_end: "2026-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/ex/bgrd/backgroundfile-289469.pdf", title: "Operating variance to 2026-04-30 (revenue table)", filename: operating-2026-04-30-revenue-table--289469.pdf, period_end: "2026-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/ex/bgrd/backgroundfile-289493.pdf", title: "Capital variance to 2026-04-30 (dashboard)", filename: capital-2026-04-30-dashboard--289493.pdf, period_end: "2026-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/ex/bgrd/backgroundfile-288991.pdf", title: "Capital variance to 2025-12-31", filename: capital-2025-12-31-report--288991.pdf, period_end: "2025-12-31", date: "2026-06-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-260464.pdf", title: "Operating variance to 2025-09-30", filename: operating-2025-09-30-report--260464.pdf, period_end: "2025-09-30", date: "2025-11-25"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-260510.pdf", title: "Capital variance to 2025-09-30 (dashboard)", filename: capital-2025-09-30-dashboard--260510.pdf, period_end: "2025-09-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-258553.pdf", title: "Operating variance to 2025-06-30", filename: operating-2025-06-30-report--258553.pdf, period_end: "2025-06-30", date: "2025-09-15"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-258542.pdf", title: "Capital variance to 2025-06-30", filename: capital-2025-06-30-report--258542.pdf, period_end: "2025-06-30", date: "2025-09-15"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-258546.pdf", title: "Capital variance to 2025-06-30 (dashboard)", filename: capital-2025-06-30-dashboard--258546.pdf, period_end: "2025-06-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-257059.pdf", title: "Operating variance to 2025-04-30 (dashboard)", filename: operating-2025-04-30-dashboard--257059.pdf, period_end: "2025-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-257097.pdf", title: "Operating variance to 2025-04-30 (budget adjustments)", filename: operating-2025-04-30-budget-adjustments--257097.pdf, period_end: "2025-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-257064.pdf", title: "Capital variance to 2025-04-30 (summary table)", filename: capital-2025-04-30-summary-table--257064.pdf, period_end: "2025-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-257067.pdf", title: "Capital variance to 2025-04-30 (dashboard)", filename: capital-2025-04-30-dashboard--257067.pdf, period_end: "2025-04-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-257072.pdf", title: "Capital variance to 2024-12-31", filename: capital-2024-12-31-report--257072.pdf, period_end: "2024-12-31", date: "2025-07-02"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/ex/bgrd/backgroundfile-257073.pdf", title: "Capital variance to 2024-12-31 (summary table)", filename: capital-2024-12-31-summary-table--257073.pdf, period_end: "2024-12-31"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/ex/bgrd/backgroundfile-251139.pdf", title: "Operating variance to 2024-09-30", filename: operating-2024-09-30-report--251139.pdf, period_end: "2024-09-30", date: "2024-11-26"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/ex/bgrd/backgroundfile-251004.pdf", title: "Capital variance to 2024-09-30", filename: capital-2024-09-30-report--251004.pdf, period_end: "2024-09-30", date: "2024-11-25"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/ex/bgrd/backgroundfile-248805.pdf", title: "Operating variance to 2024-06-30", filename: operating-2024-06-30-report--248805.pdf, period_end: "2024-06-30", date: "2024-09-17"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/ex/bgrd/backgroundfile-247400.pdf", title: "Operating variance to 2024-04-30", filename: operating-2024-04-30-report--247400.pdf, period_end: "2024-04-30", date: "2024-07-02"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/ex/bgrd/backgroundfile-247429.pdf", title: "Capital variance to 2024-04-30", filename: capital-2024-04-30-report--247429.pdf, period_end: "2024-04-30", date: "2024-07-02"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/ex/bgrd/backgroundfile-247403.pdf", title: "Operating variance to 2023-12-31", filename: operating-2023-12-31-report--247403.pdf, period_end: "2023-12-31", date: "2024-07-02"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-240989.pdf", title: "Operating variance to 2023-09-30", filename: operating-2023-09-30-report--240989.pdf, period_end: "2023-09-30", date: "2023-11-21"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-240950.pdf", title: "Capital variance to 2023-09-30", filename: capital-2023-09-30-report--240950.pdf, period_end: "2023-09-30", date: "2023-11-20"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-239368.pdf", title: "Capital variance to 2023-06-30", filename: capital-2023-06-30-report--239368.pdf, period_end: "2023-06-30", date: "2023-09-18"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-237919.pdf", title: "Capital variance to 2023-04-30", filename: capital-2023-04-30-report--237919.pdf, period_end: "2023-04-30", date: "2023-06-26"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-237914.pdf", title: "Operating variance to 2022-12-31", filename: operating-2022-12-31-report--237914.pdf, period_end: "2022-12-31", date: "2023-06-26"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-237833.pdf", title: "Capital variance to 2022-12-31", filename: capital-2022-12-31-report--237833.pdf, period_end: "2022-12-31", date: "2023-06-26"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-237834.pdf", title: "Capital variance to 2022-12-31 (summary table)", filename: capital-2022-12-31-summary-table--237834.pdf, period_end: "2022-12-31"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-230143.pdf", title: "Operating variance to 2022-09-30", filename: operating-2022-09-30-report--230143.pdf, period_end: "2022-09-30", date: "2022-11-25"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/ex/bgrd/backgroundfile-230156.pdf", title: "Capital variance to 2022-09-30", filename: capital-2022-09-30-report--230156.pdf, period_end: "2022-09-30", date: "2022-11-24"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2022/ex/bgrd/backgroundfile-228378.pdf", title: "Operating variance to 2022-04-30", filename: operating-2022-04-30-report--228378.pdf, period_end: "2022-04-30", date: "2022-06-27"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2022/ex/bgrd/backgroundfile-228258.pdf", title: "Operating variance to 2021-12-31", filename: operating-2021-12-31-report--228258.pdf, period_end: "2021-12-31", date: "2022-06-27"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2021/ex/bgrd/backgroundfile-173587.pdf", title: "Operating variance to 2021-09-30", filename: operating-2021-09-30-report--173587.pdf, period_end: "2021-09-30", date: "2021-11-19"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2021/ex/bgrd/backgroundfile-173605.pdf", title: "Operating variance to 2021-09-30 (cover report)", filename: operating-2021-09-30-cover-report--173605.pdf, period_end: "2021-09-30", date: "2021-11-03"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2021/ex/bgrd/backgroundfile-173598.pdf", title: "Capital variance to 2021-09-30 (summary table)", filename: capital-2021-09-30-summary-table--173598.pdf, period_end: "2021-09-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2021/bu/bgrd/backgroundfile-168306.pdf", title: "Operating variance to 2021-04-30", filename: operating-2021-04-30-report--168306.pdf, period_end: "2021-04-30", date: "2021-06-16"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2021/ex/bgrd/backgroundfile-168632.pdf", title: "Operating variance to 2020-12-31", filename: operating-2020-12-31-report--168632.pdf, period_end: "2020-12-31", date: "2021-06-16"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2020/bu/bgrd/backgroundfile-158370.pdf", title: "Capital variance to 2020-09-30", filename: capital-2020-09-30-report--158370.pdf, period_end: "2020-09-30", date: "2020-11-10"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2020/ex/bgrd/backgroundfile-149154.pdf", title: "Operating variance to 2020-05-31", filename: operating-2020-05-31-report--149154.pdf, period_end: "2020-05-31", date: "2020-07-07"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2020/bu/bgrd/backgroundfile-158379.pdf", title: "Operating variance to 2019-12-31", filename: operating-2019-12-31-report--158379.pdf, period_end: "2019-12-31", date: "2020-11-10"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2020/ex/bgrd/backgroundfile-159013.pdf", title: "Capital variance to 2019-12-31", filename: capital-2019-12-31-report--159013.pdf, period_end: "2019-12-31", date: "2020-11-10"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2019/ex/bgrd/backgroundfile-134900.pdf", title: "Operating variance to 2018-12-31", filename: operating-2018-12-31-report--134900.pdf, period_end: "2018-12-31", date: "2019-06-14"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2018/ex/bgrd/backgroundfile-116880.pdf", title: "Operating variance to 2017-12-31", filename: operating-2017-12-31-report--116880.pdf, period_end: "2017-12-31", date: "2018-06-14"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2017/bu/bgrd/backgroundfile-109257.pdf", title: "Operating variance to 2017-09-30", filename: operating-2017-09-30-report--109257.pdf, period_end: "2017-09-30", date: "2017-11-20"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2016/bu/bgrd/backgroundfile-94026.pdf", title: "Operating variance to 2015-12-31", filename: operating-2015-12-31-report--94026.pdf, period_end: "2015-12-31", date: "2016-06-06"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2015/ex/bgrd/backgroundfile-80087.pdf", title: "Operating variance to 2014-12-31", filename: operating-2014-12-31-report--80087.pdf, period_end: "2014-12-31", date: "2015-04-23"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2015/ex/bgrd/backgroundfile-80088.pdf", title: "Capital variance to 2014-12-31", filename: capital-2014-12-31-report--80088.pdf, period_end: "2014-12-31", date: "2015-04-22"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2014/ex/bgrd/backgroundfile-66123.pdf", title: "Operating variance to 2013-09-30", filename: operating-2013-09-30-report--66123.pdf, period_end: "2013-09-30", date: "2013-12-17"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2013/bu/bgrd/backgroundfile-54784.pdf", title: "Operating variance to 2012-09-30", filename: operating-2012-09-30-report--54784.pdf, period_end: "2012-09-30"}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2008/ex/bgrd/backgroundfile-13935.pdf", title: "Operating variance to 2007-12-31", filename: operating-2007-12-31-report--13935.pdf, period_end: "2007-12-31", date: "2008-06-17"}

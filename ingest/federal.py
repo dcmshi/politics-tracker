@@ -197,8 +197,10 @@ def load_contracts(con):
     """)
     con.execute("DROP TABLE contract_rows; DROP TABLE contract_groups; DROP TABLE linked")
 
-    # TBS counts advance contract award notices (AC) as competitive: the intended
-    # supplier is named, but others may challenge. The code stays in method_detail.
+    # AC (advance contract award notice) names an intended supplier whom others may
+    # challenge. It is counted as non-competitive on the evidence of the rows: most
+    # cite a limited-tendering reason, none reports more than one bid, and comments
+    # that name a method mostly say "sole sourced". The code stays in method_detail.
     replace_source(con, "core.contracts", "federal.contracts", f"""
         WITH award AS (  -- facts fixed at award, taken from the earliest report that has them
             SELECT contract_id,
@@ -216,8 +218,8 @@ def load_contracts(con):
             r.description_en AS description, a.contract_date, a.start_date,
             r.delivery_date AS end_date, r.contract_value AS value, a.original_value,
             r.contract_value - a.original_value AS amendment_value,
-            CASE WHEN a.procedure_code IN ('TC', 'OB', 'ST', 'AC') THEN 'competitive'
-                 WHEN a.procedure_code = 'TN' THEN 'non_competitive'
+            CASE WHEN a.procedure_code IN ('TC', 'OB', 'ST') THEN 'competitive'
+                 WHEN a.procedure_code IN ('TN', 'AC') THEN 'non_competitive'
                  ELSE coalesce(a.comment_method, 'unknown') END AS procurement_method,
             CASE WHEN a.procedure_code IS NOT NULL
                     THEN a.procedure_code || coalesce('; limited tendering reason ' || nullif(a.limited_reason, '00'), '')
@@ -433,7 +435,7 @@ def load_infobase(con):
         # "." means no value. French text and methodology essays are left out.
         con.execute(f"""
             CREATE OR REPLACE TABLE raw.infobase_{name} AS
-            SELECT COLUMNS(c -> c NOT LIKE '%\_fr' ESCAPE '\' AND c NOT LIKE 'methodology%')
+            SELECT COLUMNS(lambda c: NOT ends_with(c, '_fr') AND NOT starts_with(c, 'methodology'))
             FROM read_csv({sql_path(present[file_name])}, header = true, quote = '"', escape = '"',
                 nullstr = ['', '.'], sample_size = -1, max_line_size = 20000000)
         """)
