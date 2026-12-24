@@ -45,3 +45,62 @@ Then: collapse long tables behind "Browse records"; in-page links.
 ## Rules
 Captions: finding first, then what/where/when/unit; no cause unless a source states it. Units: real per person for spending trends; per $100 for mix; nominal for budgets, contracts, grants; counts beside contract dollars. Label lines directly. Missing data: leave the gap AND label it. Partial years: hollow marker or lighter bar "to September", never in a change figure. Phones: up to 4 stacked small multiples, else selector; tooltips never hold essential facts. Accessibility: keep table view; never colour alone; keyboard access to chart selection.
 Avoid: pie (9-11 sectors), dual axes, NOMINATE-style scatter (reads as ideology; in Canada first dimension is government vs opposition), log scales for lay readers (prefer labelled bands), treemap for "how much bigger", stacking the three governments.
+
+## Drill-down and accountability (added 2026-12-24)
+
+Owner request: drill down to see spending by category, investigate waste and over-budget initiatives, and tie it back to parties, bills and MPs.
+
+### Drill-down ("Explore")
+
+One explorer, the same for each government, that goes from the whole to a single record without ever changing what is being counted:
+
+| Step | Federal | Ontario | Toronto |
+|---|---|---|---|
+| 1. Sector | 12 sectors | 12 sectors | 12 sectors |
+| 2. Organization | department or agency | ministry | division or agency |
+| 3. Program | program (GC InfoBase) | program (FAO / Public Accounts) | service (operating budget) |
+| 4. What it was spent on | standard object: salaries, transfers, professional services | payment type | expenditure category |
+| 5. Records | contracts, grants | payments to named payees | contracts, consulting payments, capital projects |
+
+Rules:
+- Steps 1-4 are spending for one fiscal year from one source; step 5 is commitments or payments and is labelled as a different measure, never added to the steps above.
+- Every step shows: amount, share of its parent, change from the previous year in real terms, and planned or approved amount beside actual where both exist.
+- A year selector applies to the whole path. The path is in the URL so a view can be shared.
+- Where a level does not exist for a government (for example Toronto actuals by program), the explorer says so instead of showing a different measure in its place.
+
+### Over-budget and waste investigation
+
+A "Worth a closer look" view that ranks initiatives, not people, and always shows the ordinary explanation beside the signal:
+
+| Signal | Measure | Source |
+|---|---|---|
+| Over plan | actual above planned or approved spending, in dollars and percent, with the years it recurred | GC InfoBase programs; FAO; Toronto police |
+| Unspent | approved money not spent (lapse) | GC InfoBase authorities vs expenditures |
+| Contract growth | value now against value at award | federal contracts |
+| No competition | share of contracts awarded without competition, by count and value | federal and Toronto contracts |
+| Single bid | competitive contracts that drew one bid | federal contracts |
+| Results missed | targets not met, by program | GC InfoBase results |
+| Late projects | past target date and not complete | Ontario Builds |
+| Auditor findings | findings with dollar amounts | auditor general reports (needs the PDF analysis step) |
+
+Each initiative gets a page section listing every signal that applies to it, the amounts, the trend over years, and links into the explorer and to the records behind it. Signals are thresholds, not verdicts.
+
+### Tying it back to parties, bills and members
+
+What can honestly be linked, and how:
+
+| Link | Meaning | Data needed |
+|---|---|---|
+| Government of the day | which party (or mayor) held office in each fiscal year, shown as a band on every time series and as a column in the explorer | terms of governments and first ministers: federal, Ontario, Toronto mayors |
+| Responsible minister | who held the portfolio for each department and period | ministries by date (federal: Library of Parliament; Ontario: cabinet lists) |
+| Money bills | the appropriation, supply and budget implementation bills that authorized each year's spending, with their recorded votes by party and by member | bills and votes already loaded; a mapping from bill to fiscal year and, for supply bills, to the departments in their schedules |
+| How each member voted on money bills | per MP, MPP and councillor: votes on budgets and supply | ballots already loaded |
+| Money to a riding | grants and contributions by federal riding, shown with the MP and party that held the riding at the time | grants by riding (loaded); members by riding and date |
+| Member's own costs | pay and office expenses | loaded |
+
+What must not be implied:
+- A department's spending is not one MP's doing; show "who was responsible" (government, minister) separately from "who voted for the money" (members on money bills).
+- A government inherits commitments: over-budget programs and contract growth are attributed to the fiscal year they occurred in, with the awarding year shown too.
+- Riding totals reflect where recipients are based, not an MP's influence; national organizations headquartered in a riding inflate it.
+- Party comparisons across periods must use real per-capita figures and mark elections, minority governments and the pandemic years.
+
