@@ -25,7 +25,8 @@ Leave off the leading slash in Git Bash, which rewrites values that start with o
 
 ## Data
 
-The export step (`uv run python -m export` in the project root) writes one file per page to `static/data/`. Until a file exists, its page shows
+The export step (`uv run python -m export` in the project root) writes one file per page to `static/data/`, embedded in the page when the
+site is built, and folders of files the site fetches when a reader gets to them. Until a page's file exists, it shows
 `static/data/sample/<page>.json` under a "Sample data" banner. Every number and name in the samples is made up.
 
 | Page | File |
@@ -34,18 +35,22 @@ The export step (`uv run python -m export` in the project root) writes one file 
 | `/federal` | `federal.json` |
 | `/ontario` | `ontario.json` |
 | `/toronto` | `toronto.json` |
+| `/explore` | `explore.json`, and `explore/<level>/`: `index`, `years/<year>`, `organizations/<id>`, `separate/<key>` |
 | `/sectors` | `sectors.json` |
 | `/contracts` | `contracts.json` |
-| `/politicians` | `politicians.json` |
-| `/flags` | `flags.json` |
 | `/infrastructure` | `infrastructure.json`, and `infrastructure/<level>.json` for each government's list |
+| `/flags` ("Worth a closer look") | `flags.json` |
+| `/politicians` | `politicians.json` |
+| `/votes` | `votes.json`, and `votes/<level>.json` with every measure, vote and ballot |
+| `/ridings` | `ridings.json` |
 | `/about` | `about.json` |
+| any page with a line over time | `governments.json`, for the bands that show who governed |
 
-`src/lib/data/types.ts` is the contract for these files: read its header first.
+`src/lib/data/types.ts` is the contract for these files: read its header first. `PageDataMap` and `FileDataMap` at its end name every file.
 
 ```bash
 npm run validate-data                # check every file against the contract
-npm run validate-data -- --schema    # also write schema/<page>.schema.json, for checking from Python
+npm run validate-data -- --schema    # also write schema/, which the Python tests check the export against
 npm run sample-data                  # rewrite the samples
 ```
 
@@ -58,18 +63,18 @@ npm run build && npm run smoke -- shots    # opens every page in headless Chrome
 ```
 
 It scrolls through every built page first, because charts load as they come near the screen, and prints each page's height and the
-position of its first chart. It fails on console errors, failed requests, requests to other sites, charts that did not draw, and pages wider
+position of its first chart. It also opens views behind a choice (a department, a member, each signal), picked from the data. It fails on console errors, failed requests, requests to other sites, charts that did not draw, and pages wider
 than the screen. Use the same `BASE_PATH` for both commands.
 
 ## Where things are
 
 | Folder | Contents |
 |---|---|
-| `src/lib/data` | The contract, the loader, the governments (`levels.ts`), election dates, CSV export |
+| `src/lib/data` | The contract, the loader, the governments (`levels.ts`), who governed when, choices kept in the address (`query.svelte.ts`), CSV export |
 | `src/lib/design` | Colours, type and spacing (`app.css`), number formats, which colour each thing wears (`palette.ts`) |
 | `src/lib/charts` | One component per kind of chart, each taking `data` as exported |
-| `src/lib/charts/marks` | The drawn parts those share: columns, dot rows, 100% bars, small line panels |
-| `src/lib/components` | Page shell, sections, folded record lists, table, map, flags |
+| `src/lib/charts/marks` | The drawn parts those share: named bars, columns, dot rows, 100% bars, small line panels |
+| `src/lib/components` | Page shell, sections, folded record lists, table, map, the explorer, signals, votes |
 | `src/routes` | One folder per page; `[level=level]` serves every government |
 | `static/geo` | Boundaries: Toronto wards (City of Toronto, Open Government Licence), Canada and US (Natural Earth, public domain) |
 
@@ -83,7 +88,13 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | A caution about one chart | a note with `about` set to the block's field name; it is printed beside that chart |
 | A change in how something is counted | `BREAKS` in `export/config.py`; lines are cut there and no change is worked out across it |
 | Records known to be incomplete, or a period still running | `incomplete_before` and `partial_after` on the block; partial columns are hatched |
-| A long list of records | `Browse`; one too long to embed in the page goes in its own file (`LISTS` in `export/pages/__init__.py`, `ListDataMap` in `types.ts`) and is passed as `remote` |
+| A long list of records | `Browse`; one too long to embed in the page goes in its own file and is passed as `remote` |
+| A file fetched when it is needed | `LISTS` in `export/pages/__init__.py`, `FileDataMap` in `types.ts`, `loadFile` in `load.ts` |
+| A choice worth sharing (a year, a department, a member) | `Query`: it lives in the address after `?`. Read it with `get`, change it with `set`, or make a link with `href`. Pages are built without an address, so every choice needs a default |
+| A link to a view on another page | `withQuery(resolve('/explore'), { gov, year, org })` |
+| Named bars | `marks/Bars`; give a bar an `href` to make it a step down |
+| Who governed, behind a line | `level` on `TimeSeriesChart`. Bands are grey: a party's colour would read as a government or a verdict |
+| Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it |
 | Colour | `seriesCssColor(key)` or `seriesColor(theme, key)` |
@@ -96,16 +107,23 @@ runs and need no measuring.
 
 **A chart.** Add its type to `types.ts` (extend `ChartBlock`), build the block in `export/pages/`, add its sentence to
 `export/headlines.py`, and write a component in `src/lib/charts` around `ChartFrame`. Then run `npm run validate-data -- --schema`,
-add it to `scripts/make-sample-data.mjs`, and add a test to `tests/test_site_sections.py`.
+add it to `scripts/make-sample-data.mjs`, and add a test to `tests/test_site_sections.py`. `run_export` in the tests checks every file it writes.
 
 **A section of a page.** Put a `Section` in the page. On the government pages a section that not every government can fill is
 a builder in `SECTIONS` in `export/pages/levels.py`; the page shows it when the block is not null.
 
-**A government.** Add it to `GOVERNMENTS` in `export/config.py`, to `Level` and `PageDataMap` in `types.ts`, to `src/lib/data/levels.ts`
-and `events.ts`, and give it a colour in `palette.ts`. The menu, its page, the filters and the comparison charts follow from those.
+**A government.** Add it to `GOVERNMENTS` in `export/config.py`, to `Level` and `PageDataMap` in `types.ts`, to `src/lib/data/levels.ts`,
+and give it a colour in `palette.ts`. The menu, its page, the filters and the comparison charts follow from those.
 
-**A flag.** Put its threshold in `FLAG_RULES` in `export/config.py`, its rule in words in `KINDS` and its test in `export/pages/flags.py`,
-and its name, meaning and ordinary explanation in `src/lib/components/flags.ts`.
+**A signal.** Put its threshold in `SIGNAL_RULES` in `export/config.py` and a query in `export/queries/signal_<name>.sql`, then add an entry to
+`SIGNALS` in `export/signals.py`: name, measure, rule in words, ordinary reason, and which source it runs on. The closer-look page, its
+filters and the explorer pick it up from the data; the site has no list of its own. A line that is not a program goes in
+`ingest/seeds/signal_exclusions.csv`.
+
+**A step, source or kind of record in the explorer.** Change the government's entry in `EXPLORERS` in `export/pages/explore.py`. What a
+government does not publish goes in `missing`, under the step where a reader would look for it.
+
+**A kind of money bill.** Add its pattern in `ingest/accountability.py` (`KINDS` and the rules below it).
 
 ## Colours
 

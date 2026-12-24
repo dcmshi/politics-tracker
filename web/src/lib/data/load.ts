@@ -1,6 +1,6 @@
 import { assets } from '$app/manifest';
 import { asset } from '$app/paths';
-import type { ListDataMap, PageDataMap, PageName } from './types.ts';
+import type { FileDataMap, PageDataMap, PageName } from './types.ts';
 
 export type LoadResult<T> =
 	/** The exported file loaded. */
@@ -53,9 +53,25 @@ export async function loadPage<P extends PageName>(
 		: { status: 'sample', data: sample, problem };
 }
 
+const fetched = new Map<string, Promise<unknown>>();
+
 /**
- * Fetches `data/<page>/<name>.json`, a list too long to embed in its page, or its sample when
- * the page itself shows sample figures. Never throws: a string says what went wrong.
+ * Fetches a file a page does not embed, once. Each * in the key takes the next name, such as a
+ * government and a year. `sample` when the page itself shows sample figures; `fetch` inside a
+ * +page.ts, which embeds the file in the page after all. Never throws: a string says what went wrong.
  */
-export const loadList = <P extends keyof ListDataMap>(page: P, name: string, sample: boolean): Promise<ListDataMap[P] | string> =>
-	read<ListDataMap[P]>(fetch, `data/${sample ? 'sample/' : ''}${page}/${name}.json`);
+export function loadFile<K extends keyof FileDataMap>(
+	from: { sample: boolean; fetch?: typeof globalThis.fetch },
+	key: K,
+	...names: string[]
+): Promise<FileDataMap[K] | string> {
+	const path = `data/${from.sample ? 'sample/' : ''}${names.reduce<string>((p, name) => p.replace('*', name), key)}.json`;
+	let file = fetched.get(path) as Promise<FileDataMap[K] | string> | undefined;
+	if (!file) {
+		file = read<FileDataMap[K]>(from.fetch ?? fetch, path);
+		fetched.set(path, file);
+		// A failed download may work the next time.
+		void file.then((found) => typeof found === 'string' && fetched.delete(path));
+	}
+	return file;
+}

@@ -1,0 +1,128 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "federal",
+	"fiscal_year": "2024-25",
+	"start_date": "2024-04-01",
+	"end_date": "2025-03-31",
+	"amount": 500000000000,
+	"change_real": null,
+	"change_status": "first_year",
+	"governments": [
+		{
+			"leader": "Sample Leader",
+			"leader_title": "Prime Minister",
+			"party": "Sample Party A",
+			"term": "1",
+			"is_majority": true,
+			"start_date": "2011-01-01",
+			"end_date": null,
+			"note": null,
+			"days_in_year": 365
+		}
+	],
+	"headline": null,
+	"sectors": [
+		{
+			"id": "health",
+			"name": "Health",
+			"sector": "health",
+			"amount": 250000000000,
+			"share": 0.5,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"headline": null
+		},
+		{
+			"id": "education",
+			"name": "Education",
+			"sector": "education",
+			"amount": 125000000000,
+			"share": 0.25,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"headline": null
+		},
+		{
+			"id": "social_services_and_housing",
+			"name": "Social services and housing",
+			"sector": "social_services_and_housing",
+			"amount": 125000000000,
+			"share": 0.25,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"headline": null
+		}
+	],
+	"organizations": [
+		{
+			"id": "sample-a",
+			"name": "Sample Department A",
+			"sector": "health",
+			"amount": 250000000000,
+			"share": 1,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"organization_amount": 250000000000,
+			"ministers": [
+				{
+					"name": "Sample Minister",
+					"party": "Sample Party A",
+					"title": "Minister of Samples",
+					"link": "department",
+					"start_date": "2020-01-01",
+					"end_date": null
+				}
+			]
+		},
+		{
+			"id": "sample-b",
+			"name": "Sample Department B",
+			"sector": "education",
+			"amount": 125000000000,
+			"share": 1,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"organization_amount": 125000000000,
+			"ministers": [
+				{
+					"name": "Sample Minister",
+					"party": "Sample Party A",
+					"title": "Minister of Samples",
+					"link": "department",
+					"start_date": "2020-01-01",
+					"end_date": null
+				}
+			]
+		},
+		{
+			"id": "sample-c",
+			"name": "Sample Department C",
+			"sector": "social_services_and_housing",
+			"amount": 125000000000,
+			"share": 1,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"organization_amount": 125000000000,
+			"ministers": [
+				{
+					"name": "Sample Minister",
+					"party": "Sample Party A",
+					"title": "Minister of Samples",
+					"link": "department",
+					"start_date": "2020-01-01",
+					"end_date": null
+				}
+			]
+		}
+	]
+}

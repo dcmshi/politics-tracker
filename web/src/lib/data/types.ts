@@ -2,7 +2,7 @@
  * THE DATA CONTRACT between the Python export step and this website.
  *
  * The export step writes one JSON file per page to `web/static/data/<page>.json`.
- * `PageDataMap` at the bottom of this file maps each file name to its type.
+ * `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.
  *
  * Rules that apply everywhere
  * ---------------------------
@@ -18,7 +18,7 @@
  * - Arrays are already sorted as described on each type. Dates ascend.
  * - Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,
  *   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that
- *   would still be too long go in files of their own: see `ListDataMap`.
+ *   would still be too long go in files of their own: see `FileDataMap`.
  * - Topic titles and explanations live in the pages. The files carry data, sources,
  *   caveats, and the sentences that state a figure (`headline`, `answer`): those are
  *   built by export/headlines.py from the same numbers, never typed by hand.
@@ -128,13 +128,13 @@ export interface Series {
 
 export interface EventMarker {
 	date: IsoDate;
-	/** Short, e.g. "Election" or "New mayor". */
+	/** Short, e.g. "Count widened". */
 	label: string;
 	/**
 	 * break: the way of counting changed on this date. The line stops before it and a new
 	 * one starts, and no change is worked out across it.
 	 */
-	kind: 'election' | 'government_change' | 'policy' | 'break' | 'other';
+	kind: 'break' | 'other';
 	/** Breaks only: the one line it cuts. Leave out when it cuts every line. */
 	series_key?: string;
 }
@@ -153,10 +153,7 @@ export interface TimeSeriesData extends ChartBlock {
 	real_per_capita: Series[] | null;
 	/** Year whose dollars `real_per_capita` is in, e.g. 2025. Null with it. */
 	real_base_year: number | null;
-	/**
-	 * Extra markers. General elections are already built into the site
-	 * (src/lib/data/events.ts), so this is usually [].
-	 */
+	/** Usually []. Who governed when is drawn by the site itself, from governments.json. */
 	events: EventMarker[];
 	/** Records before this date are incomplete: shaded and labelled. Null when all are complete. */
 	incomplete_before: IsoDate | null;
@@ -978,38 +975,78 @@ export interface PoliticiansData {
 // flags.json
 // ---------------------------------------------------------------------------
 
-export type FlagKind =
-	| 'lapsed_budget' // spent well under budget
-	| 'overspent_budget'
-	| 'capital_delay' // past its published target date
-	| 'sole_source' // high share of non-competitive contracts
-	| 'contract_growth' // value rose a lot after award
-	| 'vendor_concentration'
-	| 'consultant_reliance'
-	| 'year_end_spike'
-	| 'missed_target'
-	| 'audit_finding';
+/** One rule, from export/signals.py. Chart block: its `headline` says how many raise it and how often it recurs. */
+export interface SignalInfo extends ChartBlock {
+	id: string;
+	/** e.g. "Over plan". */
+	label: string;
+	measure: string;
+	/** When it is raised, in words, with the threshold and who is tested. */
+	rule: string;
+	/** The everyday explanation, always shown with the signal. */
+	ordinary_reason: string;
+	metric_label: string;
+	metric_unit: 'percent' | 'count';
+	/** Whether an initiative's own `metric` is its highest year or case, or covers all years tested. */
+	metric_over: 'highest' | 'all years';
+	/** Null when the signal has no dollars, such as missed targets. */
+	amount_label: string | null;
+	/** What the list opens on: most dollars, or most years. */
+	order: 'amount' | 'years';
+	/** How many raise it. Not a score: it depends on how much is published. */
+	initiatives: number;
+}
 
-export interface FlagRow {
-	flag_id: string;
-	kind: FlagKind;
-	level: Level;
-	organization: string;
-	/** What was flagged: a program, vendor or contract. */
-	subject: string | null;
-	/** e.g. "2024-25". */
-	period_label: string;
-	/** The measure that set the flag, in metric_unit. */
-	metric_value: number | null;
-	metric_unit: Unit;
-	/** The level at which this kind of flag is raised, in the same unit. Null for audit findings. */
-	threshold: number | null;
-	/** Dollars involved. */
+export interface SignalYear {
+	/** When it occurred. */
+	fiscal_year: string;
+	/** Null when the measure belongs to single cases. */
+	metric: number | null;
 	amount: number | null;
-	/** One neutral sentence saying what was measured. No judgement about cause. */
-	explanation: string;
-	/** Record or report behind the flag. */
-	url: string | null;
+	/** What the amount is measured against: the plan, or all contracts tested. */
+	base_amount: number | null;
+	count: number | null;
+	base_count: number | null;
+}
+
+/** One contract, project, vendor or program behind a signal. */
+export interface SignalCase {
+	name: string;
+	detail: string | null;
+	metric: number | null;
+	amount: number | null;
+	original_amount: number | null;
+	/** When the contract was signed, which may have been under another government. */
+	award_year: string | null;
+	years: { fiscal_year: string; amount: number | null }[];
+}
+
+export interface InitiativeSignal {
+	/** SignalInfo.id */
+	signal: string;
+	/** Over every year tested, or the highest year or case. */
+	metric: number;
+	/** Added over the years listed. */
+	amount: number | null;
+	/** Oldest first. */
+	years: SignalYear[];
+	/** Largest first, 100 at most. */
+	cases: SignalCase[];
+	cases_total: number;
+}
+
+/** An organization, or one of its programs, with every signal that applies to it. */
+export interface Initiative {
+	/** e.g. "federal/133/equipment-support". */
+	id: string;
+	level: Level;
+	/** Its id in the explorer. Null when the name matches no organization in the spending data. */
+	organization_id: string | null;
+	organization: string;
+	program: string | null;
+	program_id: string | null;
+	sector: SectorKey | null;
+	signals: InitiativeSignal[];
 }
 
 /** How a year's records spread over the calendar. An even spread is 8.3% a month. */
@@ -1043,23 +1080,16 @@ export interface YearEndData extends ChartBlock {
 	panels: YearEndPanel[];
 }
 
-/** One rule. */
-export interface FlagGroup {
-	kind: FlagKind;
-	/** When the flag is raised, in words, with the threshold and who is tested. */
-	rule: string;
-	/** Records in `flags`. Not a score: it depends on how much is published. */
-	records: number;
-}
-
 export interface FlagsData {
 	meta: PageMeta;
 	answer: string | null;
-	/** One per rule that raised at least one flag, in a fixed order that does not depend on the count. */
-	groups: FlagGroup[] | null;
+	/** Signals that something raised, in the fixed order of the registry. */
+	signals: SignalInfo[] | null;
+	/** Largest single amount first. Signals can be about the same dollars, so they are never added. */
+	initiatives: Initiative[] | null;
+	/** Fiscal years marked on the site because no plan could foresee them. */
+	marked_years: { label: string; years: string[] };
 	year_end: YearEndData | null;
-	/** Largest amount first, up to 2,000 rows. */
-	flags: TableData<FlagRow> | null;
 	/** Share of the yearly total in each calendar month. Twelve rows. */
 	month_profile: TableData<MonthProfileRow> | null;
 	notes: DataNote[];
@@ -1162,6 +1192,344 @@ export interface ProjectListData {
 }
 
 // ---------------------------------------------------------------------------
+// governments.json
+// ---------------------------------------------------------------------------
+
+/** Who governed from one date to another: one row per leader and term. */
+export interface Government {
+	/** Null while the office was vacant. */
+	leader: string | null;
+	/** e.g. "Prime Minister". */
+	leader_title: string;
+	/** Everyday name. Null for Toronto, which has no parties. */
+	party: string | null;
+	/** Parliament number or council term. */
+	term: string | null;
+	is_majority: boolean | null;
+	start_date: IsoDate;
+	/** Null: still in office. */
+	end_date: IsoDate | null;
+	note: string | null;
+}
+export interface GovernmentsData {
+	meta: PageMeta;
+	/** Oldest first within each government. */
+	levels: { level: Level; bands: (Government & { source_url: string | null })[] | null }[];
+	cautions: string[];
+}
+
+// ---------------------------------------------------------------------------
+// explore.json and explore/
+// ---------------------------------------------------------------------------
+
+export interface ExploreData {
+	meta: PageMeta;
+	answer: string | null;
+	/** Governments that can be explored, in the usual order. */
+	levels: { level: Level; amount_label: string; first_year: string; last_year: string; headline: string | null }[] | null;
+	notes: DataNote[];
+}
+
+/**
+ * Change from the year before with inflation taken out, a fraction. When null, the status says why:
+ * first_year (no earlier data), new (no figure the year before), not_comparable (the source or
+ * the organization changed what it counts).
+ */
+export interface RealChange {
+	change_real: number | null;
+	change_status: 'ok' | 'first_year' | 'new' | 'not_comparable';
+}
+
+/** Planned or approved money beside actual spending, both from the same source. */
+export interface PlanGap {
+	measure: 'authority' | 'budget' | 'planned';
+	plan: number;
+	actual: number;
+	/** actual - plan */
+	gap: number;
+	/** gap / plan */
+	gap_share: number | null;
+}
+
+/** One part of the step above it. The parts add up to the whole. */
+export interface ExploreNode extends RealChange {
+	/** Unique among its siblings. "not-broken-down" is the rest that the source does not split. */
+	id: string;
+	name: string;
+	sector: SectorKey | null;
+	/** Can be below zero, for revenue netted against spending. */
+	amount: number;
+	/** Of the step above. */
+	share: number | null;
+	plan: PlanGap | null;
+}
+
+export interface Minister {
+	name: string;
+	party: string | null;
+	title: string | null;
+	/** department: the minister of it. portfolio: it reports to Parliament through this minister. */
+	link: 'department' | 'portfolio';
+	start_date: IsoDate;
+	end_date: IsoDate | null;
+}
+
+export type ExploreStep = 'sector' | 'organization' | 'program' | 'category' | 'records';
+
+export interface ExploreYearSummary extends RealChange {
+	fiscal_year: string;
+	start_date: IsoDate;
+	end_date: IsoDate;
+	amount: number;
+	/** In office at any time in the year, with the days each held it. */
+	governments: (Government & { days_in_year: number })[];
+}
+
+/** explore/<level>/index.json */
+export interface ExploreLevelData {
+	meta: PageMeta;
+	level: Level;
+	/** e.g. "Spending" or "Approved budget". */
+	amount_label: string;
+	measure: 'actual' | 'budget';
+	real_base_year: number | null;
+	/** `source` is null for records, whose kinds have their own. */
+	steps: { key: ExploreStep; number: number; label: string; years: string[]; source: SourceRef | null }[];
+	record_kinds: { key: string; label: string; note: string; source: SourceRef }[];
+	plan_sources: { key: string; label: string; source: SourceRef }[];
+	/** What this government does not publish, said where a reader would look for it. */
+	missing: { step: ExploreStep | 'plan' | 'minister'; text: string }[];
+	/** Oldest first. `money_items` counts the year's bills and motions on public money. */
+	years: (ExploreYearSummary & { money_items: number })[] | null;
+	/** Largest first. */
+	organizations:
+		| {
+				id: string;
+				name: string;
+				sector: SectorKey;
+				first_year: string;
+				last_year: string;
+				last_amount: number;
+				former_names: string[];
+		  }[]
+		| null;
+	/** Accounts that count differently, shown on their own. */
+	separate_measures: { key: string; label: string; why: string; source: SourceRef }[];
+}
+
+/** explore/<level>/years/<year>.json: steps 1 and 2. */
+export interface ExploreYearData extends ExploreYearSummary {
+	meta: PageMeta;
+	level: Level;
+	headline: string | null;
+	/** Largest first. `headline` is about the organizations in the sector. */
+	sectors: (ExploreNode & { headline: string | null })[];
+	/** One row per organization and sector: an organization can serve several. `share` is of the sector. */
+	organizations: (ExploreNode & { organization_amount: number; ministers: Minister[] })[];
+}
+
+export interface ExploreRecord {
+	date: IsoDate | null;
+	/** Vendor, recipient, payee or project. */
+	name: string | null;
+	description: string | null;
+	amount: number | null;
+	/** Value at award, for contracts that publish it. */
+	original_amount: number | null;
+	end_date: IsoDate | null;
+	/** How it was awarded, the program, or the type of payment. */
+	detail: string | null;
+	/** The publisher's id. */
+	reference: string | null;
+}
+
+export interface ExploreOrganizationYear extends RealChange {
+	fiscal_year: string;
+	/** Its name in that year. */
+	name: string;
+	amount: number;
+	plan: PlanGap | null;
+	ministers: Minister[];
+	programs_headline: string | null;
+	/** Add up to `amount`. Empty when not published for the year. */
+	programs: ExploreNode[];
+	categories_headline: string | null;
+	/** The same amount by type of spending. */
+	categories: ExploreNode[];
+	/** What each program was spent on: [index in programs, index in categories, dollars, share of the program, real change]. */
+	program_categories: [number, number, number, number | null, number | null][];
+	/** Plans of a source that names its programs differently, so they fit no node. */
+	other_plans: (PlanGap & { name: string; source: string })[];
+	/** A different measure: never part of `amount`. The largest of `total_count` are in `rows`. */
+	records: { kind: string; total_count: number; total_amount: number | null; rows: ExploreRecord[] }[];
+}
+
+/** explore/<level>/organizations/<id>.json: steps 3 to 5 for every year. */
+export interface ExploreOrganizationData {
+	meta: PageMeta;
+	level: Level;
+	id: string;
+	/** Newest name. */
+	name: string;
+	/** Institutional form, federal only. */
+	kind: string | null;
+	/** Every published name, oldest first. */
+	names: { name: string; first_year: string; last_year: string }[];
+	/** Organizations merged or split to make this one. */
+	formed_from: { id: string; name: string }[];
+	/** Years whose change is not shown, and why. */
+	not_comparable: { fiscal_year: string; note: string | null }[];
+	/** Signals on the organization (program_id null) and on its programs. `id` is Initiative.id. */
+	signals: { id: string; program_id: string | null; signal: string; label: string; amount: number | null; years: string[] }[];
+	/** Oldest first. */
+	years: ExploreOrganizationYear[];
+}
+
+/** explore/<level>/separate/<key>.json */
+export interface ExploreSeparateData {
+	meta: PageMeta;
+	level: Level;
+	label: string;
+	/** Why it is apart from the steps. */
+	why: string;
+	source: SourceRef;
+	years: (RealChange & { fiscal_year: string; amount: number; nodes: ExploreNode[] })[] | null;
+}
+
+// ---------------------------------------------------------------------------
+// votes.json and votes/
+// ---------------------------------------------------------------------------
+
+/** Ballots on the votes that decided a measure, added up by party. */
+export interface PartyVotesData extends ChartBlock {
+	/** Deciding votes whose ballots are known. */
+	votes: number;
+	/** Most ballots first. `other` is paired, absent or abstained. A council without parties is one row. */
+	rows: { party: string; yes: number; no: number; other: number }[];
+}
+
+export interface VotePeriod {
+	/** A fiscal year, a council term, or "unstated". */
+	key: string;
+	label: string;
+	/** Fiscal years of its measures. */
+	years: string[];
+	/** Places in VotesLevelData.items. */
+	items: number[];
+	votes: number;
+	/** Votes on the measure itself, not on an amendment or procedure. */
+	deciding: number;
+	deciding_with_ballots: number;
+	/** Null when no ballots are known. */
+	by_party: PartyVotesData | null;
+}
+
+export interface VotesData {
+	meta: PageMeta;
+	answer: string | null;
+	stats: Stat[];
+	/** Newest period first. */
+	levels: { level: Level; periods: VotePeriod[]; cautions: string[] }[] | null;
+	notes: DataNote[];
+}
+
+/** A bill, motion or council item that raises or spends money. */
+export interface MoneyItem {
+	id: string;
+	session: string | null;
+	number: string | null;
+	title: string | null;
+	kind: string;
+	fiscal_year: string | null;
+	/** How the year is known: stated in the title, or worked out from a date. */
+	fiscal_year_basis: string | null;
+	status: string | null;
+	introduced_date: IsoDate | null;
+	latest_date: IsoDate | null;
+	/** Places in VotesLevelData.votes. */
+	votes: number[];
+}
+
+export interface MoneyVote {
+	id: string;
+	item_id: string;
+	date: IsoDate | null;
+	subject: string;
+	stage: string;
+	/** True when a yes is a vote for the measure itself. */
+	decides: boolean;
+	result: string | null;
+	yeas: number | null;
+	nays: number | null;
+	url: string | null;
+	/** Null when only the totals are known. */
+	parties: { party: string; yes: number; no: number; paired: number; absent: number; other: number }[] | null;
+}
+
+/** votes/<level>.json */
+export interface VotesLevelData {
+	meta: PageMeta;
+	level: Level;
+	kinds: { kind: string; description: string }[];
+	items: MoneyItem[];
+	votes: MoneyVote[];
+	/**
+	 * By name. `ballots` has one letter per entry of `votes`: y yes, n no, p paired, a absent,
+	 * o other, "." no ballot recorded.
+	 */
+	members: { name: string; parties: string[]; districts: string[]; ballots: string }[];
+	cautions: string[];
+	sources: SourceRef[];
+}
+
+// ---------------------------------------------------------------------------
+// ridings.json
+// ---------------------------------------------------------------------------
+
+export interface RidingCoverageYear {
+	fiscal_year: string;
+	/** False while grants of the year are still being published. */
+	complete: boolean;
+	grants: number;
+	value: number;
+	/** Grants whose riding is stated and was held by a member that day. */
+	linked: number;
+	linked_value: number;
+	/** linked / grants */
+	linked_share: number;
+	no_riding_stated: number;
+}
+
+export interface Riding {
+	id: string;
+	name: string;
+	province: string | null;
+	/** Who held it, oldest first. */
+	members: { name: string; party: string | null; start_date: IsoDate; end_date: IsoDate | null }[];
+	/** One row per year and member. `member` is a place in `members`. */
+	years: {
+		fiscal_year: string;
+		member: number;
+		grants: number;
+		value: number;
+		largest_recipient: string | null;
+		largest_value: number | null;
+	}[];
+}
+
+export interface RidingsData {
+	meta: PageMeta;
+	answer: string | null;
+	/** Oldest first. */
+	years: RidingCoverageYear[] | null;
+	coverage: (ChartBlock & { rows: { fiscal_year: string; linked: number; no_riding_stated: number; not_matched: number }[] }) | null;
+	/** By name, never by amount. */
+	ridings: Riding[] | null;
+	sources: SourceRef[];
+	notes: DataNote[];
+}
+
+// ---------------------------------------------------------------------------
 // about.json
 // ---------------------------------------------------------------------------
 
@@ -1205,25 +1573,34 @@ export interface AboutData {
 // File name to type
 // ---------------------------------------------------------------------------
 
-/** Each key is a file: `overview` is web/static/data/overview.json. */
+/**
+ * Every data file. A key is a path under web/static/data/ without ".json"; each * stands for
+ * one name, such as a government or a year. The first group are pages and are embedded in
+ * them (`loadPage`); the site fetches the rest when a reader gets to them (`loadFile`).
+ */
 export interface PageDataMap {
 	overview: OverviewData;
 	federal: LevelPageData;
 	ontario: LevelPageData;
 	toronto: LevelPageData;
+	explore: ExploreData;
 	sectors: SectorsData;
 	contracts: ContractsData;
-	politicians: PoliticiansData;
-	flags: FlagsData;
 	infrastructure: InfrastructureData;
+	flags: FlagsData;
+	politicians: PoliticiansData;
+	votes: VotesData;
+	ridings: RidingsData;
 	about: AboutData;
 }
 export type PageName = keyof PageDataMap;
 
-/**
- * Lists too long to embed in a page: each key is a folder of files, `<page>/<name>.json`.
- * The site fetches one when a reader opens it (`loadList`).
- */
-export interface ListDataMap {
-	infrastructure: ProjectListData;
+export interface FileDataMap {
+	governments: GovernmentsData;
+	'infrastructure/*': ProjectListData;
+	'votes/*': VotesLevelData;
+	'explore/*/index': ExploreLevelData;
+	'explore/*/years/*': ExploreYearData;
+	'explore/*/organizations/*': ExploreOrganizationData;
+	'explore/*/separate/*': ExploreSeparateData;
 }

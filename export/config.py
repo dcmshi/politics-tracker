@@ -34,6 +34,11 @@ class Government:
     first_month: int
     # Plural noun for the rows of the budget chart.
     bodies: str
+    # What its votes on money are grouped by. A city council's belong to a council term.
+    votes_by: str = "fiscal_year"  # or "session"
+    # Who votes, and the source of each member's ballots.
+    chamber: str = ""
+    ballots_source: str = ""
 
 
 GOVERNMENTS = {
@@ -51,6 +56,8 @@ GOVERNMENTS = {
         people_place="Canada",
         first_month=4,
         bodies="departments",
+        chamber="House of Commons",
+        ballots_source="parliament.ballots",
     ),
     "ontario": Government(
         label="Ontario",
@@ -67,6 +74,8 @@ GOVERNMENTS = {
         people_place="Ontario",
         first_month=4,
         bodies="ministries",
+        chamber="Legislative Assembly",
+        ballots_source="legislatures.ola_votes",
     ),
     "toronto": Government(
         label="Toronto",
@@ -83,6 +92,9 @@ GOVERNMENTS = {
         people_place="Toronto (city)",
         first_month=1,
         bodies="police commands",  # the only part with budgets beside recent actuals
+        votes_by="session",
+        chamber="City Council",
+        ballots_source="toronto.council_votes",
     ),
 }
 LEVELS = tuple(GOVERNMENTS)
@@ -124,26 +136,31 @@ TOP_PROJECTS = 20
 PROJECT_ROWS, MAP_POINTS = 5_000, 6_000
 PAY_BAND, PAY_TOP_CODE = 10_000, 300_000
 
+# Years whose emergency programs could not be planned, by the calendar year each one starts
+# in. Signals in them are marked on the site, never left out of the files.
+PANDEMIC_YEARS = ("the pandemic years", (2020, 2021))
+
 # --- People ---
-# Used only while core.governments, which names each mayor, is not loaded. Source: City
-# Clerk's declarations of results for the 2023 by-election and the 2026 election.
-MAYOR = "Olivia Chow"
 # Votes with the most dissent kept per Parliament.
 DISSENT_ROWS = 10
 # Everyday and narrow names of parties. A party not listed keeps its published name.
 PARTY_NAMES = {
     "Bloc Québécois": ("Bloc Québécois", "Bloc"),
     "Conservative": ("Conservative", "Cons."),
+    "Conservative Party of Canada": ("Conservative", "Cons."),
     "Green Party": ("Green", "Green"),
+    "Green Party of Canada": ("Green", "Green"),
     "Green Party of Ontario": ("Green", "Green"),
+    "Liberal Party of Canada": ("Liberal", "Liberal"),
+    "New Democratic Party": ("NDP", "NDP"),
     "New Democratic Party of Ontario": ("NDP", "NDP"),
     "Ontario Liberal Party": ("Liberal", "Liberal"),
     "Progressive Conservative Party of Ontario": ("Progressive Conservative", "PC"),
 }
 
-# --- Flags ---
-# Chosen to give a readable number of flags, not from any official standard. Shown on the site.
-FLAG_RULES = {
+# --- Signals ---
+# Chosen to give a readable number of results, not from any official standard. Shown on the site.
+SIGNAL_RULES = {
     "under": 0.25,
     "over": 0.25,
     "min_budget": 50e6,  # program spending against budget

@@ -26,7 +26,10 @@
 	let { title, intro, level, result, lead, children }: Props = $props();
 
 	const page = $derived(result.data as (T & Record<string, unknown>) | null);
-	providePage(() => page);
+	providePage(
+		() => page,
+		() => result.status === 'sample'
+	);
 	const answer = $derived(page?.answer ?? null);
 
 	/** Links to the page's sections, read from the page itself so the two cannot differ. */

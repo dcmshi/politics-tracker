@@ -3,19 +3,19 @@
 import json
 from datetime import date
 
-import jsonschema
 import pytest
 
 from export import headlines as say
-from export.common import ROOT, breaks, ranked, time_series, titled
-from export.config import BREAKS, FLAG_RULES, INCOMPLETE_BEFORE, SIZE_BANDS
-from export.pages.flags import KINDS
+from export.common import breaks, ranked, time_series, titled
+from export.config import BREAKS, INCOMPLETE_BEFORE, SIGNAL_RULES, SIZE_BANDS
+from export.signals import SIGNALS
+from ingest import accountability
 from ingest.common import connect
 
 
 @pytest.fixture
 def page(tmp_path, run_export):
-    """Fill a database with SQL, export one page, check it against its schema."""
+    """Fill a database with SQL and export one page."""
 
     def build(name, *statements):
         con = connect(tmp_path / "test.duckdb")
@@ -23,8 +23,6 @@ def page(tmp_path, run_export):
             con.execute(statement)
         con.close()
         _, pages = run_export("--only", name)
-        schema = json.loads((ROOT / "web" / "schema" / f"{name}.schema.json").read_text(encoding="utf-8"))
-        jsonschema.validate(pages[name], schema)
         return pages[name]
 
     return build
@@ -114,13 +112,31 @@ def test_year_end_panels_end_with_the_fiscal_year(page):
     assert flags["year_end"]["even_share"] == pytest.approx(1 / 12, abs=0.001)
 
 
-def test_flag_groups_keep_a_fixed_order_and_state_their_threshold(page):
-    flags = page("flags", CONTRACTS)
-    kinds = [group["kind"] for group in flags["groups"]]
-    assert kinds == [kind for kind in KINDS if kind in kinds]  # never sorted by count
-    assert sum(group["records"] for group in flags["groups"]) == flags["flags"]["total_rows"]
-    assert f"{FLAG_RULES['sole_source']:.0%}" in KINDS["sole_source"]
-    assert not any("waste" in group["rule"] for group in flags["groups"])
+def test_signals_keep_a_fixed_order_and_state_their_threshold(page):
+    organizations = "INSERT INTO core.organization_names (level, published_name, name_key, relation) VALUES ('federal', 'Dept', 'dept', 'unmatched')"
+    spending = """
+        INSERT INTO core.spending
+            (level, source, fiscal_year, period_start, period_end, grain, organization, program, measure, amount)
+        SELECT 'federal', 'federal.infobase_program', '2024-25', DATE '2024-04-01', DATE '2025-03-31', 'year', 'Dept', program, measure, amount
+        FROM (VALUES ('A', 'planned', 100e6), ('A', 'actual', 200e6), ('B', 'planned', 100e6), ('B', 'actual', 10e6),
+            ('C', 'planned', 100e6), ('C', 'actual', 20e6)) AS t(program, measure, amount)"""
+    flags = page("flags", accountability.TABLES, organizations, CONTRACTS, spending)
+    order = [signal.id for signal in SIGNALS]
+    found = [signal["id"] for signal in flags["signals"]]
+    assert found == [name for name in order if name in found]  # never sorted by count
+    for signal in flags["signals"]:
+        raised = [
+            row
+            for row in flags["initiatives"]
+            if signal["id"] in {block["signal"] for block in row["signals"]}
+        ]
+        assert signal["initiatives"] == len(raised) > 0
+        assert signal["ordinary_reason"]
+    rules = {signal.id: signal.rule for signal in SIGNALS}
+    assert f"{SIGNAL_RULES['sole_source']:.0%}" in rules["no_competition"]
+    assert not any("waste" in rule for rule in rules.values())
+    # Its name matches no organization in the spending data: kept, but without a link to one.
+    assert {(row["organization"], row["organization_id"]) for row in flags["initiatives"]} == {("Dept", None)}
 
 
 # --- Politicians --------------------------------------------------------------------

@@ -1,9 +1,9 @@
 -- Federal organizations whose competitions often drew one bid, over the newest complete
 -- years; one row per year. Zero and blank are not credible for a competition and are left out.
 WITH scope AS (
-    SELECT c.level, n.organization_id, c.year_start, c.value, c.number_of_bids = 1 AS single
-    FROM contracts c JOIN core.organization_names n ON n.level = c.level AND n.published_name = c.organization
-    WHERE n.organization_id IS NOT NULL AND c.level = $level AND c.year_start BETWEEN $first AND $last
+    SELECT c.level, n.organization_key AS organization_id, c.year_start, c.value, c.number_of_bids = 1 AS single
+    FROM contracts c JOIN organization_of n ON n.level = c.level AND n.published_name = c.organization
+    WHERE c.level = $level AND c.year_start BETWEEN $first AND $last
       AND c.procurement_method = 'competitive' AND c.number_of_bids >= 1
 ), tested AS (
     SELECT level, organization_id, sum(value) FILTER (single) / nullif(sum(value), 0) AS overall

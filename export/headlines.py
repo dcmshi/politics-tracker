@@ -313,6 +313,16 @@ def top_share(block, subject):
     return f"{top['label']} made up {pct(top['value'] / total)} of {subject} in {block['period_label']}"
 
 
+def largest_part(nodes, kind, whole, year):
+    """The largest of the parts that add up to something: 'Health took 38% of Ontario spending in ...'."""
+    if len(nodes) < 2 or not nodes[0]["share"]:
+        return None
+    top = nodes[0]
+    return (
+        f"{top['name']} was the largest of {len(nodes)} {kind}, with {pct(top['share'])} of {whole} in {year}"
+    )
+
+
 def top_bar(block, text):
     """``text`` holds {name}, {value} and {period}. For organizations, never for people."""
     if not block or not block["rows"]:
@@ -380,6 +390,49 @@ def year_end(block):
         for panel in panels
     ]
     return f"{'; '.join(parts)}. An even month would hold {pct(block['even_share'], 1)}"
+
+
+def _initiatives(rows):
+    """'12 programs', '3 organizations' or '15 organizations and programs'."""
+    programs = sum(row["program"] is not None for row in rows)
+    one = len(rows) == 1
+    if programs == len(rows):
+        noun = "program" if one else "programs"
+    elif programs:
+        noun = "organizations and programs"
+    else:
+        noun = "organization" if one else "organizations"
+    return f"{len(rows):,} {noun}"
+
+
+def closer_look(found, signals):
+    if not found:
+        return None
+    return (
+        f"{_initiatives(found)} match at least one of {len(signals)} fixed rules. Each is worth a closer look; "
+        "none is proof of waste"
+    )
+
+
+def signal(definition, raised, marked):
+    """How many initiatives raise a signal, how often it recurs, and how much is the pandemic."""
+    years = [
+        {year["fiscal_year"] for year in block["years"]}
+        for row in raised
+        for block in row["signals"]
+        if block["signal"] == definition.id
+    ]
+    text = f"{_initiatives(raised)} {'raises' if len(raised) == 1 else 'raise'} this signal"
+    if definition.metric_of == "case":
+        return text
+    often = sum(len(found) >= 3 for found in years)
+    only = sum(found <= set(marked["years"]) for found in years)
+    parts = []
+    if often:
+        parts.append(f"{often:,} in three or more years")
+    if only:
+        parts.append(f"{only:,} only in {marked['label']}")
+    return f"{text}: {' and '.join(parts)}" if parts else text
 
 
 def spread(measure, label, period_label):
@@ -522,3 +575,33 @@ def sectors(block):
             top = max(found, key=lambda row: (row[f"{level}_per_capita"], row["sector"]))
             parts.append(f"{label}, {lower_first(top['label'])} ({money(top[f'{level}_per_capita'])})")
     return f"Largest sector per person: {'; '.join(parts)}" if parts else None
+
+
+# --- Votes and ridings ----------------------------------------------------------------
+
+
+def party_votes(block, period):
+    """How often the two largest parties voted for the money measures that came to a vote."""
+    rows = (block or {}).get("rows", [])
+    if not rows:
+        return None
+    # Of all ballots, paired and absent ones too, as in the chart.
+    shares = [(row["party"], pct(row["yes"] / (row["yes"] + row["no"] + row["other"]))) for row in rows[:2]]
+    count = block["votes"]
+    text = (
+        f"In {count:,} deciding {'vote' if count == 1 else 'votes'} on public money in {period}, "
+        f"{shares[0][1]} of {shares[0][0]} ballots were yes"
+    )
+    return f"{text}, and {shares[1][1]} of {shares[1][0]} ballots" if len(shares) > 1 else text
+
+
+def linked_grants(years):
+    """How much of the newest complete year can be tied to a riding at all."""
+    full = [row for row in years or [] if row["complete"] and row["grants"]]
+    if not full:
+        return None
+    row = full[-1]
+    return (
+        f"{pct(row['linked_share'])} of the {row['grants']:,} federal grants agreed in {row['fiscal_year']} can be "
+        "tied to a riding; the rest are in no riding's total"
+    )

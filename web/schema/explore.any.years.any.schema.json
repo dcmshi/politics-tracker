@@ -1,0 +1,450 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/ExploreYearData",
+	"definitions": {
+		"ExploreYearData": {
+			"type": "object",
+			"properties": {
+				"change_real": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"change_status": {
+					"type": "string",
+					"enum": [
+						"ok",
+						"first_year",
+						"new",
+						"not_comparable"
+					]
+				},
+				"fiscal_year": {
+					"type": "string"
+				},
+				"start_date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"end_date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"amount": {
+					"type": "number"
+				},
+				"governments": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"days_in_year": {
+								"type": "number"
+							},
+							"leader": {
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "Null while the office was vacant."
+							},
+							"leader_title": {
+								"type": "string",
+								"description": "e.g. \"Prime Minister\"."
+							},
+							"party": {
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "Everyday name. Null for Toronto, which has no parties."
+							},
+							"term": {
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "Parliament number or council term."
+							},
+							"is_majority": {
+								"type": [
+									"boolean",
+									"null"
+								]
+							},
+							"start_date": {
+								"$ref": "#/definitions/IsoDate"
+							},
+							"end_date": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/IsoDate"
+									},
+									{
+										"type": "null"
+									}
+								],
+								"description": "Null: still in office."
+							},
+							"note": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"days_in_year",
+							"end_date",
+							"is_majority",
+							"leader",
+							"leader_title",
+							"note",
+							"party",
+							"start_date",
+							"term"
+						]
+					},
+					"description": "In office at any time in the year, with the days each held it."
+				},
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"sectors": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"headline": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"change_real": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"change_status": {
+								"type": "string",
+								"enum": [
+									"ok",
+									"first_year",
+									"new",
+									"not_comparable"
+								]
+							},
+							"id": {
+								"type": "string",
+								"description": "Unique among its siblings. \"not-broken-down\" is the rest that the source does not split."
+							},
+							"name": {
+								"type": "string"
+							},
+							"sector": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/SectorKey"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"amount": {
+								"type": "number",
+								"description": "Can be below zero, for revenue netted against spending."
+							},
+							"share": {
+								"type": [
+									"number",
+									"null"
+								],
+								"description": "Of the step above."
+							},
+							"plan": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/PlanGap"
+									},
+									{
+										"type": "null"
+									}
+								]
+							}
+						},
+						"required": [
+							"amount",
+							"change_real",
+							"change_status",
+							"headline",
+							"id",
+							"name",
+							"plan",
+							"sector",
+							"share"
+						]
+					},
+					"description": "Largest first. `headline` is about the organizations in the sector."
+				},
+				"organizations": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"organization_amount": {
+								"type": "number"
+							},
+							"ministers": {
+								"type": "array",
+								"items": {
+									"$ref": "#/definitions/Minister"
+								}
+							},
+							"change_real": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"change_status": {
+								"type": "string",
+								"enum": [
+									"ok",
+									"first_year",
+									"new",
+									"not_comparable"
+								]
+							},
+							"id": {
+								"type": "string",
+								"description": "Unique among its siblings. \"not-broken-down\" is the rest that the source does not split."
+							},
+							"name": {
+								"type": "string"
+							},
+							"sector": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/SectorKey"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"amount": {
+								"type": "number",
+								"description": "Can be below zero, for revenue netted against spending."
+							},
+							"share": {
+								"type": [
+									"number",
+									"null"
+								],
+								"description": "Of the step above."
+							},
+							"plan": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/PlanGap"
+									},
+									{
+										"type": "null"
+									}
+								]
+							}
+						},
+						"required": [
+							"amount",
+							"change_real",
+							"change_status",
+							"id",
+							"ministers",
+							"name",
+							"organization_amount",
+							"plan",
+							"sector",
+							"share"
+						]
+					},
+					"description": "One row per organization and sector: an organization can serve several. `share` is of the sector."
+				}
+			},
+			"required": [
+				"amount",
+				"change_real",
+				"change_status",
+				"end_date",
+				"fiscal_year",
+				"governments",
+				"headline",
+				"level",
+				"meta",
+				"organizations",
+				"sectors",
+				"start_date"
+			],
+			"additionalProperties": false,
+			"description": "explore/<level>/years/<year>.json: steps 1 and 2."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"SectorKey": {
+			"type": "string",
+			"enum": [
+				"health",
+				"education",
+				"social_services_and_housing",
+				"transportation_and_infrastructure",
+				"public_safety_and_justice",
+				"defence",
+				"environment",
+				"economy_and_jobs",
+				"culture_and_recreation",
+				"general_government",
+				"debt_charges",
+				"other"
+			],
+			"description": "The twelve sectors in core.sectors (ingest/sectors.py), written as ids: lower case, words joined by underscores. Another key still displays, in a neutral colour."
+		},
+		"PlanGap": {
+			"type": "object",
+			"properties": {
+				"measure": {
+					"type": "string",
+					"enum": [
+						"authority",
+						"budget",
+						"planned"
+					]
+				},
+				"plan": {
+					"type": "number"
+				},
+				"actual": {
+					"type": "number"
+				},
+				"gap": {
+					"type": "number",
+					"description": "actual - plan"
+				},
+				"gap_share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "gap / plan"
+				}
+			},
+			"required": [
+				"measure",
+				"plan",
+				"actual",
+				"gap",
+				"gap_share"
+			],
+			"additionalProperties": false,
+			"description": "Planned or approved money beside actual spending, both from the same source."
+		},
+		"Minister": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"party": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"title": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"link": {
+					"type": "string",
+					"enum": [
+						"department",
+						"portfolio"
+					],
+					"description": "department: the minister of it. portfolio: it reports to Parliament through this minister."
+				},
+				"start_date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"end_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"name",
+				"party",
+				"title",
+				"link",
+				"start_date",
+				"end_date"
+			],
+			"additionalProperties": false
+		}
+	}
+}

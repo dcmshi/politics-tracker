@@ -4,58 +4,380 @@
 		"generated_at": "2026-12-23T00:00:00Z",
 		"is_sample": true
 	},
-	"groups": [
+	"signals": [
 		{
-			"kind": "lapsed_budget",
+			"headline": null,
+			"id": "over_plan",
+			"label": "Sample: over plan",
+			"measure": "A made-up measure.",
 			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
+			"ordinary_reason": "A made-up reason.",
+			"metric_label": "Sample measure",
+			"metric_unit": "percent",
+			"metric_over": "highest",
+			"amount_label": "Sample dollars above plan",
+			"order": "years",
+			"initiatives": 3,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"caveat": "Made-up figures for layout only."
+				}
+			]
 		},
 		{
-			"kind": "overspent_budget",
+			"headline": null,
+			"id": "contract_growth",
+			"label": "Sample: contract grew",
+			"measure": "A made-up measure.",
 			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
+			"ordinary_reason": "A made-up reason.",
+			"metric_label": "Sample measure",
+			"metric_unit": "percent",
+			"metric_over": "highest",
+			"amount_label": "Sample dollars added",
+			"order": "amount",
+			"initiatives": 3,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"caveat": "Made-up figures for layout only."
+				}
+			]
 		},
 		{
-			"kind": "capital_delay",
+			"headline": null,
+			"id": "missed_targets",
+			"label": "Sample: targets missed",
+			"measure": "A made-up measure.",
 			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
-		},
-		{
-			"kind": "sole_source",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
-		},
-		{
-			"kind": "contract_growth",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
-		},
-		{
-			"kind": "vendor_concentration",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
-		},
-		{
-			"kind": "consultant_reliance",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
-		},
-		{
-			"kind": "year_end_spike",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 5
-		},
-		{
-			"kind": "missed_target",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 4
-		},
-		{
-			"kind": "audit_finding",
-			"rule": "Raised when a made-up threshold is passed.",
-			"records": 4
+			"ordinary_reason": "A made-up reason.",
+			"metric_label": "Sample measure",
+			"metric_unit": "percent",
+			"metric_over": "highest",
+			"amount_label": null,
+			"order": "years",
+			"initiatives": 3,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"caveat": "Made-up figures for layout only."
+				}
+			]
 		}
 	],
+	"initiatives": [
+		{
+			"id": "toronto/sample-b",
+			"level": "toronto",
+			"organization_id": "sample-b",
+			"organization": "Sample Division B",
+			"program": null,
+			"program_id": null,
+			"sector": "education",
+			"signals": [
+				{
+					"signal": "contract_growth",
+					"metric": 0.4,
+					"amount": 306220000,
+					"years": [
+						{
+							"fiscal_year": "2024",
+							"metric": 0.4,
+							"amount": 306220000,
+							"base_amount": 918660000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [
+						{
+							"name": "Sample Vendor 1 Inc.",
+							"detail": "Sample contract",
+							"metric": 0.4,
+							"amount": 306220000,
+							"original_amount": 5000000,
+							"award_year": "2020",
+							"years": [
+								{
+									"fiscal_year": "2024",
+									"amount": 306220000
+								}
+							]
+						}
+					],
+					"cases_total": 1
+				}
+			]
+		},
+		{
+			"id": "federal/sample-a/sample-program-1",
+			"level": "federal",
+			"organization_id": "sample-a",
+			"organization": "Sample Department A",
+			"program": "Sample program 1",
+			"program_id": "sample-program-1",
+			"sector": "health",
+			"signals": [
+				{
+					"signal": "over_plan",
+					"metric": 0.4,
+					"amount": 299868000,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": 299868000,
+							"base_amount": 899604000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		},
+		{
+			"id": "ontario/sample-b",
+			"level": "ontario",
+			"organization_id": "sample-b",
+			"organization": "Sample Ministry B",
+			"program": null,
+			"program_id": null,
+			"sector": "education",
+			"signals": [
+				{
+					"signal": "contract_growth",
+					"metric": 0.4,
+					"amount": 264271000,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": 264271000,
+							"base_amount": 792813000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [
+						{
+							"name": "Sample Vendor 1 Inc.",
+							"detail": "Sample contract",
+							"metric": 0.4,
+							"amount": 264271000,
+							"original_amount": 5000000,
+							"award_year": "2020-21",
+							"years": [
+								{
+									"fiscal_year": "2024-25",
+									"amount": 264271000
+								}
+							]
+						}
+					],
+					"cases_total": 1
+				}
+			]
+		},
+		{
+			"id": "federal/sample-b",
+			"level": "federal",
+			"organization_id": "sample-b",
+			"organization": "Sample Department B",
+			"program": null,
+			"program_id": null,
+			"sector": "education",
+			"signals": [
+				{
+					"signal": "contract_growth",
+					"metric": 0.4,
+					"amount": 259021000,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": 259021000,
+							"base_amount": 777063000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [
+						{
+							"name": "Sample Vendor 1 Inc.",
+							"detail": "Sample contract",
+							"metric": 0.4,
+							"amount": 259021000,
+							"original_amount": 5000000,
+							"award_year": "2020-21",
+							"years": [
+								{
+									"fiscal_year": "2024-25",
+									"amount": 259021000
+								}
+							]
+						}
+					],
+					"cases_total": 1
+				}
+			]
+		},
+		{
+			"id": "toronto/sample-a/sample-program-1",
+			"level": "toronto",
+			"organization_id": "sample-a",
+			"organization": "Sample Division A",
+			"program": "Sample program 1",
+			"program_id": "sample-program-1",
+			"sector": "health",
+			"signals": [
+				{
+					"signal": "over_plan",
+					"metric": 0.4,
+					"amount": 248125000,
+					"years": [
+						{
+							"fiscal_year": "2024",
+							"metric": 0.4,
+							"amount": 248125000,
+							"base_amount": 744375000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		},
+		{
+			"id": "ontario/sample-a/sample-program-1",
+			"level": "ontario",
+			"organization_id": "sample-a",
+			"organization": "Sample Ministry A",
+			"program": "Sample program 1",
+			"program_id": "sample-program-1",
+			"sector": "health",
+			"signals": [
+				{
+					"signal": "over_plan",
+					"metric": 0.4,
+					"amount": 180982000,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": 180982000,
+							"base_amount": 542946000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		},
+		{
+			"id": "federal/sample-c",
+			"level": "federal",
+			"organization_id": "sample-c",
+			"organization": "Sample Department C",
+			"program": null,
+			"program_id": null,
+			"sector": "social_services_and_housing",
+			"signals": [
+				{
+					"signal": "missed_targets",
+					"metric": 0.4,
+					"amount": null,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": null,
+							"base_amount": null,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		},
+		{
+			"id": "ontario/sample-c",
+			"level": "ontario",
+			"organization_id": "sample-c",
+			"organization": "Sample Ministry C",
+			"program": null,
+			"program_id": null,
+			"sector": "social_services_and_housing",
+			"signals": [
+				{
+					"signal": "missed_targets",
+					"metric": 0.4,
+					"amount": null,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": null,
+							"base_amount": null,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		},
+		{
+			"id": "toronto/sample-c",
+			"level": "toronto",
+			"organization_id": "sample-c",
+			"organization": "Sample Division C",
+			"program": null,
+			"program_id": null,
+			"sector": "social_services_and_housing",
+			"signals": [
+				{
+					"signal": "missed_targets",
+					"metric": 0.4,
+					"amount": null,
+					"years": [
+						{
+							"fiscal_year": "2024",
+							"metric": 0.4,
+							"amount": null,
+							"base_amount": null,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		}
+	],
+	"marked_years": {
+		"label": "the sample years",
+		"years": [
+			"2020-21",
+			"2021"
+		]
+	},
 	"year_end": {
 		"headline": null,
 		"even_share": 0.0833,
@@ -121,697 +443,6 @@
 			{
 				"name": "SAMPLE of Proactive Publication, Contracts",
 				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
-				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			}
-		]
-	},
-	"flags": {
-		"rows": [
-			{
-				"flag_id": "sample-23",
-				"kind": "capital_delay",
-				"level": "toronto",
-				"organization": "Sample Division E",
-				"subject": "Sample program 2",
-				"period_label": "2024-25",
-				"metric_value": 18,
-				"metric_unit": "count",
-				"threshold": 12,
-				"amount": 379070000,
-				"explanation": "The project was 18 months past its target date.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-32",
-				"kind": "overspent_budget",
-				"level": "federal",
-				"organization": "Sample Department A",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 0.18,
-				"metric_unit": "percent",
-				"threshold": 0.1,
-				"amount": 371161000,
-				"explanation": "Actual spending was 18% above budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-2",
-				"kind": "overspent_budget",
-				"level": "toronto",
-				"organization": "Sample Division B",
-				"subject": "Sample Vendor 18 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.18,
-				"metric_unit": "percent",
-				"threshold": 0.1,
-				"amount": 356448000,
-				"explanation": "Actual spending was 18% above budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-46",
-				"kind": "vendor_concentration",
-				"level": "federal",
-				"organization": "Sample Department A",
-				"subject": "Sample program 4",
-				"period_label": "2024-25",
-				"metric_value": 0.71,
-				"metric_unit": "percent",
-				"threshold": 0.6,
-				"amount": 298614000,
-				"explanation": "Three vendors received 71% of contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-42",
-				"kind": "overspent_budget",
-				"level": "federal",
-				"organization": "Sample Department A",
-				"subject": "Sample program 7",
-				"period_label": "2024-25",
-				"metric_value": 0.18,
-				"metric_unit": "percent",
-				"threshold": 0.1,
-				"amount": 268279000,
-				"explanation": "Actual spending was 18% above budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-4",
-				"kind": "sole_source",
-				"level": "toronto",
-				"organization": "Sample Division C",
-				"subject": "Sample program 4",
-				"period_label": "2024-25",
-				"metric_value": 0.64,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 239746000,
-				"explanation": "64% of contract value was awarded without competition.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-25",
-				"kind": "contract_growth",
-				"level": "ontario",
-				"organization": "Sample Ministry B",
-				"subject": "Sample Vendor 23 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 1.4,
-				"metric_unit": "percent",
-				"threshold": 1,
-				"amount": 202898000,
-				"explanation": "The contract value rose 140% after award.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-28",
-				"kind": "year_end_spike",
-				"level": "ontario",
-				"organization": "Sample Ministry C",
-				"subject": "Sample Vendor 12 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.29,
-				"metric_unit": "percent",
-				"threshold": 0.2,
-				"amount": 156461000,
-				"explanation": "March held 29% of the year’s contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-47",
-				"kind": "consultant_reliance",
-				"level": "ontario",
-				"organization": "Sample Ministry B",
-				"subject": "Sample Vendor 21 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.22,
-				"metric_unit": "percent",
-				"threshold": 0.15,
-				"amount": 155781000,
-				"explanation": "Consulting was 22% of operating spending.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-26",
-				"kind": "vendor_concentration",
-				"level": "federal",
-				"organization": "Sample Department A",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 0.71,
-				"metric_unit": "percent",
-				"threshold": 0.6,
-				"amount": 153192000,
-				"explanation": "Three vendors received 71% of contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-3",
-				"kind": "capital_delay",
-				"level": "federal",
-				"organization": "Sample Department D",
-				"subject": "Sample program 3",
-				"period_label": "2024-25",
-				"metric_value": 18,
-				"metric_unit": "count",
-				"threshold": 12,
-				"amount": 137760000,
-				"explanation": "The project was 18 months past its target date.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-7",
-				"kind": "consultant_reliance",
-				"level": "ontario",
-				"organization": "Sample Ministry D",
-				"subject": "Sample program 7",
-				"period_label": "2024-25",
-				"metric_value": 0.22,
-				"metric_unit": "percent",
-				"threshold": 0.15,
-				"amount": 125262000,
-				"explanation": "Consulting was 22% of operating spending.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-6",
-				"kind": "vendor_concentration",
-				"level": "federal",
-				"organization": "Sample Department A",
-				"subject": "Sample program 6",
-				"period_label": "2024-25",
-				"metric_value": 0.71,
-				"metric_unit": "percent",
-				"threshold": 0.6,
-				"amount": 86904000,
-				"explanation": "Three vendors received 71% of contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-17",
-				"kind": "consultant_reliance",
-				"level": "ontario",
-				"organization": "Sample Ministry D",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 0.22,
-				"metric_unit": "percent",
-				"threshold": 0.15,
-				"amount": 82244000,
-				"explanation": "Consulting was 22% of operating spending.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-36",
-				"kind": "vendor_concentration",
-				"level": "toronto",
-				"organization": "Sample Division A",
-				"subject": "Sample program 1",
-				"period_label": "2024-25",
-				"metric_value": 0.71,
-				"metric_unit": "percent",
-				"threshold": 0.6,
-				"amount": 80315000,
-				"explanation": "Three vendors received 71% of contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-11",
-				"kind": "lapsed_budget",
-				"level": "federal",
-				"organization": "Sample Department B",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 0.31,
-				"metric_unit": "percent",
-				"threshold": 0.25,
-				"amount": 79353000,
-				"explanation": "Actual spending was 31% below budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-12",
-				"kind": "overspent_budget",
-				"level": "federal",
-				"organization": "Sample Department D",
-				"subject": "Sample Vendor 11 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.18,
-				"metric_unit": "percent",
-				"threshold": 0.1,
-				"amount": 71543000,
-				"explanation": "Actual spending was 18% above budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-30",
-				"kind": "audit_finding",
-				"level": "toronto",
-				"organization": "Sample Division C",
-				"subject": "Sample program 2",
-				"period_label": "2024-25",
-				"metric_value": null,
-				"metric_unit": "count",
-				"threshold": null,
-				"amount": 64927000,
-				"explanation": "An auditor reported gaps in project tracking.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-41",
-				"kind": "lapsed_budget",
-				"level": "toronto",
-				"organization": "Sample Division C",
-				"subject": "Sample program 6",
-				"period_label": "2024-25",
-				"metric_value": 0.31,
-				"metric_unit": "percent",
-				"threshold": 0.25,
-				"amount": 42603000,
-				"explanation": "Actual spending was 31% below budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-39",
-				"kind": "missed_target",
-				"level": "federal",
-				"organization": "Sample Department B",
-				"subject": "Sample program 4",
-				"period_label": "2024-25",
-				"metric_value": 0.45,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 39586000,
-				"explanation": "45% of published targets were met.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-29",
-				"kind": "missed_target",
-				"level": "ontario",
-				"organization": "Sample Ministry A",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 0.45,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 29581000,
-				"explanation": "45% of published targets were met.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-21",
-				"kind": "lapsed_budget",
-				"level": "federal",
-				"organization": "Sample Department D",
-				"subject": "Sample Vendor 23 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.31,
-				"metric_unit": "percent",
-				"threshold": 0.25,
-				"amount": 26445000,
-				"explanation": "Actual spending was 31% below budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-22",
-				"kind": "overspent_budget",
-				"level": "toronto",
-				"organization": "Sample Division B",
-				"subject": "Sample Vendor 24 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.18,
-				"metric_unit": "percent",
-				"threshold": 0.1,
-				"amount": 13453000,
-				"explanation": "Actual spending was 18% above budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-10",
-				"kind": "audit_finding",
-				"level": "ontario",
-				"organization": "Sample Ministry A",
-				"subject": "Sample Vendor 16 Inc.",
-				"period_label": "2024-25",
-				"metric_value": null,
-				"metric_unit": "count",
-				"threshold": null,
-				"amount": 11627000,
-				"explanation": "An auditor reported gaps in project tracking.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-13",
-				"kind": "capital_delay",
-				"level": "federal",
-				"organization": "Sample Department A",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 18,
-				"metric_unit": "count",
-				"threshold": 12,
-				"amount": 8328000,
-				"explanation": "The project was 18 months past its target date.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-24",
-				"kind": "sole_source",
-				"level": "ontario",
-				"organization": "Sample Ministry B",
-				"subject": "Sample Vendor 6 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.64,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 6911000,
-				"explanation": "64% of contract value was awarded without competition.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-38",
-				"kind": "year_end_spike",
-				"level": "federal",
-				"organization": "Sample Department C",
-				"subject": "Sample Vendor 19 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.29,
-				"metric_unit": "percent",
-				"threshold": 0.2,
-				"amount": 6253000,
-				"explanation": "March held 29% of the year’s contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-5",
-				"kind": "contract_growth",
-				"level": "ontario",
-				"organization": "Sample Ministry C",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 1.4,
-				"metric_unit": "percent",
-				"threshold": 1,
-				"amount": 5471000,
-				"explanation": "The contract value rose 140% after award.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-9",
-				"kind": "missed_target",
-				"level": "toronto",
-				"organization": "Sample Division A",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 0.45,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 4832000,
-				"explanation": "45% of published targets were met.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-1",
-				"kind": "lapsed_budget",
-				"level": "toronto",
-				"organization": "Sample Division E",
-				"subject": "Sample Vendor 2 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.31,
-				"metric_unit": "percent",
-				"threshold": 0.25,
-				"amount": 4185000,
-				"explanation": "Actual spending was 31% below budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-35",
-				"kind": "contract_growth",
-				"level": "ontario",
-				"organization": "Sample Ministry A",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": 1.4,
-				"metric_unit": "percent",
-				"threshold": 1,
-				"amount": 3807000,
-				"explanation": "The contract value rose 140% after award.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-18",
-				"kind": "year_end_spike",
-				"level": "federal",
-				"organization": "Sample Department E",
-				"subject": "Sample program 4",
-				"period_label": "2024-25",
-				"metric_value": 0.29,
-				"metric_unit": "percent",
-				"threshold": 0.2,
-				"amount": 3760000,
-				"explanation": "March held 29% of the year’s contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-20",
-				"kind": "audit_finding",
-				"level": "ontario",
-				"organization": "Sample Ministry D",
-				"subject": "Sample Vendor 10 Inc.",
-				"period_label": "2024-25",
-				"metric_value": null,
-				"metric_unit": "count",
-				"threshold": null,
-				"amount": 2917000,
-				"explanation": "An auditor reported gaps in project tracking.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-44",
-				"kind": "sole_source",
-				"level": "federal",
-				"organization": "Sample Department B",
-				"subject": "Sample Vendor 15 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.64,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 2736000,
-				"explanation": "64% of contract value was awarded without competition.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-31",
-				"kind": "lapsed_budget",
-				"level": "ontario",
-				"organization": "Sample Ministry E",
-				"subject": "Sample program 3",
-				"period_label": "2024-25",
-				"metric_value": 0.31,
-				"metric_unit": "percent",
-				"threshold": 0.25,
-				"amount": 2689000,
-				"explanation": "Actual spending was 31% below budget.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-27",
-				"kind": "consultant_reliance",
-				"level": "ontario",
-				"organization": "Sample Ministry B",
-				"subject": "Sample program 6",
-				"period_label": "2024-25",
-				"metric_value": 0.22,
-				"metric_unit": "percent",
-				"threshold": 0.15,
-				"amount": 2299000,
-				"explanation": "Consulting was 22% of operating spending.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-16",
-				"kind": "vendor_concentration",
-				"level": "toronto",
-				"organization": "Sample Division C",
-				"subject": "Sample Vendor 13 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.71,
-				"metric_unit": "percent",
-				"threshold": 0.6,
-				"amount": 2109000,
-				"explanation": "Three vendors received 71% of contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-19",
-				"kind": "missed_target",
-				"level": "toronto",
-				"organization": "Sample Division A",
-				"subject": "Sample program 5",
-				"period_label": "2024-25",
-				"metric_value": 0.45,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 1114000,
-				"explanation": "45% of published targets were met.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-34",
-				"kind": "sole_source",
-				"level": "ontario",
-				"organization": "Sample Ministry E",
-				"subject": "Sample Vendor 1 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.64,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": 1104000,
-				"explanation": "64% of contract value was awarded without competition.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-8",
-				"kind": "year_end_spike",
-				"level": "ontario",
-				"organization": "Sample Ministry B",
-				"subject": "Sample program 1",
-				"period_label": "2024-25",
-				"metric_value": 0.29,
-				"metric_unit": "percent",
-				"threshold": 0.2,
-				"amount": 1087000,
-				"explanation": "March held 29% of the year’s contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-37",
-				"kind": "consultant_reliance",
-				"level": "federal",
-				"organization": "Sample Department D",
-				"subject": "Sample program 2",
-				"period_label": "2024-25",
-				"metric_value": 0.22,
-				"metric_unit": "percent",
-				"threshold": 0.15,
-				"amount": 979000,
-				"explanation": "Consulting was 22% of operating spending.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-45",
-				"kind": "contract_growth",
-				"level": "ontario",
-				"organization": "Sample Ministry C",
-				"subject": "Sample program 3",
-				"period_label": "2024-25",
-				"metric_value": 1.4,
-				"metric_unit": "percent",
-				"threshold": 1,
-				"amount": 684000,
-				"explanation": "The contract value rose 140% after award.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-48",
-				"kind": "year_end_spike",
-				"level": "toronto",
-				"organization": "Sample Division A",
-				"subject": "Sample Vendor 17 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.29,
-				"metric_unit": "percent",
-				"threshold": 0.2,
-				"amount": 611000,
-				"explanation": "March held 29% of the year’s contract value.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-43",
-				"kind": "capital_delay",
-				"level": "federal",
-				"organization": "Sample Department B",
-				"subject": "Sample Vendor 8 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 18,
-				"metric_unit": "count",
-				"threshold": 12,
-				"amount": 358000,
-				"explanation": "The project was 18 months past its target date.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-33",
-				"kind": "capital_delay",
-				"level": "toronto",
-				"organization": "Sample Division C",
-				"subject": "Sample program 5",
-				"period_label": "2024-25",
-				"metric_value": 18,
-				"metric_unit": "count",
-				"threshold": 12,
-				"amount": 318000,
-				"explanation": "The project was 18 months past its target date.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-14",
-				"kind": "sole_source",
-				"level": "toronto",
-				"organization": "Sample Division C",
-				"subject": "Sample Vendor 23 Inc.",
-				"period_label": "2024-25",
-				"metric_value": 0.64,
-				"metric_unit": "percent",
-				"threshold": 0.5,
-				"amount": null,
-				"explanation": "64% of contract value was awarded without competition.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-15",
-				"kind": "contract_growth",
-				"level": "toronto",
-				"organization": "Sample Division A",
-				"subject": "Sample program 1",
-				"period_label": "2024-25",
-				"metric_value": 1.4,
-				"metric_unit": "percent",
-				"threshold": 1,
-				"amount": null,
-				"explanation": "The contract value rose 140% after award.",
-				"url": null
-			},
-			{
-				"flag_id": "sample-40",
-				"kind": "audit_finding",
-				"level": "federal",
-				"organization": "Sample Department E",
-				"subject": null,
-				"period_label": "2024-25",
-				"metric_value": null,
-				"metric_unit": "count",
-				"threshold": null,
-				"amount": null,
-				"explanation": "An auditor reported gaps in project tracking.",
-				"url": null
-			}
-		],
-		"total_rows": 48,
-		"sources": [
-			{
-				"name": "SAMPLE of Proactive Publication, Contracts",
-				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
-				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			},
-			{
-				"name": "SAMPLE of GC InfoBase",
-				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
 				"as_of": "2026-09-30",
 				"caveat": "Made-up figures for layout only."
 			}

@@ -543,47 +543,218 @@ write('politicians', {
 	notes
 });
 
-// --- flags ------------------------------------------------------------------
-const FLAGS = [
-	['lapsed_budget', 0.31, 'percent', 0.25, 'Actual spending was 31% below budget.'],
-	['overspent_budget', 0.18, 'percent', 0.1, 'Actual spending was 18% above budget.'],
-	['capital_delay', 18, 'count', 12, 'The project was 18 months past its target date.'],
-	['sole_source', 0.64, 'percent', 0.5, '64% of contract value was awarded without competition.'],
-	['contract_growth', 1.4, 'percent', 1, 'The contract value rose 140% after award.'],
-	['vendor_concentration', 0.71, 'percent', 0.6, 'Three vendors received 71% of contract value.'],
-	['consultant_reliance', 0.22, 'percent', 0.15, 'Consulting was 22% of operating spending.'],
-	['year_end_spike', 0.29, 'percent', 0.2, 'March held 29% of the year’s contract value.'],
-	['missed_target', 0.45, 'percent', 0.5, '45% of published targets were met.'],
-	['audit_finding', null, 'count', null, 'An auditor reported gaps in project tracking.']
-];
-const flagRows = Array.from({ length: 48 }, (_, i) => {
-	const [kind, metric_value, metric_unit, threshold, explanation] = FLAGS[i % FLAGS.length];
-	const level = pick(LEVELS);
-	return {
-		flag_id: `sample-${i + 1}`,
-		kind,
+// --- explore ----------------------------------------------------------------
+const EXPLORE_YEARS = [2024, 2025];
+const yearName = (level, y) => (level === 'toronto' ? `${y}` : `${y}-${pad((y + 1) % 100)}`);
+const yearEndDate = (level, y) => (level === 'toronto' ? `${y}-12-31` : `${y + 1}-03-31`);
+const leader = (level) => ({
+	leader: 'Sample Leader',
+	leader_title: { federal: 'Prime Minister', ontario: 'Premier', toronto: 'Mayor' }[level],
+	party: level === 'toronto' ? null : 'Sample Party A',
+	term: '1',
+	is_majority: level === 'toronto' ? null : true,
+	start_date: '2011-01-01',
+	end_date: null,
+	note: null
+});
+const realChange = (first) => (first ? { change_real: null, change_status: 'first_year' } : { change_real: Number(between(-0.1, 0.1).toFixed(4)), change_status: 'ok' });
+const node = (id, name, sector, amount, whole, first) => ({ id, name, sector, amount, share: Number((amount / whole).toFixed(4)), ...realChange(first), plan: null });
+const SAMPLE_SIGNAL = 'over_plan';
+
+for (const level of LEVELS) {
+	const total = TOTAL[level];
+	const bodies = ['A', 'B', 'C'].map((letter, i) => ({ id: `sample-${letter.toLowerCase()}`, name: `Sample ${BODY[level]} ${letter}`, sector: SECTORS[i][0], amount: total / 2 ** (i + (i < 2 ? 1 : 0)) }));
+	const minister = level === 'toronto' ? [] : [{ name: 'Sample Minister', party: 'Sample Party A', title: 'Minister of Samples', link: 'department', start_date: '2020-01-01', end_date: null }];
+	const years = EXPLORE_YEARS.map((y, i) => ({
+		fiscal_year: yearName(level, y),
+		start_date: yearDate(level, y),
+		end_date: yearEndDate(level, y),
+		amount: total,
+		...realChange(!i),
+		governments: [{ ...leader(level), days_in_year: 365 }]
+	}));
+	const labels = years.map((y) => y.fiscal_year);
+	writeSample(`explore/${level}/index`, {
+		meta,
 		level,
-		organization: `Sample ${BODY[level]} ${pick(['A', 'B', 'C', 'D', 'E'])}`,
-		subject: rand() < 0.8 ? pick([`Sample program ${1 + (i % 7)}`, pick(vendors)]) : null,
-		period_label: '2024-25',
-		metric_value,
-		metric_unit,
-		threshold,
-		amount: rand() < 0.9 ? round(10 ** between(5.5, 8.6), 1000) : null,
-		explanation,
-		url: null
-	};
-}).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
+		amount_label: level === 'toronto' ? 'Approved budget' : 'Spending',
+		measure: level === 'toronto' ? 'budget' : 'actual',
+		real_base_year: 2025,
+		steps: [['sector', 'Sector'], ['organization', 'Organization'], ['program', 'Program'], ['category', 'What it was spent on'], ['records', 'Records']].map(([key, label], i) => ({ key, number: i + 1, label, years: labels, source: key === 'records' ? null : levelSrc[level] })),
+		record_kinds: [{ key: 'contracts', label: 'Contracts signed in the year', note: 'Made-up contracts.', source: SRC.contracts }],
+		plan_sources: [],
+		missing: [{ step: 'records', text: 'Sample records name no program.' }],
+		years: years.map((y) => ({ ...y, money_items: 1 })),
+		organizations: bodies.map((b) => ({ id: b.id, name: b.name, sector: b.sector, first_year: labels[0], last_year: labels[1], last_amount: b.amount, former_names: [] })),
+		separate_measures: []
+	});
+	for (const [i, y] of years.entries()) {
+		writeSample(`explore/${level}/years/${y.fiscal_year}`, {
+			meta,
+			level,
+			...y,
+			headline: null,
+			sectors: bodies.map((b, n) => ({ ...node(b.sector, SECTORS[n][1], b.sector, b.amount, total, !i), headline: null })),
+			organizations: bodies.map((b) => ({ ...node(b.id, b.name, b.sector, b.amount, b.amount, !i), organization_amount: b.amount, ministers: minister }))
+		});
+	}
+	for (const b of bodies) {
+		writeSample(`explore/${level}/organizations/${b.id}`, {
+			meta,
+			level,
+			id: b.id,
+			name: b.name,
+			kind: null,
+			names: [{ name: b.name, first_year: labels[0], last_year: labels[1] }],
+			formed_from: [],
+			not_comparable: [],
+			signals: b === bodies[0] ? [{ id: `${level}/${b.id}/sample-program-1`, program_id: 'sample-program-1', signal: SAMPLE_SIGNAL, label: 'Sample signal', amount: 60e6, years: labels }] : [],
+			years: years.map((y, i) => ({
+				fiscal_year: y.fiscal_year,
+				name: b.name,
+				amount: b.amount,
+				...realChange(!i),
+				plan: null,
+				ministers: minister,
+				programs_headline: null,
+				programs: [1, 2].map((n) => node(`sample-program-${n}`, `Sample program ${n}`, b.sector, b.amount / 2, b.amount, !i)),
+				categories_headline: null,
+				categories: ['Sample salaries', 'Sample transfers'].map((name) => node(name.toLowerCase().replace(' ', '-'), name, null, b.amount / 2, b.amount, !i)),
+				program_categories: [[0, 0, b.amount / 2, 1, null], [1, 1, b.amount / 2, 1, null]],
+				other_plans: [],
+				records: [{ kind: 'contracts', total_count: 1, total_amount: 5e6, rows: [{ date: y.start_date, name: 'Sample Vendor 1 Inc.', description: 'Sample purchase', amount: 5e6, original_amount: 4e6, end_date: null, detail: 'competitive', reference: 'SAMPLE-1' }] }]
+			}))
+		});
+	}
+}
+write('explore', {
+	meta,
+	levels: LEVELS.map((level) => ({ level, amount_label: level === 'toronto' ? 'Approved budget' : 'Spending', first_year: yearName(level, EXPLORE_YEARS[0]), last_year: yearName(level, EXPLORE_YEARS[1]), headline: null })),
+	notes
+});
+writeSample('governments', { meta, levels: LEVELS.map((level) => ({ level, bands: [{ ...leader(level), source_url: null }] })), cautions: ['Made-up leaders.'] });
+
+// --- votes ------------------------------------------------------------------
+const tally = (level) => (level === 'toronto' ? [['City Council', 2, 1]] : [['Sample Party A', 2, 0], ['Sample Party B', 0, 1]]);
+for (const level of LEVELS) {
+	const fiscal_year = yearName(level, 2025);
+	writeSample(`votes/${level}`, {
+		meta,
+		level,
+		kinds: [{ kind: 'sample', description: 'A made-up money measure' }],
+		items: [{ id: 'sample-1', session: '1-1', number: 'S-1', title: 'Sample Supply Act', kind: 'sample', fiscal_year, fiscal_year_basis: 'stated', status: 'Passed', introduced_date: null, latest_date: '2025-05-01', votes: [0, 1] }],
+		votes: [true, false].map((decides, i) => ({
+			id: `sample-vote-${i + 1}`,
+			item_id: 'sample-1',
+			date: '2025-05-01',
+			subject: `Sample vote ${i + 1}`,
+			stage: decides ? 'third reading' : 'amendment or procedure',
+			decides,
+			result: 'Agreed to',
+			yeas: 2,
+			nays: 1,
+			url: null,
+			parties: tally(level).map(([party, yes, no]) => ({ party, yes, no, paired: 0, absent: 0, other: 0 }))
+		})),
+		members: [['Sample Member 1', 0, 'yy'], ['Sample Member 2', 0, 'yy'], ['Sample Member 3', 1, 'nn']].map(([name, side, ballots]) => ({ name, parties: [tally(level)[Math.min(side, tally(level).length - 1)][0]], districts: [`Sample district ${name.at(-1)}`], ballots })),
+		cautions: ['Made-up votes.'],
+		sources: [levelSrc[level]]
+	});
+}
+write('votes', {
+	meta,
+	stats: LEVELS.map((level) => stat(`${level}_votes`, `Sample ${level} votes`, 2, 'count', '2025', null, null, levelSrc[level])),
+	levels: LEVELS.map((level) => ({
+		level,
+		periods: [
+			{
+				key: yearName(level, 2025),
+				label: yearName(level, 2025),
+				years: [yearName(level, 2025)],
+				items: [0],
+				votes: 2,
+				deciding: 1,
+				deciding_with_ballots: 1,
+				by_party: { votes: 1, rows: tally(level).map(([party, yes, no]) => ({ party, yes, no, other: 0 })), sources: [levelSrc[level]] }
+			}
+		],
+		cautions: ['Made-up votes.']
+	})),
+	notes
+});
+
+// --- ridings ----------------------------------------------------------------
+write('ridings', {
+	meta,
+	years: ['2024-25', '2025-26'].map((fiscal_year, i) => ({ fiscal_year, complete: !i, grants: 1000, value: 900e6, linked: 400, linked_value: 300e6, linked_share: 0.4, no_riding_stated: 550 })),
+	coverage: { rows: ['2024-25', '2025-26'].map((fiscal_year) => ({ fiscal_year, linked: 400, no_riding_stated: 550, not_matched: 50 })), sources: [SRC.grants] },
+	ridings: [1, 2, 3].map((n) => ({
+		id: `sample-riding-${n}`,
+		name: `Sample riding ${n}`,
+		province: 'Ontario',
+		members: [{ name: `Sample Member ${n}`, party: 'Sample Party A', start_date: '2021-09-20', end_date: null }],
+		years: ['2024-25', '2025-26'].map((fiscal_year) => ({ fiscal_year, member: 0, grants: 10 * n, value: round(between(1e6, 9e6), 1000), largest_recipient: `Sample recipient ${n}`, largest_value: 500000 }))
+	})),
+	sources: [SRC.grants],
+	notes
+});
+
+// --- flags ------------------------------------------------------------------
+const SIGNALS = [
+	[SAMPLE_SIGNAL, 'Sample: over plan', 'percent', 'Sample dollars above plan', 'years'],
+	['contract_growth', 'Sample: contract grew', 'percent', 'Sample dollars added', 'amount'],
+	['missed_targets', 'Sample: targets missed', 'percent', null, 'years']
+];
+const initiatives = LEVELS.flatMap((level) =>
+	SIGNALS.map(([signal, , , amount_label], n) => {
+		const amount = amount_label ? round(between(10e6, 400e6), 1000) : null;
+		const program = n ? null : 'Sample program 1';
+		const id = `sample-${'abc'[n]}`;
+		return {
+			id: [level, id, ...(program ? ['sample-program-1'] : [])].join('/'),
+			level,
+			organization_id: id,
+			organization: `Sample ${BODY[level]} ${'ABC'[n]}`,
+			program,
+			program_id: program && 'sample-program-1',
+			sector: SECTORS[n][0],
+			signals: [
+				{
+					signal,
+					metric: 0.4,
+					amount,
+					years: [{ fiscal_year: yearName(level, 2024), metric: 0.4, amount, base_amount: amount && amount * 3, count: null, base_count: null }],
+					cases: n === 1 ? [{ name: 'Sample Vendor 1 Inc.', detail: 'Sample contract', metric: 0.4, amount, original_amount: 5e6, award_year: yearName(level, 2020), years: [{ fiscal_year: yearName(level, 2024), amount }] }] : [],
+					cases_total: n === 1 ? 1 : 0
+				}
+			]
+		};
+	})
+).sort((a, b) => (b.signals[0].amount ?? 0) - (a.signals[0].amount ?? 0));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 write('flags', {
 	meta,
-	groups: FLAGS.map(([kind]) => ({ kind, rule: 'Raised when a made-up threshold is passed.', records: flagRows.filter((f) => f.kind === kind).length })),
+	signals: SIGNALS.map(([id, label, metric_unit, amount_label, order]) => ({
+		id,
+		label,
+		measure: 'A made-up measure.',
+		rule: 'Raised when a made-up threshold is passed.',
+		ordinary_reason: 'A made-up reason.',
+		metric_label: 'Sample measure',
+		metric_unit,
+		metric_over: 'highest',
+		amount_label,
+		order,
+		initiatives: LEVELS.length,
+		sources: [SRC.infobase]
+	})),
+	initiatives,
+	marked_years: { label: 'the sample years', years: ['2020-21', '2021'] },
 	year_end: {
 		even_share: 0.0833,
 		panels: [{ label: 'federal contracts', level: 'federal', measure: 'count', period_label: '2024-25', months: MONTHS.map((_, i) => ({ month_name: MONTHS[(i + 3) % 12], share: i === 11 ? 0.12 : 0.08 })) }],
 		sources: [SRC.contracts]
 	},
-	flags: table(flagRows, [SRC.contracts, SRC.infobase]),
 	month_profile: table(
 		MONTHS.map((month_name, i) => ({ month: i + 1, month_name, federal_contract_count: 0.08, federal_contract_value: 0.08, toronto_contract_count: 0.08, toronto_contract_value: 0.08, toronto_card_value: 0.08 })),
 		[SRC.contracts]

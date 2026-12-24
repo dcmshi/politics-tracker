@@ -1,0 +1,660 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/ExploreOrganizationData",
+	"definitions": {
+		"ExploreOrganizationData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string",
+					"description": "Newest name."
+				},
+				"kind": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Institutional form, federal only."
+				},
+				"names": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"first_year": {
+								"type": "string"
+							},
+							"last_year": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"name",
+							"first_year",
+							"last_year"
+						],
+						"additionalProperties": false
+					},
+					"description": "Every published name, oldest first."
+				},
+				"formed_from": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"id",
+							"name"
+						],
+						"additionalProperties": false
+					},
+					"description": "Organizations merged or split to make this one."
+				},
+				"not_comparable": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"fiscal_year": {
+								"type": "string"
+							},
+							"note": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"fiscal_year",
+							"note"
+						],
+						"additionalProperties": false
+					},
+					"description": "Years whose change is not shown, and why."
+				},
+				"signals": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"program_id": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"signal": {
+								"type": "string"
+							},
+							"label": {
+								"type": "string"
+							},
+							"amount": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"years": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						"required": [
+							"id",
+							"program_id",
+							"signal",
+							"label",
+							"amount",
+							"years"
+						],
+						"additionalProperties": false
+					},
+					"description": "Signals on the organization (program_id null) and on its programs. `id` is Initiative.id."
+				},
+				"years": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/ExploreOrganizationYear"
+					},
+					"description": "Oldest first."
+				}
+			},
+			"required": [
+				"meta",
+				"level",
+				"id",
+				"name",
+				"kind",
+				"names",
+				"formed_from",
+				"not_comparable",
+				"signals",
+				"years"
+			],
+			"additionalProperties": false,
+			"description": "explore/<level>/organizations/<id>.json: steps 3 to 5 for every year."
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"ExploreOrganizationYear": {
+			"type": "object",
+			"properties": {
+				"change_real": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"change_status": {
+					"type": "string",
+					"enum": [
+						"ok",
+						"first_year",
+						"new",
+						"not_comparable"
+					]
+				},
+				"fiscal_year": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string",
+					"description": "Its name in that year."
+				},
+				"amount": {
+					"type": "number"
+				},
+				"plan": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/PlanGap"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"ministers": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Minister"
+					}
+				},
+				"programs_headline": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"programs": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/ExploreNode"
+					},
+					"description": "Add up to `amount`. Empty when not published for the year."
+				},
+				"categories_headline": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"categories": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/ExploreNode"
+					},
+					"description": "The same amount by type of spending."
+				},
+				"program_categories": {
+					"type": "array",
+					"items": {
+						"type": "array",
+						"minItems": 5,
+						"items": [
+							{
+								"type": "number"
+							},
+							{
+								"type": "number"
+							},
+							{
+								"type": "number"
+							},
+							{
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							{
+								"type": [
+									"number",
+									"null"
+								]
+							}
+						],
+						"maxItems": 5
+					},
+					"description": "What each program was spent on: [index in programs, index in categories, dollars, share of the program, real change]."
+				},
+				"other_plans": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"source": {
+								"type": "string"
+							},
+							"measure": {
+								"type": "string",
+								"enum": [
+									"authority",
+									"budget",
+									"planned"
+								]
+							},
+							"plan": {
+								"type": "number"
+							},
+							"actual": {
+								"type": "number"
+							},
+							"gap": {
+								"type": "number",
+								"description": "actual - plan"
+							},
+							"gap_share": {
+								"type": [
+									"number",
+									"null"
+								],
+								"description": "gap / plan"
+							}
+						},
+						"required": [
+							"actual",
+							"gap",
+							"gap_share",
+							"measure",
+							"name",
+							"plan",
+							"source"
+						]
+					},
+					"description": "Plans of a source that names its programs differently, so they fit no node."
+				},
+				"records": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string"
+							},
+							"total_count": {
+								"type": "number"
+							},
+							"total_amount": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"rows": {
+								"type": "array",
+								"items": {
+									"$ref": "#/definitions/ExploreRecord"
+								}
+							}
+						},
+						"required": [
+							"kind",
+							"total_count",
+							"total_amount",
+							"rows"
+						],
+						"additionalProperties": false
+					},
+					"description": "A different measure: never part of `amount`. The largest of `total_count` are in `rows`."
+				}
+			},
+			"required": [
+				"amount",
+				"categories",
+				"categories_headline",
+				"change_real",
+				"change_status",
+				"fiscal_year",
+				"ministers",
+				"name",
+				"other_plans",
+				"plan",
+				"program_categories",
+				"programs",
+				"programs_headline",
+				"records"
+			],
+			"additionalProperties": false
+		},
+		"PlanGap": {
+			"type": "object",
+			"properties": {
+				"measure": {
+					"type": "string",
+					"enum": [
+						"authority",
+						"budget",
+						"planned"
+					]
+				},
+				"plan": {
+					"type": "number"
+				},
+				"actual": {
+					"type": "number"
+				},
+				"gap": {
+					"type": "number",
+					"description": "actual - plan"
+				},
+				"gap_share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "gap / plan"
+				}
+			},
+			"required": [
+				"measure",
+				"plan",
+				"actual",
+				"gap",
+				"gap_share"
+			],
+			"additionalProperties": false,
+			"description": "Planned or approved money beside actual spending, both from the same source."
+		},
+		"Minister": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"party": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"title": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"link": {
+					"type": "string",
+					"enum": [
+						"department",
+						"portfolio"
+					],
+					"description": "department: the minister of it. portfolio: it reports to Parliament through this minister."
+				},
+				"start_date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"end_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"name",
+				"party",
+				"title",
+				"link",
+				"start_date",
+				"end_date"
+			],
+			"additionalProperties": false
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"ExploreNode": {
+			"type": "object",
+			"properties": {
+				"change_real": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"change_status": {
+					"type": "string",
+					"enum": [
+						"ok",
+						"first_year",
+						"new",
+						"not_comparable"
+					]
+				},
+				"id": {
+					"type": "string",
+					"description": "Unique among its siblings. \"not-broken-down\" is the rest that the source does not split."
+				},
+				"name": {
+					"type": "string"
+				},
+				"sector": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SectorKey"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"amount": {
+					"type": "number",
+					"description": "Can be below zero, for revenue netted against spending."
+				},
+				"share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Of the step above."
+				},
+				"plan": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/PlanGap"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"amount",
+				"change_real",
+				"change_status",
+				"id",
+				"name",
+				"plan",
+				"sector",
+				"share"
+			],
+			"additionalProperties": false,
+			"description": "One part of the step above it. The parts add up to the whole."
+		},
+		"SectorKey": {
+			"type": "string",
+			"enum": [
+				"health",
+				"education",
+				"social_services_and_housing",
+				"transportation_and_infrastructure",
+				"public_safety_and_justice",
+				"defence",
+				"environment",
+				"economy_and_jobs",
+				"culture_and_recreation",
+				"general_government",
+				"debt_charges",
+				"other"
+			],
+			"description": "The twelve sectors in core.sectors (ingest/sectors.py), written as ids: lower case, words joined by underscores. Another key still displays, in a neutral colour."
+		},
+		"ExploreRecord": {
+			"type": "object",
+			"properties": {
+				"date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"name": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Vendor, recipient, payee or project."
+				},
+				"description": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"amount": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"original_amount": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Value at award, for contracts that publish it."
+				},
+				"end_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"detail": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "How it was awarded, the program, or the type of payment."
+				},
+				"reference": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The publisher's id."
+				}
+			},
+			"required": [
+				"date",
+				"name",
+				"description",
+				"amount",
+				"original_amount",
+				"end_date",
+				"detail",
+				"reference"
+			],
+			"additionalProperties": false
+		}
+	}
+}

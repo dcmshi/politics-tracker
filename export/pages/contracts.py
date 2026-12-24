@@ -3,7 +3,6 @@
 Contract and grant values are commitments. They are never added to spending.
 """
 
-from datetime import date
 from itertools import pairwise
 
 from export import headlines as say
@@ -21,6 +20,7 @@ from export.common import (
     table,
     time_series,
     titled,
+    windows,
     year_after,
     year_end,
     year_label,
@@ -37,7 +37,6 @@ from export.config import (
     MIN_INCREASE,
     MIN_ORIGINAL,
     SIZE_BANDS,
-    WINDOW,
 )
 from export.pages.spending import real_caveat
 
@@ -47,22 +46,6 @@ CITY_SOLE = "toronto.non_competitive_contracts"
 FEDERAL_GRANTS = "federal.grants"
 # As written by queries/contracts_bids.sql.
 NOT_STATED = "Number not stated"
-
-
-def windows(db):
-    """First and last year of the ranking window, for both governments."""
-    years = db.contract_years
-    result = {}
-    if "federal" in years:
-        result["last"] = years["federal"]["complete"]
-        result["first"] = year_after(result["last"], 1 - WINDOW)
-    if "toronto" in years:
-        result["last_toronto"] = years["toronto"]["complete"]
-        result["first_toronto"] = year_after(result["last_toronto"], 1 - WINDOW)
-    # A government that is not loaded yet gets a harmless placeholder for the shared queries.
-    for key in ("first", "last", "first_toronto", "last_toronto"):
-        result.setdefault(key, date(1900, 1, 1))
-    return result
 
 
 def refs(db, level, caveat=None):

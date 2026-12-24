@@ -119,7 +119,7 @@
 		<Section title="Who receives the most" columns>
 			<RankedBarChart title="Largest federal vendors" description="Total contract value." data={d.top_vendors} />
 			<RankedBarChart title="Largest Toronto vendors" description="Total award value." data={d.top_vendors_toronto} />
-			<TimeSeriesChart title="Toronto spending on consultants" description="Paid to outside consultants each year." data={d.consulting} />
+			<TimeSeriesChart title="Toronto spending on consultants" description="Paid to outside consultants each year." data={d.consulting} level="toronto" />
 		</Section>
 		<Section title="Grants" columns>
 			<TimeSeriesChart

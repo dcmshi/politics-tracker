@@ -1,0 +1,385 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/VotesLevelData",
+	"definitions": {
+		"VotesLevelData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"kinds": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string"
+							},
+							"description": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"kind",
+							"description"
+						],
+						"additionalProperties": false
+					}
+				},
+				"items": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/MoneyItem"
+					}
+				},
+				"votes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/MoneyVote"
+					}
+				},
+				"members": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"parties": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"districts": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"ballots": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"name",
+							"parties",
+							"districts",
+							"ballots"
+						],
+						"additionalProperties": false
+					},
+					"description": "By name. `ballots` has one letter per entry of `votes`: y yes, n no, p paired, a absent, o other, \".\" no ballot recorded."
+				},
+				"cautions": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					}
+				}
+			},
+			"required": [
+				"meta",
+				"level",
+				"kinds",
+				"items",
+				"votes",
+				"members",
+				"cautions",
+				"sources"
+			],
+			"additionalProperties": false,
+			"description": "votes/<level>.json"
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"MoneyItem": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"session": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"number": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"title": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"kind": {
+					"type": "string"
+				},
+				"fiscal_year": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"fiscal_year_basis": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "How the year is known: stated in the title, or worked out from a date."
+				},
+				"status": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"introduced_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"latest_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"votes": {
+					"type": "array",
+					"items": {
+						"type": "number"
+					},
+					"description": "Places in VotesLevelData.votes."
+				}
+			},
+			"required": [
+				"id",
+				"session",
+				"number",
+				"title",
+				"kind",
+				"fiscal_year",
+				"fiscal_year_basis",
+				"status",
+				"introduced_date",
+				"latest_date",
+				"votes"
+			],
+			"additionalProperties": false,
+			"description": "A bill, motion or council item that raises or spends money."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"MoneyVote": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"item_id": {
+					"type": "string"
+				},
+				"date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"subject": {
+					"type": "string"
+				},
+				"stage": {
+					"type": "string"
+				},
+				"decides": {
+					"type": "boolean",
+					"description": "True when a yes is a vote for the measure itself."
+				},
+				"result": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"yeas": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"nays": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"url": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parties": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"party": {
+										"type": "string"
+									},
+									"yes": {
+										"type": "number"
+									},
+									"no": {
+										"type": "number"
+									},
+									"paired": {
+										"type": "number"
+									},
+									"absent": {
+										"type": "number"
+									},
+									"other": {
+										"type": "number"
+									}
+								},
+								"required": [
+									"party",
+									"yes",
+									"no",
+									"paired",
+									"absent",
+									"other"
+								],
+								"additionalProperties": false
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Null when only the totals are known."
+				}
+			},
+			"required": [
+				"id",
+				"item_id",
+				"date",
+				"subject",
+				"stage",
+				"decides",
+				"result",
+				"yeas",
+				"nays",
+				"url",
+				"parties"
+			],
+			"additionalProperties": false
+		},
+		"SourceRef": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Publisher and dataset, e.g. \"Statistics Canada, table 10-10-0133\"."
+				},
+				"url": {
+					"type": "string",
+					"description": "Public page a reader can open to check the figure."
+				},
+				"as_of": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Date of the newest data in the block, or of the download if that is all we know."
+				},
+				"caveat": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "One or two plain sentences on limits or method. Null if there are none."
+				}
+			},
+			"required": [
+				"name",
+				"url",
+				"as_of",
+				"caveat"
+			],
+			"additionalProperties": false,
+			"description": "Shown under every chart."
+		}
+	}
+}

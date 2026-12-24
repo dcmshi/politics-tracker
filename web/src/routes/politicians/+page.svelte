@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import AgreementGrid from '#lib/charts/AgreementGrid.svelte';
 	import ExpenseStrip from '#lib/charts/ExpenseStrip.svelte';
 	import ShareBarsChart from '#lib/charts/ShareBarsChart.svelte';
@@ -10,6 +11,7 @@
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import { filterRows, levelsIn } from '#lib/data/levels.ts';
+	import { withQuery } from '#lib/data/query.svelte.ts';
 	import type {
 		BillRow,
 		CouncilExpenseRow,
@@ -59,7 +61,7 @@
 		{ key: 'url', label: 'Record', format: 'link' }
 	];
 	const scorecards: Column<ScorecardRow>[] = [
-		{ key: 'name', label: 'Name' },
+		{ key: 'name', label: 'Name (opens their votes on money)', custom: true },
 		{ key: 'level', label: 'Government', format: 'level' },
 		{ key: 'party', label: 'Party' },
 		{ key: 'period_label', label: 'Period' },
@@ -172,6 +174,10 @@
 			<Browse title="Toronto council expenses" data={d.council_expenses} columns={councilExpenses} searchLabel="Search name or year" />
 		</Section>
 		<Section title="How they vote">
+			<p>
+				Budgets, supply and tax bills have a page of their own: <a href={resolve('/votes')}>votes on public money</a>. For money that went to each riding, see
+				<a href={resolve('/ridings')}>grants by riding</a>.
+			</p>
 			<AgreementGrid
 				title="How often parties vote the same way"
 				description="Share of recorded votes where most of each party took the same side."
@@ -203,7 +209,9 @@
 		<Section title="Records" intro="The filter applies to all four lists. Lists of people are in order of name, not of dollars.">
 			{#snippet filters()}<LevelFilter bind:value={level} levels={levelsIn(d.people?.rows)} />{/snippet}
 			<Browse title="Pay and expenses" data={d.people} rows={filterRows(d.people?.rows, level)} columns={people} searchLabel="Search name, riding or ward" />
-			<Browse title="Voting records" data={d.scorecards} rows={filterRows(d.scorecards?.rows, level)} columns={scorecards} searchLabel="Search name or party" />
+			<Browse title="Voting records" data={d.scorecards} rows={filterRows(d.scorecards?.rows, level)} columns={scorecards} searchLabel="Search name or party">
+				{#snippet cell(row)}<a href={withQuery(resolve('/votes'), { gov: row.level, member: row.name })}>{row.name}</a>{/snippet}
+			</Browse>
 			<Browse title="Votes" data={d.votes} rows={filterRows(d.votes?.rows, level)} columns={votes} searchLabel="Search subject or bill" />
 			<Browse title="Bills" data={d.bills} rows={filterRows(d.bills?.rows, level)} columns={billColumns} searchLabel="Search bill, title or sponsor" />
 		</Section>

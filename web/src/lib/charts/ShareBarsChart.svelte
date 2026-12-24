@@ -1,5 +1,6 @@
 <!-- 100% bars in a frame, for any rows that split into the same few parts. -->
 <script lang="ts" generics="Row extends object">
+	import type { Snippet } from 'svelte';
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import type { SourceRef } from '#lib/data/types.ts';
 	import ChartFrame from './ChartFrame.svelte';
@@ -15,12 +16,13 @@
 		/** Names a row, and may add a second line. */
 		name: (row: Row) => Pick<ShareRow, 'label' | 'note'>;
 		columns: Column<Row>[];
+		controls?: Snippet;
 	}
-	let { title, description, data, parts, name, columns }: Props = $props();
+	let { title, description, data, parts, name, columns, controls }: Props = $props();
 	const rows = $derived(data?.rows ?? []);
 </script>
 
-<ChartFrame {title} {description} block={data} empty={!rows.length} table={{ columns, rows }}>
+<ChartFrame {title} {description} block={data} empty={!rows.length} table={{ columns, rows }} {controls}>
 	<ShareBars
 		{parts}
 		label={altText('Stacked bars', title, data, description)}

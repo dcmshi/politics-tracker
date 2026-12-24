@@ -1,0 +1,38 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"levels": [
+		{
+			"level": "federal",
+			"amount_label": "Spending",
+			"first_year": "2024-25",
+			"last_year": "2025-26",
+			"headline": null
+		},
+		{
+			"level": "ontario",
+			"amount_label": "Spending",
+			"first_year": "2024-25",
+			"last_year": "2025-26",
+			"headline": null
+		},
+		{
+			"level": "toronto",
+			"amount_label": "Approved budget",
+			"first_year": "2024",
+			"last_year": "2025",
+			"headline": null
+		}
+	],
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout.",
+			"about": null
+		}
+	],
+	"answer": null
+}

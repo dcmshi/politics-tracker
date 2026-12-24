@@ -6,7 +6,21 @@ Tracks public money for the **Government of Canada**, the **Government of Ontari
 - what politicians are paid and what they expense
 - signals worth a closer look (sole-source contracts, contracts that grow after award, unspent or overspent budgets, year-end spending spikes)
 
-Flags are prompts for a closer look, not proof of waste.
+Signals are prompts for a closer look, not proof of waste.
+
+## What is on the site
+
+| Page | Answers |
+|---|---|
+| Overview | where each $100 goes, and the federal balance |
+| Federal, Ontario, Toronto | one government's spending, budgets and accounts |
+| Explore | from a whole government to a sector, organization, program, type of spending and single records, for any year, with who was in office |
+| Sectors, Contracts and grants, Infrastructure | one subject across the governments |
+| Worth a closer look | programs, organizations and contracts that match a fixed rule, with the threshold and the ordinary reason |
+| Politicians | pay, expenses and voting |
+| Votes on public money | budget, supply and tax votes, by party and by member |
+| Grants by riding | federal grants by the recipient's riding, and who held it that day |
+| About the data | every source, its date and its limits |
 
 ## How it works
 
@@ -144,7 +158,7 @@ uv run python -m export                      # every page
 uv run python -m export --only contracts     # one page
 ```
 
-Each page of the site reads one JSON file from `web/static/data/`; lists too long for a page are in a folder of the same name. The queries behind each file are in `export/`, and the shape of each file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
+Each page of the site reads one JSON file from `web/static/data/`; what is too long for a page is in a folder of the same name. The queries behind each file are in `export/`, and the shape of every file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
 
 ## Development
 

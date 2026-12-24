@@ -15,7 +15,14 @@
 
 <script lang="ts">
 	import * as fmt from '#lib/design/format.ts';
-	let { parts, rows, label }: { parts: SharePart[]; rows: ShareRow[]; label: string } = $props();
+	interface Props {
+		parts: SharePart[];
+		rows: ShareRow[];
+		label: string;
+		/** What is printed in the bars: each part's share, or its number. */
+		print?: 'share' | 'number';
+	}
+	let { parts, rows, label, print = 'share' }: Props = $props();
 	const share = (r: ShareRow, key: string) => {
 		const total = parts.reduce((a, p) => a + r.values[p.key], 0);
 		return total ? r.values[key] / total : 0;
@@ -32,7 +39,7 @@
 			<span class="bar">
 				{#each parts as p (p.key)}
 					<!-- A part too thin to print its share is still in the table. -->
-					<span class={p.tone} style:width="{share(r, p.key) * 100}%">{share(r, p.key) >= 0.08 ? fmt.percent(share(r, p.key), 0) : ''}</span>
+					<span class={p.tone} style:width="{share(r, p.key) * 100}%">{share(r, p.key) >= 0.08 ? (print === 'share' ? fmt.percent(share(r, p.key), 0) : fmt.number(r.values[p.key])) : ''}</span>
 				{/each}
 			</span>
 		</div>

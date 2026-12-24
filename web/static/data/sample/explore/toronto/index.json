@@ -1,0 +1,179 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "toronto",
+	"amount_label": "Approved budget",
+	"measure": "budget",
+	"real_base_year": 2025,
+	"steps": [
+		{
+			"key": "sector",
+			"number": 1,
+			"label": "Sector",
+			"years": [
+				"2024",
+				"2025"
+			],
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "organization",
+			"number": 2,
+			"label": "Organization",
+			"years": [
+				"2024",
+				"2025"
+			],
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "program",
+			"number": 3,
+			"label": "Program",
+			"years": [
+				"2024",
+				"2025"
+			],
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "category",
+			"number": 4,
+			"label": "What it was spent on",
+			"years": [
+				"2024",
+				"2025"
+			],
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "records",
+			"number": 5,
+			"label": "Records",
+			"years": [
+				"2024",
+				"2025"
+			],
+			"source": null
+		}
+	],
+	"record_kinds": [
+		{
+			"key": "contracts",
+			"label": "Contracts signed in the year",
+			"note": "Made-up contracts.",
+			"source": {
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		}
+	],
+	"plan_sources": [],
+	"missing": [
+		{
+			"step": "records",
+			"text": "Sample records name no program."
+		}
+	],
+	"years": [
+		{
+			"fiscal_year": "2024",
+			"start_date": "2024-01-01",
+			"end_date": "2024-12-31",
+			"amount": 17000000000,
+			"change_real": null,
+			"change_status": "first_year",
+			"governments": [
+				{
+					"leader": "Sample Leader",
+					"leader_title": "Mayor",
+					"party": null,
+					"term": "1",
+					"is_majority": null,
+					"start_date": "2011-01-01",
+					"end_date": null,
+					"note": null,
+					"days_in_year": 365
+				}
+			],
+			"money_items": 1
+		},
+		{
+			"fiscal_year": "2025",
+			"start_date": "2025-01-01",
+			"end_date": "2025-12-31",
+			"amount": 17000000000,
+			"change_real": -0.0904,
+			"change_status": "ok",
+			"governments": [
+				{
+					"leader": "Sample Leader",
+					"leader_title": "Mayor",
+					"party": null,
+					"term": "1",
+					"is_majority": null,
+					"start_date": "2011-01-01",
+					"end_date": null,
+					"note": null,
+					"days_in_year": 365
+				}
+			],
+			"money_items": 1
+		}
+	],
+	"organizations": [
+		{
+			"id": "sample-a",
+			"name": "Sample Division A",
+			"sector": "health",
+			"first_year": "2024",
+			"last_year": "2025",
+			"last_amount": 8500000000,
+			"former_names": []
+		},
+		{
+			"id": "sample-b",
+			"name": "Sample Division B",
+			"sector": "education",
+			"first_year": "2024",
+			"last_year": "2025",
+			"last_amount": 4250000000,
+			"former_names": []
+		},
+		{
+			"id": "sample-c",
+			"name": "Sample Division C",
+			"sector": "social_services_and_housing",
+			"first_year": "2024",
+			"last_year": "2025",
+			"last_amount": 4250000000,
+			"former_names": []
+		}
+	],
+	"separate_measures": []
+}

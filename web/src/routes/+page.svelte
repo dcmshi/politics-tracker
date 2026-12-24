@@ -5,7 +5,6 @@
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import { ELECTIONS } from '#lib/data/events.ts';
 	let { data } = $props();
 </script>
 
@@ -30,9 +29,9 @@
 			/>
 			<TimeSeriesChart
 				title="Federal spending and revenue, month by month"
-				description="Where the spending line sits above revenue, the government ran a deficit that month. Dotted lines mark federal elections."
+				description="Where the spending line sits above revenue, the government ran a deficit that month."
 				data={d.federal_monthly}
-				events={ELECTIONS.federal}
+				level="federal"
 			/>
 		</Section>
 		<Section title="Three governments over time">

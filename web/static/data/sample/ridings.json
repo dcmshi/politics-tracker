@@ -1,0 +1,165 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"years": [
+		{
+			"fiscal_year": "2024-25",
+			"complete": true,
+			"grants": 1000,
+			"value": 900000000,
+			"linked": 400,
+			"linked_value": 300000000,
+			"linked_share": 0.4,
+			"no_riding_stated": 550
+		},
+		{
+			"fiscal_year": "2025-26",
+			"complete": false,
+			"grants": 1000,
+			"value": 900000000,
+			"linked": 400,
+			"linked_value": 300000000,
+			"linked_share": 0.4,
+			"no_riding_stated": 550
+		}
+	],
+	"coverage": {
+		"headline": null,
+		"rows": [
+			{
+				"fiscal_year": "2024-25",
+				"linked": 400,
+				"no_riding_stated": 550,
+				"not_matched": 50
+			},
+			{
+				"fiscal_year": "2025-26",
+				"linked": 400,
+				"no_riding_stated": 550,
+				"not_matched": 50
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Disclosure, Grants and Contributions",
+				"url": "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"ridings": [
+		{
+			"id": "sample-riding-1",
+			"name": "Sample riding 1",
+			"province": "Ontario",
+			"members": [
+				{
+					"name": "Sample Member 1",
+					"party": "Sample Party A",
+					"start_date": "2021-09-20",
+					"end_date": null
+				}
+			],
+			"years": [
+				{
+					"fiscal_year": "2024-25",
+					"member": 0,
+					"grants": 10,
+					"value": 1623000,
+					"largest_recipient": "Sample recipient 1",
+					"largest_value": 500000
+				},
+				{
+					"fiscal_year": "2025-26",
+					"member": 0,
+					"grants": 10,
+					"value": 2628000,
+					"largest_recipient": "Sample recipient 1",
+					"largest_value": 500000
+				}
+			]
+		},
+		{
+			"id": "sample-riding-2",
+			"name": "Sample riding 2",
+			"province": "Ontario",
+			"members": [
+				{
+					"name": "Sample Member 2",
+					"party": "Sample Party A",
+					"start_date": "2021-09-20",
+					"end_date": null
+				}
+			],
+			"years": [
+				{
+					"fiscal_year": "2024-25",
+					"member": 0,
+					"grants": 20,
+					"value": 7649000,
+					"largest_recipient": "Sample recipient 2",
+					"largest_value": 500000
+				},
+				{
+					"fiscal_year": "2025-26",
+					"member": 0,
+					"grants": 20,
+					"value": 7150000,
+					"largest_recipient": "Sample recipient 2",
+					"largest_value": 500000
+				}
+			]
+		},
+		{
+			"id": "sample-riding-3",
+			"name": "Sample riding 3",
+			"province": "Ontario",
+			"members": [
+				{
+					"name": "Sample Member 3",
+					"party": "Sample Party A",
+					"start_date": "2021-09-20",
+					"end_date": null
+				}
+			],
+			"years": [
+				{
+					"fiscal_year": "2024-25",
+					"member": 0,
+					"grants": 30,
+					"value": 7192000,
+					"largest_recipient": "Sample recipient 3",
+					"largest_value": 500000
+				},
+				{
+					"fiscal_year": "2025-26",
+					"member": 0,
+					"grants": 30,
+					"value": 3128000,
+					"largest_recipient": "Sample recipient 3",
+					"largest_value": 500000
+				}
+			]
+		}
+	],
+	"sources": [
+		{
+			"name": "SAMPLE of Proactive Disclosure, Grants and Contributions",
+			"url": "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013",
+			"as_of": "2026-09-30",
+			"caveat": "Made-up figures for layout only."
+		}
+	],
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout.",
+			"about": null
+		}
+	],
+	"answer": null
+}

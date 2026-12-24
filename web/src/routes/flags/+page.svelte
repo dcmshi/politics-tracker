@@ -1,8 +1,8 @@
 <script lang="ts">
 	import YearEndChart from '#lib/charts/YearEndChart.svelte';
 	import Browse from '#lib/components/Browse.svelte';
+	import CloserLook from '#lib/components/CloserLook.svelte';
 	import type { Column } from '#lib/components/DataTable.svelte';
-	import FlagGroups from '#lib/components/FlagGroups.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import type { MonthProfileRow } from '#lib/data/types.ts';
@@ -19,14 +19,12 @@
 </script>
 
 <PageShell
-	title="Flags"
-	intro="Patterns in the records that are worth a closer look. A flag is a prompt to ask questions, not proof of waste: many have an ordinary explanation."
+	title="Worth a closer look"
+	intro="Programs, organizations and contracts that match a fixed rule. A signal is a prompt to ask questions, not proof of waste: many have an ordinary explanation."
 	result={data.result}
 >
+	{#snippet lead(d)}<CloserLook data={d} />{/snippet}
 	{#snippet children(d)}
-		<Section title="Worth a closer look" intro="Each rule below is applied the same way to every record it can test. The number of records says how much is published, not how well anyone is run.">
-			<FlagGroups groups={d.groups} flags={d.flags} />
-		</Section>
 		<Section title="Is there a year-end rush?">
 			<YearEndChart
 				title="Records by month of the fiscal year"

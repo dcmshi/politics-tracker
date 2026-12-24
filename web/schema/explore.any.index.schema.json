@@ -1,0 +1,489 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/ExploreLevelData",
+	"definitions": {
+		"ExploreLevelData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"amount_label": {
+					"type": "string",
+					"description": "e.g. \"Spending\" or \"Approved budget\"."
+				},
+				"measure": {
+					"type": "string",
+					"enum": [
+						"actual",
+						"budget"
+					]
+				},
+				"real_base_year": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"steps": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": {
+								"$ref": "#/definitions/ExploreStep"
+							},
+							"number": {
+								"type": "number"
+							},
+							"label": {
+								"type": "string"
+							},
+							"years": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"source": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/SourceRef"
+									},
+									{
+										"type": "null"
+									}
+								]
+							}
+						},
+						"required": [
+							"key",
+							"number",
+							"label",
+							"years",
+							"source"
+						],
+						"additionalProperties": false
+					},
+					"description": "`source` is null for records, whose kinds have their own."
+				},
+				"record_kinds": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": {
+								"type": "string"
+							},
+							"label": {
+								"type": "string"
+							},
+							"note": {
+								"type": "string"
+							},
+							"source": {
+								"$ref": "#/definitions/SourceRef"
+							}
+						},
+						"required": [
+							"key",
+							"label",
+							"note",
+							"source"
+						],
+						"additionalProperties": false
+					}
+				},
+				"plan_sources": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": {
+								"type": "string"
+							},
+							"label": {
+								"type": "string"
+							},
+							"source": {
+								"$ref": "#/definitions/SourceRef"
+							}
+						},
+						"required": [
+							"key",
+							"label",
+							"source"
+						],
+						"additionalProperties": false
+					}
+				},
+				"missing": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"step": {
+								"anyOf": [
+									{
+										"$ref": "#/definitions/ExploreStep"
+									},
+									{
+										"type": "string",
+										"const": "plan"
+									},
+									{
+										"type": "string",
+										"const": "minister"
+									}
+								]
+							},
+							"text": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"step",
+							"text"
+						],
+						"additionalProperties": false
+					},
+					"description": "What this government does not publish, said where a reader would look for it."
+				},
+				"years": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"type": "object",
+								"additionalProperties": false,
+								"properties": {
+									"money_items": {
+										"type": "number"
+									},
+									"change_real": {
+										"type": [
+											"number",
+											"null"
+										]
+									},
+									"change_status": {
+										"type": "string",
+										"enum": [
+											"ok",
+											"first_year",
+											"new",
+											"not_comparable"
+										]
+									},
+									"fiscal_year": {
+										"type": "string"
+									},
+									"start_date": {
+										"$ref": "#/definitions/IsoDate"
+									},
+									"end_date": {
+										"$ref": "#/definitions/IsoDate"
+									},
+									"amount": {
+										"type": "number"
+									},
+									"governments": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"additionalProperties": false,
+											"properties": {
+												"days_in_year": {
+													"type": "number"
+												},
+												"leader": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "Null while the office was vacant."
+												},
+												"leader_title": {
+													"type": "string",
+													"description": "e.g. \"Prime Minister\"."
+												},
+												"party": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "Everyday name. Null for Toronto, which has no parties."
+												},
+												"term": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "Parliament number or council term."
+												},
+												"is_majority": {
+													"type": [
+														"boolean",
+														"null"
+													]
+												},
+												"start_date": {
+													"$ref": "#/definitions/IsoDate"
+												},
+												"end_date": {
+													"anyOf": [
+														{
+															"$ref": "#/definitions/IsoDate"
+														},
+														{
+															"type": "null"
+														}
+													],
+													"description": "Null: still in office."
+												},
+												"note": {
+													"type": [
+														"string",
+														"null"
+													]
+												}
+											},
+											"required": [
+												"days_in_year",
+												"end_date",
+												"is_majority",
+												"leader",
+												"leader_title",
+												"note",
+												"party",
+												"start_date",
+												"term"
+											]
+										},
+										"description": "In office at any time in the year, with the days each held it."
+									}
+								},
+								"required": [
+									"amount",
+									"change_real",
+									"change_status",
+									"end_date",
+									"fiscal_year",
+									"governments",
+									"money_items",
+									"start_date"
+								]
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Oldest first. `money_items` counts the year's bills and motions on public money."
+				},
+				"organizations": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string"
+									},
+									"name": {
+										"type": "string"
+									},
+									"sector": {
+										"$ref": "#/definitions/SectorKey"
+									},
+									"first_year": {
+										"type": "string"
+									},
+									"last_year": {
+										"type": "string"
+									},
+									"last_amount": {
+										"type": "number"
+									},
+									"former_names": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								},
+								"required": [
+									"id",
+									"name",
+									"sector",
+									"first_year",
+									"last_year",
+									"last_amount",
+									"former_names"
+								],
+								"additionalProperties": false
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Largest first."
+				},
+				"separate_measures": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": {
+								"type": "string"
+							},
+							"label": {
+								"type": "string"
+							},
+							"why": {
+								"type": "string"
+							},
+							"source": {
+								"$ref": "#/definitions/SourceRef"
+							}
+						},
+						"required": [
+							"key",
+							"label",
+							"why",
+							"source"
+						],
+						"additionalProperties": false
+					},
+					"description": "Accounts that count differently, shown on their own."
+				}
+			},
+			"required": [
+				"meta",
+				"level",
+				"amount_label",
+				"measure",
+				"real_base_year",
+				"steps",
+				"record_kinds",
+				"plan_sources",
+				"missing",
+				"years",
+				"organizations",
+				"separate_measures"
+			],
+			"additionalProperties": false,
+			"description": "explore/<level>/index.json"
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"ExploreStep": {
+			"type": "string",
+			"enum": [
+				"sector",
+				"organization",
+				"program",
+				"category",
+				"records"
+			]
+		},
+		"SourceRef": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Publisher and dataset, e.g. \"Statistics Canada, table 10-10-0133\"."
+				},
+				"url": {
+					"type": "string",
+					"description": "Public page a reader can open to check the figure."
+				},
+				"as_of": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Date of the newest data in the block, or of the download if that is all we know."
+				},
+				"caveat": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "One or two plain sentences on limits or method. Null if there are none."
+				}
+			},
+			"required": [
+				"name",
+				"url",
+				"as_of",
+				"caveat"
+			],
+			"additionalProperties": false,
+			"description": "Shown under every chart."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"SectorKey": {
+			"type": "string",
+			"enum": [
+				"health",
+				"education",
+				"social_services_and_housing",
+				"transportation_and_infrastructure",
+				"public_safety_and_justice",
+				"defence",
+				"environment",
+				"economy_and_jobs",
+				"culture_and_recreation",
+				"general_government",
+				"debt_charges",
+				"other"
+			],
+			"description": "The twelve sectors in core.sectors (ingest/sectors.py), written as ids: lower case, words joined by underscores. Another key still displays, in a neutral colour."
+		}
+	}
+}

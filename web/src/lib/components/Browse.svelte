@@ -13,7 +13,7 @@
 		/** Names the records, e.g. "Contracts". Also the table's caption and CSV file name. */
 		title: string;
 		data?: TableData<Row> | null;
-		/** A list in its own file (see `loadList`); `count` is the number of rows in it. */
+		/** A list in its own file (see `loadFile`); `count` is the number of rows in it. */
 		remote?: { count: number; load: () => Promise<TableData<Row> | string> };
 		/** Rows to show when a filter applies; otherwise data.rows. */
 		rows?: Row[];

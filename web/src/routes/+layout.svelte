@@ -23,11 +23,19 @@
 		{
 			heading: 'Follow the money',
 			links: [
+				{ href: resolve('/explore'), label: 'Explore' },
 				{ href: resolve('/sectors'), label: 'Sectors' },
 				{ href: resolve('/contracts'), label: 'Contracts and grants' },
 				{ href: resolve('/infrastructure'), label: 'Infrastructure' },
+				{ href: resolve('/flags'), label: 'Worth a closer look' }
+			]
+		},
+		{
+			heading: 'Who decides',
+			links: [
 				{ href: resolve('/politicians'), label: 'Politicians' },
-				{ href: resolve('/flags'), label: 'Flags' }
+				{ href: resolve('/votes'), label: 'Votes on public money' },
+				{ href: resolve('/ridings'), label: 'Grants by riding' }
 			]
 		},
 		{ heading: null, links: [{ href: resolve('/about'), label: 'About the data' }] }

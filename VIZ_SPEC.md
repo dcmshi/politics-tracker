@@ -106,18 +106,19 @@ What must not be implied:
 
 ### Outputs
 
-`uv run python -m export --only explore,accountability` writes these under `web/static/data/`. Shapes are in `export/schemas/` (`common.schema.json` holds the parts they share). They need the tables made by `ingest/accountability.py`; without them the files hold nulls.
+`uv run python -m export --only explore,flags,votes,ridings,governments` writes these under `web/static/data/`. Shapes are in `web/src/lib/data/types.ts`. They need the tables made by `ingest/accountability.py`; without them the files hold nulls.
 
-| File | Schema | Contents |
-|---|---|---|
-| `explore/index.json` | `explore-index` | the three governments and their years |
-| `explore/<level>/index.json` | `explore-level` | which steps exist in which years, what is missing, every organization with its former names |
-| `explore/<level>/years/<year>.json` | `explore-year` | steps 1 and 2, with the governments of that year and each organization's ministers |
-| `explore/<level>/organizations/<id>.json` | `explore-organization` | steps 3 to 5 for every year of one organization |
-| `explore/<level>/separate/<key>.json` | `explore-separate` | accounts that count differently (Toronto's actual spending by service) |
-| `accountability/governments.json` | `accountability-governments` | who governed when, for bands behind time series |
-| `accountability/signals.json` | `accountability-signals` | every initiative with a signal, and the rule, amounts and ordinary reason for each |
-| `accountability/money-votes/<level>.json` | `accountability-money-votes` | bills and votes on public money, by party and by member |
-| `accountability/ridings.json` | `accountability-ridings` | federal grants by riding, with the member who held it on the day |
+| File | Contents |
+|---|---|
+| `explore.json` | the governments that can be explored and their newest year |
+| `explore/<level>/index.json` | which steps exist in which years, what is missing, every organization with its former names |
+| `explore/<level>/years/<year>.json` | steps 1 and 2, with the governments of that year and each organization's ministers |
+| `explore/<level>/organizations/<id>.json` | steps 3 to 5 for every year of one organization, and its signals |
+| `explore/<level>/separate/<key>.json` | accounts that count differently (Toronto's actual spending by service) |
+| `flags.json` | every initiative with a signal, and the rule, amounts and ordinary reason for each |
+| `votes.json` | how each party voted on public money, by fiscal year or council term |
+| `votes/<level>.json` | every money bill and vote, by party and by member |
+| `ridings.json` | federal grants by riding, with the member who held it on the day |
+| `governments.json` | who governed when, for bands behind time series |
 
-A step's children add up to it, except step 5. A government is described in `EXPLORERS` (`export/bundles/explore.py`), a signal in `SIGNALS` (`export/signals.py`), and names, ministers and ridings in `ingest/seeds/`; adding one is adding an entry. Show each file's `cautions` with its figures.
+A step's children add up to it, except step 5. A government is described in `EXPLORERS` (`export/pages/explore.py`), a signal in `SIGNALS` (`export/signals.py`), and names, ministers and ridings in `ingest/seeds/`; adding one is adding an entry. Show each file's `cautions` or `notes` with its figures.

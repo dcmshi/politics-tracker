@@ -1,0 +1,101 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "toronto",
+	"fiscal_year": "2024",
+	"start_date": "2024-01-01",
+	"end_date": "2024-12-31",
+	"amount": 17000000000,
+	"change_real": null,
+	"change_status": "first_year",
+	"governments": [
+		{
+			"leader": "Sample Leader",
+			"leader_title": "Mayor",
+			"party": null,
+			"term": "1",
+			"is_majority": null,
+			"start_date": "2011-01-01",
+			"end_date": null,
+			"note": null,
+			"days_in_year": 365
+		}
+	],
+	"headline": null,
+	"sectors": [
+		{
+			"id": "health",
+			"name": "Health",
+			"sector": "health",
+			"amount": 8500000000,
+			"share": 0.5,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"headline": null
+		},
+		{
+			"id": "education",
+			"name": "Education",
+			"sector": "education",
+			"amount": 4250000000,
+			"share": 0.25,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"headline": null
+		},
+		{
+			"id": "social_services_and_housing",
+			"name": "Social services and housing",
+			"sector": "social_services_and_housing",
+			"amount": 4250000000,
+			"share": 0.25,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"headline": null
+		}
+	],
+	"organizations": [
+		{
+			"id": "sample-a",
+			"name": "Sample Division A",
+			"sector": "health",
+			"amount": 8500000000,
+			"share": 1,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"organization_amount": 8500000000,
+			"ministers": []
+		},
+		{
+			"id": "sample-b",
+			"name": "Sample Division B",
+			"sector": "education",
+			"amount": 4250000000,
+			"share": 1,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"organization_amount": 4250000000,
+			"ministers": []
+		},
+		{
+			"id": "sample-c",
+			"name": "Sample Division C",
+			"sector": "social_services_and_housing",
+			"amount": 4250000000,
+			"share": 1,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"organization_amount": 4250000000,
+			"ministers": []
+		}
+	]
+}

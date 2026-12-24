@@ -3,6 +3,7 @@
 	file holds: a null block that not every government publishes is left out.
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import BudgetVsActualBars from '#lib/charts/BudgetVsActualBars.svelte';
 	import LinePanels from '#lib/charts/LinePanels.svelte';
 	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
@@ -11,8 +12,8 @@
 	import TargetDots from '#lib/charts/TargetDots.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import Treemap from '#lib/charts/Treemap.svelte';
-	import { ELECTIONS } from '#lib/data/events.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
+	import { withQuery } from '#lib/data/query.svelte.ts';
 	import type { LoadResult } from '#lib/data/load.ts';
 	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
 	import type { AccountRow, Level, LevelPageData, PayeeRow, ProgramRow, TargetYearRow } from '#lib/data/types.ts';
@@ -61,9 +62,9 @@
 	{#snippet lead(d)}
 		<TimeSeriesChart
 			title="Actual spending per year"
-			description="Complete fiscal years. Dotted lines mark elections."
+			description="Complete fiscal years."
 			data={d.annual_spending}
-			events={ELECTIONS[level]}
+			{level}
 		/>
 	{/snippet}
 	{#snippet children(d)}
@@ -100,6 +101,7 @@
 					data={d.revenue_sources}
 				/>
 			{/if}
+			<p>To follow one {body.toLowerCase()} down to its programs and records, for any year, <a href={withQuery(resolve('/explore'), { gov: level })}>explore the spending</a>.</p>
 			<Browse title="All programs" data={d.programs} columns={programs} searchLabel="Search programs" />
 		</Section>
 		{#if d.results_by_year || d.results_by_department}
@@ -123,9 +125,9 @@
 		<Section title="Through the year">
 			<TimeSeriesChart
 				title="Spending at the finest detail published"
-				description="Unaudited where it is monthly or quarterly. Dotted lines mark elections; a dashed line marks a change in what is counted."
+				description="Unaudited where it is monthly or quarterly. A dashed line marks a change in what is counted."
 				data={d.spending_timeline}
-				events={ELECTIONS[level]}
+				{level}
 			/>
 		</Section>
 		{#if d.annual_accounts}
@@ -134,7 +136,7 @@
 					title="Spending and revenue in the yearly accounts"
 					description="Everything the government reports for the year, from its filed accounts."
 					data={d.annual_accounts.timeline}
-					events={ELECTIONS[level]}
+					{level}
 				/>
 				<Browse
 					title="Actual spending by year"

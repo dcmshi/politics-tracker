@@ -8,7 +8,7 @@ from pathlib import Path
 
 import duckdb
 
-from export.config import BREAKS, GOVERNMENTS
+from export.config import BREAKS, GOVERNMENTS, PARTY_NAMES, WINDOW
 from export.sources import SOURCES
 from export.sources import source_ref as source_ref  # the pages import it from here
 
@@ -32,6 +32,13 @@ class Database:
             ).fetchall()
         }
         self._ready = set()
+        self._built = {}
+
+    def once(self, build):
+        """build(db), worked out the first time it is asked for: for results several pages share."""
+        if build not in self._built:
+            self._built[build] = build(self)
+        return self._built[build]
 
     def has(self, table):
         """True if a table exists and has rows."""
@@ -98,6 +105,15 @@ class Database:
         }
 
     @cached_property
+    def through(self):
+        """Last day covered by each source."""
+        days = {}
+        for row in self.rows("source_status"):
+            if row["data_through"]:
+                days[row["source"]] = max(row["data_through"], days.get(row["source"], date.min))
+        return days
+
+    @cached_property
     def deflator(self):
         return Deflator(self.con)
 
@@ -133,6 +149,16 @@ class Database:
 def sector_key(name):
     """'Social services and housing' -> 'social_services_and_housing'."""
     return re.sub(r"[^a-z]+", "_", name.lower()).strip("_")
+
+
+def slug(text):
+    """A name as part of an address: 'Road & Sidewalk' -> 'road-sidewalk'."""
+    return re.sub(r"[^\w]+", "-", text.lower()).strip("-_") or "not-stated"
+
+
+def party_name(published):
+    """The everyday name of a party. None stays None."""
+    return PARTY_NAMES.get(published, (published,))[0]
 
 
 # --- Dates and labels ---------------------------------------------------------
@@ -180,6 +206,16 @@ def share(part, whole=1):
 
 def iso(day):
     return day.isoformat() if day else None
+
+
+def dollars(amount):
+    """50e6 -> '$50 million', for thresholds written in words."""
+    size, word = (1e9, "billion") if abs(amount) >= 999.5e6 else (1e6, "million")
+    return f"${amount / size:,.1f}".removesuffix(".0") + f" {word}"
+
+
+def percent(fraction):
+    return f"{fraction:.0%}"
 
 
 # --- Inflation and population ---------------------------------------------------
@@ -238,6 +274,37 @@ class Deflator:
         if amount is None or not people or not factor:
             return None
         return round(amount * factor / people, 2)
+
+
+def real_change(db, level, now, before, start):
+    """Change from the year before with inflation taken out, as a fraction. None if it has no meaning."""
+    if now is None or not before or before < 0:
+        return None
+    earlier = year_after(start, -1)
+    factor_now = db.deflator.factor(level, start, year_end(start))
+    factor_before = db.deflator.factor(level, earlier, year_end(earlier))
+    if not factor_now or not factor_before:
+        return None
+    return round(now * factor_now / (before * factor_before) - 1, 4)
+
+
+# --- The ranking window for contracts -------------------------------------------
+
+
+def windows(db):
+    """First and last year of the ranking window, for both governments."""
+    years = db.contract_years
+    result = {}
+    if "federal" in years:
+        result["last"] = years["federal"]["complete"]
+        result["first"] = year_after(result["last"], 1 - WINDOW)
+    if "toronto" in years:
+        result["last_toronto"] = years["toronto"]["complete"]
+        result["first_toronto"] = year_after(result["last_toronto"], 1 - WINDOW)
+    # A government that is not loaded yet gets a harmless placeholder for the shared queries.
+    for key in ("first", "last", "first_toronto", "last_toronto"):
+        result.setdefault(key, date(1900, 1, 1))
+    return result
 
 
 # --- Blocks -------------------------------------------------------------------

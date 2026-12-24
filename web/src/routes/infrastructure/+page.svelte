@@ -10,7 +10,7 @@
 	import Section from '#lib/components/Section.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import { filterRows, LEVELS, levelsIn } from '#lib/data/levels.ts';
-	import { loadList } from '#lib/data/load.ts';
+	import { loadFile } from '#lib/data/load.ts';
 	import type { Level, ProjectPoint, ProjectRow, ProjectTotalsRow } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
@@ -30,7 +30,7 @@
 		return {
 			count: totals.listed,
 			load: async () => {
-				const found = await loadList('infrastructure', level, sample);
+				const found = await loadFile({ sample }, 'infrastructure/*', level);
 				return typeof found === 'string' ? found : found.projects;
 			}
 		};

@@ -21,7 +21,8 @@ from export.common import (
     year_end,
     year_label,
 )
-from export.config import DISSENT_ROWS, LEVELS, MAYOR, PARTY_NAMES
+from export.config import DISSENT_ROWS, GOVERNMENTS, LEVELS, PARTY_NAMES
+from export.pages.governments import governments_by_level
 from export.sources import SOURCES
 
 EXPENSES = "parliament.commons_expenses"
@@ -238,9 +239,6 @@ def parliament_name(number):
     return f"{ordinal(number)} Parliament"
 
 
-BALLOT_SOURCES = {"federal": "parliament.ballots", "ontario": "legislatures.ola_votes"}
-
-
 def party(published):
     name, short = PARTY_NAMES.get(published, (published, published))
     return {"key": published, "name": name, "short": short}
@@ -270,7 +268,7 @@ def party_agreement(db):
             "pairs": pairs[level, parliament],
             "sources": [
                 source_ref(
-                    BALLOT_SOURCES[level],
+                    GOVERNMENTS[level].ballots_source,
                     None,
                     "Recorded votes only; most routine business passes without one. A party's side is the one most of its voting "
                     "members took, which for a party with one or two members is simply their vote. Ties and independents are left out.",
@@ -301,7 +299,7 @@ def dissent(db):
             for (found, parliament), (against, ballots, _) in totals.items()
             if found == level
         )
-        refs.append(source_ref(BALLOT_SOURCES[level], None, words))
+        refs.append(source_ref(GOVERNMENTS[level].ballots_source, None, words))
     return table(
         [
             {
@@ -420,11 +418,9 @@ def people(db, pay, quarters):
 
 
 def current_mayor(db):
-    """Council votes do not say who the mayor is; the list of governments does."""
-    if not db.has("core.governments"):
-        return MAYOR
-    found = [row["leader"] for row in db.rows("governments") if row["level"] == "toronto" and row["leader"]]
-    return found[-1] if found else MAYOR
+    """Council votes do not say who the mayor is; the list of governments does. None if it is not loaded."""
+    leaders = [row["leader"] for row in governments_by_level(db)["toronto"] if row["leader"]]
+    return leaders[-1] if leaders else None
 
 
 def add_senators(db, rows, refs):

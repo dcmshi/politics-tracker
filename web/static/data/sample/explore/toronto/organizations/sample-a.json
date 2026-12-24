@@ -1,0 +1,217 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "toronto",
+	"id": "sample-a",
+	"name": "Sample Division A",
+	"kind": null,
+	"names": [
+		{
+			"name": "Sample Division A",
+			"first_year": "2024",
+			"last_year": "2025"
+		}
+	],
+	"formed_from": [],
+	"not_comparable": [],
+	"signals": [
+		{
+			"id": "toronto/sample-a/sample-program-1",
+			"program_id": "sample-program-1",
+			"signal": "over_plan",
+			"label": "Sample signal",
+			"amount": 60000000,
+			"years": [
+				"2024",
+				"2025"
+			]
+		}
+	],
+	"years": [
+		{
+			"fiscal_year": "2024",
+			"name": "Sample Division A",
+			"amount": 8500000000,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"ministers": [],
+			"programs_headline": null,
+			"programs": [
+				{
+					"id": "sample-program-1",
+					"name": "Sample program 1",
+					"sector": "health",
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				},
+				{
+					"id": "sample-program-2",
+					"name": "Sample program 2",
+					"sector": "health",
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				}
+			],
+			"categories_headline": null,
+			"categories": [
+				{
+					"id": "sample-salaries",
+					"name": "Sample salaries",
+					"sector": null,
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				},
+				{
+					"id": "sample-transfers",
+					"name": "Sample transfers",
+					"sector": null,
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				}
+			],
+			"program_categories": [
+				[
+					0,
+					0,
+					4250000000,
+					1,
+					null
+				],
+				[
+					1,
+					1,
+					4250000000,
+					1,
+					null
+				]
+			],
+			"other_plans": [],
+			"records": [
+				{
+					"kind": "contracts",
+					"total_count": 1,
+					"total_amount": 5000000,
+					"rows": [
+						{
+							"date": "2024-01-01",
+							"name": "Sample Vendor 1 Inc.",
+							"description": "Sample purchase",
+							"amount": 5000000,
+							"original_amount": 4000000,
+							"end_date": null,
+							"detail": "competitive",
+							"reference": "SAMPLE-1"
+						}
+					]
+				}
+			]
+		},
+		{
+			"fiscal_year": "2025",
+			"name": "Sample Division A",
+			"amount": 8500000000,
+			"change_real": -0.0243,
+			"change_status": "ok",
+			"plan": null,
+			"ministers": [],
+			"programs_headline": null,
+			"programs": [
+				{
+					"id": "sample-program-1",
+					"name": "Sample program 1",
+					"sector": "health",
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": -0.0084,
+					"change_status": "ok",
+					"plan": null
+				},
+				{
+					"id": "sample-program-2",
+					"name": "Sample program 2",
+					"sector": "health",
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": -0.0654,
+					"change_status": "ok",
+					"plan": null
+				}
+			],
+			"categories_headline": null,
+			"categories": [
+				{
+					"id": "sample-salaries",
+					"name": "Sample salaries",
+					"sector": null,
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": 0.0787,
+					"change_status": "ok",
+					"plan": null
+				},
+				{
+					"id": "sample-transfers",
+					"name": "Sample transfers",
+					"sector": null,
+					"amount": 4250000000,
+					"share": 0.5,
+					"change_real": -0.0873,
+					"change_status": "ok",
+					"plan": null
+				}
+			],
+			"program_categories": [
+				[
+					0,
+					0,
+					4250000000,
+					1,
+					null
+				],
+				[
+					1,
+					1,
+					4250000000,
+					1,
+					null
+				]
+			],
+			"other_plans": [],
+			"records": [
+				{
+					"kind": "contracts",
+					"total_count": 1,
+					"total_amount": 5000000,
+					"rows": [
+						{
+							"date": "2025-01-01",
+							"name": "Sample Vendor 1 Inc.",
+							"description": "Sample purchase",
+							"amount": 5000000,
+							"original_amount": 4000000,
+							"end_date": null,
+							"detail": "competitive",
+							"reference": "SAMPLE-1"
+						}
+					]
+				}
+			]
+		}
+	]
+}

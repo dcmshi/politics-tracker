@@ -1,0 +1,60 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"levels": [
+		{
+			"level": "federal",
+			"bands": [
+				{
+					"leader": "Sample Leader",
+					"leader_title": "Prime Minister",
+					"party": "Sample Party A",
+					"term": "1",
+					"is_majority": true,
+					"start_date": "2011-01-01",
+					"end_date": null,
+					"note": null,
+					"source_url": null
+				}
+			]
+		},
+		{
+			"level": "ontario",
+			"bands": [
+				{
+					"leader": "Sample Leader",
+					"leader_title": "Premier",
+					"party": "Sample Party A",
+					"term": "1",
+					"is_majority": true,
+					"start_date": "2011-01-01",
+					"end_date": null,
+					"note": null,
+					"source_url": null
+				}
+			]
+		},
+		{
+			"level": "toronto",
+			"bands": [
+				{
+					"leader": "Sample Leader",
+					"leader_title": "Mayor",
+					"party": null,
+					"term": "1",
+					"is_majority": null,
+					"start_date": "2011-01-01",
+					"end_date": null,
+					"note": null,
+					"source_url": null
+				}
+			]
+		}
+	],
+	"cautions": [
+		"Made-up leaders."
+	]
+}

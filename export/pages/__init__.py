@@ -1,30 +1,39 @@
 """One function per JSON file. Each takes the Database and returns everything but "meta".
 
-PAGES makes <page>.json. LISTS makes <page>/<name>.json: long lists the site fetches only when
-a reader opens one, returned as {name: content}.
+PAGES makes <page>.json. LISTS makes the files in the folder <page>/, which the site fetches only
+when a reader gets to them, returned as {path in the folder: content}. The shape of every file is
+in web/src/lib/data/types.ts.
 """
 
 from functools import partial
 
+from export.config import LEVELS
 from export.pages.about import about
 from export.pages.contracts import contracts
+from export.pages.explore import explore, explorer_files
 from export.pages.flags import flags
+from export.pages.governments import governments
 from export.pages.infrastructure import infrastructure, project_lists
 from export.pages.levels import level_page
 from export.pages.overview import overview
 from export.pages.politicians import politicians
+from export.pages.ridings import ridings
 from export.pages.sectors import sectors
+from export.pages.votes import vote_files, votes
 
 PAGES = {
     "overview": overview,
-    "federal": partial(level_page, level="federal"),
-    "ontario": partial(level_page, level="ontario"),
-    "toronto": partial(level_page, level="toronto"),
+    **{level: partial(level_page, level=level) for level in LEVELS},
+    "explore": explore,
     "sectors": sectors,
     "contracts": contracts,
-    "politicians": politicians,
-    "flags": flags,
     "infrastructure": infrastructure,
+    "flags": flags,
+    "politicians": politicians,
+    "votes": votes,
+    "ridings": ridings,
     "about": about,
+    # Not a page: the bands behind lines over time, on any page.
+    "governments": governments,
 }
-LISTS = {"infrastructure": project_lists}
+LISTS = {"explore": explorer_files, "infrastructure": project_lists, "votes": vote_files}

@@ -1,41 +1,29 @@
 """The export step, checked against the JSON Schemas made from the site's types."""
 
-import json
 import sys
 
-import jsonschema
 import pytest
 
 import export.__main__ as exporter
-from export.bundles import BUNDLES
-from export.common import ROOT
-from export.pages import PAGES
+from export.pages import LISTS, PAGES
 from ingest.common import connect
 
 
-def load_schema(name):
-    return json.loads((ROOT / "web" / "schema" / f"{name}.schema.json").read_text(encoding="utf-8"))
-
-
-def check_schema(name, page):
-    jsonschema.validate(page, load_schema(name))
-
-
-def nullable_sections(name):
+def nullable_sections(schema):
     """Sections of a page that may be null, which the site shows as "data not loaded yet"."""
-    schema = load_schema(name)
     page = schema["definitions"][schema["$ref"].rsplit("/", 1)[1]]
     return {key for key, value in page["properties"].items() if {"type": "null"} in value.get("anyOf", [])}
 
 
-def test_empty_database_exports_every_page(tmp_path, run_export):
+def test_empty_database_exports_every_page(tmp_path, run_export, schema_of):
     connect(tmp_path / "test.duckdb").close()
 
-    lines, pages = run_export()
+    lines, files = run_export()
+    pages = {path: page for path, page in files.items() if "/" not in path}
     assert set(pages) == set(PAGES)
+    assert {path.split("/")[0] for path in files if "/" in path} <= set(LISTS)
     assert all(line.startswith("written") for line in lines)
     for name, page in pages.items():
-        check_schema(name, page)
         assert page["meta"] == {
             "schema_version": 1,
             "generated_at": "1970-01-01T00:00:00Z",
@@ -43,13 +31,13 @@ def test_empty_database_exports_every_page(tmp_path, run_export):
         }
         assert page.get("stats", []) == []
         # Comes from ACCESS_LOG.md, not from the database.
-        sections = nullable_sections(name) - {"unavailable"}
+        sections = nullable_sections(schema_of(name)) - {"unavailable"}
         assert {key: page[key] for key in sections} == dict.fromkeys(sections), name
 
     lines, again = run_export()
-    assert len(lines) == len(PAGES) + len(BUNDLES)
+    assert len(lines) == len(PAGES)
     assert all(line.startswith("unchanged") for line in lines)
-    assert again == pages
+    assert again == files
 
 
 def test_file_is_rewritten_only_when_figures_change(tmp_path):
@@ -99,7 +87,6 @@ def test_party_agreement_in_ontario_scorecards(tmp_path, run_export):
     con.close()
 
     _, pages = run_export("--only", "politicians")
-    check_schema("politicians", pages["politicians"])
     found = {
         row["name"]: (row["party"], row["party_agreement"])
         for row in pages["politicians"]["scorecards"]["rows"]

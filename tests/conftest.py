@@ -1,10 +1,12 @@
 """Fixtures shared by the tests. No test needs the downloaded data or the network."""
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
 
+import jsonschema
 import pytest
 
 import export.__main__ as exporter
@@ -12,6 +14,22 @@ import ingest.__main__ as runner
 from ingest import common, ontario, parliament
 
 FIXTURES = Path(__file__).with_name("fixtures")
+SCHEMAS = Path(__file__).parents[1] / "web" / "schema"
+
+
+@pytest.fixture
+def schema_of():
+    return load_schema
+
+
+def load_schema(path):
+    """The schema of a data file, by its path without ".json": see web/scripts/validate-data.mjs."""
+    for file in SCHEMAS.glob("*.schema.json"):
+        parts = file.name.removesuffix(".schema.json").split(".")
+        pattern = "/".join("[^/]+" if part == "any" else re.escape(part) for part in parts)
+        if re.fullmatch(pattern, path):
+            return json.loads(file.read_text(encoding="utf-8"))
+    raise LookupError(f"No schema for {path}: is it in web/src/lib/data/types.ts?")
 
 
 @pytest.fixture
@@ -60,7 +78,10 @@ def rows():
 
 @pytest.fixture
 def run_export(tmp_path, monkeypatch, capsys):
-    """Run the export on a test database; returns its output and the pages by name."""
+    """Run the export on a test database and check every file against its schema.
+
+    Returns the output lines and {path without ".json": content}, lists and all.
+    """
     out = tmp_path / "out"
 
     def run(*arguments):
@@ -70,7 +91,11 @@ def run_export(tmp_path, monkeypatch, capsys):
         code = exporter.main()
         captured = capsys.readouterr()
         assert code == 0, captured.err
-        pages = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in out.glob("*.json")}
+        pages = {}
+        for file in sorted(out.rglob("*.json")):
+            path = file.relative_to(out).as_posix().removesuffix(".json")
+            pages[path] = json.loads(file.read_text(encoding="utf-8"))
+            jsonschema.validate(pages[path], load_schema(path))
         return captured.out.splitlines(), pages
 
     return run

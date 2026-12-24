@@ -1,0 +1,205 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "toronto",
+	"id": "sample-b",
+	"name": "Sample Division B",
+	"kind": null,
+	"names": [
+		{
+			"name": "Sample Division B",
+			"first_year": "2024",
+			"last_year": "2025"
+		}
+	],
+	"formed_from": [],
+	"not_comparable": [],
+	"signals": [],
+	"years": [
+		{
+			"fiscal_year": "2024",
+			"name": "Sample Division B",
+			"amount": 4250000000,
+			"change_real": null,
+			"change_status": "first_year",
+			"plan": null,
+			"ministers": [],
+			"programs_headline": null,
+			"programs": [
+				{
+					"id": "sample-program-1",
+					"name": "Sample program 1",
+					"sector": "education",
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				},
+				{
+					"id": "sample-program-2",
+					"name": "Sample program 2",
+					"sector": "education",
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				}
+			],
+			"categories_headline": null,
+			"categories": [
+				{
+					"id": "sample-salaries",
+					"name": "Sample salaries",
+					"sector": null,
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				},
+				{
+					"id": "sample-transfers",
+					"name": "Sample transfers",
+					"sector": null,
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": null,
+					"change_status": "first_year",
+					"plan": null
+				}
+			],
+			"program_categories": [
+				[
+					0,
+					0,
+					2125000000,
+					1,
+					null
+				],
+				[
+					1,
+					1,
+					2125000000,
+					1,
+					null
+				]
+			],
+			"other_plans": [],
+			"records": [
+				{
+					"kind": "contracts",
+					"total_count": 1,
+					"total_amount": 5000000,
+					"rows": [
+						{
+							"date": "2024-01-01",
+							"name": "Sample Vendor 1 Inc.",
+							"description": "Sample purchase",
+							"amount": 5000000,
+							"original_amount": 4000000,
+							"end_date": null,
+							"detail": "competitive",
+							"reference": "SAMPLE-1"
+						}
+					]
+				}
+			]
+		},
+		{
+			"fiscal_year": "2025",
+			"name": "Sample Division B",
+			"amount": 4250000000,
+			"change_real": 0.0736,
+			"change_status": "ok",
+			"plan": null,
+			"ministers": [],
+			"programs_headline": null,
+			"programs": [
+				{
+					"id": "sample-program-1",
+					"name": "Sample program 1",
+					"sector": "education",
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": 0.0128,
+					"change_status": "ok",
+					"plan": null
+				},
+				{
+					"id": "sample-program-2",
+					"name": "Sample program 2",
+					"sector": "education",
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": -0.0236,
+					"change_status": "ok",
+					"plan": null
+				}
+			],
+			"categories_headline": null,
+			"categories": [
+				{
+					"id": "sample-salaries",
+					"name": "Sample salaries",
+					"sector": null,
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": -0.0023,
+					"change_status": "ok",
+					"plan": null
+				},
+				{
+					"id": "sample-transfers",
+					"name": "Sample transfers",
+					"sector": null,
+					"amount": 2125000000,
+					"share": 0.5,
+					"change_real": -0.0654,
+					"change_status": "ok",
+					"plan": null
+				}
+			],
+			"program_categories": [
+				[
+					0,
+					0,
+					2125000000,
+					1,
+					null
+				],
+				[
+					1,
+					1,
+					2125000000,
+					1,
+					null
+				]
+			],
+			"other_plans": [],
+			"records": [
+				{
+					"kind": "contracts",
+					"total_count": 1,
+					"total_amount": 5000000,
+					"rows": [
+						{
+							"date": "2025-01-01",
+							"name": "Sample Vendor 1 Inc.",
+							"description": "Sample purchase",
+							"amount": 5000000,
+							"original_amount": 4000000,
+							"end_date": null,
+							"detail": "competitive",
+							"reference": "SAMPLE-1"
+						}
+					]
+				}
+			]
+		}
+	]
+}

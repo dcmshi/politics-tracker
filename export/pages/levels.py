@@ -369,7 +369,7 @@ def results_by_year(db):
 
 
 def results_by_department(db):
-    found = db.rows("flags_targets") if db.has("raw.infobase_results") else []
+    found = db.rows("targets_by_department") if db.has("raw.infobase_results") else []
     kept = [row for row in found if row["assessed"] >= MIN_TARGETS]
     if not kept:
         return None

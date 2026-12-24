@@ -1,0 +1,134 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/ExploreData",
+	"definitions": {
+		"ExploreData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"levels": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"level": {
+										"$ref": "#/definitions/Level"
+									},
+									"amount_label": {
+										"type": "string"
+									},
+									"first_year": {
+										"type": "string"
+									},
+									"last_year": {
+										"type": "string"
+									},
+									"headline": {
+										"type": [
+											"string",
+											"null"
+										]
+									}
+								},
+								"required": [
+									"level",
+									"amount_label",
+									"first_year",
+									"last_year",
+									"headline"
+								],
+								"additionalProperties": false
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Governments that can be explored, in the usual order."
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
+				}
+			},
+			"required": [
+				"meta",
+				"answer",
+				"levels",
+				"notes"
+			],
+			"additionalProperties": false
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"DataNote": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				},
+				"about": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				}
+			},
+			"required": [
+				"title",
+				"text",
+				"about"
+			],
+			"additionalProperties": false,
+			"description": "A short plain-language caution."
+		}
+	}
+}

@@ -1,13 +1,17 @@
-<!-- Lines over time. Stops and restarts a line where the way of counting changed, and shades spans whose records are incomplete. -->
+<!-- Lines over time. With `level`, neutral bands behind the lines show who governed. Stops and restarts a line where the way of counting changed, and shades spans whose records are incomplete. -->
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
-	import type { EventMarker, Series, TimeSeriesData, Unit } from '#lib/data/types.ts';
+	import { stints, termsIn } from '#lib/data/governments.ts';
+	import { loadFile } from '#lib/data/load.ts';
+	import { usePage } from '#lib/data/page-context.ts';
+	import type { GovernmentsData, Level, Series, TimeSeriesData, Unit } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { seriesColor, seriesCssColor } from '#lib/design/palette.ts';
 	import type { ChartTheme } from '#lib/design/theme.svelte.ts';
 	import Chart from './Chart.svelte';
 	import ChartFrame from './ChartFrame.svelte';
+	import GovernmentKey from './GovernmentKey.svelte';
 	import Legend from './Legend.svelte';
 	import { cutsFor, segments } from './breaks.ts';
 	import { altText, timeAxis, tipRow, tipTitle, tooltip, valueAxis } from './options.ts';
@@ -17,13 +21,13 @@
 		title: string;
 		description: string;
 		data: TimeSeriesData | null | undefined;
-		/** Added to data.events, e.g. ELECTIONS.federal. */
-		events?: EventMarker[];
+		/** The one government the lines are about: shows who held office. Leave out when they mix governments. */
+		level?: Level;
 		height?: number;
 		/** Extra controls, before the dollar switch. */
 		controls?: import('svelte').Snippet;
 	}
-	let { title, description, data, events = [], height = 340, controls: extra }: Props = $props();
+	let { title, description, data, level, height = 340, controls: extra }: Props = $props();
 
 	let view = $state<'real' | 'nominal'>('real');
 	const hasReal = $derived(!!data?.real_per_capita?.length);
@@ -39,9 +43,15 @@
 		const dates = series.flatMap((s) => s.points.map((p) => p[0])).sort();
 		return dates.length ? { first: dates[0], last: dates[dates.length - 1] } : null;
 	});
-	const markers = $derived(
-		span ? [...events, ...(data?.events ?? [])].filter((e) => e.date >= span.first && e.date <= span.last) : []
-	);
+	const within = (date: string) => !!span && date > span.first && date <= span.last;
+	const markers = $derived((data?.events ?? []).filter((e) => within(e.date)));
+
+	const page = usePage();
+	let governments = $state.raw<GovernmentsData | null>(null);
+	$effect(() => {
+		if (level) void loadFile({ sample: page.sample() }, 'governments').then((file) => (governments = typeof file === 'string' ? null : file));
+	});
+	const terms = $derived(level && span ? termsIn(governments, level, span.first, span.last) : []);
 	/** Spans drawn shaded: [from, to, words]. */
 	const shaded = $derived.by(() => {
 		const list: [string, string, string][] = [];
@@ -65,6 +75,17 @@
 	const option = $derived((t: ChartTheme, narrow: boolean) => {
 		// Few lines and enough room: name each line at its end as well as in the key.
 		const named = !narrow && all.length > 1 && all.length <= 4;
+		const days = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 864e5;
+		/** Bands with every second one shaded, named at the foot, where few lines run. A name is printed only where its band is wide enough. */
+		const bands = stints(terms).map((s, i) => {
+			const from = s.start > span!.first ? s.start : span!.first;
+			const to = s.end && s.end < span!.last ? s.end : span!.last;
+			const room = (days(from, to) / Math.max(days(span!.first, span!.last), 1)) * (narrow ? 300 : 760);
+			return [
+				{ xAxis: from, name: room > 6.5 * s.name.length ? s.name : '', label: { position: 'insideBottom' as const }, itemStyle: { opacity: i % 2 ? 0 : 0.055 } },
+				{ xAxis: to }
+			];
+		});
 		const dots = series.every((s) => s.points.length <= (narrow ? 8 : 16));
 		return {
 			textStyle: { fontFamily: t.font },
@@ -122,18 +143,21 @@
 						silent: true,
 						itemStyle: { color: t.ink, opacity: 0.07 },
 						label: { color: t.ink2, fontFamily: t.font, fontSize: 11, position: 'insideTop' as const },
-						data: shaded.map(([from, to, name]) => [{ xAxis: from, name }, { xAxis: to }])
+						data: [...bands, ...shaded.map(([from, to, name]) => [{ xAxis: from, name }, { xAxis: to }])]
 					},
 					markLine: {
 						silent: true,
 						symbol: 'none',
 						lineStyle: { color: t.ink2, width: 1, type: 'dotted' as const },
 						label: { color: t.ink2, fontFamily: t.font, fontSize: 11, position: 'insideEndBottom' as const },
-						data: markers.map((m) => ({
-							xAxis: m.date,
-							label: { formatter: m.label, ...(m.kind === 'break' ? { color: t.ink, fontWeight: 650 as const } : {}) },
-							...(m.kind === 'break' ? { lineStyle: { color: t.ink, width: 1.5, type: 'dashed' as const } } : {})
-						}))
+						data: [
+							...terms.filter((g) => within(g.start_date)).map((g) => ({ xAxis: g.start_date, label: { show: false } })),
+							...markers.map((m) => ({
+								xAxis: m.date,
+								label: { formatter: m.label, ...(m.kind === 'break' ? { color: t.ink, fontWeight: 650 as const } : {}) },
+								...(m.kind === 'break' ? { lineStyle: { color: t.ink, width: 1.5, type: 'dashed' as const } } : {})
+							}))
+						]
 					}
 				}
 			]
@@ -160,6 +184,7 @@
 		<Legend items={all.map((s, i) => ({ key: s.key, label: s.label, color: seriesCssColor(s.key, i) }))} bind:hidden />
 	{/if}
 	<Chart {option} {height} label={altText('Line chart', title, data, `${description} ${viewNote}`)} />
+	<GovernmentKey {terms} />
 </ChartFrame>
 
 <style>

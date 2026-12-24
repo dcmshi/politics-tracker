@@ -1,12 +1,9 @@
 """The infrastructure page and its list files: one set of figures per government, never mixed."""
 
 import importlib
-import json
 
-import jsonschema
 import pytest
 
-from export.common import ROOT
 from ingest.common import connect
 
 # The package also exports a function of this name.
@@ -35,12 +32,7 @@ LOADED = "INSERT INTO core.load_log (source, core_table, loaded_at) VALUES ('fed
 
 @pytest.fixture
 def infrastructure(tmp_path, run_export):
-    """Fill a database, export the page, check every file; returns (page, {level: its list})."""
-
-    def check(name, content):
-        schema = json.loads((ROOT / "web" / "schema" / f"{name}.schema.json").read_text(encoding="utf-8"))
-        jsonschema.validate(content, schema)
-        return content
+    """Fill a database and export the page; returns (page, {level: its list})."""
 
     def build(*statements):
         con = connect(tmp_path / "test.duckdb")
@@ -49,12 +41,8 @@ def infrastructure(tmp_path, run_export):
             con.execute(statement)
         con.close()
         _, pages = run_export("--only", "infrastructure")
-        assert set(pages) == {"infrastructure"}
-        lists = {
-            path.stem: check("infrastructure-list", json.loads(path.read_text(encoding="utf-8")))["projects"]
-            for path in (tmp_path / "out" / "infrastructure").glob("*.json")
-        }
-        return check("infrastructure", pages["infrastructure"]), lists
+        page = pages.pop("infrastructure")
+        return page, {path.removeprefix("infrastructure/"): file["projects"] for path, file in pages.items()}
 
     return build
 

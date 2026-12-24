@@ -1,0 +1,199 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"stats": [
+		{
+			"key": "federal_votes",
+			"label": "Sample federal votes",
+			"value": 2,
+			"unit": "count",
+			"period_label": "2025",
+			"prior_value": null,
+			"prior_label": null,
+			"source": {
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "ontario_votes",
+			"label": "Sample ontario votes",
+			"value": 2,
+			"unit": "count",
+			"period_label": "2025",
+			"prior_value": null,
+			"prior_label": null,
+			"source": {
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "toronto_votes",
+			"label": "Sample toronto votes",
+			"value": 2,
+			"unit": "count",
+			"period_label": "2025",
+			"prior_value": null,
+			"prior_label": null,
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		}
+	],
+	"levels": [
+		{
+			"level": "federal",
+			"periods": [
+				{
+					"key": "2025-26",
+					"label": "2025-26",
+					"years": [
+						"2025-26"
+					],
+					"items": [
+						0
+					],
+					"votes": 2,
+					"deciding": 1,
+					"deciding_with_ballots": 1,
+					"by_party": {
+						"headline": null,
+						"votes": 1,
+						"rows": [
+							{
+								"party": "Sample Party A",
+								"yes": 2,
+								"no": 0,
+								"other": 0
+							},
+							{
+								"party": "Sample Party B",
+								"yes": 0,
+								"no": 1,
+								"other": 0
+							}
+						],
+						"sources": [
+							{
+								"name": "SAMPLE of GC InfoBase",
+								"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+								"as_of": "2026-09-30",
+								"caveat": "Made-up figures for layout only."
+							}
+						]
+					}
+				}
+			],
+			"cautions": [
+				"Made-up votes."
+			]
+		},
+		{
+			"level": "ontario",
+			"periods": [
+				{
+					"key": "2025-26",
+					"label": "2025-26",
+					"years": [
+						"2025-26"
+					],
+					"items": [
+						0
+					],
+					"votes": 2,
+					"deciding": 1,
+					"deciding_with_ballots": 1,
+					"by_party": {
+						"headline": null,
+						"votes": 1,
+						"rows": [
+							{
+								"party": "Sample Party A",
+								"yes": 2,
+								"no": 0,
+								"other": 0
+							},
+							{
+								"party": "Sample Party B",
+								"yes": 0,
+								"no": 1,
+								"other": 0
+							}
+						],
+						"sources": [
+							{
+								"name": "SAMPLE of Public Accounts of Ontario",
+								"url": "https://data.ontario.ca/",
+								"as_of": "2026-09-30",
+								"caveat": "Made-up figures for layout only."
+							}
+						]
+					}
+				}
+			],
+			"cautions": [
+				"Made-up votes."
+			]
+		},
+		{
+			"level": "toronto",
+			"periods": [
+				{
+					"key": "2025",
+					"label": "2025",
+					"years": [
+						"2025"
+					],
+					"items": [
+						0
+					],
+					"votes": 2,
+					"deciding": 1,
+					"deciding_with_ballots": 1,
+					"by_party": {
+						"headline": null,
+						"votes": 1,
+						"rows": [
+							{
+								"party": "City Council",
+								"yes": 2,
+								"no": 1,
+								"other": 0
+							}
+						],
+						"sources": [
+							{
+								"name": "SAMPLE of City of Toronto open data",
+								"url": "https://open.toronto.ca/",
+								"as_of": "2026-09-30",
+								"caveat": "Made-up figures for layout only."
+							}
+						]
+					}
+				}
+			],
+			"cautions": [
+				"Made-up votes."
+			]
+		}
+	],
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout.",
+			"about": null
+		}
+	],
+	"answer": null
+}
