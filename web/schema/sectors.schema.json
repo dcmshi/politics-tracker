@@ -2581,7 +2581,7 @@
 						"number",
 						"null"
 					],
-					"description": "Fraction of cast votes that matched their party's majority. Null for Toronto and Ontario."
+					"description": "Fraction of cast votes that matched their party's majority. Null for Toronto, for independents and for parties with fewer than three members voting."
 				},
 				"majority_agreement": {
 					"type": [

@@ -262,8 +262,8 @@ def add_mpps(db, pay, rows, refs):
                 "level": "ontario",
                 "name": row["name"],
                 "role": "mpp",
-                "party": None,
-                "district": None,
+                "party": row["party"],
+                "district": row["district"],
                 "period_label": year_label(start),
                 "pay": cad(pay["mpp"]["annual_salary"]) if "mpp" in pay else None,
                 "staff_salaries": None,
@@ -484,7 +484,7 @@ def scorecards(db, sessions):
                     [
                         "The House does not record absences, so a vote with no yes or no from a member counts as not taking part. Members can be away for "
                         "good reasons, paired members agree not to vote, and the Speaker votes only to break a tie. Members who changed party are compared "
-                        "with the party they sat with at the time.",
+                        "with the party they sat with at the time. No party figure is given for independents, or for parties with fewer than three members voting.",
                         *(
                             [f"Individual votes are only partly loaded for the {'; '.join(partial)}."]
                             if partial
@@ -499,10 +499,11 @@ def scorecards(db, sessions):
             source_ref(
                 "legislatures.ola_votes",
                 None,
-                "Participation is worked out the same way as for the House of Commons. The records do not "
-                "print parties, so members are compared with the side that won, which is usually the government's.",
+                "Participation and voting with the party are worked out the same way as for the House of Commons. The "
+                "Speaker does not normally vote, and presiding members may miss votes.",
             )
         )
+        refs.append(source_ref("legislatures.ola_members"))
     council = db.rows("scorecards_council")
     for row in council:
         rows.append(

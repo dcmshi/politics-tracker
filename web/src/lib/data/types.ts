@@ -591,7 +591,10 @@ export interface ScorecardRow {
 	eligible_votes: number;
 	/** Fraction of eligible votes with a recorded yes or no. */
 	participation: number | null;
-	/** Fraction of cast votes that matched their party's majority. Null for Toronto and Ontario. */
+	/**
+	 * Fraction of cast votes that matched their party's majority. Null for Toronto, for
+	 * independents and for parties with fewer than three members voting.
+	 */
 	party_agreement: number | null;
 	/** Toronto and Ontario: fraction of cast votes on the winning side. Null for the Commons. */
 	majority_agreement: number | null;

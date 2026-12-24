@@ -5,9 +5,9 @@
 --   missed vote is one with no yes/no ballot. Paired members (who agree with an opponent
 --   that neither will vote) count as not voting.
 -- * with_party: the member's yes/no votes on the side most of their party took, using the
---   party they belonged to at the time. Ties, independents and parties with a single
---   voter are left out. Private members' bills are often free votes. Ontario's records do
---   not print parties, so it is empty there.
+--   party they belonged to at the time. Left out: independents (they have no caucus), ties,
+--   and votes where fewer than three party members took part, because two members can only
+--   agree or tie, which would always give 100%. Private members' bills are often free votes.
 -- * with_majority: yes/no votes on the side that won; shown for Ontario only.
 WITH ballots AS (
     SELECT v.level, v.session, v.vote_id, v.vote_date, v.is_spending, b.person_name, b.party, b.ballot
@@ -37,8 +37,8 @@ WITH ballots AS (
 SELECT b.level, b.session, b.person_name, arg_max(b.party, b.vote_date) AS party,
     any_value(e.eligible) AS eligible,
     count(*) FILTER (ballot IN ('yes', 'no')) AS cast_votes,
-    count(*) FILTER (ballot IN ('yes', 'no') AND s.yes <> s.no AND s.yes + s.no > 1) AS party_votes,
-    count(*) FILTER (ballot IN ('yes', 'no') AND s.yes <> s.no AND s.yes + s.no > 1
+    count(*) FILTER (ballot IN ('yes', 'no') AND s.yes <> s.no AND s.yes + s.no >= 3) AS party_votes,
+    count(*) FILTER (ballot IN ('yes', 'no') AND s.yes <> s.no AND s.yes + s.no >= 3
                      AND (ballot = 'yes') = (s.yes > s.no)) AS with_party,
     count(*) FILTER (ballot IN ('yes', 'no') AND all_yes <> all_no) AS decided_votes,
     count(*) FILTER (ballot IN ('yes', 'no') AND all_yes <> all_no AND (ballot = 'yes') = (all_yes > all_no)) AS with_majority,

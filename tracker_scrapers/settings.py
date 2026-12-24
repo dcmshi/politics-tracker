@@ -40,6 +40,9 @@ MEDIA_ALLOW_REDIRECTS = True
 # pipelines.py). For a file whose publisher gives no way to tell, it is fetched
 # again once the copy on disk is this many days old.
 FILES_EXPIRES = 20
+# Hosts whose ETag and Last-Modified say when the page was generated, not when it
+# changed. They are ignored, so files from these hosts go by age.
+UNRELIABLE_VALIDATOR_HOSTS = ["www.ola.org"]
 
 # One line per file: source URL, saved path, checksum.
 FEEDS = {

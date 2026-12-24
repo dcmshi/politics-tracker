@@ -79,8 +79,10 @@ class CkanSpider(TrackerSpider):
             folders = {dataset["id"]: dataset["name"]}
             if "years" in dataset:
                 first, last = dataset["years"]
-                folders = {dataset["id"].format(year=year): f"{dataset['name']}/{year}"
-                           for year in range(first, last + 1)}
+                folders = {
+                    dataset["id"].format(year=year): f"{dataset['name']}/{year}"
+                    for year in range(first, last + 1)
+                }
             for dataset_id, folder in folders.items():
                 if self.config.get("html"):
                     url = f"{base}/dataset/{dataset_id}"
@@ -88,17 +90,14 @@ class CkanSpider(TrackerSpider):
                 else:
                     url = f"{base}/api/3/action/package_show?id={dataset_id}"
                     callback = self.parse_package
-                yield scrapy.Request(url, callback=callback,
-                                     cb_kwargs={"dataset": dataset, "folder": folder})
+                yield scrapy.Request(url, callback=callback, cb_kwargs={"dataset": dataset, "folder": folder})
 
     def _accept(self, dataset, name, url, fmt):
         formats = [f.upper() for f in dataset.get("formats", DEFAULT_FORMATS)]
         if fmt.upper() not in formats:
             return False
         pattern = dataset.get("match")
-        if pattern and not (re.search(pattern, name or "") or re.search(pattern, url)):
-            return False
-        return True
+        return not pattern or bool(re.search(pattern, name or "") or re.search(pattern, url))
 
     def parse_package(self, response, dataset, folder):
         """Read a dataset's file list from the portal API."""
@@ -184,8 +183,9 @@ class CkanSpider(TrackerSpider):
             if record and updated and record["stamp"] == stamp:
                 yield self.file_item(folder, record["url"], **details)
             else:
-                yield scrapy.Request(url, callback=self.parse_resource_page,
-                                     cb_kwargs={"folder": folder, "details": details})
+                yield scrapy.Request(
+                    url, callback=self.parse_resource_page, cb_kwargs={"folder": folder, "details": details}
+                )
 
     def _recorded_files(self, folder):
         """Resource id -> state record, for the files earlier runs saved here."""
@@ -203,8 +203,9 @@ class CkanSpider(TrackerSpider):
         if href:
             yield self.file_item(folder, response.urljoin(href), **details)
         else:
-            self.logger.warning("Skipped %s/%s: no download link on %s",
-                                folder, details["resource_name"], response.url)
+            self.logger.warning(
+                "Skipped %s/%s: no download link on %s", folder, details["resource_name"], response.url
+            )
 
 
 class CanadaOpenDataSpider(CkanSpider):

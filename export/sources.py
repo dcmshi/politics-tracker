@@ -173,7 +173,14 @@ SOURCES = {
         "https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1",
         "Per vote",
         None,
-        "August 2022 onward. Voice votes leave no record, absent members are not listed, and parties are not printed.",
+        "August 2022 onward. Voice votes leave no record, and absent members are not listed. Parties come from the members' pages.",
+    ),
+    "legislatures.ola_members": _source(
+        "Legislative Assembly of Ontario, member pages",
+        "https://www.ola.org/en/members/parliament-44",
+        "Per member and party",
+        None,
+        "Gives each member's party and riding with dates, so a member who changed party is counted under the party held on the day.",
     ),
     "legislatures.mpp_expenses": _source(
         "Legislative Assembly of Ontario, members' expense disclosure",

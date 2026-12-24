@@ -10,7 +10,7 @@ import logging
 import re
 import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import formatdate
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urljoin, urlparse
@@ -48,6 +48,11 @@ def target_path(item, url):
     return f"{item['source']}/{item['subdir']}/{safe_name(name)}"
 
 
+def file_sha256(path):
+    with open(path, "rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
 def is_fake_pdf(relative, start):
     """Whether a file named .pdf does not start like one."""
     return relative.lower().endswith(".pdf") and b"%PDF" not in start[:1024]
@@ -60,9 +65,10 @@ class FileState:
     Deleting a file, or editing its record's stamp, makes the next run fetch it.
     """
 
-    def __init__(self, store, expires_days):
+    def __init__(self, store, settings):
         self.store = Path(store)
-        self.expires_days = expires_days
+        self.expires_days = settings.getint("FILES_EXPIRES")
+        self.unreliable_hosts = set(settings.getlist("UNRELIABLE_VALIDATOR_HOSTS"))
 
     def _record_path(self, relative):
         return self.store / "_state" / f"{relative}.json"
@@ -77,8 +83,9 @@ class FileState:
         if not (path.exists() and old.exists()):
             return {}
         previous = json.loads(old.read_text(encoding="utf-8"))
-        record = self.save(relative, previous["url"], previous["last_modified"], {},
-                           previous["size"], previous["sha256"])
+        record = self.save(
+            relative, previous["url"], previous["last_modified"], {}, previous["size"], previous["sha256"]
+        )
         old.unlink()
         return record
 
@@ -93,14 +100,33 @@ class FileState:
             "last_modified_header": headers.get("Last-Modified"),
             "size": size,
             "sha256": sha256,
-            "fetched_at": datetime.fromtimestamp(saved_at, timezone.utc).isoformat(),
+            "fetched_at": datetime.fromtimestamp(saved_at, UTC).isoformat(),
+            "checked_at": datetime.now(UTC).isoformat(),
         }
+        return self._write(relative, record)
+
+    def _write(self, relative, record):
         record_path = self._record_path(relative)
         record_path.parent.mkdir(parents=True, exist_ok=True)
         partial = record_path.with_name(record_path.name + ".part")
         partial.write_text(json.dumps(record, indent=2), encoding="utf-8")
         partial.replace(record_path)
         return record
+
+    def confirm(self, relative):
+        """Note that the site just said the file on disk is still current."""
+        record = self.load(relative)
+        if record:
+            self._write(relative, {**record, "checked_at": datetime.now(UTC).isoformat()})
+
+    def same_content(self, relative, size, sha256):
+        """Whether the file on disk is identical to one just downloaded.
+
+        Then it is left alone: a new modification time would make the loaders
+        read it again for nothing.
+        """
+        path = self.store / relative
+        return path.exists() and path.stat().st_size == size and file_sha256(path) == sha256
 
     def request_headers(self, item, url, relative):
         """None if the file on disk is current, else headers for fetching it.
@@ -125,28 +151,29 @@ class FileState:
             # No stamp on record: the file is current if saved after the change.
             published = datetime.fromisoformat(stamp)
             if published.tzinfo is None:  # the portals give UTC without saying so
-                published = published.replace(tzinfo=timezone.utc)
+                published = published.replace(tzinfo=UTC)
             if published.timestamp() > path.stat().st_mtime:
                 return {}
-            with open(path, "rb") as handle:
-                sha256 = hashlib.file_digest(handle, "sha256").hexdigest()
-            self.save(relative, url, stamp, {}, path.stat().st_size, sha256)
+            self.save(relative, url, stamp, {}, path.stat().st_size, file_sha256(path))
             return None
 
+        reliable = urlparse(url).netloc not in self.unreliable_hosts
         validators = {}
         if record.get("etag"):
             validators["If-None-Match"] = record["etag"]
         if record.get("last_modified_header"):
             validators["If-Modified-Since"] = record["last_modified_header"]
-        if validators:
+        if validators and reliable:
             return validators
 
         # Nothing to compare with, so go by age. Even then the site may be able
-        # to say that the file has not changed since it was saved.
-        saved_at = path.stat().st_mtime
-        if time.time() - saved_at < self.expires_days * 86400:
+        # to say that the file has not changed since it was last checked.
+        checked_at = path.stat().st_mtime
+        if record.get("checked_at"):
+            checked_at = datetime.fromisoformat(record["checked_at"]).timestamp()
+        if time.time() - checked_at < self.expires_days * 86400:
             return None
-        return {"If-Modified-Since": formatdate(saved_at, usegmt=True)}
+        return {"If-Modified-Since": formatdate(checked_at, usegmt=True)} if reliable else {}
 
 
 class RawFilesPipeline(FilesPipeline):
@@ -157,9 +184,9 @@ class RawFilesPipeline(FilesPipeline):
     one log line, and a ``not_downloaded`` reason in the pull log.
     """
 
-    def __init__(self, store_uri, *args, **kwargs):
-        super().__init__(store_uri, *args, **kwargs)
-        self.state = FileState(store_uri, self.expires)
+    def __init__(self, store_uri, *args, crawler, **kwargs):
+        super().__init__(store_uri, *args, crawler=crawler, **kwargs)
+        self.state = FileState(store_uri, crawler.settings)
 
     def media_to_download(self, request, info, *, item=None):
         relative = self.file_path(request, info=info, item=item)
@@ -172,14 +199,22 @@ class RawFilesPipeline(FilesPipeline):
     async def media_downloaded(self, response, request, info, *, item=None):
         relative = self.file_path(request, info=info, item=item)
         if response.status == 304:
+            self.state.confirm(relative)
             return self._unchanged(request, relative)
         if response.status == 200 and is_fake_pdf(relative, response.body):
             raise FileException(NOT_A_PDF)
-        result = await super().media_downloaded(response, request, info, item=item)
-        headers = {name: response.headers[name].decode("latin-1")
-                   for name in ("ETag", "Last-Modified") if name in response.headers}
-        self.state.save(relative, request.url, item.get("last_modified"), headers,
-                        len(response.body), hashlib.sha256(response.body).hexdigest())
+        size, sha256 = len(response.body), hashlib.sha256(response.body).hexdigest()
+        if response.status == 200 and self.state.same_content(relative, size, sha256):
+            result = self._unchanged(request, relative)
+        else:
+            result = await super().media_downloaded(response, request, info, item=item)
+        headers = {
+            name: response.headers[name].decode("latin-1")
+            for name in ("ETag", "Last-Modified")
+            if name in response.headers
+        }
+        stamp = item.get("last_modified") if item else None
+        self.state.save(relative, request.url, stamp, headers, size, sha256)
         return result
 
     def _unchanged(self, request, relative):
@@ -206,21 +241,15 @@ class StreamFilesPipeline:
     files. Items carrying ``stream_url`` are fetched here in a worker thread.
     """
 
-    def __init__(self, store, user_agent, obey_robots, expires_days):
-        self.store = Path(store)
-        self.user_agent = user_agent
-        self.obey_robots = obey_robots
-        self.state = FileState(store, expires_days)
+    def __init__(self, settings):
+        self.store = Path(settings["FILES_STORE"])
+        self.user_agent = settings["USER_AGENT"]
+        self.obey_robots = settings.getbool("ROBOTSTXT_OBEY")
+        self.state = FileState(self.store, settings)
 
     @classmethod
     def from_crawler(cls, crawler):
-        settings = crawler.settings
-        return cls(
-            settings["FILES_STORE"],
-            settings["USER_AGENT"],
-            settings.getbool("ROBOTSTXT_OBEY"),
-            settings.getint("FILES_EXPIRES"),
-        )
+        return cls(crawler.settings)
 
     async def process_item(self, item, spider=None):
         if item.get("stream_url"):
@@ -242,8 +271,9 @@ class StreamFilesPipeline:
         if not self.obey_robots:
             return True
         parts = urlparse(url)
-        response = requests.get(f"{parts.scheme}://{parts.netloc}/robots.txt", timeout=60,
-                                headers={"User-Agent": self.user_agent})
+        response = requests.get(
+            f"{parts.scheme}://{parts.netloc}/robots.txt", timeout=60, headers={"User-Agent": self.user_agent}
+        )
         if 400 <= response.status_code < 500:  # the site has no robots.txt
             return True
         response.raise_for_status()
@@ -259,8 +289,13 @@ class StreamFilesPipeline:
         for _ in range(10):
             if not self._allowed(url):
                 return None
-            response = requests.get(url, stream=True, timeout=(30, 600), allow_redirects=False,
-                                    headers={"User-Agent": self.user_agent, **headers})
+            response = requests.get(
+                url,
+                stream=True,
+                timeout=(30, 600),
+                allow_redirects=False,
+                headers={"User-Agent": self.user_agent, **headers},
+            )
             if not response.is_redirect:
                 response.raise_for_status()
                 return response
@@ -288,6 +323,7 @@ class StreamFilesPipeline:
         size = 0
         with response:
             if response.status_code == 304:
+                self.state.confirm(relative)
                 return unchanged
             with open(partial, "wb") as handle:
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
@@ -299,11 +335,21 @@ class StreamFilesPipeline:
         if not start or is_fake_pdf(relative, start):
             partial.unlink()
             raise requests.RequestException(NOT_A_PDF if start else "the file is empty")
-        partial.replace(path)
-        self.state.save(relative, url, item.get("last_modified"), response.headers, size,
-                        digest.hexdigest())
-        return {"url": url, "path": relative, "status": "downloaded", "size": size,
-                "sha256": digest.hexdigest()}
+        same = self.state.same_content(relative, size, digest.hexdigest())
+        if same:
+            partial.unlink()
+        else:
+            partial.replace(path)
+        self.state.save(relative, url, item.get("last_modified"), response.headers, size, digest.hexdigest())
+        if same:
+            return unchanged
+        return {
+            "url": url,
+            "path": relative,
+            "status": "downloaded",
+            "size": size,
+            "sha256": digest.hexdigest(),
+        }
 
 
 class PullReportPipeline:
@@ -319,8 +365,7 @@ class PullReportPipeline:
         self.counts = Counter()
         self.subdirs = set()
         self.blocked = []
-        self.list_path = Path(crawler.settings["FILES_STORE"], "_blocked",
-                              f"{crawler.spider.name}.json")
+        self.list_path = Path(crawler.settings["FILES_STORE"], "_blocked", f"{crawler.spider.name}.json")
         self.before = []
         if self.list_path.exists():
             self.before = json.loads(self.list_path.read_text(encoding="utf-8"))
@@ -356,13 +401,14 @@ class PullReportPipeline:
 
     def close_spider(self, spider=None):
         name = self.crawler.spider.name
-        logger.info("%s: %d downloaded, %d unchanged, %d failed, %d blocked by robots.txt",
-                    name, *(self.counts[key] for key in
-                            ("downloaded", "unchanged", "failed", "blocked")))
+        logger.info(
+            "%s: %d downloaded, %d unchanged, %d failed, %d blocked by robots.txt",
+            name,
+            *(self.counts[key] for key in ("downloaded", "unchanged", "failed", "blocked")),
+        )
 
         # A run with only= has not looked at the other folders; keep their entries.
         entries = [e for e in self.before if e["subdir"] not in self.subdirs] + self.blocked
         if entries != self.before:
             self.list_path.parent.mkdir(parents=True, exist_ok=True)
-            self.list_path.write_text(json.dumps(entries, indent=1, ensure_ascii=False),
-                                      encoding="utf-8")
+            self.list_path.write_text(json.dumps(entries, indent=1, ensure_ascii=False), encoding="utf-8")

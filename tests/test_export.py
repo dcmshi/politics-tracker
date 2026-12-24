@@ -118,3 +118,41 @@ def test_unknown_page_is_rejected(monkeypatch, capsys):
         exporter.main()
     assert stopped.value.code == 2
     assert "unknown page: nonsense" in capsys.readouterr().err
+
+
+def test_party_agreement_in_ontario_scorecards(tmp_path, run_export):
+    con = connect(tmp_path / "test.duckdb")
+    con.execute("""
+        INSERT INTO core.votes (level, source, vote_id, body, session, vote_date, subject) VALUES
+        ('ontario', 'x', '44-1/1', 'Legislative Assembly', '44-1', '2025-05-05', 'First'),
+        ('ontario', 'x', '44-1/2', 'Legislative Assembly', '44-1', '2025-05-06', 'Second')
+    """)
+    con.execute("""
+        INSERT INTO core.vote_ballots (level, source, vote_id, person_name, party, district, ballot) VALUES
+        ('ontario', 'x', '44-1/1', 'Ann', 'Liberal', 'A', 'yes'),
+        ('ontario', 'x', '44-1/1', 'Bob', 'Liberal', 'B', 'yes'),
+        ('ontario', 'x', '44-1/1', 'Cal', 'Liberal', 'C', 'no'),
+        ('ontario', 'x', '44-1/1', 'Dee', 'Liberal', 'D', 'yes'),
+        ('ontario', 'x', '44-1/1', 'Eve', 'Green', 'E', 'yes'),
+        ('ontario', 'x', '44-1/1', 'Flo', 'Green', 'F', 'yes'),
+        ('ontario', 'x', '44-1/2', 'Ann', 'Liberal', 'A', 'no'),
+        ('ontario', 'x', '44-1/2', 'Bob', 'Liberal', 'B', 'no'),
+        ('ontario', 'x', '44-1/2', 'Cal', 'Liberal', 'C', 'no'),
+        ('ontario', 'x', '44-1/2', 'Dee', 'Independent', 'D', 'yes')
+    """)
+    con.close()
+
+    _, pages = run_export("--only", "politicians")
+    check_schema("politicians", pages["politicians"])
+    found = {
+        row["name"]: (row["party"], row["party_agreement"])
+        for row in pages["politicians"]["scorecards"]["rows"]
+    }
+    assert found == {
+        "Ann": ("Liberal", 1.0),
+        "Bob": ("Liberal", 1.0),
+        "Cal": ("Liberal", 0.5),
+        "Dee": ("Independent", 1.0),  # judged only on the vote cast as a Liberal
+        "Eve": ("Green", None),  # two members can only agree or tie
+        "Flo": ("Green", None),
+    }
