@@ -150,7 +150,8 @@ def test_central_contracts_say_how_many_the_disclosure_repeats(page):
         ) AS t(procurement_id, contract_date, contract_value, original_value, vendor_name)"""
     about = page("about", CONTRACTS, CENTRAL, LOADED, disclosed)
     (source,) = [row for row in about["sources"] if row["source"] == "canadabuys.contract_history"]
-    assert "finds about 33% of them there" in source["caveat"]  # 3 of 9 dated ones above $10,000
+    # of 9 dated ones above $10,000: 2 under the strict rules, 3 under the loose ones
+    assert "finds between 22% and 33% of them there" in source["caveat"]
     federal = next(group for group in about["counting"] if group["level"] == "federal")
     (central,) = [row for row in federal["other_measures"] if "central buying" in row["basis"]["label"]]
     assert (central["period_label"], central["amount"]) == ("2011-12", 200_000)

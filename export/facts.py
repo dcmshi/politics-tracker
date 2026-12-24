@@ -71,17 +71,29 @@ def central_undated(db):
     return f"So are {count:,} that give no award date." if count else ""
 
 
+# The strictest and the loosest rules that still mean something, for facts_central_overlap.
+OVERLAP_RULES = (
+    {"short_numbers": False, "days": 30, "tolerance": 0.05},
+    {"short_numbers": True, "days": 90, "tolerance": 0.25},
+)
+
+
 def central_overlap(db):
     if not db.has("raw.canadabuys_contract_history") or not db.has("raw.federal_contracts"):
         return ""
     db.setup("central_contracts", "vendor_key")
-    row = db.rows("facts_central_overlap", {"above": DISCLOSED_ABOVE})[0]
-    if not row["found"]:
-        return ""
+    shares = []
+    for rules in OVERLAP_RULES:
+        row = db.rows("facts_central_overlap", {"above": DISCLOSED_ABOVE, **rules})[0]
+        if not row["found"]:
+            return ""
+        shares.append(percent(row["found"] / row["contracts"]))
+    strict, loose = shares
+    found = f"about {strict}" if strict == loose else f"between {strict} and {loose}"
     return (
-        f"Many of these contracts are also in the departments' own disclosure: approximate matching by number, date, value and "
-        f"vendor finds about {percent(row['found'] / row['contracts'])} of them there. The rest may be missing from it or "
-        "written differently."
+        "Many of these contracts are also in the departments' own disclosure: approximate matching by "
+        f"number, date, value and vendor finds {found} of them there, depending on how strict the "
+        "match is. The rest may be missing from it or written differently."
     )
 
 
