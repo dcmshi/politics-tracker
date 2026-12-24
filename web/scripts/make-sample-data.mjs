@@ -238,6 +238,14 @@ for (const level of LEVELS) {
 		programs: table(programs.sort((a, b) => b.actual - a.actual), [levelSrc[level]]),
 		spending_by_type: level === 'federal' ? bars('cad', fy, ['Transfers', 'Salaries', 'Equipment'], 250e9, levelSrc[level]) : null,
 		revenue_sources: level === 'toronto' ? bars('cad', fy, ['Taxes', 'Subsidies', 'User fees'], 9e9, levelSrc[level]) : null,
+		annual_accounts:
+			level === 'federal'
+				? null
+				: {
+						timeline: both([yearly(level, 'spending', 'Spending', TOTAL[level]), yearly(level, 'revenue', 'Revenue', TOTAL[level])], [levelSrc[level]]),
+						rows: table(bodies.map((b) => ({ fiscal_year: fy, organization: b.label, program: null, sector: b.sector, actual: b.actual })), [levelSrc[level]])
+					},
+		top_suppliers: level === 'ontario' ? bars('cad', fy, ['Sample Supplier A', 'Sample Supplier B'], 900e6, levelSrc[level]) : null,
 		payees:
 			level === 'federal'
 				? null
@@ -433,6 +441,12 @@ write('politicians', {
 		})),
 		[SRC.commons]
 	),
+	bills: table(
+		['became_law', 'rejected', 'in_progress', 'ended_with_session'].map((outcome, i) => ({ level: i % 2 ? 'ontario' : 'federal', session: '45th Parliament, 1st session', number: `C-${i + 1}`, title: `Sample bill ${i + 1}`, bill_type: 'Government Bill', sponsor: null, status: 'Sample stage', outcome, introduced_date: '2025-06-01', latest_date: '2026-06-01' })),
+		[SRC.commons]
+	),
+	mp_pay_history: nominalOnly('cad', ['constant', 'as_paid'].map((key, i) => ({ key, label: i ? 'As paid' : 'In 2025 dollars', points: YEARS.map((y) => [`${y}-01-01`, round(200000 * (i ? 1.02 ** (y - 2025) : 1), 100)]) })), SRC.commons),
+	ontario_pay_rules: table([{ position: 'Sample position', kind: 'additional', percent: 0.1, percent_of: 'sample pay', section: 'Sample Act, s. 1', url: null }], [SRC.ontario]),
 	pay_rates: table([{ level: 'federal', role: 'Sample role', annual_salary: 200000, effective_date: '2026-04-01', note: null, url: 'https://www.ourcommons.ca/' }], [SRC.commons]),
 	council_expenses: table(
 		Array.from({ length: 12 }, (_, i) => ({ name: `Sample Member ${46 + i}`, district: `Ward ${i + 1}`, year: 2020, period_label: '2020', category: i % 2 ? 'travel' : 'office', amount: round(between(100, 9000)) })),
@@ -446,7 +460,7 @@ write('politicians', {
 const FLAGS = [
 	['lapsed_budget', 0.31, 'percent', 0.25, 'Actual spending was 31% below budget.'],
 	['overspent_budget', 0.18, 'percent', 0.1, 'Actual spending was 18% above budget.'],
-	['capital_delay', 0.42, 'percent', 0.6, '42% of announced capital money was spent by year-end.'],
+	['capital_delay', 18, 'count', 12, 'The project was 18 months past its target date.'],
 	['sole_source', 0.64, 'percent', 0.5, '64% of contract value was awarded without competition.'],
 	['contract_growth', 1.4, 'percent', 1, 'The contract value rose 140% after award.'],
 	['vendor_concentration', 0.71, 'percent', 0.6, 'Three vendors received 71% of contract value.'],
@@ -473,7 +487,7 @@ const flagRows = Array.from({ length: 48 }, (_, i) => {
 		url: null
 	};
 }).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
-const labels = { lapsed_budget: 'Underspent budget', overspent_budget: 'Over budget', capital_delay: 'Capital behind plan', sole_source: 'High sole-source share', contract_growth: 'Contract grew after award', vendor_concentration: 'Few vendors', consultant_reliance: 'Heavy consultant use', year_end_spike: 'Year-end spike', missed_target: 'Missed target', audit_finding: 'Audit finding' };
+const labels = { lapsed_budget: 'Underspent budget', overspent_budget: 'Over budget', capital_delay: 'Project past its target date', sole_source: 'High sole-source share', contract_growth: 'Contract grew after award', vendor_concentration: 'Few vendors', consultant_reliance: 'Heavy consultant use', year_end_spike: 'Year-end spike', missed_target: 'Missed target', audit_finding: 'Audit finding' };
 write('flags', {
 	meta,
 	counts_by_kind: {

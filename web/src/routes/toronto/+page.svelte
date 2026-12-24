@@ -6,7 +6,7 @@
 <LevelPage
 	level="toronto"
 	title="City of Toronto"
-	intro="The City’s approved budgets by year, sector and division. The fiscal year runs January to December."
+	intro="What the City spends and the budgets it approves, by year, sector and division. The fiscal year runs January to December."
 	bodies="City divisions"
 	timelineNote="These are approved budgets, one point per year."
 	result={data.result}

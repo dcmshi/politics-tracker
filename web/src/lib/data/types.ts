@@ -280,6 +280,24 @@ export interface ProgramRow {
 	variance: number | null;
 }
 
+/** One ministry (Ontario) or city service (Toronto) in one year of the accounts. */
+export interface AccountRow {
+	fiscal_year: string;
+	organization: string;
+	/** Toronto: the group of services it belongs to. Null for Ontario. */
+	program: string | null;
+	sector: SectorKey | null;
+	actual: number;
+}
+
+/** Yearly accounts: what was actually spent. A different source from every budget block. */
+export interface AnnualAccountsData {
+	/** Series keys: 'spending', 'revenue'. Grain 'year'. */
+	timeline: TimeSeriesData | null;
+	/** Newest year first, then largest. */
+	rows: TableData<AccountRow> | null;
+}
+
 /** From core.payments. */
 export interface PayeeRow {
 	organization: string | null;
@@ -343,7 +361,8 @@ export interface LevelPageData {
 	stats: Stat[];
 	/**
 	 * Total spending at the finest grain published: month (federal), quarter (Ontario),
-	 * year (Toronto: approved operating and capital budgets, as two series).
+	 * year (Toronto: approved operating and capital budgets, as two series; its actual
+	 * spending is in annual_accounts).
 	 */
 	spending_timeline: TimeSeriesData | null;
 	/** One series per sector (keys are SectorKeys), the 8 largest. Grain 'year'. */
@@ -360,6 +379,10 @@ export interface LevelPageData {
 	spending_by_type: RankedBarData | null;
 	/** Toronto only: where the operating budget's money comes from. Null hides the chart. */
 	revenue_sources: RankedBarData | null;
+	/** Ontario and Toronto only. Null hides the section. */
+	annual_accounts: AnnualAccountsData | null;
+	/** Ontario only: largest suppliers by amount paid. Null hides the chart. */
+	top_suppliers: RankedBarData | null;
 	/** Payments to named payees in the newest year. Null hides the section. */
 	payees: TableData<PayeeRow> | null;
 	/** Ontario only; null on the other two pages, which leave the section out. */
@@ -568,9 +591,9 @@ export interface ScorecardRow {
 	eligible_votes: number;
 	/** Fraction of eligible votes with a recorded yes or no. */
 	participation: number | null;
-	/** Fraction of cast votes that matched their party's majority. Null for Toronto. */
+	/** Fraction of cast votes that matched their party's majority. Null for Toronto and Ontario. */
 	party_agreement: number | null;
-	/** Toronto: fraction of cast votes on the side most of council took. Null for the Commons. */
+	/** Toronto and Ontario: fraction of cast votes on the winning side. Null for the Commons. */
 	majority_agreement: number | null;
 	/** Yes votes on spending measures. */
 	spending_yes: number;
@@ -587,6 +610,38 @@ export interface PayRateRow {
 	effective_date: IsoDate;
 	note: string | null;
 	url: string;
+}
+
+/** A percentage of pay set in Ontario law. No dollar amounts are published. */
+export interface PayRuleRow {
+	position: string;
+	/** base: the pay itself. additional: paid on top of it. */
+	kind: 'base' | 'additional';
+	/** A fraction: 0.75 = 75%. */
+	percent: number;
+	percent_of: string;
+	section: string;
+	url: string | null;
+}
+
+export type BillOutcome = 'became_law' | 'rejected' | 'in_progress' | 'ended_with_session';
+
+/** From core.bills. */
+export interface BillRow {
+	level: Level;
+	/** e.g. "45th Parliament, 1st session". */
+	session: string;
+	number: string | null;
+	title: string | null;
+	bill_type: string | null;
+	/** Null for federal bills: the source leaves it out. */
+	sponsor: string | null;
+	/** As published. Read it with `outcome`. */
+	status: string | null;
+	/** ended_with_session: the session closed before the bill passed, so it went no further. */
+	outcome: BillOutcome;
+	introduced_date: IsoDate | null;
+	latest_date: IsoDate | null;
 }
 
 /** One Toronto council member's published expenses of one kind in one year. */
@@ -623,10 +678,15 @@ export interface PoliticiansData {
 	/** Newest first, up to 1,500 rows. */
 	votes: TableData<VoteRow> | null;
 	scorecards: TableData<ScorecardRow> | null;
+	/** Newest first, up to 1,500 rows. */
+	bills: TableData<BillRow> | null;
 	/** Newest rate per role. */
 	pay_rates: TableData<PayRateRow> | null;
 	/** Newest year first. */
 	council_expenses: TableData<CouncilExpenseRow> | null;
+	/** Series keys: 'constant' (inflation-adjusted) and 'as_paid'. Grain 'year'. */
+	mp_pay_history: TimeSeriesData | null;
+	ontario_pay_rules: TableData<PayRuleRow> | null;
 	/** Newest year first, then largest. */
 	officials_expenses: TableData<OfficialsExpenseRow> | null;
 	notes: DataNote[];
@@ -639,7 +699,7 @@ export interface PoliticiansData {
 export type FlagKind =
 	| 'lapsed_budget' // spent well under budget
 	| 'overspent_budget'
-	| 'capital_delay' // announced versus delivered capital
+	| 'capital_delay' // past its published target date
 	| 'sole_source' // high share of non-competitive contracts
 	| 'contract_growth' // value rose a lot after award
 	| 'vendor_concentration'

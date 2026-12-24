@@ -20,12 +20,13 @@ RULES = {
     "growth": 2.0, "min_growth_dollars": 10e6,                # value rose by 200% (tripled) and $10M
     "year_end": 0.2, "min_records": 50, "min_card_value": 250e3,  # share in the last month of the year
     "missed_targets": 0.5, "min_targets": 10,
+    "months_late": 12,                                        # past an infrastructure project's target date
 }
 PROMPT = "A flag is a prompt for a closer look, not proof of waste."
 KIND_LABEL = {
     "lapsed_budget": "Underspent budget", "overspent_budget": "Over budget", "sole_source": "High sole-source share",
     "contract_growth": "Contract grew after award", "vendor_concentration": "Few vendors", "consultant_reliance": "Heavy consultant use",
-    "year_end_spike": "Year-end spike", "missed_target": "Missed targets",
+    "year_end_spike": "Year-end spike", "missed_target": "Missed targets", "capital_delay": "Project past its target date",
 }
 
 
@@ -36,7 +37,7 @@ def flags(db):
         parts = (kind, level, organization, subject or "", period)
         rows.append({
             "flag_id": "|".join(parts), "kind": kind, "level": level, "organization": organization, "subject": subject,
-            "period_label": period, "metric_value": share(value), "metric_unit": unit, "threshold": threshold,
+            "period_label": period, "metric_value": share(value) if unit == "percent" else value, "metric_unit": unit, "threshold": threshold,
             "amount": cad(amount), "explanation": explanation, "url": url})
 
     budget_flags(db, add, sources)
@@ -47,6 +48,7 @@ def flags(db):
             for ref in refs(db, level):
                 sources.setdefault(ref["name"], ref)
     target_flags(db, add, sources)
+    late_project_flags(db, add, sources)
 
     rows.sort(key=lambda row: (-(row["amount"] or 0), row["flag_id"]))
     seen = {}
@@ -217,6 +219,18 @@ def target_flags(db, add, sources):
         sources.setdefault(ref["name"], ref)
 
 
+def late_project_flags(db, add, sources):
+    if not db.has("core.infrastructure_projects"):
+        return
+    for row in db.rows("flags_late_projects", {"months": RULES["months_late"]}):
+        where = f" ({row['municipality']})" if row["municipality"] else ""
+        add("capital_delay", "ontario", row["organization"] or "Not stated", f"{row['title']}{where}", f"At {row['published']:%Y-%m-%d}", row["months_late"],
+            RULES["months_late"], row["total_cost"],
+            f"The target date was {row['end_date']:%B} {row['end_date'].year}. The list still showed it as {(row['status'] or 'not complete').lower()} "
+            f"{row['months_late']} months later.", unit="count")
+        remember(sources, "ontario.ontario_builds", row["published"])
+
+
 NOTES = [
     note("What a flag is", "A fixed rule applied to published figures. It is a prompt for a closer look, not proof of waste or wrongdoing. We have not asked "
          "the organizations for their side."),
@@ -224,6 +238,6 @@ NOTES = [
          "look at programs of $50 million or more. Smaller ones are not flagged, which does not mean they are fine."),
     note("The thresholds are ours", "Each flag shows the level that sets it off. We chose these levels; they are not official standards."),
     note("More data means more flags", "The federal government publishes far more detail than Ontario or Toronto, so it has more flags. Ontario has no contract "
-         "list, and Toronto publishes no recent actual spending except for police."),
-    note("Not checked yet", "Late capital projects and auditors' findings are not covered because their sources are not loaded."),
+         "list, and Toronto publishes no data that sets its divisions' budgets beside what they spent, except for police."),
+    note("Not checked yet", "Auditors' findings are not covered because they are published as reports, not data. Late projects are checked for Ontario only."),
 ]

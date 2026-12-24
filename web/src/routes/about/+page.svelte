@@ -59,8 +59,8 @@
 				<div>
 					<dt>Detail differs by government</dt>
 					<dd>
-						Only the federal government publishes monthly spending. Ontario is quarterly at best. Toronto’s data files hold
-						yearly budgets, not what was spent.
+						Only the federal government publishes monthly spending. Ontario is quarterly at best. Toronto’s
+						figures are yearly.
 					</dd>
 				</div>
 				<div>

@@ -6,6 +6,9 @@ from export.common import ROOT, iso
 from export.sources import SOURCES
 
 LEVELS = {"federal": "federal", "parliament": "federal", "ontario": "ontario", "toronto": "toronto"}
+# Loaders named after a module that covers several governments.
+LEVEL_OF = {"legislatures.senate_expenses": "federal", "legislatures.ola_bills": "ontario", "legislatures.ola_votes": "ontario",
+            "legislatures.mpp_expenses": "ontario", "legislatures.fir_toronto": "toronto"}
 
 
 def about(db):
@@ -17,7 +20,7 @@ def loaded_sources(db):
     for row in db.rows("source_status"):
         info = SOURCES.get(row["source"], {})
         rows.append({
-            "source": row["source"], "name": info.get("name", row["source"]), "level": LEVELS.get(row["source"].split(".")[0]),
+            "source": row["source"], "name": info.get("name", row["source"]), "level": LEVEL_OF.get(row["source"], LEVELS.get(row["source"].split(".")[0])),
             "core_table": row["core_table"].removeprefix("core."), "granularity": info.get("granularity", ""), "licence": info.get("licence"),
             "row_count": row["row_count"], "data_through": iso(row["data_through"]), "loaded_at": iso(row["loaded_at"]),
             "caveat": info.get("caveat"), "url": info.get("url", "")})

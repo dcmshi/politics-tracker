@@ -1,9 +1,17 @@
 -- Travel and hospitality of ministers, their staff and senior officials, by department and
--- fiscal year. Empty until those two federal files are loaded.
-SELECT year(period_start - INTERVAL 3 MONTH) AS start_year, organization, role,
+-- fiscal year, six newest years. Not by person: names are spelled two ways, which would
+-- split people's totals. One $922,199 trip in November 2015 looks like an error at the
+-- source; it is excluded here in case older years are ever shown.
+WITH claims AS (
+    SELECT *, year(period_start - INTERVAL 3 MONTH) AS start_year
+    FROM core.expenses
+    WHERE source IN ('parliament.travel_expenses', 'parliament.hospitality_expenses')
+      AND period_start IS NOT NULL AND NOT (category = 'travel' AND amount = 922199 AND period_start = DATE '2015-11-15')
+)
+SELECT start_year, organization, role,
     sum(amount) FILTER (category = 'travel') AS travel,
-    sum(amount) FILTER (category = 'hospitality') AS hospitality, count(*) AS claims
-FROM core.expenses
-WHERE level = 'federal' AND source <> 'parliament.commons_expenses' AND role IS NOT NULL AND period_start IS NOT NULL
-GROUP BY ALL
-ORDER BY start_year DESC, coalesce(travel, 0) + coalesce(hospitality, 0) DESC, organization, role LIMIT 1500;
+    sum(amount) FILTER (category = 'hospitality') AS hospitality, count(*) AS claims,
+    count(*) OVER () AS total_rows
+FROM claims WHERE start_year > (SELECT max(start_year) FROM claims) - 6
+GROUP BY start_year, organization, role
+ORDER BY start_year DESC, coalesce(travel, 0) + coalesce(hospitality, 0) DESC, organization, role LIMIT 2000;

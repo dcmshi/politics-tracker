@@ -23,7 +23,7 @@
 		{
 			"key": "cost",
 			"label": "Combined cost",
-			"value": 17256193000,
+			"value": 17623974000,
 			"unit": "cad",
 			"period_label": "All listed projects",
 			"prior_value": null,
@@ -55,8 +55,8 @@
 		"rows": [
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-5",
-				"title": "Sample bridge repair 5",
+				"project_id": "SAMPLE-P-1",
+				"title": "Sample bridge repair 1",
 				"category": "Communities",
 				"municipality": "Sudbury",
 				"latitude": 46.4937,
@@ -69,8 +69,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-46",
-				"title": "Sample school addition 46",
+				"project_id": "SAMPLE-P-42",
+				"title": "Sample school addition 42",
 				"category": "Education",
 				"municipality": "Halifax",
 				"latitude": 44.6677,
@@ -83,8 +83,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-70",
-				"title": "Sample school addition 70",
+				"project_id": "SAMPLE-P-66",
+				"title": "Sample school addition 66",
 				"category": "Water",
 				"municipality": "Kingston",
 				"latitude": 44.2321,
@@ -97,8 +97,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-94",
-				"title": "Sample bridge repair 94",
+				"project_id": "SAMPLE-P-90",
+				"title": "Sample bridge repair 90",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.7539,
@@ -111,8 +111,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-66",
-				"title": "Sample hospital wing 66",
+				"project_id": "SAMPLE-P-62",
+				"title": "Sample hospital wing 62",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.6931,
@@ -125,8 +125,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-120",
-				"title": "Sample school addition 120",
+				"project_id": "SAMPLE-P-116",
+				"title": "Sample school addition 116",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": null,
@@ -139,8 +139,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-74",
-				"title": "Sample hospital wing 74",
+				"project_id": "SAMPLE-P-70",
+				"title": "Sample hospital wing 70",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.7039,
@@ -153,8 +153,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-52",
-				"title": "Sample hospital wing 52",
+				"project_id": "SAMPLE-P-48",
+				"title": "Sample hospital wing 48",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.7162,
@@ -167,8 +167,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-104",
-				"title": "Sample hospital wing 104",
+				"project_id": "SAMPLE-P-100",
+				"title": "Sample hospital wing 100",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.7502,
@@ -181,8 +181,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-49",
-				"title": "Sample hospital wing 49",
+				"project_id": "SAMPLE-P-45",
+				"title": "Sample hospital wing 45",
 				"category": "Water",
 				"municipality": "London",
 				"latitude": 43.0264,
@@ -195,8 +195,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-101",
-				"title": "Sample community centre 101",
+				"project_id": "SAMPLE-P-97",
+				"title": "Sample community centre 97",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.6805,
@@ -209,8 +209,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-31",
-				"title": "Sample transit line 31",
+				"project_id": "SAMPLE-P-27",
+				"title": "Sample transit line 27",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.7527,
@@ -223,8 +223,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-86",
-				"title": "Sample bridge repair 86",
+				"project_id": "SAMPLE-P-82",
+				"title": "Sample bridge repair 82",
 				"category": "Education",
 				"municipality": "Ottawa",
 				"latitude": 45.3991,
@@ -237,8 +237,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-91",
-				"title": "Sample water main 91",
+				"project_id": "SAMPLE-P-87",
+				"title": "Sample water main 87",
 				"category": "Health care",
 				"municipality": "Ottawa",
 				"latitude": 45.4387,
@@ -251,8 +251,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-23",
-				"title": "Sample school addition 23",
+				"project_id": "SAMPLE-P-19",
+				"title": "Sample school addition 19",
 				"category": "Transit",
 				"municipality": "Kingston",
 				"latitude": 44.2702,
@@ -265,8 +265,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-27",
-				"title": "Sample bridge repair 27",
+				"project_id": "SAMPLE-P-23",
+				"title": "Sample bridge repair 23",
 				"category": "Health care",
 				"municipality": "Thunder Bay",
 				"latitude": 48.4237,
@@ -279,8 +279,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-80",
-				"title": "Sample bridge repair 80",
+				"project_id": "SAMPLE-P-76",
+				"title": "Sample bridge repair 76",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7045,
@@ -292,9 +292,23 @@
 				"government_contribution": 323909000
 			},
 			{
+				"level": "federal",
+				"project_id": "SAMPLE-P-119",
+				"title": "Sample water main 119",
+				"category": "Communities",
+				"municipality": "Winnipeg",
+				"latitude": 49.9123,
+				"longitude": -97.0417,
+				"status": "Under construction",
+				"start_date": "2024-09-18",
+				"end_date": "2027-01-17",
+				"total_cost": 364908000,
+				"government_contribution": 133980000
+			},
+			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-105",
-				"title": "Sample bridge repair 105",
+				"project_id": "SAMPLE-P-101",
+				"title": "Sample bridge repair 101",
 				"category": "Transit",
 				"municipality": "Thunder Bay",
 				"latitude": 48.3944,
@@ -307,8 +321,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-110",
-				"title": "Sample hospital wing 110",
+				"project_id": "SAMPLE-P-106",
+				"title": "Sample hospital wing 106",
 				"category": "Education",
 				"municipality": "Hamilton",
 				"latitude": 43.2431,
@@ -321,8 +335,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-75",
-				"title": "Sample school addition 75",
+				"project_id": "SAMPLE-P-71",
+				"title": "Sample school addition 71",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.7033,
@@ -335,8 +349,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-47",
-				"title": "Sample bridge repair 47",
+				"project_id": "SAMPLE-P-43",
+				"title": "Sample bridge repair 43",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7213,
@@ -349,8 +363,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-92",
-				"title": "Sample school addition 92",
+				"project_id": "SAMPLE-P-88",
+				"title": "Sample school addition 88",
 				"category": "Water",
 				"municipality": "Calgary",
 				"latitude": 51.0547,
@@ -363,8 +377,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-20",
-				"title": "Sample bridge repair 20",
+				"project_id": "SAMPLE-P-16",
+				"title": "Sample bridge repair 16",
 				"category": "Roads and bridges",
 				"municipality": "Sudbury",
 				"latitude": 46.5078,
@@ -377,8 +391,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-53",
-				"title": "Sample water main 53",
+				"project_id": "SAMPLE-P-49",
+				"title": "Sample water main 49",
 				"category": "Communities",
 				"municipality": "Ottawa",
 				"latitude": 45.4248,
@@ -391,8 +405,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-83",
-				"title": "Sample community centre 83",
+				"project_id": "SAMPLE-P-79",
+				"title": "Sample community centre 79",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.6764,
@@ -405,8 +419,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-33",
-				"title": "Sample hospital wing 33",
+				"project_id": "SAMPLE-P-29",
+				"title": "Sample hospital wing 29",
 				"category": "Water",
 				"municipality": "Sudbury",
 				"latitude": 46.4725,
@@ -419,8 +433,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-87",
-				"title": "Sample community centre 87",
+				"project_id": "SAMPLE-P-83",
+				"title": "Sample community centre 83",
 				"category": "Roads and bridges",
 				"municipality": "Kingston",
 				"latitude": 44.2146,
@@ -433,8 +447,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-69",
-				"title": "Sample transit line 69",
+				"project_id": "SAMPLE-P-65",
+				"title": "Sample transit line 65",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7265,
@@ -447,8 +461,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-102",
-				"title": "Sample bridge repair 102",
+				"project_id": "SAMPLE-P-98",
+				"title": "Sample bridge repair 98",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7258,
@@ -461,8 +475,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-17",
-				"title": "Sample school addition 17",
+				"project_id": "SAMPLE-P-13",
+				"title": "Sample school addition 13",
 				"category": "Health care",
 				"municipality": "Windsor",
 				"latitude": 42.2931,
@@ -475,8 +489,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-96",
-				"title": "Sample school addition 96",
+				"project_id": "SAMPLE-P-92",
+				"title": "Sample school addition 92",
 				"category": "Roads and bridges",
 				"municipality": "Sudbury",
 				"latitude": 46.5015,
@@ -489,8 +503,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-25",
-				"title": "Sample school addition 25",
+				"project_id": "SAMPLE-P-21",
+				"title": "Sample school addition 21",
 				"category": "Education",
 				"municipality": "Halifax",
 				"latitude": 44.68,
@@ -503,8 +517,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-93",
-				"title": "Sample water main 93",
+				"project_id": "SAMPLE-P-89",
+				"title": "Sample water main 89",
 				"category": "Health care",
 				"municipality": "Kingston",
 				"latitude": 44.2256,
@@ -517,8 +531,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-100",
-				"title": "Sample bridge repair 100",
+				"project_id": "SAMPLE-P-96",
+				"title": "Sample bridge repair 96",
 				"category": "Communities",
 				"municipality": "Halifax",
 				"latitude": 44.6579,
@@ -531,8 +545,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-40",
-				"title": "Sample bridge repair 40",
+				"project_id": "SAMPLE-P-36",
+				"title": "Sample bridge repair 36",
 				"category": "Water",
 				"municipality": "Kingston",
 				"latitude": 44.269,
@@ -545,8 +559,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-19",
-				"title": "Sample school addition 19",
+				"project_id": "SAMPLE-P-15",
+				"title": "Sample school addition 15",
 				"category": "Roads and bridges",
 				"municipality": "Calgary",
 				"latitude": 51.0513,
@@ -559,8 +573,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-30",
-				"title": "Sample bridge repair 30",
+				"project_id": "SAMPLE-P-26",
+				"title": "Sample bridge repair 26",
 				"category": "Water",
 				"municipality": "London",
 				"latitude": 43.0255,
@@ -573,8 +587,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-60",
-				"title": "Sample water main 60",
+				"project_id": "SAMPLE-P-56",
+				"title": "Sample water main 56",
 				"category": "Education",
 				"municipality": "Sudbury",
 				"latitude": 46.5124,
@@ -587,8 +601,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-22",
-				"title": "Sample water main 22",
+				"project_id": "SAMPLE-P-18",
+				"title": "Sample water main 18",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.6805,
@@ -601,8 +615,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-109",
-				"title": "Sample transit line 109",
+				"project_id": "SAMPLE-P-105",
+				"title": "Sample transit line 105",
 				"category": "Health care",
 				"municipality": "Windsor",
 				"latitude": 42.2979,
@@ -615,8 +629,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-6",
-				"title": "Sample school addition 6",
+				"project_id": "SAMPLE-P-2",
+				"title": "Sample school addition 2",
 				"category": "Education",
 				"municipality": "Québec",
 				"latitude": 46.8324,
@@ -629,8 +643,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-103",
-				"title": "Sample water main 103",
+				"project_id": "SAMPLE-P-99",
+				"title": "Sample water main 99",
 				"category": "Health care",
 				"municipality": "Sudbury",
 				"latitude": 46.5008,
@@ -643,8 +657,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-57",
-				"title": "Sample transit line 57",
+				"project_id": "SAMPLE-P-53",
+				"title": "Sample transit line 53",
 				"category": "Communities",
 				"municipality": "Hamilton",
 				"latitude": 43.2742,
@@ -657,8 +671,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-112",
-				"title": "Sample water main 112",
+				"project_id": "SAMPLE-P-108",
+				"title": "Sample water main 108",
 				"category": "Health care",
 				"municipality": "Kingston",
 				"latitude": 44.2792,
@@ -671,8 +685,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-56",
-				"title": "Sample community centre 56",
+				"project_id": "SAMPLE-P-52",
+				"title": "Sample community centre 52",
 				"category": "Health care",
 				"municipality": "Kingston",
 				"latitude": 44.2081,
@@ -685,8 +699,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-111",
-				"title": "Sample community centre 111",
+				"project_id": "SAMPLE-P-107",
+				"title": "Sample community centre 107",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.6798,
@@ -699,8 +713,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-68",
-				"title": "Sample transit line 68",
+				"project_id": "SAMPLE-P-64",
+				"title": "Sample transit line 64",
 				"category": "Education",
 				"municipality": "Ottawa",
 				"latitude": 45.4078,
@@ -713,8 +727,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-64",
-				"title": "Sample water main 64",
+				"project_id": "SAMPLE-P-60",
+				"title": "Sample water main 60",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.7408,
@@ -727,8 +741,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-61",
-				"title": "Sample hospital wing 61",
+				"project_id": "SAMPLE-P-57",
+				"title": "Sample hospital wing 57",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.7609,
@@ -741,8 +755,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-38",
-				"title": "Sample transit line 38",
+				"project_id": "SAMPLE-P-34",
+				"title": "Sample transit line 34",
 				"category": "Health care",
 				"municipality": "Kingston",
 				"latitude": 44.2473,
@@ -755,8 +769,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-44",
-				"title": "Sample community centre 44",
+				"project_id": "SAMPLE-P-40",
+				"title": "Sample community centre 40",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.735,
@@ -769,8 +783,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-55",
-				"title": "Sample bridge repair 55",
+				"project_id": "SAMPLE-P-51",
+				"title": "Sample bridge repair 51",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.7415,
@@ -783,8 +797,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-81",
-				"title": "Sample transit line 81",
+				"project_id": "SAMPLE-P-77",
+				"title": "Sample transit line 77",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.6796,
@@ -797,8 +811,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-15",
-				"title": "Sample bridge repair 15",
+				"project_id": "SAMPLE-P-11",
+				"title": "Sample bridge repair 11",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.7413,
@@ -811,8 +825,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-24",
-				"title": "Sample water main 24",
+				"project_id": "SAMPLE-P-20",
+				"title": "Sample water main 20",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7532,
@@ -825,8 +839,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-9",
-				"title": "Sample hospital wing 9",
+				"project_id": "SAMPLE-P-5",
+				"title": "Sample hospital wing 5",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"latitude": 43.7606,
@@ -839,8 +853,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-29",
-				"title": "Sample water main 29",
+				"project_id": "SAMPLE-P-25",
+				"title": "Sample water main 25",
 				"category": "Transit",
 				"municipality": "Hamilton",
 				"latitude": 43.2485,
@@ -853,8 +867,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-37",
-				"title": "Sample water main 37",
+				"project_id": "SAMPLE-P-33",
+				"title": "Sample water main 33",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"latitude": 43.7361,
@@ -867,8 +881,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-85",
-				"title": "Sample community centre 85",
+				"project_id": "SAMPLE-P-81",
+				"title": "Sample community centre 81",
 				"category": "Roads and bridges",
 				"municipality": "Kingston",
 				"latitude": 44.2072,
@@ -881,8 +895,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-18",
-				"title": "Sample hospital wing 18",
+				"project_id": "SAMPLE-P-14",
+				"title": "Sample hospital wing 14",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.6947,
@@ -895,8 +909,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-12",
-				"title": "Sample school addition 12",
+				"project_id": "SAMPLE-P-8",
+				"title": "Sample school addition 8",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.7554,
@@ -909,8 +923,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-67",
-				"title": "Sample bridge repair 67",
+				"project_id": "SAMPLE-P-63",
+				"title": "Sample bridge repair 63",
 				"category": "Water",
 				"municipality": "Kingston",
 				"latitude": 44.2308,
@@ -923,8 +937,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-65",
-				"title": "Sample water main 65",
+				"project_id": "SAMPLE-P-61",
+				"title": "Sample water main 61",
 				"category": "Health care",
 				"municipality": "Sudbury",
 				"latitude": 46.5154,
@@ -937,8 +951,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-10",
-				"title": "Sample bridge repair 10",
+				"project_id": "SAMPLE-P-6",
+				"title": "Sample bridge repair 6",
 				"category": "Health care",
 				"municipality": "Thunder Bay",
 				"latitude": 48.3624,
@@ -951,8 +965,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-32",
-				"title": "Sample transit line 32",
+				"project_id": "SAMPLE-P-28",
+				"title": "Sample transit line 28",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.6868,
@@ -964,9 +978,23 @@
 				"government_contribution": 4791000
 			},
 			{
+				"level": "toronto",
+				"project_id": "SAMPLE-P-118",
+				"title": "Sample water main 118",
+				"category": "Water",
+				"municipality": "Toronto",
+				"latitude": 43.7694,
+				"longitude": -79.3995,
+				"status": "Planning",
+				"start_date": "2024-08-22",
+				"end_date": "2030-08-23",
+				"total_cost": 11446000,
+				"government_contribution": 6781000
+			},
+			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-50",
-				"title": "Sample water main 50",
+				"project_id": "SAMPLE-P-46",
+				"title": "Sample water main 46",
 				"category": "Roads and bridges",
 				"municipality": "Hamilton",
 				"latitude": 43.2396,
@@ -979,8 +1007,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-45",
-				"title": "Sample bridge repair 45",
+				"project_id": "SAMPLE-P-41",
+				"title": "Sample bridge repair 41",
 				"category": "Communities",
 				"municipality": "Ottawa",
 				"latitude": 45.4113,
@@ -993,8 +1021,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-95",
-				"title": "Sample community centre 95",
+				"project_id": "SAMPLE-P-91",
+				"title": "Sample community centre 91",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.725,
@@ -1007,8 +1035,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-41",
-				"title": "Sample transit line 41",
+				"project_id": "SAMPLE-P-37",
+				"title": "Sample transit line 37",
 				"category": "Health care",
 				"municipality": "Kingston",
 				"latitude": 44.236,
@@ -1021,8 +1049,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-48",
-				"title": "Sample community centre 48",
+				"project_id": "SAMPLE-P-44",
+				"title": "Sample community centre 44",
 				"category": "Communities",
 				"municipality": "Windsor",
 				"latitude": 42.2797,
@@ -1035,8 +1063,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-107",
-				"title": "Sample hospital wing 107",
+				"project_id": "SAMPLE-P-103",
+				"title": "Sample hospital wing 103",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.7601,
@@ -1049,8 +1077,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-21",
-				"title": "Sample community centre 21",
+				"project_id": "SAMPLE-P-17",
+				"title": "Sample community centre 17",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.7495,
@@ -1062,23 +1090,9 @@
 				"government_contribution": 3994000
 			},
 			{
-				"level": "federal",
-				"project_id": "SAMPLE-P-1",
-				"title": "Sample transit line 1",
-				"category": "Water",
-				"municipality": "Halifax",
-				"latitude": 44.6621,
-				"longitude": -63.5865,
-				"status": "Planning",
-				"start_date": "2019-06-27",
-				"end_date": "2028-08-07",
-				"total_cost": 7206000,
-				"government_contribution": 4003000
-			},
-			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-62",
-				"title": "Sample school addition 62",
+				"project_id": "SAMPLE-P-58",
+				"title": "Sample school addition 58",
 				"category": "Transit",
 				"municipality": "Hamilton",
 				"latitude": 43.2473,
@@ -1091,8 +1105,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-90",
-				"title": "Sample water main 90",
+				"project_id": "SAMPLE-P-86",
+				"title": "Sample water main 86",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7321,
@@ -1105,8 +1119,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-42",
-				"title": "Sample bridge repair 42",
+				"project_id": "SAMPLE-P-38",
+				"title": "Sample bridge repair 38",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": null,
@@ -1119,8 +1133,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-77",
-				"title": "Sample hospital wing 77",
+				"project_id": "SAMPLE-P-73",
+				"title": "Sample hospital wing 73",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7676,
@@ -1133,8 +1147,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-36",
-				"title": "Sample water main 36",
+				"project_id": "SAMPLE-P-32",
+				"title": "Sample water main 32",
 				"category": "Water",
 				"municipality": "Windsor",
 				"latitude": 42.2831,
@@ -1147,8 +1161,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-88",
-				"title": "Sample community centre 88",
+				"project_id": "SAMPLE-P-84",
+				"title": "Sample community centre 84",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.699,
@@ -1161,8 +1175,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-39",
-				"title": "Sample water main 39",
+				"project_id": "SAMPLE-P-35",
+				"title": "Sample water main 35",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.6841,
@@ -1175,8 +1189,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-8",
-				"title": "Sample water main 8",
+				"project_id": "SAMPLE-P-4",
+				"title": "Sample water main 4",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"latitude": 43.7532,
@@ -1189,8 +1203,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-115",
-				"title": "Sample hospital wing 115",
+				"project_id": "SAMPLE-P-111",
+				"title": "Sample hospital wing 111",
 				"category": "Water",
 				"municipality": "Kingston",
 				"latitude": 44.2698,
@@ -1203,8 +1217,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-59",
-				"title": "Sample transit line 59",
+				"project_id": "SAMPLE-P-55",
+				"title": "Sample transit line 55",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.7017,
@@ -1217,8 +1231,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-117",
-				"title": "Sample hospital wing 117",
+				"project_id": "SAMPLE-P-113",
+				"title": "Sample hospital wing 113",
 				"category": "Communities",
 				"municipality": "Windsor",
 				"latitude": 42.2946,
@@ -1231,8 +1245,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-99",
-				"title": "Sample hospital wing 99",
+				"project_id": "SAMPLE-P-95",
+				"title": "Sample hospital wing 95",
 				"category": "Education",
 				"municipality": "Toronto",
 				"latitude": 43.6764,
@@ -1245,8 +1259,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-72",
-				"title": "Sample community centre 72",
+				"project_id": "SAMPLE-P-68",
+				"title": "Sample community centre 68",
 				"category": "Transit",
 				"municipality": "Sudbury",
 				"latitude": null,
@@ -1259,8 +1273,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-84",
-				"title": "Sample school addition 84",
+				"project_id": "SAMPLE-P-80",
+				"title": "Sample school addition 80",
 				"category": "Health care",
 				"municipality": "Hamilton",
 				"latitude": 43.286,
@@ -1273,8 +1287,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-54",
-				"title": "Sample community centre 54",
+				"project_id": "SAMPLE-P-50",
+				"title": "Sample community centre 50",
 				"category": "Health care",
 				"municipality": "London",
 				"latitude": 42.9926,
@@ -1287,8 +1301,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-114",
-				"title": "Sample hospital wing 114",
+				"project_id": "SAMPLE-P-110",
+				"title": "Sample hospital wing 110",
 				"category": "Education",
 				"municipality": "Kingston",
 				"latitude": 44.2088,
@@ -1301,8 +1315,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-16",
-				"title": "Sample water main 16",
+				"project_id": "SAMPLE-P-12",
+				"title": "Sample water main 12",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.6862,
@@ -1315,8 +1329,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-89",
-				"title": "Sample community centre 89",
+				"project_id": "SAMPLE-P-85",
+				"title": "Sample community centre 85",
 				"category": "Education",
 				"municipality": "Calgary",
 				"latitude": 51.069,
@@ -1329,8 +1343,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-119",
-				"title": "Sample community centre 119",
+				"project_id": "SAMPLE-P-115",
+				"title": "Sample community centre 115",
 				"category": "Communities",
 				"municipality": "Kingston",
 				"latitude": 44.2632,
@@ -1343,8 +1357,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-108",
-				"title": "Sample bridge repair 108",
+				"project_id": "SAMPLE-P-104",
+				"title": "Sample bridge repair 104",
 				"category": "Health care",
 				"municipality": "Kingston",
 				"latitude": 44.2224,
@@ -1357,8 +1371,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-35",
-				"title": "Sample community centre 35",
+				"project_id": "SAMPLE-P-31",
+				"title": "Sample community centre 31",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"latitude": 43.6967,
@@ -1371,8 +1385,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-116",
-				"title": "Sample transit line 116",
+				"project_id": "SAMPLE-P-112",
+				"title": "Sample transit line 112",
 				"category": "Water",
 				"municipality": "Halifax",
 				"latitude": 44.6844,
@@ -1385,8 +1399,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-34",
-				"title": "Sample bridge repair 34",
+				"project_id": "SAMPLE-P-30",
+				"title": "Sample bridge repair 30",
 				"category": "Water",
 				"municipality": "London",
 				"latitude": 42.9981,
@@ -1399,8 +1413,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-118",
-				"title": "Sample hospital wing 118",
+				"project_id": "SAMPLE-P-114",
+				"title": "Sample hospital wing 114",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.742,
@@ -1413,8 +1427,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-98",
-				"title": "Sample school addition 98",
+				"project_id": "SAMPLE-P-94",
+				"title": "Sample school addition 94",
 				"category": "Transit",
 				"municipality": "Winnipeg",
 				"latitude": 49.9289,
@@ -1427,8 +1441,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-76",
-				"title": "Sample hospital wing 76",
+				"project_id": "SAMPLE-P-72",
+				"title": "Sample hospital wing 72",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.7539,
@@ -1441,8 +1455,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-78",
-				"title": "Sample hospital wing 78",
+				"project_id": "SAMPLE-P-74",
+				"title": "Sample hospital wing 74",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.678,
@@ -1454,23 +1468,9 @@
 				"government_contribution": 414000
 			},
 			{
-				"level": "federal",
-				"project_id": "SAMPLE-P-4",
-				"title": "Sample school addition 4",
-				"category": "Water",
-				"municipality": "Calgary",
-				"latitude": 51.0375,
-				"longitude": -114.0919,
-				"status": "Complete",
-				"start_date": "2021-01-06",
-				"end_date": "2031-07-03",
-				"total_cost": 1597000,
-				"government_contribution": 640000
-			},
-			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-7",
-				"title": "Sample transit line 7",
+				"project_id": "SAMPLE-P-3",
+				"title": "Sample transit line 3",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.6798,
@@ -1483,8 +1483,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-82",
-				"title": "Sample hospital wing 82",
+				"project_id": "SAMPLE-P-78",
+				"title": "Sample hospital wing 78",
 				"category": "Roads and bridges",
 				"municipality": "London",
 				"latitude": 43.0107,
@@ -1497,8 +1497,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-13",
-				"title": "Sample water main 13",
+				"project_id": "SAMPLE-P-9",
+				"title": "Sample water main 9",
 				"category": "Water",
 				"municipality": "Québec",
 				"latitude": 46.8216,
@@ -1511,8 +1511,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-79",
-				"title": "Sample bridge repair 79",
+				"project_id": "SAMPLE-P-75",
+				"title": "Sample bridge repair 75",
 				"category": "Water",
 				"municipality": "Kingston",
 				"latitude": 44.2659,
@@ -1525,8 +1525,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-97",
-				"title": "Sample community centre 97",
+				"project_id": "SAMPLE-P-93",
+				"title": "Sample community centre 93",
 				"category": "Roads and bridges",
 				"municipality": "London",
 				"latitude": 42.9582,
@@ -1539,8 +1539,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-58",
-				"title": "Sample transit line 58",
+				"project_id": "SAMPLE-P-54",
+				"title": "Sample transit line 54",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7277,
@@ -1553,8 +1553,22 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-73",
-				"title": "Sample hospital wing 73",
+				"project_id": "SAMPLE-P-117",
+				"title": "Sample hospital wing 117",
+				"category": "Health care",
+				"municipality": "Kingston",
+				"latitude": 44.2644,
+				"longitude": -76.4727,
+				"status": "Under construction",
+				"start_date": "2025-07-22",
+				"end_date": "2027-01-08",
+				"total_cost": 1075000,
+				"government_contribution": 309000
+			},
+			{
+				"level": "ontario",
+				"project_id": "SAMPLE-P-69",
+				"title": "Sample hospital wing 69",
 				"category": "Water",
 				"municipality": "Sudbury",
 				"latitude": 46.5366,
@@ -1567,8 +1581,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-11",
-				"title": "Sample bridge repair 11",
+				"project_id": "SAMPLE-P-7",
+				"title": "Sample bridge repair 7",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"latitude": 43.7125,
@@ -1581,8 +1595,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-43",
-				"title": "Sample hospital wing 43",
+				"project_id": "SAMPLE-P-39",
+				"title": "Sample hospital wing 39",
 				"category": "Water",
 				"municipality": "Sudbury",
 				"latitude": 46.4688,
@@ -1595,8 +1609,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-28",
-				"title": "Sample community centre 28",
+				"project_id": "SAMPLE-P-24",
+				"title": "Sample community centre 24",
 				"category": "Roads and bridges",
 				"municipality": "Windsor",
 				"latitude": 42.3284,
@@ -1609,22 +1623,8 @@
 			},
 			{
 				"level": "ontario",
-				"project_id": "SAMPLE-P-2",
-				"title": "Sample water main 2",
-				"category": "Transit",
-				"municipality": "Kingston",
-				"latitude": 44.2694,
-				"longitude": -76.5902,
-				"status": "Planning",
-				"start_date": "2023-12-10",
-				"end_date": "2026-06-13",
-				"total_cost": 829000,
-				"government_contribution": 362000
-			},
-			{
-				"level": "ontario",
-				"project_id": "SAMPLE-P-26",
-				"title": "Sample transit line 26",
+				"project_id": "SAMPLE-P-22",
+				"title": "Sample transit line 22",
 				"category": "Health care",
 				"municipality": "Sudbury",
 				"latitude": 46.5207,
@@ -1636,23 +1636,23 @@
 				"government_contribution": 444000
 			},
 			{
-				"level": "ontario",
-				"project_id": "SAMPLE-P-3",
-				"title": "Sample community centre 3",
-				"category": "Water",
-				"municipality": "Toronto",
-				"latitude": 43.6899,
-				"longitude": -79.4272,
-				"status": "Under construction",
-				"start_date": "2022-03-20",
-				"end_date": "2026-07-15",
-				"total_cost": 795000,
-				"government_contribution": 285000
+				"level": "federal",
+				"project_id": "SAMPLE-P-120",
+				"title": "Sample school addition 120",
+				"category": "Health care",
+				"municipality": "Ottawa",
+				"latitude": 45.4189,
+				"longitude": -75.7852,
+				"status": "Planning",
+				"start_date": "2022-09-10",
+				"end_date": "2030-02-26",
+				"total_cost": 779000,
+				"government_contribution": 210000
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-113",
-				"title": "Sample hospital wing 113",
+				"project_id": "SAMPLE-P-109",
+				"title": "Sample hospital wing 109",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"latitude": 43.7518,
@@ -1665,8 +1665,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-51",
-				"title": "Sample transit line 51",
+				"project_id": "SAMPLE-P-47",
+				"title": "Sample transit line 47",
 				"category": "Water",
 				"municipality": "Toronto",
 				"latitude": 43.7584,
@@ -1679,8 +1679,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-71",
-				"title": "Sample transit line 71",
+				"project_id": "SAMPLE-P-67",
+				"title": "Sample transit line 67",
 				"category": "Roads and bridges",
 				"municipality": "Windsor",
 				"latitude": 42.2791,
@@ -1693,8 +1693,8 @@
 			},
 			{
 				"level": "federal",
-				"project_id": "SAMPLE-P-14",
-				"title": "Sample bridge repair 14",
+				"project_id": "SAMPLE-P-10",
+				"title": "Sample bridge repair 10",
 				"category": "Water",
 				"municipality": "Québec",
 				"latitude": 46.8325,
@@ -1707,8 +1707,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-106",
-				"title": "Sample school addition 106",
+				"project_id": "SAMPLE-P-102",
+				"title": "Sample school addition 102",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"latitude": 43.7353,
@@ -1721,8 +1721,8 @@
 			},
 			{
 				"level": "toronto",
-				"project_id": "SAMPLE-P-63",
-				"title": "Sample transit line 63",
+				"project_id": "SAMPLE-P-59",
+				"title": "Sample transit line 59",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"latitude": 43.7188,
@@ -1752,92 +1752,92 @@
 			{
 				"code": "01",
 				"name": "Ward 1",
-				"value": 268300000
+				"value": 67100000
 			},
 			{
 				"code": "02",
 				"name": "Ward 2",
-				"value": 2295100000
+				"value": 1686800000
 			},
 			{
 				"code": "03",
 				"name": "Ward 3",
-				"value": 1128900000
+				"value": 1614400000
 			},
 			{
 				"code": "04",
 				"name": "Ward 4",
-				"value": 90400000
+				"value": 91300000
 			},
 			{
 				"code": "05",
 				"name": "Ward 5",
-				"value": 119700000
+				"value": 115600000
 			},
 			{
 				"code": "06",
 				"name": "Ward 6",
-				"value": 139500000
+				"value": 77700000
 			},
 			{
 				"code": "07",
 				"name": "Ward 7",
-				"value": 1165100000
+				"value": 79200000
 			},
 			{
 				"code": "08",
 				"name": "Ward 8",
-				"value": 658600000
+				"value": 198900000
 			},
 			{
 				"code": "09",
 				"name": "Ward 9",
-				"value": 709100000
+				"value": 92500000
 			},
 			{
 				"code": "10",
 				"name": "Ward 10",
-				"value": 1502400000
+				"value": 997100000
 			},
 			{
 				"code": "11",
 				"name": "Ward 11",
-				"value": 490000000
+				"value": 226500000
 			},
 			{
 				"code": "12",
 				"name": "Ward 12",
-				"value": 1059300000
+				"value": 1298900000
 			},
 			{
 				"code": "13",
 				"name": "Ward 13",
-				"value": 126800000
+				"value": 981100000
 			},
 			{
 				"code": "14",
 				"name": "Ward 14",
-				"value": 84400000
+				"value": 1370000000
 			},
 			{
 				"code": "15",
 				"name": "Ward 15",
-				"value": 164300000
+				"value": 145400000
 			},
 			{
 				"code": "16",
 				"name": "Ward 16",
-				"value": 99900000
+				"value": 926200000
 			},
 			{
 				"code": "17",
 				"name": "Ward 17",
-				"value": 850700000
+				"value": 66100000
 			},
 			{
 				"code": "18",
 				"name": "Ward 18",
-				"value": 995300000
+				"value": 292600000
 			},
 			{
 				"code": "19",
@@ -1847,32 +1847,32 @@
 			{
 				"code": "20",
 				"name": "Ward 20",
-				"value": 275000000
+				"value": 1413600000
 			},
 			{
 				"code": "21",
 				"name": "Ward 21",
-				"value": 706600000
+				"value": 133700000
 			},
 			{
 				"code": "22",
 				"name": "Ward 22",
-				"value": 514200000
+				"value": 270900000
 			},
 			{
 				"code": "23",
 				"name": "Ward 23",
-				"value": 2461800000
+				"value": 1991600000
 			},
 			{
 				"code": "24",
 				"name": "Ward 24",
-				"value": 400500000
+				"value": 2376800000
 			},
 			{
 				"code": "25",
 				"name": "Ward 25",
-				"value": 129000000
+				"value": 85200000
 			}
 		],
 		"sources": [

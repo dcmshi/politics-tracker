@@ -1,6 +1,6 @@
 """overview.json"""
 
-from export.common import cad, note, source_ref, stat, time_series, year_after, year_end, year_label
+from export.common import LEVEL_LABEL, cad, note, source_ref, stat, time_series, year_after, year_end, year_label
 from export.pages import spending as sp
 
 
@@ -16,6 +16,9 @@ def overview(db):
             note("Do not add the three governments together",
                  "Money the federal government sends to Ontario is federal spending, then Ontario spending when the "
                  "province uses it. Adding them would count it twice."),
+            note("Each government is counted as it reports",
+                 "The headline Toronto figure includes depreciation, as the City's accounts do. The yearly comparison leaves it out for "
+                 "all three governments."),
             note("The monthly and yearly federal totals differ",
                  "The monthly series is the Fiscal Monitor's unaudited total. The yearly comparison uses Statistics "
                  "Canada's spending-by-function table, which follows international accounting rules."),
@@ -49,12 +52,12 @@ def stats(db, months, by_sector):
         before = year_after(now, -1)
         result.append(stat("ontario_spending", "Ontario spending", cad(ontario[now]), "cad", year_label(now),
                            source_ref(sp.QUARTERLY, year_end(now)), cad(ontario.get(before)), year_label(before)))
-    city = sp.level_totals(by_sector).get("toronto")
+    city = {row["year_start"]: row["spending"] for row in sp.accounts(db, sp.CITY_ACTUAL)}
     if city:
         now = max(city)
         before = year_after(now, -1)
-        result.append(stat("toronto_budget", "Toronto operating budget", cad(city[now]), "cad", year_label(now),
-                           source_ref(sp.CITY, year_end(now)), cad(city.get(before)), year_label(before)))
+        result.append(stat("toronto_spending", "City of Toronto spending", cad(city[now]), "cad", year_label(now),
+                           source_ref(sp.CITY_ACTUAL, year_end(now)), cad(city.get(before)), year_label(before)))
     return result
 
 
@@ -71,8 +74,8 @@ def federal_monthly(db, months):
 def spending_by_level(db, by_sector):
     totals = sp.level_totals(by_sector)
     levels = [level for level in ("federal", "ontario", "toronto") if level in totals]
-    return time_series([(level, sp.label(level), level, totals[level]) for level in levels],
-                       "year", "cad", sp.sector_sources(db, levels, by_sector), db)
+    return time_series([(level, LEVEL_LABEL[level], level, totals[level]) for level in levels],
+                       "year", "cad", sp.sector_sources(db, levels, by_sector, housing="total"), db)
 
 
 def money_flow(db, by_sector):

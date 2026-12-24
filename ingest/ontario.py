@@ -5,7 +5,6 @@ import io
 import re
 import tempfile
 import zipfile
-from datetime import date
 from pathlib import Path
 
 import openpyxl
@@ -140,6 +139,8 @@ def apply_addendum(records, corrections):
     Most main lists were re-issued with their addendum already applied, and
     applying it again would duplicate people. 2012 and 2013 were not. The two
     cases are told apart by whether the addendum's additions are in the list.
+    In a re-issued list some "deleted" people still appear once (2006, 2017):
+    the deletion removed a second copy of them, so that row is kept.
     """
     def person(record):
         return record["last_name"].lower(), record["first_name"].lower()
@@ -231,6 +232,10 @@ def load_public_salaries(con):
         SELECT 'ontario' AS level, year, {SALARY_SECTOR_SQL} AS sector, employer,
                last_name, first_name, job_title, salary, benefits, source_file
         FROM raw.ontario_public_salaries
+        -- The 2001 file repeats 110 Cancer Care Ontario employees in full.
+        QUALIFY NOT (year = 2001 AND employer = 'Cancer Care Ontario')
+             OR row_number() OVER (PARTITION BY year, employer, last_name, first_name,
+                                                job_title, salary, benefits) = 1
     """)
 
 
@@ -645,6 +650,64 @@ def load_cihi_health(con):
     create_table(con, "raw.cihi_ontario_health_spending", CIHI_COLUMNS, rows)
 
 
+# --- Financial Information Return: City of Toronto ----------------------------
+
+FIR_COLUMNS = {
+    "year": "INTEGER", "function_group": "VARCHAR", "function": "VARCHAR",
+    "is_group_total": "BOOLEAN", "expense_type": "VARCHAR", "is_expense_total": "BOOLEAN",
+    "amount": "DOUBLE", "line_code": "VARCHAR", "source_file": "VARCHAR",
+}
+FIR_TORONTO = "20002"
+# Schedule 40 columns: 1-6 and 16 (amortization, from 2009) are expense types
+# that add up to column 7. The others only move costs between functions.
+FIR_EXPENSE_COLUMNS = {"01", "02", "03", "04", "05", "06", "16"}
+FIR_TOTAL_COLUMN = "07"
+
+
+def fir_rows(archive):
+    """Toronto's schedule 40 cells from one year's all-municipality file."""
+    with zipfile.ZipFile(archive) as bundle:
+        name = next(n for n in bundle.namelist() if n.lower().endswith(".csv"))
+        # Over 100 MB a year, so lines are filtered before CSV parsing.
+        with bundle.open(name) as handle:
+            lines = [line for line in handle if b"slc.40X" in line and FIR_TORONTO.encode() in line]
+    text = b"".join(lines).decode("cp1252", errors="replace")
+    cells = []
+    for row in csv.reader(io.StringIO(text)):
+        # e.g. "slc.40X.L0410.C01.03": line 0410 (fire), column 03 (materials)
+        code = re.fullmatch(r"slc\.40X\.L(\d{4})\.C01\.(\w\w)", row[14])
+        if row[3].strip() == FIR_TORONTO and code and row[16].strip():
+            if code[2] in FIR_EXPENSE_COLUMNS or code[2] == FIR_TOTAL_COLUMN:
+                cells.append((int(row[0]), code[1], clean(row[12]), code[2], clean(row[13]), float(row[16])))
+
+    # Lines run in groups of a hundred ("04.." is protection) that end in a
+    # "..99" total; line 9910 is the grand total. A group published as its
+    # total only (social housing before 2009) has no detail to double-count.
+    group_names = {line[:2]: label for _, line, label, *_ in cells if line.endswith("99")}
+    detailed = {line[:2] for _, line, *_ in cells if not line.endswith("99")}
+    for year, line, label, column, expense_type, amount in cells:
+        is_total = line == "9910" or (line.endswith("99") and line[:2] in detailed)
+        yield [year, group_names.get(line[:2], label), label, is_total, expense_type,
+               column == FIR_TOTAL_COLUMN, amount, line, archive.name]
+
+
+def load_fir_toronto(con):
+    """Financial Information Return, schedule 40: Toronto's operating expenses.
+
+    One row per year, function (fire, transit, libraries...) and expense type,
+    in dollars, from the return every Ontario municipality files. Raw only: it
+    is the same money as the city's own budget data. To add rows up, keep
+    NOT is_group_total AND NOT is_expense_total. From 2009 the figures follow
+    full accrual accounting and include amortization.
+    """
+    archives = raw_files("page_links", "ontario_fir", "fir_data_*.zip")
+    if not archives:
+        print("note    ontario.fir_toronto: no files, skipped")
+        return
+    create_table(con, "raw.ontario_fir_toronto_expenses", FIR_COLUMNS,
+                 (row for archive in archives for row in fir_rows(archive)))
+
+
 LOADERS = {
     "public_salaries": load_public_salaries,
     "ministry_statements": load_ministry_statements,
@@ -652,4 +715,5 @@ LOADERS = {
     "fao_spending": load_fao_spending,
     "ontario_builds": load_ontario_builds,
     "cihi_health": load_cihi_health,
+    "fir_toronto": load_fir_toronto,
 }

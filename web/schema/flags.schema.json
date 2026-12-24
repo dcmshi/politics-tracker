@@ -504,7 +504,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Total spending at the finest grain published: month (federal), quarter (Ontario), year (Toronto: approved operating and capital budgets, as two series)."
+					"description": "Total spending at the finest grain published: month (federal), quarter (Ontario), year (Toronto: approved operating and capital budgets, as two series; its actual spending is in annual_accounts)."
 				},
 				"sector_spending": {
 					"anyOf": [
@@ -583,6 +583,28 @@
 					],
 					"description": "Toronto only: where the operating budget's money comes from. Null hides the chart."
 				},
+				"annual_accounts": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/AnnualAccountsData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario and Toronto only. Null hides the section."
+				},
+				"top_suppliers": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only: largest suppliers by amount paid. Null hides the chart."
+				},
 				"payees": {
 					"anyOf": [
 						{
@@ -624,6 +646,8 @@
 				"programs",
 				"spending_by_type",
 				"revenue_sources",
+				"annual_accounts",
+				"top_suppliers",
 				"payees",
 				"public_salaries",
 				"notes"
@@ -937,6 +961,108 @@
 				"note"
 			],
 			"additionalProperties": false
+		},
+		"AnnualAccountsData": {
+			"type": "object",
+			"properties": {
+				"timeline": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Series keys: 'spending', 'revenue'. Grain 'year'."
+				},
+				"rows": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CAccountRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest year first, then largest."
+				}
+			},
+			"required": [
+				"timeline",
+				"rows"
+			],
+			"additionalProperties": false,
+			"description": "Yearly accounts: what was actually spent. A different source from every budget block."
+		},
+		"TableData<AccountRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/AccountRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"AccountRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"organization": {
+					"type": "string"
+				},
+				"program": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Toronto: the group of services it belongs to. Null for Ontario."
+				},
+				"sector": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SectorKey"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"actual": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"organization",
+				"program",
+				"sector",
+				"actual"
+			],
+			"additionalProperties": false,
+			"description": "One ministry (Ontario) or city service (Toronto) in one year of the accounts."
 		},
 		"TableData<PayeeRow>": {
 			"type": "object",
@@ -2057,6 +2183,17 @@
 						}
 					]
 				},
+				"bills": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CBillRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest first, up to 1,500 rows."
+				},
 				"pay_rates": {
 					"anyOf": [
 						{
@@ -2078,6 +2215,27 @@
 						}
 					],
 					"description": "Newest year first."
+				},
+				"mp_pay_history": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Series keys: 'constant' (inflation-adjusted) and 'as_paid'. Grain 'year'."
+				},
+				"ontario_pay_rules": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CPayRuleRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					]
 				},
 				"officials_expenses": {
 					"anyOf": [
@@ -2104,8 +2262,11 @@
 				"people",
 				"votes",
 				"scorecards",
+				"bills",
 				"pay_rates",
 				"council_expenses",
+				"mp_pay_history",
+				"ontario_pay_rules",
 				"officials_expenses",
 				"notes"
 			],
@@ -2420,14 +2581,14 @@
 						"number",
 						"null"
 					],
-					"description": "Fraction of cast votes that matched their party's majority. Null for Toronto."
+					"description": "Fraction of cast votes that matched their party's majority. Null for Toronto and Ontario."
 				},
 				"majority_agreement": {
 					"type": [
 						"number",
 						"null"
 					],
-					"description": "Toronto: fraction of cast votes on the side most of council took. Null for the Commons."
+					"description": "Toronto and Ontario: fraction of cast votes on the winning side. Null for the Commons."
 				},
 				"spending_yes": {
 					"type": "number",
@@ -2452,6 +2613,126 @@
 			],
 			"additionalProperties": false,
 			"description": "One person's voting summary over the period in the source caveat."
+		},
+		"TableData<BillRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/BillRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"BillRow": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"session": {
+					"type": "string",
+					"description": "e.g. \"45th Parliament, 1st session\"."
+				},
+				"number": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"title": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"bill_type": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"sponsor": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Null for federal bills: the source leaves it out."
+				},
+				"status": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "As published. Read it with `outcome`."
+				},
+				"outcome": {
+					"$ref": "#/definitions/BillOutcome",
+					"description": "ended_with_session: the session closed before the bill passed, so it went no further."
+				},
+				"introduced_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"latest_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"level",
+				"session",
+				"number",
+				"title",
+				"bill_type",
+				"sponsor",
+				"status",
+				"outcome",
+				"introduced_date",
+				"latest_date"
+			],
+			"additionalProperties": false,
+			"description": "From core.bills."
+		},
+		"BillOutcome": {
+			"type": "string",
+			"enum": [
+				"became_law",
+				"rejected",
+				"in_progress",
+				"ended_with_session"
+			]
 		},
 		"TableData<PayRateRow>": {
 			"type": "object",
@@ -2588,6 +2869,77 @@
 			],
 			"additionalProperties": false,
 			"description": "One Toronto council member's published expenses of one kind in one year."
+		},
+		"TableData<PayRuleRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PayRuleRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"PayRuleRow": {
+			"type": "object",
+			"properties": {
+				"position": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"base",
+						"additional"
+					],
+					"description": "base: the pay itself. additional: paid on top of it."
+				},
+				"percent": {
+					"type": "number",
+					"description": "A fraction: 0.75 = 75%."
+				},
+				"percent_of": {
+					"type": "string"
+				},
+				"section": {
+					"type": "string"
+				},
+				"url": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"required": [
+				"position",
+				"kind",
+				"percent",
+				"percent_of",
+				"section",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "A percentage of pay set in Ontario law. No dollar amounts are published."
 		},
 		"TableData<OfficialsExpenseRow>": {
 			"type": "object",

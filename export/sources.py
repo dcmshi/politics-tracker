@@ -52,6 +52,16 @@ SOURCES = {
     "parliament.commons_expenses": _source(
         "House of Commons, Members' Expenditures", "https://www.ourcommons.ca/ProactiveDisclosure/en/members", "Quarterly, per member", None,
         "“Salaries” in this source pays each member's employees, not the member."),
+    "parliament.travel_expenses": _source(
+        "Government of Canada, proactive disclosure of travel", OPEN_CANADA + "009f9a49-c2d9-4d29-a6d4-1a228da335ce", "Per trip", OGL_CANADA,
+        "Reported travel jumps around 2016–17 for reasons we do not know, partly because more organizations report. Do not read it as growth. "
+        "Roles are our best reading of job titles."),
+    "parliament.hospitality_expenses": _source(
+        "Government of Canada, proactive disclosure of hospitality", OPEN_CANADA + "b9f51ef4-4605-4ef2-8231-62a2edda1b54", "Per event",
+        OGL_CANADA, "The number of organizations reporting has grown over the years. Roles are our best reading of job titles."),
+    "legislatures.politician_pay_history": _source(
+        "Library of Parliament, indemnities, salaries and allowances", "https://lop.parl.ca/en/parlinfo/people/indemnities", "Per rate", None,
+        None),
     "parliament.politician_pay": _source(
         "Pay rates checked by hand", "https://www.ourcommons.ca/boie/en/by-laws-and-policies/mas/allowance-and-additional-salaries",
         "Per role", None, "Only rates confirmed on an official page are listed. Each row links to its page."),
@@ -66,13 +76,36 @@ SOURCES = {
     "ontario.ontario_builds": _source(
         "Ontario Builds: key infrastructure projects", "https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects",
         "Per project", OGL_ONTARIO, "Ontario's own share of each project's cost is not published."),
-    "ontario.public_accounts_payments": _source(
+    "ontario.payments": _source(
         "Public Accounts of Ontario, Detailed Schedule of Payments",
-        "https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments", "Yearly, per payee", "Ontario.ca Terms of Use", None),
-    "ontario.public_accounts_ministries": _source(
+        "https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments", "Yearly, per payee", "Ontario.ca Terms of Use",
+        "Cash paid in the year, so totals differ from the ministry accounts. Payees below a yearly threshold are not named."),
+    "ontario.ministry_statements": _source(
         "Public Accounts of Ontario, Ministry Statements and Schedules",
         "https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules", "Yearly, per ministry and program",
-        "Ontario.ca Terms of Use", None),
+        "Ontario.ca Terms of Use",
+        "Audited. Ministries are renamed and merged often, so follow one across years with care. Counted differently from the "
+        "quarterly figures: do not join the two."),
+    "legislatures.fir_toronto": _source(
+        "Ontario municipal affairs ministry, Financial Information Return (Toronto)", "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per service", None,
+        "What the City and its agencies actually spent, including the TTC, police, library and community housing. Not comparable "
+        "with the City's own operating budget."),
+    "legislatures.ola_bills": _source(
+        "Legislative Assembly of Ontario, bills", "https://www.ola.org/en/legislative-business/bills/all", "Per bill", None,
+        "August 2022 onward. The type of bill is worked out from its sponsor."),
+    "legislatures.ola_votes": _source(
+        "Legislative Assembly of Ontario, recorded votes",
+        "https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1", "Per vote", None,
+        "August 2022 onward. Voice votes leave no record, absent members are not listed, and parties are not printed."),
+    "legislatures.mpp_expenses": _source(
+        "Legislative Assembly of Ontario, members' expense disclosure", "https://www.ola.org/en/members/expense-disclosure",
+        "Per claim", None,
+        "Travel, lodging, meals and hospitality only, mostly from September 2024. Office budgets and staff pay are not published. "
+        "Repayments are negative."),
+    "legislatures.senate_expenses": _source(
+        "Senate of Canada, proactive disclosure", "https://sencanada.ca/en/proactive/summary/", "Quarterly, per senator", None,
+        "Travel, hospitality and office costs. Senators' staff pay is not included."),
     "toronto.operating_budget": _source(
         "City of Toronto, approved operating budget", OPEN_TORONTO + "budget-operating-budget-program-summary-by-expenditure-category/",
         "Yearly, per division", OGL_TORONTO,

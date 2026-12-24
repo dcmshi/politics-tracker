@@ -20,7 +20,7 @@
 
 <PageShell
 	title="Sectors"
-	intro="The same sectors compared across all three governments. Do not add the three together: a federal health transfer appears again when Ontario spends it."
+	intro="The same sectors compared across all three governments. Do not add the three together: a federal health transfer appears again when Ontario spends it. All figures are actual spending."
 	result={data.result}
 >
 	{#snippet children(d)}

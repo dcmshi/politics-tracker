@@ -3300,79 +3300,479 @@
 	},
 	"spending_by_type": null,
 	"revenue_sources": null,
+	"annual_accounts": {
+		"timeline": {
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "spending",
+					"label": "Spending",
+					"points": [
+						[
+							"2011-04-01",
+							109085800000
+						],
+						[
+							"2012-04-01",
+							116773900000
+						],
+						[
+							"2013-04-01",
+							117642600000
+						],
+						[
+							"2014-04-01",
+							127992000000
+						],
+						[
+							"2015-04-01",
+							135059000000
+						],
+						[
+							"2016-04-01",
+							139501500000
+						],
+						[
+							"2017-04-01",
+							146366700000
+						],
+						[
+							"2018-04-01",
+							151637300000
+						],
+						[
+							"2019-04-01",
+							159576100000
+						],
+						[
+							"2020-04-01",
+							195643800000
+						],
+						[
+							"2021-04-01",
+							188615300000
+						],
+						[
+							"2022-04-01",
+							184792600000
+						],
+						[
+							"2023-04-01",
+							188462900000
+						],
+						[
+							"2024-04-01",
+							195884900000
+						],
+						[
+							"2025-04-01",
+							200343400000
+						]
+					]
+				},
+				{
+					"key": "revenue",
+					"label": "Revenue",
+					"points": [
+						[
+							"2011-04-01",
+							108891300000
+						],
+						[
+							"2012-04-01",
+							116446100000
+						],
+						[
+							"2013-04-01",
+							122919700000
+						],
+						[
+							"2014-04-01",
+							124734600000
+						],
+						[
+							"2015-04-01",
+							129532500000
+						],
+						[
+							"2016-04-01",
+							135610900000
+						],
+						[
+							"2017-04-01",
+							143482200000
+						],
+						[
+							"2018-04-01",
+							146626900000
+						],
+						[
+							"2019-04-01",
+							159108600000
+						],
+						[
+							"2020-04-01",
+							198784900000
+						],
+						[
+							"2021-04-01",
+							192481200000
+						],
+						[
+							"2022-04-01",
+							184688800000
+						],
+						[
+							"2023-04-01",
+							189505400000
+						],
+						[
+							"2024-04-01",
+							199425100000
+						],
+						[
+							"2025-04-01",
+							201786900000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "spending",
+					"label": "Spending",
+					"points": [
+						[
+							"2011-04-01",
+							10926.67
+						],
+						[
+							"2012-04-01",
+							11309.26
+						],
+						[
+							"2013-04-01",
+							11015.94
+						],
+						[
+							"2014-04-01",
+							11588
+						],
+						[
+							"2015-04-01",
+							11822.73
+						],
+						[
+							"2016-04-01",
+							11807.05
+						],
+						[
+							"2017-04-01",
+							11977.7
+						],
+						[
+							"2018-04-01",
+							11997.92
+						],
+						[
+							"2019-04-01",
+							12207.77
+						],
+						[
+							"2020-04-01",
+							14471.15
+						],
+						[
+							"2021-04-01",
+							13489.09
+						],
+						[
+							"2022-04-01",
+							12777.88
+						],
+						[
+							"2023-04-01",
+							12599.95
+						],
+						[
+							"2024-04-01",
+							12662.29
+						],
+						[
+							"2025-04-01",
+							12521.46
+						]
+					]
+				},
+				{
+					"key": "revenue",
+					"label": "Revenue",
+					"points": [
+						[
+							"2011-04-01",
+							10907.19
+						],
+						[
+							"2012-04-01",
+							11277.51
+						],
+						[
+							"2013-04-01",
+							11510.08
+						],
+						[
+							"2014-04-01",
+							11293.08
+						],
+						[
+							"2015-04-01",
+							11338.95
+						],
+						[
+							"2016-04-01",
+							11477.76
+						],
+						[
+							"2017-04-01",
+							11741.65
+						],
+						[
+							"2018-04-01",
+							11601.48
+						],
+						[
+							"2019-04-01",
+							12172
+						],
+						[
+							"2020-04-01",
+							14703.49
+						],
+						[
+							"2021-04-01",
+							13765.56
+						],
+						[
+							"2022-04-01",
+							12770.7
+						],
+						[
+							"2023-04-01",
+							12669.64
+						],
+						[
+							"2024-04-01",
+							12891.14
+						],
+						[
+							"2025-04-01",
+							12611.68
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"caveat": "Made-up figures for layout only."
+				}
+			]
+		},
+		"rows": {
+			"rows": [
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry A (Health)",
+					"program": null,
+					"sector": "health",
+					"actual": 78720000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry B (Education)",
+					"program": null,
+					"sector": "education",
+					"actual": 49200000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry C (Social services and housing)",
+					"program": null,
+					"sector": "social_services_and_housing",
+					"actual": 19680000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry D (Economy and jobs)",
+					"program": null,
+					"sector": "economy_and_jobs",
+					"actual": 15744000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry E (General government)",
+					"program": null,
+					"sector": "general_government",
+					"actual": 17712000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry F (Public safety and justice)",
+					"program": null,
+					"sector": "public_safety_and_justice",
+					"actual": 5904000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry G (Transportation and infrastructure)",
+					"program": null,
+					"sector": "transportation_and_infrastructure",
+					"actual": 3936000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry H (Environment)",
+					"program": null,
+					"sector": "environment",
+					"actual": 1968000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry I (Culture and recreation)",
+					"program": null,
+					"sector": "culture_and_recreation",
+					"actual": 3936000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry J (Debt charges)",
+					"program": null,
+					"sector": "debt_charges",
+					"actual": 13776000000
+				},
+				{
+					"fiscal_year": "2024-25",
+					"organization": "Sample Ministry K (Other)",
+					"program": null,
+					"sector": "other",
+					"actual": 1968000000
+				}
+			],
+			"total_rows": 11,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"caveat": "Made-up figures for layout only."
+				}
+			]
+		}
+	},
+	"top_suppliers": {
+		"unit": "cad",
+		"period_label": "2024-25",
+		"rows": [
+			{
+				"label": "Sample Supplier A",
+				"value": 900000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample Supplier B",
+				"value": 450000000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
 	"payees": {
 		"rows": [
 			{
 				"organization": "Sample Ministry A (Health)",
 				"payee": "Sample Payee 1",
 				"payment_type": "vendor",
-				"amount": 2394366
+				"amount": 6723917
 			},
 			{
 				"organization": "Sample Ministry B (Education)",
 				"payee": "Sample Payee 2",
 				"payment_type": "vendor",
-				"amount": 5958282
+				"amount": 2223302
 			},
 			{
 				"organization": "Sample Ministry C (Social services and housing)",
 				"payee": "Sample Payee 3",
 				"payment_type": "vendor",
-				"amount": 576088
+				"amount": 3960443
 			},
 			{
 				"organization": "Sample Ministry D (Economy and jobs)",
 				"payee": "Sample Payee 4",
 				"payment_type": "vendor",
-				"amount": 6512500
+				"amount": 5867864
 			},
 			{
 				"organization": "Sample Ministry E (General government)",
 				"payee": "Sample Payee 5",
 				"payment_type": "vendor",
-				"amount": 7981530
+				"amount": 5303713
 			},
 			{
 				"organization": "Sample Ministry F (Public safety and justice)",
 				"payee": "Sample Payee 6",
 				"payment_type": "vendor",
-				"amount": 6223255
+				"amount": 1703018
 			},
 			{
 				"organization": "Sample Ministry G (Transportation and infrastructure)",
 				"payee": "Sample Payee 7",
 				"payment_type": "vendor",
-				"amount": 6827959
+				"amount": 1657136
 			},
 			{
 				"organization": "Sample Ministry H (Environment)",
 				"payee": "Sample Payee 8",
 				"payment_type": "vendor",
-				"amount": 5532145
+				"amount": 8872104
 			},
 			{
 				"organization": "Sample Ministry I (Culture and recreation)",
 				"payee": "Sample Payee 9",
 				"payment_type": "vendor",
-				"amount": 6583000
+				"amount": 3669365
 			},
 			{
 				"organization": "Sample Ministry J (Debt charges)",
 				"payee": "Sample Payee 10",
 				"payment_type": "vendor",
-				"amount": 818124
+				"amount": 6085521
 			},
 			{
 				"organization": "Sample Ministry K (Other)",
 				"payee": "Sample Payee 11",
 				"payment_type": "vendor",
-				"amount": 5530649
+				"amount": 8692105
 			},
 			{
 				"organization": "Sample Ministry A (Health)",
 				"payee": "Sample Payee 12",
 				"payment_type": "vendor",
-				"amount": 8803937
+				"amount": 880665
 			}
 		],
 		"total_rows": 12,
@@ -3857,7 +4257,7 @@
 				},
 				{
 					"employer": "Sample Employer 3",
-					"sector": "Sample schools",
+					"sector": "Sample hospitals",
 					"headcount": 8400,
 					"total_salary": 940000000,
 					"average_salary": 120000
@@ -3871,7 +4271,7 @@
 				},
 				{
 					"employer": "Sample Employer 5",
-					"sector": "Sample hospitals",
+					"sector": "Sample schools",
 					"headcount": 7800,
 					"total_salary": 880000000,
 					"average_salary": 120000
@@ -3885,7 +4285,7 @@
 				},
 				{
 					"employer": "Sample Employer 7",
-					"sector": "Sample schools",
+					"sector": "Sample hospitals",
 					"headcount": 7200,
 					"total_salary": 820000000,
 					"average_salary": 120000
@@ -3899,7 +4299,7 @@
 				},
 				{
 					"employer": "Sample Employer 9",
-					"sector": "Sample schools",
+					"sector": "Sample cities",
 					"headcount": 6600,
 					"total_salary": 760000000,
 					"average_salary": 120000
@@ -3913,7 +4313,7 @@
 				},
 				{
 					"employer": "Sample Employer 11",
-					"sector": "Sample schools",
+					"sector": "Sample cities",
 					"headcount": 6000,
 					"total_salary": 700000000,
 					"average_salary": 120000
@@ -3934,21 +4334,21 @@
 				},
 				{
 					"employer": "Sample Employer 14",
-					"sector": "Sample cities",
+					"sector": "Sample schools",
 					"headcount": 5100,
 					"total_salary": 610000000,
 					"average_salary": 120000
 				},
 				{
 					"employer": "Sample Employer 15",
-					"sector": "Sample cities",
+					"sector": "Sample hospitals",
 					"headcount": 4800,
 					"total_salary": 580000000,
 					"average_salary": 120000
 				},
 				{
 					"employer": "Sample Employer 16",
-					"sector": "Sample hospitals",
+					"sector": "Sample schools",
 					"headcount": 4500,
 					"total_salary": 550000000,
 					"average_salary": 120000
@@ -3962,21 +4362,21 @@
 				},
 				{
 					"employer": "Sample Employer 18",
-					"sector": "Sample schools",
+					"sector": "Sample hospitals",
 					"headcount": 3900,
 					"total_salary": 490000000,
 					"average_salary": 120000
 				},
 				{
 					"employer": "Sample Employer 19",
-					"sector": "Sample cities",
+					"sector": "Sample schools",
 					"headcount": 3600,
 					"total_salary": 460000000,
 					"average_salary": 120000
 				},
 				{
 					"employer": "Sample Employer 20",
-					"sector": "Sample schools",
+					"sector": "Sample cities",
 					"headcount": 3300,
 					"total_salary": 430000000,
 					"average_salary": 120000

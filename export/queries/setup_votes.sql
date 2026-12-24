@@ -10,10 +10,10 @@
 CREATE OR REPLACE TEMP TABLE votes AS
 SELECT v.*, d.agenda_item, d.agenda_year,
     CASE WHEN v.level IN ('federal', 'ontario') THEN
-        NOT regexp_matches(v.subject, 'amendment\)|allocation for|recommittal|previous question|closure', 'i')
-        AND (regexp_matches(v.subject, '^concurrence in .*(estimates|interim supply)|^ways and means motion|^budgetary policy', 'i')
+        NOT regexp_matches(v.subject, 'amendment\)|allocation for|allocation of time|recommittal|previous question|closure', 'i')
+        AND (regexp_matches(v.subject, '^concurrence in .*(estimates|interim supply)|^ways and means motion|^budgetary policy|approves in general the budgetary policy', 'i')
              OR regexp_matches(concat_ws(' ', b.title, v.subject),
-                    'appropriation act|supply act|budget measures act|sums? of money|budget implementation|provisions of the (budget|fall economic|economic)|economic statement', 'i')
+                    'appropriation act|supply act|budget measures act|sums? of money|budget implementation|implement budget measures|authorize the expenditure|provisions of the (budget|fall economic|economic)|economic statement', 'i')
                 AND regexp_matches(v.subject, 'reading|concurrence at report stage', 'i'))
     ELSE
         coalesce(d.motion_type, '') ILIKE 'adopt item%'

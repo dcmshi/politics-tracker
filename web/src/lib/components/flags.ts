@@ -13,9 +13,9 @@ export const FLAG_KINDS: Record<FlagKind, { label: string; measures: string; ben
 		benign: 'Demand-driven programs grow with need, and budgets are often topped up during the year.'
 	},
 	capital_delay: {
-		label: 'Capital behind plan',
-		measures: 'Less capital money went out than was announced for the period.',
-		benign: 'Large projects bill unevenly, so a quiet year can be followed by a heavy one.'
+		label: 'Project past its target date',
+		measures: 'A project was still not marked complete a year or more after its published target date. The measure is months late.',
+		benign: 'The date or status may not have been updated, and dates move for weather, permits or added work.'
 	},
 	sole_source: {
 		label: 'High sole-source share',

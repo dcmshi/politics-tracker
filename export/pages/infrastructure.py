@@ -16,8 +16,9 @@ def infrastructure(db):
 
 def project_refs(db):
     from export.sources import SOURCES
-    found = db.con.execute("SELECT DISTINCT source FROM core.infrastructure_projects ORDER BY source").fetchall()
-    return [source_ref(name) if name in SOURCES else {"name": name, "url": "", "as_of": None, "caveat": None} for (name,) in found]
+    found = db.con.execute("SELECT source, max(try_strptime(regexp_extract(source_file, '(20\\d{6})', 1), '%Y%m%d')::DATE) "
+                           "FROM core.infrastructure_projects GROUP BY source ORDER BY source").fetchall()
+    return [source_ref(name, published) if name in SOURCES else {"name": name, "url": "", "as_of": None, "caveat": None} for name, published in found]
 
 
 def stats(db, projects, wards):
@@ -41,10 +42,16 @@ def stats(db, projects, wards):
 def project_table(db, projects):
     if not projects:
         return None
+    refs = project_refs(db)
+    if not any(row["level"] == "federal" for row in projects):
+        refs[0]["caveat"] = f"{refs[0]['caveat'] or ''} The federal project list could not be downloaded, so federal projects are missing.".strip()
+    if projects[0]["total_rows"] > len(projects):
+        refs[0]["caveat"] = (f"{refs[0]['caveat'] or ''} The map and table hold the {len(projects):,} projects with the highest published cost; the other "
+                             f"{projects[0]['total_rows'] - len(projects):,} cost less or publish no cost.").strip()
     keys = ["level", "project_id", "title", "category", "municipality", "latitude", "longitude", "status"]
     return table([{**{key: row[key] for key in keys}, "start_date": iso(row["start_date"]), "end_date": iso(row["end_date"]),
                    "total_cost": cad(row["total_cost"]), "government_contribution": cad(row["government_contribution"])} for row in projects],
-                 project_refs(db), projects[0]["total_rows"])
+                 refs, projects[0]["total_rows"])
 
 
 def ward_map(wards):

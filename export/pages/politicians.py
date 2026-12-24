@@ -3,7 +3,8 @@
 import re
 from datetime import date
 
-from export.common import (cad, iso, note, share, source_ref, stacked, stat, table, year_after, year_end, year_label)
+from export.sources import SOURCES
+from export.common import (cad, iso, note, share, source_ref, stacked, stat, table, time_series, year_after, year_end, year_label)
 
 EXPENSES = "parliament.commons_expenses"
 PAY = "parliament.politician_pay"
@@ -32,10 +33,13 @@ def politicians(db):
         "people": people(db, pay, quarters),
         "votes": votes(db),
         "scorecards": scorecards(db, sessions),
+        "bills": bills(db),
         "pay_rates": pay_rates(pay),
+        "mp_pay_history": mp_pay_history(db),
+        "ontario_pay_rules": ontario_pay_rules(db),
         "council_expenses": council_expenses(db),
         "officials_expenses": officials_expenses(db),
-        "notes": notes(db),
+        "notes": NOTES,
     }
 
 
@@ -61,7 +65,7 @@ def stats(db, pay, quarters, sessions):
     for role, words in (("mp", "Base pay of an MP"), ("mpp", "Base pay of an MPP"), ("councillor", "Pay of a Toronto councillor")):
         if role in pay:
             row = pay[role]
-            result.append(stat(f"{role}_pay", words, cad(row["annual_salary"]), "cad", f"From {row['effective_date']:%B} {row['effective_date'].year}", pay_ref(row)))
+            result.append(stat(f"{role}_pay", words, cad(row["annual_salary"]), "cad", f"{'Announced for' if role == 'mpp' else 'From'} {row['effective_date']:%B} {row['effective_date'].year}", pay_ref(row)))
     years = expense_years(quarters)
     if years:
         now = max(years)
@@ -99,16 +103,8 @@ def people(db, pay, quarters):
                 "office_other": None, "total_expenses": cad(row["total"])})
         refs.append(source_ref(EXPENSES, year_end(start), "Sitting members are those whose office paid staff in the newest quarter. “Own pay” is the "
                                "base rate; ministers, party leaders and others get more, listed under pay rates."))
-    members = db.rows("mpp_expenses")
-    for row in members:
-        start = date(row["newest"].year if row["newest"].month >= 4 else row["newest"].year - 1, 4, 1)
-        rows.append({
-            "level": "ontario", "name": row["name"], "role": "mpp", "party": row["party"], "district": row["district"],
-            "period_label": year_label(start), "pay": cad(pay["mpp"]["annual_salary"]) if "mpp" in pay else None,
-            **{key: cad(row[key]) for key in ("staff_salaries", "travel", "hospitality", "contracts", "office_other")},
-            "total_expenses": cad(row["total"])})
-    if members:
-        refs.append({"name": "Legislative Assembly of Ontario, members' expenses", "url": "https://www.ola.org/", "as_of": None, "caveat": None})
+    add_senators(db, rows, refs)
+    add_mpps(db, pay, rows, refs)
     for name in [row["person_name"] for row in db.rows("council_current")]:
         role = "mayor" if name == MAYOR else "councillor"
         rate = pay.get(role)
@@ -124,6 +120,82 @@ def people(db, pay, quarters):
     return table(rows, refs)
 
 
+def add_senators(db, rows, refs):
+    newest = db.rows("senate_quarters")[0]["newest"]
+    if not newest:
+        return
+    # The newest fiscal year whose four quarters are all published.
+    start = date(newest.year - 1, 4, 1)
+    rate = db.rows("senator_pay")[0]["annual_amount"] if db.has("raw.politician_pay_history") else None
+    for row in db.rows("senator_expenses", {"first": start, "last": year_end(start)}):
+        rows.append({
+            "level": "federal", "name": row["name"], "role": "senator", "party": None, "district": None, "period_label": year_label(start),
+            "pay": cad(rate), "staff_salaries": None, "travel": cad(row["travel"]), "hospitality": cad(row["hospitality"]), "contracts": None,
+            "office_other": cad(row["office_other"]), "total_expenses": cad(row["total"])})
+    refs.append(source_ref("legislatures.senate_expenses", year_end(start)))
+
+
+def add_mpps(db, pay, rows, refs):
+    month = db.rows("mpp_expenses_through")[0]["month"]
+    if not month:
+        return
+    start = date(month.year - (1 if month.month >= 3 else 2), 4, 1)
+    members = db.rows("mpp_expenses", {"first": start, "last": year_end(start), "newest_quarter": date(month.year, max(1, month.month - 2), 1)})
+    for row in members:
+        rows.append({
+            "level": "ontario", "name": row["name"], "role": "mpp", "party": None, "district": None, "period_label": year_label(start),
+            "pay": cad(pay["mpp"]["annual_salary"]) if "mpp" in pay else None, "staff_salaries": None, "travel": cad(row["travel"]),
+            "hospitality": cad(row["hospitality"]), "contracts": None, "office_other": None, "total_expenses": cad(row["total"])})
+    refs.append(source_ref("legislatures.mpp_expenses", year_end(start), f"{SOURCES['legislatures.mpp_expenses']['caveat']} Pay is the rate announced for "
+                           "February 2025; by law it follows the federal rate, so the current rate is probably higher."))
+
+
+OUTCOMES = {"became_law", "rejected", "in_progress", "ended_with_session"}
+
+
+def bills(db):
+    rows = db.rows("bills")
+    if not rows:
+        return None
+    refs = []
+    if any(row["level"] == "federal" for row in rows):
+        refs.append(source_ref("parliament.bills", None, "The file does not name sponsors. A bill that had not passed when its session ended went no "
+                               "further; its status shows where it stopped."))
+    if any(row["level"] == "ontario" for row in rows):
+        refs.append(source_ref("legislatures.ola_bills"))
+    return table([{
+        "level": row["level"], "session": session_name(row["session"]), "number": row["number"], "title": row["title"], "bill_type": row["bill_type"],
+        "sponsor": row["sponsor"], "status": row["status"], "outcome": row["outcome"], "introduced_date": iso(row["introduced_date"]),
+        "latest_date": iso(row["latest_date"])} for row in rows], refs, rows[0]["total_rows"])
+
+
+def mp_pay_history(db):
+    """Base pay as paid, and in constant dollars. Not per person, so both are plain series."""
+    if not db.has("raw.politician_pay_history") or not db.deflator.base_year:
+        return None
+    rates = {date(row["year"], 1, 1): row["rate"] for row in db.rows("mp_pay_history")}
+    if not rates:
+        return None
+    real = {}
+    for start, rate in rates.items():
+        factor = db.deflator.factor("federal", start, date(start.year, 12, 31))
+        real[start] = rate * factor if factor else None
+    return time_series(
+        [("constant", f"In {db.deflator.base_year} dollars", "federal", real), ("as_paid", "As paid at the time", "federal", rates)], "year", "cad",
+        [source_ref("legislatures.politician_pay_history", None, "The rate in force on July 1 of each year. Until 2000, members also received a tax-free expense "
+                    "allowance on top. It ended in 2001, when base pay nearly doubled, so that jump overstates the change. Before 1954 pay depended on sitting days.")])
+
+
+def ontario_pay_rules(db):
+    if not db.has("raw.ontario_pay_rules"):
+        return None
+    links = {"Legislative Assembly Act": "https://www.ontario.ca/laws/statute/90l10", "Executive Council Act": "https://www.ontario.ca/laws/statute/90e25"}
+    rows = [{"position": row["position"][:1].upper() + row["position"][1:], "kind": row["kind"], "percent": share(row["percent"], 100),
+             "percent_of": row["percent_of"], "section": f"{row['act']}, {row['section']}", "url": links.get(row["act"])} for row in db.rows("ontario_pay_rules")]
+    return table(rows, [{"name": "Ontario, Legislative Assembly Act and Executive Council Act", "url": links["Legislative Assembly Act"], "as_of": None,
+                         "caveat": "The law sets percentages, not dollars, and we found no published table of the resulting amounts."}])
+
+
 def votes(db):
     rows = db.rows("votes_shown")
     if not rows:
@@ -137,6 +209,7 @@ def votes(db):
         "is_spending": row["is_spending"], "url": vote_url(row)} for row in rows],
         [source_ref("parliament.votes", newest.get("federal"),
                     "“Spending vote” marks votes that decide a budget, tax or spending measure. Votes on amendments and time limits are not marked."),
+         *([source_ref("legislatures.ola_votes", newest["ontario"])] if "ontario" in newest else []),
          source_ref("toronto.council_votes", newest.get("toronto"))],
         rows[0]["total_rows"])
 
@@ -166,7 +239,8 @@ def scorecards(db, sessions):
             "level": row["level"], "name": row["person_name"], "party": row["party"], "period_label": session_name(row["session"]),
             "eligible_votes": row["eligible"], "participation": share(row["cast_votes"], row["eligible"]),
             "party_agreement": share(row["with_party"], row["party_votes"]) if row["party_votes"] else None,
-            "majority_agreement": None, "spending_yes": row["spending_yes"], "spending_no": row["spending_no"]})
+            "majority_agreement": share(row["with_majority"], row["decided_votes"]) if row["level"] == "ontario" and row["decided_votes"] else None,
+            "spending_yes": row["spending_yes"], "spending_no": row["spending_no"]})
     federal = [s for s in sessions if s["level"] == "federal"]
     if federal and any(row["level"] == "federal" for row in found):
         partial = [f"{session_name(s['session'])}: {s['with_ballots']:,} of {s['votes']:,} votes" for s in federal
@@ -177,8 +251,8 @@ def scorecards(db, sessions):
             "with the party they sat with at the time.",
             *([f"Individual votes are only partly loaded for the {'; '.join(partial)}."] if partial else [])])))
     if any(row["level"] == "ontario" for row in found):
-        refs.append({"name": "Legislative Assembly of Ontario, recorded votes", "url": "https://www.ola.org/", "as_of": None,
-                     "caveat": "Counted the same way as the House of Commons."})
+        refs.append(source_ref("legislatures.ola_votes", None, "Participation is worked out the same way as for the House of Commons. The records do not "
+                               "print parties, so members are compared with the side that won, which is usually the government's."))
     council = db.rows("scorecards_council")
     for row in council:
         rows.append({
@@ -218,24 +292,18 @@ def officials_expenses(db):
     rows = db.rows("officials_expenses")
     if not rows:
         return None
-    from export.sources import SOURCES
-    found = db.con.execute("SELECT source, max(period_end) FROM core.expenses WHERE level = 'federal' AND source <> ? "
-                           "GROUP BY source ORDER BY source", [EXPENSES]).fetchall()
-    refs = [source_ref(name, end) if name in SOURCES else {"name": name, "url": "", "as_of": iso(end), "caveat": None} for name, end in found]
+    # Trips are published weeks late, and a few are dated ahead, so no single "as of" fits.
+    refs = [source_ref("parliament.travel_expenses"), source_ref("parliament.hospitality_expenses")]
     return table([{
         "fiscal_year": year_label(date(row["start_year"], 4, 1)), "organization": row["organization"], "role": row["role"],
-        "travel": cad(row["travel"]), "hospitality": cad(row["hospitality"]), "claims": row["claims"]} for row in rows], refs)
-
-
-def notes(db):
-    ontario = db.con.execute("SELECT 1 FROM core.expenses WHERE role = 'mpp' UNION ALL SELECT 1 FROM core.vote_ballots WHERE level = 'ontario' LIMIT 1").fetchone()
-    return NOTES if ontario else [*NOTES, ONTARIO_MISSING]
+        "travel": cad(row["travel"]), "hospitality": cad(row["hospitality"]), "claims": row["claims"]} for row in rows], refs, rows[0]["total_rows"])
 
 
 NOTES = [
     note("Pay and office expenses are different things", "A member's own pay is set by law and is the same for every member in the same role. Office "
          "expenses pay for staff, travel and an office, from a budget each member gets. “Salaries” in the House of Commons data is staff pay."),
     note("Distance matters", "Members who represent large or remote ridings spend more on travel. High travel costs alone say little."),
+    note("Members, senators and MPPs cannot be compared", "MPs' figures include their staff's pay. Senators' and MPPs' figures do not, because it is not "
+         "published for them. MPPs' figures cover only travel, lodging, meals and hospitality."),
     note("A missed vote has many possible reasons", "Illness, parental leave, government travel and committee work all count as not voting here."),
 ]
-ONTARIO_MISSING = note("Ontario is mostly missing", "The names, expenses and votes of Ontario's members are not loaded yet. Only their base pay rate is here.")

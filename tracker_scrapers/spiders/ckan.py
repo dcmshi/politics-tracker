@@ -9,9 +9,11 @@ Usage:
     uv run scrapy crawl ontario_open_data -a dry_run=1
 """
 
+import json
 import re
 from collections import Counter
-from pathlib import PurePosixPath
+from datetime import datetime
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
 
 import scrapy
@@ -20,9 +22,14 @@ from tracker_scrapers.base import TrackerSpider
 from tracker_scrapers.pipelines import BLOCKED
 
 DEFAULT_FORMATS = ["CSV", "XLSX", "XLS", "ZIP"]
-# File names like "ontbuilds-all-fr-20260914.csv" or "fr-2005-pssd.csv".
-FRENCH_FILE = re.compile(r"(^|[-_.])fr([-_.]|$)", re.IGNORECASE)
-RESOURCE_PAGE = re.compile(r"/dataset/[^/]+/resource/[0-9a-f-]{36}$")
+# On data.ontario.ca pages: "Last Updated: September 24, 2026".
+LAST_UPDATED = re.compile(r"Last Updated: (\w+ \d+, \d{4})")
+RESOURCE_ID = re.compile(r"/resource/([0-9a-f-]{36})/")
+
+
+def _text(selector, query):
+    """The text a CSS query finds, on one line."""
+    return " ".join(" ".join(selector.css(query).getall()).split())
 
 
 def _is_french_only(resource):
@@ -151,34 +158,53 @@ class CkanSpider(TrackerSpider):
     def parse_dataset_page(self, response, dataset, folder):
         """Find a dataset's files from its web pages (no API).
 
-        The dataset page lists one page per file; the download link itself is
-        only on that file's page, so each one is visited.
+        The dataset page gives each file's format, language and date. The
+        download link is only on the file's own page, which is visited unless
+        an earlier run already recorded the link and the date is the same.
         """
-        pages = {
-            response.urljoin(href)
-            for href in response.css('a[href*="/resource/"]::attr(href)').getall()
-            if RESOURCE_PAGE.search(href)
-        }
-        if not pages:
-            self.logger.warning("No file pages found on %s", response.url)
-        for url in sorted(pages):
-            yield scrapy.Request(url, callback=self.parse_resource_page,
-                                 cb_kwargs={"dataset": dataset, "folder": folder})
+        entries = response.css("li.resource-item")
+        if not entries:
+            self.logger.warning("No files listed on %s", response.url)
+        known = self._recorded_files(folder)
+        for entry in entries:
+            title = _text(entry, ".resource-item-title::text")
+            fmt = entry.css("::attr(data-format)").get("")
+            url = response.urljoin(entry.css('a[href*="/resource/"]::attr(href)').get(""))
+            if not self._accept(dataset, title, url, fmt):
+                continue
+            if _text(entry, ".resource-info .label::text").lower() == "french":
+                self.logger.info("Skipped %s/%s: French copy", folder, title)
+                continue
+            details = {"resource_name": title}
+            updated = LAST_UPDATED.search(_text(entry, ".details::text"))
+            if updated:
+                stamp = datetime.strptime(updated[1], "%B %d, %Y").date().isoformat()
+                details["last_modified"] = stamp
+            record = known.get(entry.attrib.get("data-id"))
+            if record and updated and record["stamp"] == stamp:
+                yield self.file_item(folder, record["url"], **details)
+            else:
+                yield scrapy.Request(url, callback=self.parse_resource_page,
+                                     cb_kwargs={"folder": folder, "details": details})
 
-    def parse_resource_page(self, response, dataset, folder):
+    def _recorded_files(self, folder):
+        """Resource id -> state record, for the files earlier runs saved here."""
+        state_dir = Path(self.settings["FILES_STORE"], "_state", self.name, folder)
+        found = {}
+        for path in state_dir.glob("*.json"):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            resource = RESOURCE_ID.search(record["url"])
+            if resource:
+                found[resource[1]] = record
+        return found
+
+    def parse_resource_page(self, response, folder, details):
         href = response.css('a[href*="/download/"]::attr(href)').get()
-        if not href:
-            self.logger.warning("Skipped %s: no download link on %s", folder, response.url)
-            return
-        url = response.urljoin(href)
-        name = _file_name(url)
-        fmt = PurePosixPath(name).suffix.lstrip(".")
-        if not self._accept(dataset, name, url, fmt):
-            return
-        if FRENCH_FILE.search(name):
-            self.logger.info("Skipped %s/%s: French copy", folder, name)
-            return
-        yield self.file_item(folder, url, resource_name=name)
+        if href:
+            yield self.file_item(folder, response.urljoin(href), **details)
+        else:
+            self.logger.warning("Skipped %s/%s: no download link on %s",
+                                folder, details["resource_name"], response.url)
 
 
 class CanadaOpenDataSpider(CkanSpider):

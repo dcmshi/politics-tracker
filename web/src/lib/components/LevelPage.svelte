@@ -8,7 +8,7 @@
 	import { ELECTIONS } from '#lib/data/events.ts';
 	import type { LoadResult } from '#lib/data/load.ts';
 	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
-	import type { Level, LevelPageData, PayeeRow, ProgramRow } from '#lib/data/types.ts';
+	import type { AccountRow, Level, LevelPageData, PayeeRow, ProgramRow } from '#lib/data/types.ts';
 	import DataTable, { type Column } from './DataTable.svelte';
 	import Notes from './Notes.svelte';
 	import PageShell from './PageShell.svelte';
@@ -36,6 +36,13 @@
 		{ key: 'actual', label: 'Actual', format: 'cad_compact' },
 		{ key: 'variance', label: 'Difference', format: 'percent' }
 	];
+	const accountColumns: Column<AccountRow>[] = $derived([
+		{ key: 'fiscal_year', label: 'Year' },
+		{ key: 'organization', label: level === 'toronto' ? 'Service' : 'Ministry', wide: true },
+		...(level === 'toronto' ? [{ key: 'program', label: 'Group' } as const] : []),
+		{ key: 'sector', label: 'Sector', map: SECTOR_LABEL },
+		{ key: 'actual', label: 'Spent', format: 'cad' }
+	]);
 	const payeeColumns: Column<PayeeRow>[] = [
 		{ key: 'payee', label: 'Paid to', wide: true },
 		{ key: 'organization', label: 'Paid by', wide: true },
@@ -54,6 +61,26 @@
 			data={d.spending_timeline}
 			events={ELECTIONS[level]}
 		/>
+		{#if d.annual_accounts}
+			<Section title="What was actually spent, year by year">
+				<TimeSeriesChart
+					title="Spending and revenue in the yearly accounts"
+					description={level === 'toronto'
+						? 'Everything the City and its agencies spent, including transit, police and depreciation of buildings and equipment.'
+						: 'All ministries together, from the audited Public Accounts.'}
+					data={d.annual_accounts.timeline}
+					events={ELECTIONS[level]}
+				/>
+				<DataTable
+					caption="{title}, actual spending by year"
+					columns={accountColumns}
+					rows={d.annual_accounts.rows?.rows}
+					totalRows={d.annual_accounts.rows?.total_rows}
+					sources={d.annual_accounts.rows?.sources}
+					searchLabel={level === 'toronto' ? 'Search service, sector or year' : 'Search ministry, sector or year'}
+				/>
+			</Section>
+		{/if}
 		<Section title="By sector" columns>
 			<StackedAreaChart
 				title="What the money is spent on"
@@ -105,6 +132,13 @@
 		</Section>
 		{#if d.payees}
 			<Section title="Who was paid">
+				{#if d.top_suppliers}
+					<RankedBarChart
+						title="Largest suppliers"
+						description="Paid by ministries for goods and services."
+						data={d.top_suppliers}
+					/>
+				{/if}
 				<DataTable
 					caption="{title}, payments by payee"
 					columns={payeeColumns}

@@ -1,12 +1,13 @@
 <script lang="ts">
 	import StackedAreaChart from '#lib/charts/StackedAreaChart.svelte';
+	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import LevelFilter from '#lib/components/LevelFilter.svelte';
 	import Notes from '#lib/components/Notes.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import StatRow from '#lib/components/StatRow.svelte';
-	import type { CouncilExpenseRow, Level, OfficialsExpenseRow, PayRateRow, PersonRow, ScorecardRow, VoteRow } from '#lib/data/types.ts';
+	import type { BillRow, CouncilExpenseRow, Level, OfficialsExpenseRow, PayRateRow, PayRuleRow, PersonRow, ScorecardRow, VoteRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
@@ -52,7 +53,7 @@
 		{ key: 'eligible_votes', label: 'Votes held', format: 'count' },
 		{ key: 'participation', label: 'Took part', format: 'percent' },
 		{ key: 'party_agreement', label: 'Voted with party', format: 'percent' },
-		{ key: 'majority_agreement', label: 'Voted with council majority', format: 'percent' },
+		{ key: 'majority_agreement', label: 'Voted with winning side', format: 'percent' },
 		{ key: 'spending_yes', label: 'Yes on spending', format: 'count' },
 		{ key: 'spending_no', label: 'No on spending', format: 'count' }
 	];
@@ -64,6 +65,34 @@
 		{ key: 'note', label: 'Note', wide: true },
 		{ key: 'url', label: 'Source', format: 'link' }
 	];
+	const billColumns: Column<BillRow>[] = [
+		{ key: 'latest_date', label: 'Last step', format: 'date' },
+		{ key: 'level', label: 'Government', format: 'level' },
+		{ key: 'number', label: 'Bill' },
+		{ key: 'title', label: 'Title', wide: true },
+		{
+			key: 'outcome',
+			label: 'Outcome',
+			map: {
+				became_law: 'Became law',
+				rejected: 'Rejected or withdrawn',
+				in_progress: 'Still before the house',
+				ended_with_session: 'Ended with the session'
+			}
+		},
+		{ key: 'status', label: 'Last published stage', wide: true },
+		{ key: 'bill_type', label: 'Type' },
+		{ key: 'sponsor', label: 'Sponsor' },
+		{ key: 'session', label: 'Session' }
+	];
+	const payRules: Column<PayRuleRow>[] = [
+		{ key: 'position', label: 'Position', wide: true },
+		{ key: 'kind', label: 'Kind', map: { base: 'Base pay', additional: 'On top of base pay' } },
+		{ key: 'percent', label: 'Percentage', format: 'percent' },
+		{ key: 'percent_of', label: 'Of', wide: true },
+		{ key: 'section', label: 'Section of the law', wide: true },
+		{ key: 'url', label: 'Law', format: 'link' }
+	];
 	const councilExpenses: Column<CouncilExpenseRow>[] = [
 		{ key: 'name', label: 'Name' },
 		{ key: 'district', label: 'Ward' },
@@ -74,7 +103,7 @@
 	const officials: Column<OfficialsExpenseRow>[] = [
 		{ key: 'fiscal_year', label: 'Year' },
 		{ key: 'organization', label: 'Department', wide: true },
-		{ key: 'role', label: 'Role', map: { minister: 'Minister', official: 'Senior official', staff: 'Minister’s staff', other: 'Other' } },
+		{ key: 'role', label: 'Role', map: { minister: 'Minister', official: 'Senior official', staff: 'Minister’s staff', mp: 'MP or parliamentary secretary', other: 'Other' } },
 		{ key: 'travel', label: 'Travel', format: 'cad' },
 		{ key: 'hospitality', label: 'Hospitality', format: 'cad' },
 		{ key: 'claims', label: 'Claims', format: 'count' }
@@ -83,7 +112,7 @@
 
 <PageShell
 	title="Politicians"
-	intro="What elected members are paid, what their offices spend, and how they vote. Most office spending is staff pay, set by budgets that every member receives."
+	intro="What members and senators are paid, what they spend, and how they vote. Most of an MP’s office spending is staff pay, set by budgets that every member receives."
 	result={data.result}
 >
 	{#snippet children(d)}
@@ -94,7 +123,7 @@
 			description="All members of the House of Commons combined, by quarter. This leaves out members’ own pay."
 			data={d.expenses_over_time}
 		/>
-		<Section title="Members and votes" intro="The filter applies to all three tables below.">
+		<Section title="Members and votes" intro="The filter applies to all four tables below.">
 			{#snippet filters()}<LevelFilter bind:value={level} />{/snippet}
 			<div>
 				<h3>Pay and expenses</h3>
@@ -129,8 +158,24 @@
 					searchLabel="Search subject or bill"
 				/>
 			</div>
+			<div>
+				<h3>Bills</h3>
+				<DataTable
+					caption="Bills"
+					columns={billColumns}
+					rows={pick(d.bills?.rows, level)}
+					totalRows={d.bills?.total_rows}
+					sources={d.bills?.sources}
+					searchLabel="Search bill, title or sponsor"
+				/>
+			</div>
 		</Section>
 		<Section title="Pay rates">
+			<TimeSeriesChart
+				title="Base pay of an MP over time"
+				description="The same rate in today’s buying power and as paid at the time."
+				data={d.mp_pay_history}
+			/>
 			<DataTable
 				caption="Pay rates by role"
 				columns={payRates}
@@ -139,6 +184,17 @@
 				sources={d.pay_rates?.sources}
 				searchLabel="Search role"
 			/>
+			<div>
+				<h3>How Ontario sets pay</h3>
+				<DataTable
+					caption="Ontario pay rules"
+					columns={payRules}
+					rows={d.ontario_pay_rules?.rows}
+					totalRows={d.ontario_pay_rules?.total_rows}
+					sources={d.ontario_pay_rules?.sources}
+					searchLabel="Search position"
+				/>
+			</div>
 		</Section>
 		<Section title="Toronto council expenses">
 			<DataTable

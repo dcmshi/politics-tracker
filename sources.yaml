@@ -32,7 +32,8 @@ ontario_open_data:
     - {name: public_accounts_payments, id: public-accounts-detailed-schedule-of-payments, formats: [CSV]}
     - {name: public_accounts_ministry_statements, id: public-accounts-ministry-statements-and-schedules, formats: [CSV]}
     - {name: ontario_builds, id: ontario-builds-key-infrastructure-projects, formats: [CSV]}
-    - {name: municipal_fir, id: municipal-financial-information, formats: [XLSX]}
+    # municipal-financial-information only links to the ministry's own site; the
+    # page_links spider takes those files (ontario_fir).
     # Sunshine List 1996-2020: one dataset per year. 2021+ is the ontario_sunshine spider.
     - {name: sunshine_list, id: "public-sector-salary-disclosure-{year}", years: [1996, 2020], formats: [CSV]}
 
