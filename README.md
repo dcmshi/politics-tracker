@@ -146,6 +146,22 @@ uv run python -m export --only contracts     # one page
 
 Each page of the site reads one JSON file from `web/static/data/`. The queries behind each file are in `export/`, and the shape of each file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
 
+## Development
+
+`uv sync` also installs the development tools. Before pushing:
+
+```
+uv run pytest                  # tests: a few seconds, no downloaded data or network needed
+uv run ruff check --fix        # lint
+uv run ruff format             # format
+uv run ty check                # type check
+cd web && npm run check && npm run validate-data && npm run build
+```
+
+Tests are in `tests/`, with small made-up input files in `tests/fixtures/`. The tools are configured in `pyproject.toml`.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on every push and pull request, but never downloads source data. The browser test of the site (`npm run smoke`, see [`web/README.md`](web/README.md)) is not part of it; run that locally after changing pages.
+
 ## Project files
 
 | Path | Contents |

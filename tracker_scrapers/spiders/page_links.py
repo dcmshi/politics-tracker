@@ -62,5 +62,9 @@ class PageLinksSpider(TrackerSpider):
             self.logger.warning("%s: no matching file on %s", site["name"], response.url)
 
     def page_request(self, url, site, listing):
-        return scrapy.Request(url, callback=self.parse_page, errback=self.page_failed,
-                              cb_kwargs={"site": site, "listing": listing})
+        return scrapy.Request(
+            url,
+            callback=self.parse_page,
+            errback=self.page_failed,
+            cb_kwargs={"site": site, "listing": listing},
+        )

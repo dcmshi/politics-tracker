@@ -72,7 +72,11 @@ def load_cpi(con):
         if file is None:
             return
         # "All-items (1992=100)" is the same index on an older base: excluded.
-        replace_source(con, "core.reference_series", "reference.cpi", f"""
+        replace_source(
+            con,
+            "core.reference_series",
+            "reference.cpi",
+            f"""
             SELECT 'cpi' AS series,
                    CASE GEO WHEN 'Toronto, Ontario' THEN 'Toronto' ELSE GEO END AS geography,
                    CAST(REF_DATE || '-01' AS DATE) AS period_date,
@@ -83,7 +87,8 @@ def load_cpi(con):
               AND "Products and product groups" = 'All-items'
               AND UOM = '2002=100'
               AND VALUE IS NOT NULL
-        """)
+        """,
+        )
 
 
 def load_population(con):
@@ -94,14 +99,19 @@ def load_population(con):
     with statcan_table(con, "population_quarterly") as file:
         if file is None:
             return
-        replace_source(con, "core.reference_series", "reference.population", f"""
+        replace_source(
+            con,
+            "core.reference_series",
+            "reference.population",
+            f"""
             SELECT 'population' AS series, GEO AS geography,
                    CAST(REF_DATE AS DATE) AS period_date,
                    CAST(VALUE AS DOUBLE) AS value,
                    '{file}' AS source_file
             FROM statcan
             WHERE GEO IN ('Canada', 'Ontario') AND VALUE IS NOT NULL
-        """)
+        """,
+        )
 
 
 def load_population_toronto(con):
@@ -113,14 +123,19 @@ def load_population_toronto(con):
     with statcan_table(con, "population_municipal") as file:
         if file is None:
             return
-        replace_source(con, "core.reference_series", "reference.population_toronto", f"""
+        replace_source(
+            con,
+            "core.reference_series",
+            "reference.population_toronto",
+            f"""
             SELECT 'population' AS series, 'Toronto (city)' AS geography,
                    make_date(CAST(REF_DATE AS INTEGER), 7, 1) AS period_date,
                    CAST(VALUE AS DOUBLE) AS value,
                    '{file}' AS source_file
             FROM statcan
             WHERE GEO = 'Toronto (C), Ontario' AND VALUE IS NOT NULL
-        """)
+        """,
+        )
 
 
 def cofog_select(table_id, file):
@@ -165,8 +180,10 @@ def load_cofog(con):
     together. Table 0005 removes those internal transfers.
     """
     parts = []
-    for name, table_id in (("spending_by_function_consolidated", "10-10-0005"),
-                           ("spending_by_function_by_component", "10-10-0024")):
+    for name, table_id in (
+        ("spending_by_function_consolidated", "10-10-0005"),
+        ("spending_by_function_by_component", "10-10-0024"),
+    ):
         with statcan_table(con, name) as file:
             if file is None:
                 continue
@@ -175,8 +192,10 @@ def load_cofog(con):
             parts.append(part)
     if not parts:
         return
-    con.execute("CREATE OR REPLACE TABLE raw.cofog AS "
-                + " UNION ALL BY NAME ".join(f"SELECT * FROM {part}" for part in parts))
+    con.execute(
+        "CREATE OR REPLACE TABLE raw.cofog AS "
+        + " UNION ALL BY NAME ".join(f"SELECT * FROM {part}" for part in parts)
+    )
     for part in parts:
         con.execute(f"DROP TABLE {part}")
     load_cofog_core(con)
@@ -201,7 +220,11 @@ def load_cofog_core(con):
     # (Where both exist, for Ontario municipalities, they match 2016-2024.)
     # Transport (7045) stays inside "Economic affairs": it is published for the
     # federal government but not for Ontario, so splitting it would mislead.
-    replace_source(con, "core.spending", "reference.cofog_component", f"""
+    replace_source(
+        con,
+        "core.spending",
+        "reference.cofog_component",
+        f"""
         WITH own AS (
             SELECT *, CASE component WHEN 'Federal government' THEN 'federal' ELSE 'ontario' END AS level
             FROM raw.cofog
@@ -232,7 +255,8 @@ def load_cofog_core(con):
                make_date(ref_year + 1, 3, 31) AS period_end,
                'year' AS grain, category, sector, 'actual' AS measure, amount, source_file
         FROM lines
-    """)
+    """,
+    )
 
 
 def load_finance_statement(con, folder, table):

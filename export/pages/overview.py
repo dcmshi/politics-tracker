@@ -1,6 +1,16 @@
 """overview.json"""
 
-from export.common import LEVEL_LABEL, cad, note, source_ref, stat, time_series, year_after, year_end, year_label
+from export.common import (
+    LEVEL_LABEL,
+    cad,
+    note,
+    source_ref,
+    stat,
+    time_series,
+    year_after,
+    year_end,
+    year_label,
+)
 from export.pages import spending as sp
 
 
@@ -13,15 +23,21 @@ def overview(db):
         "spending_by_level": spending_by_level(db, by_sector),
         "money_flow": money_flow(db, by_sector),
         "notes": [
-            note("Do not add the three governments together",
-                 "Money the federal government sends to Ontario is federal spending, then Ontario spending when the "
-                 "province uses it. Adding them would count it twice."),
-            note("Each government is counted as it reports",
-                 "The headline Toronto figure includes depreciation, as the City's accounts do. The yearly comparison leaves it out for "
-                 "all three governments."),
-            note("The monthly and yearly federal totals differ",
-                 "The monthly series is the Fiscal Monitor's unaudited total. The yearly comparison uses Statistics "
-                 "Canada's spending-by-function table, which follows international accounting rules."),
+            note(
+                "Do not add the three governments together",
+                "Money the federal government sends to Ontario is federal spending, then Ontario spending when the "
+                "province uses it. Adding them would count it twice.",
+            ),
+            note(
+                "Each government is counted as it reports",
+                "The headline Toronto figure includes depreciation, as the City's accounts do. The yearly comparison leaves it out for "
+                "all three governments.",
+            ),
+            note(
+                "The monthly and yearly federal totals differ",
+                "The monthly series is the Fiscal Monitor's unaudited total. The yearly comparison uses Statistics "
+                "Canada's spending-by-function table, which follows international accounting rules.",
+            ),
         ],
     }
 
@@ -36,28 +52,76 @@ def stats(db, months, by_sector):
         old = years.get(before, {})
 
         def per_person(start):
-            return cad(db.deflator.per_person(years.get(start, {}).get("expenses"), "federal", start, year_end(start)))
+            return cad(
+                db.deflator.per_person(
+                    years.get(start, {}).get("expenses"), "federal", start, year_end(start)
+                )
+            )
 
         result += [
-            stat("federal_spending", "Federal spending", cad(years[now]["expenses"]), "cad", year_label(now), source,
-                 cad(old.get("expenses")), year_label(before)),
-            stat("federal_per_person", "Federal spending per person, after inflation", per_person(now), "cad",
-                 f"{year_label(now)}, in {db.deflator.base_year} dollars", source, per_person(before), year_label(before)),
-            stat("federal_debt_charges", "Federal interest on debt", cad(years[now]["debt_charges"]), "cad", year_label(now),
-                 source, cad(old.get("debt_charges")), year_label(before)),
+            stat(
+                "federal_spending",
+                "Federal spending",
+                cad(years[now]["expenses"]),
+                "cad",
+                year_label(now),
+                source,
+                cad(old.get("expenses")),
+                year_label(before),
+            ),
+            stat(
+                "federal_per_person",
+                "Federal spending per person, after inflation",
+                per_person(now),
+                "cad",
+                f"{year_label(now)}, in {db.deflator.base_year} dollars",
+                source,
+                per_person(before),
+                year_label(before),
+            ),
+            stat(
+                "federal_debt_charges",
+                "Federal interest on debt",
+                cad(years[now]["debt_charges"]),
+                "cad",
+                year_label(now),
+                source,
+                cad(old.get("debt_charges")),
+                year_label(before),
+            ),
         ]
     ontario = sp.quarterly_years(sp.quarterly(db))
     if ontario:
         now = max(ontario)
         before = year_after(now, -1)
-        result.append(stat("ontario_spending", "Ontario spending", cad(ontario[now]), "cad", year_label(now),
-                           source_ref(sp.QUARTERLY, year_end(now)), cad(ontario.get(before)), year_label(before)))
+        result.append(
+            stat(
+                "ontario_spending",
+                "Ontario spending",
+                cad(ontario[now]),
+                "cad",
+                year_label(now),
+                source_ref(sp.QUARTERLY, year_end(now)),
+                cad(ontario.get(before)),
+                year_label(before),
+            )
+        )
     city = {row["year_start"]: row["spending"] for row in sp.accounts(db, sp.CITY_ACTUAL)}
     if city:
         now = max(city)
         before = year_after(now, -1)
-        result.append(stat("toronto_spending", "City of Toronto spending", cad(city[now]), "cad", year_label(now),
-                           source_ref(sp.CITY_ACTUAL, year_end(now)), cad(city.get(before)), year_label(before)))
+        result.append(
+            stat(
+                "toronto_spending",
+                "City of Toronto spending",
+                cad(city[now]),
+                "cad",
+                year_label(now),
+                source_ref(sp.CITY_ACTUAL, year_end(now)),
+                cad(city.get(before)),
+                year_label(before),
+            )
+        )
     return result
 
 
@@ -66,16 +130,28 @@ def federal_monthly(db, months):
         return None
     expenses = {row["period_start"]: row["expenses"] for row in months}
     revenue = {row["period_start"]: row["revenue"] for row in months}
-    source = source_ref(sp.MONTHLY, db.newest(sp.MONTHLY), f"{sp.source_caveat(sp.MONTHLY)} {sp.real_caveat(db, 'federal')}")
-    return time_series([("expenses", "Spending", "federal", expenses), ("revenue", "Revenue", "federal", revenue)],
-                       "month", "cad", [source], db)
+    source = source_ref(
+        sp.MONTHLY, db.newest(sp.MONTHLY), f"{sp.source_caveat(sp.MONTHLY)} {sp.real_caveat(db, 'federal')}"
+    )
+    return time_series(
+        [("expenses", "Spending", "federal", expenses), ("revenue", "Revenue", "federal", revenue)],
+        "month",
+        "cad",
+        [source],
+        db,
+    )
 
 
 def spending_by_level(db, by_sector):
     totals = sp.level_totals(by_sector)
     levels = [level for level in ("federal", "ontario", "toronto") if level in totals]
-    return time_series([(level, LEVEL_LABEL[level], level, totals[level]) for level in levels],
-                       "year", "cad", sp.sector_sources(db, levels, by_sector, housing="total"), db)
+    return time_series(
+        [(level, LEVEL_LABEL[level], level, totals[level]) for level in levels],
+        "year",
+        "cad",
+        sp.sector_sources(db, levels, by_sector, housing="total"),
+        db,
+    )
 
 
 def money_flow(db, by_sector):
@@ -101,17 +177,30 @@ def money_flow(db, by_sector):
         {"id": "own", "label": "Ontario’s taxes and other revenue", "level": None, "sector": None},
         {"id": "ontario", "label": "Ontario", "level": "ontario", "sector": None},
     ]
-    links = [{"source": "federal", "target": "ontario", "value": cad(money["grants"])},
-             {"source": "own", "target": "ontario", "value": cad(money["revenue"] - money["grants"])}]
+    links = [
+        {"source": "federal", "target": "ontario", "value": cad(money["grants"])},
+        {"source": "own", "target": "ontario", "value": cad(money["revenue"] - money["grants"])},
+    ]
     if money["balance"] < 0:
         nodes.insert(2, {"id": "gap", "label": "Borrowing and savings", "level": None, "sector": None})
         links.append({"source": "gap", "target": "ontario", "value": cad(-money["balance"])})
-    amounts = sorted(((found.get(start) or 0, name) for name, found in by_sector["ontario"].items()), reverse=True)
+    amounts = sorted(
+        ((found.get(start) or 0, name) for name, found in by_sector["ontario"].items()), reverse=True
+    )
     for amount, name in amounts:
         if amount >= 1e6:
             nodes.append({"id": db.sectors[name], "label": name, "level": None, "sector": db.sectors[name]})
             links.append({"source": "ontario", "target": db.sectors[name], "value": cad(amount)})
-    return {"fiscal_year": year_label(start), "nodes": nodes, "links": links, "sources": [
-        source_ref("reference.provincial_finance", year_end(start),
-                   "Transfers are grants from all other governments, nearly all of them federal. Leaves out depreciation."),
-        source_ref(sp.FUNCTION, year_end(start))]}
+    return {
+        "fiscal_year": year_label(start),
+        "nodes": nodes,
+        "links": links,
+        "sources": [
+            source_ref(
+                "reference.provincial_finance",
+                year_end(start),
+                "Transfers are grants from all other governments, nearly all of them federal. Leaves out depreciation.",
+            ),
+            source_ref(sp.FUNCTION, year_end(start)),
+        ],
+    }

@@ -31,21 +31,29 @@ class ParliamentSpider(TrackerSpider):
         for session in self.config["sessions"]:
             if self.wanted("bills") or self.wanted(session):
                 # Without a session the site returns the current one only.
-                yield self.file_item("bills", self.config["bills_url"].format(session=session),
-                                     filename=f"legisinfo-bills-{session}.json",
-                                     session=session)
+                yield self.file_item(
+                    "bills",
+                    self.config["bills_url"].format(session=session),
+                    filename=f"legisinfo-bills-{session}.json",
+                    session=session,
+                )
             if self.wanted("votes") or self.wanted(session):
                 url = self.config["votes_url"].format(session=session)
-                yield self.file_item("votes", url, filename=f"votes-{session}.xml",
-                                     session=session)
+                yield self.file_item("votes", url, filename=f"votes-{session}.xml", session=session)
                 if self.ballots:
-                    yield scrapy.Request(url, callback=self.parse_votes,
-                                         errback=self.votes_failed,
-                                         cb_kwargs={"session": session})
+                    yield scrapy.Request(
+                        url,
+                        callback=self.parse_votes,
+                        errback=self.votes_failed,
+                        cb_kwargs={"session": session},
+                    )
 
     def votes_failed(self, failure):
-        self.logger.error("No vote list for session %s, so no ballots: %s",
-                          failure.request.cb_kwargs["session"], failure.value)
+        self.logger.error(
+            "No vote list for session %s, so no ballots: %s",
+            failure.request.cb_kwargs["session"],
+            failure.value,
+        )
 
     def parse_votes(self, response, session):
         parliament, sitting = session.split("-")
@@ -55,9 +63,7 @@ class ParliamentSpider(TrackerSpider):
         for number in map(int, numbers):
             yield self.file_item(
                 f"ballots/{session}",
-                self.config["ballots_url"].format(
-                    parliament=parliament, session=sitting, number=number
-                ),
+                self.config["ballots_url"].format(parliament=parliament, session=sitting, number=number),
                 filename=f"ballots-{session}-{number:04d}.xml",
                 session=session,
                 vote_number=number,

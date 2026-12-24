@@ -35,8 +35,7 @@ DETAIL_LINK = re.compile(
     r"/proactivedisclosure/en/members/(travel|hospitality|contract)/\d{4}/\d/([0-9a-f-]{36})$"
 )
 DETAIL_CSV = "/proactivedisclosure/en/members/{kind}/{report_id}/{member_id}/csv"
-QUARTER_NAMES = {"1": "first-quarter", "2": "second-quarter",
-                 "3": "third-quarter", "4": "fourth-quarter"}
+QUARTER_NAMES = {"1": "first-quarter", "2": "second-quarter", "3": "third-quarter", "4": "fourth-quarter"}
 
 
 class CommonsExpensesSpider(TrackerSpider):
@@ -63,19 +62,24 @@ class CommonsExpensesSpider(TrackerSpider):
                 self.logger.warning("Quarter %s is not listed on the site", quarter)
         for quarter, url in sorted(quarters.items()):
             if self.wanted(quarter):
-                yield scrapy.Request(url, callback=self.parse_quarter,
-                                     cb_kwargs={"quarter": quarter}, dont_filter=True)
+                yield scrapy.Request(
+                    url, callback=self.parse_quarter, cb_kwargs={"quarter": quarter}, dont_filter=True
+                )
 
     def parse_quarter(self, response, quarter):
         # The label comes from the link, so check it against the page itself
         # before saving anything under that name.
         shown = response.css("#quarters-dropdown")
         year, number = quarter.split("-")
-        if (shown.attrib.get("data-fiscal-year") != year
-                or shown.attrib.get("data-quarter-name") != QUARTER_NAMES.get(number)):
-            self.logger.error("Page for quarter %s shows another period (%s %s); skipped",
-                              quarter, shown.attrib.get("data-fiscal-year"),
-                              shown.attrib.get("data-quarter-name"))
+        if shown.attrib.get("data-fiscal-year") != year or shown.attrib.get(
+            "data-quarter-name"
+        ) != QUARTER_NAMES.get(number):
+            self.logger.error(
+                "Page for quarter %s shows another period (%s %s); skipped",
+                quarter,
+                shown.attrib.get("data-fiscal-year"),
+                shown.attrib.get("data-quarter-name"),
+            )
             return
         period = response.css("#quarters-dropdown-text::text").get("").strip()
 
@@ -84,9 +88,13 @@ class CommonsExpensesSpider(TrackerSpider):
         if not summary:
             self.logger.warning("No summary CSV link for quarter %s", quarter)
             return
-        yield self.file_item("summary", response.urljoin(summary.group(0)),
-                             filename=f"members-summary-{quarter}.csv",
-                             quarter=quarter, period=period)
+        yield self.file_item(
+            "summary",
+            response.urljoin(summary.group(0)),
+            filename=f"members-summary-{quarter}.csv",
+            quarter=quarter,
+            period=period,
+        )
         if self.details:
             yield from self.detail_items(response, hrefs, quarter, summary.group(1))
 

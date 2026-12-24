@@ -16,19 +16,37 @@ from pathlib import Path
 
 from python_calamine import CalamineWorkbook, SheetVisibleEnum
 
-from ingest.common import raw_files, replace_source, sql_path
+from ingest.common import first_match, raw_files, replace_source, sql_path
 
 SPIDER = "toronto_open_data"
 
 # The 25 wards in use since December 2018, in ward-number order. Grant files spell them several ways.
 WARDS = [
-    "Etobicoke North", "Etobicoke Centre", "Etobicoke-Lakeshore", "Parkdale-High Park",
-    "York South-Weston", "York Centre", "Humber River-Black Creek", "Eglinton-Lawrence",
-    "Davenport", "Spadina-Fort York", "University-Rosedale", "Toronto-St. Paul's",
-    "Toronto Centre", "Toronto-Danforth", "Don Valley West", "Don Valley East",
-    "Don Valley North", "Willowdale", "Beaches-East York", "Scarborough Southwest",
-    "Scarborough Centre", "Scarborough-Agincourt", "Scarborough North",
-    "Scarborough-Guildwood", "Scarborough-Rouge Park",
+    "Etobicoke North",
+    "Etobicoke Centre",
+    "Etobicoke-Lakeshore",
+    "Parkdale-High Park",
+    "York South-Weston",
+    "York Centre",
+    "Humber River-Black Creek",
+    "Eglinton-Lawrence",
+    "Davenport",
+    "Spadina-Fort York",
+    "University-Rosedale",
+    "Toronto-St. Paul's",
+    "Toronto Centre",
+    "Toronto-Danforth",
+    "Don Valley West",
+    "Don Valley East",
+    "Don Valley North",
+    "Willowdale",
+    "Beaches-East York",
+    "Scarborough Southwest",
+    "Scarborough Centre",
+    "Scarborough-Agincourt",
+    "Scarborough North",
+    "Scarborough-Guildwood",
+    "Scarborough-Rouge Park",
 ]
 
 
@@ -106,8 +124,7 @@ def repair_text(value):
     try:
         # Bytes with no Windows-1252 character come through as the same code point.
         raw = b"".join(
-            ch.encode("latin-1") if 0x80 <= ord(ch) <= 0x9F else ch.encode("cp1252")
-            for ch in value
+            ch.encode("latin-1") if 0x80 <= ord(ch) <= 0x9F else ch.encode("cp1252") for ch in value
         )
         return raw.decode("utf-8")
     except UnicodeError:
@@ -135,7 +152,9 @@ def load_council_votes(con):
     files = csv_files("council_voting_record")
     if not files:
         return
-    find_text_repairs(con, files, ['"First Name"', '"Last Name"', '"Agenda Item Title"', '"Vote Description"'])
+    find_text_repairs(
+        con, files, ['"First Name"', '"Last Name"', '"Agenda Item Title"', '"Vote Description"']
+    )
     # The files have no vote number. A vote is identified by its item, committee,
     # time, motion, description and result. Where all of those repeat (the same
     # motion voted on twice), a member's second row belongs to the second vote.
@@ -161,7 +180,11 @@ def load_council_votes(con):
     # Dates are blank for nearly all City Council votes before November 2022.
     # Result reads 'Carried, 25-1' (yes-no). Those counts are used because on boards
     # and some committees they include citizen members, who have no ballot rows.
-    replace_source(con, "core.votes", "toronto.council_votes", """
+    replace_source(
+        con,
+        "core.votes",
+        "toronto.council_votes",
+        """
         SELECT 'toronto' AS level, vote_id, any_value(committee) AS body, any_value(term) AS session,
                try_cast(left(any_value(voted_at), 10) AS DATE) AS vote_date,
                concat_ws(' - ', any_value(title), any_value(motion_type)) AS subject,
@@ -170,15 +193,21 @@ def load_council_votes(con):
                CAST(regexp_extract(any_value(result), '(\\d+)-(\\d+)', 2) AS INTEGER) AS nays,
                any_value(source_file) AS source_file
         FROM toronto_ballots GROUP BY vote_id
-    """)
+    """,
+    )
     # 'Absent(Interest Declared)' is a declared conflict, not a missed vote.
-    replace_source(con, "core.vote_ballots", "toronto.council_votes", """
+    replace_source(
+        con,
+        "core.vote_ballots",
+        "toronto.council_votes",
+        """
         SELECT 'toronto' AS level, vote_id, person_name,
                CASE vote WHEN 'Yes' THEN 'yes' WHEN 'No' THEN 'no' WHEN 'Absent' THEN 'absent'
                          ELSE 'other' END AS ballot,
                source_file
         FROM toronto_ballots
-    """)
+    """,
+    )
     # Vote details core.votes has no column for. agenda_year is the only time
     # marker for undated votes; the first meetings of a term carry next year's.
     con.execute("""
@@ -207,7 +236,7 @@ def office_expense_files():
 def office_expense_rows():
     """One row per member, expense type and period, from the files that name members."""
     for file_name, rows in office_expense_files():
-        year = int(re.search(r"20\d\d", file_name)[0])
+        year = int(first_match(r"20\d\d", file_name))
         period_end = f"{year}-03-31" if "q1" in file_name.lower() else f"{year}-12-31"
         header = [text(cell) for cell in rows[0]]
         # The 2008-2012 files leave the ward and member headings blank; the 2014
@@ -222,10 +251,9 @@ def office_expense_rows():
             elif "," in member:
                 last, first = member.split(",", 1)
                 member = f"{first.strip()} {last}"
-            for expense_type, amount in zip(header[ward_column + 2:], row[ward_column + 2:]):
+            for expense_type, amount in zip(header[ward_column + 2 :], row[ward_column + 2 :], strict=False):
                 if expense_type != "Grand Total" and text(amount):
-                    yield (member, ward, f"{year}-01-01", period_end, expense_type,
-                           float(amount), file_name)
+                    yield (member, ward, f"{year}-01-01", period_end, expense_type, float(amount), file_name)
 
 
 def load_office_expenses(con):
@@ -239,12 +267,26 @@ def load_office_expenses(con):
     files = csv_files("councillor_office_expenses", "councillors-office-expenses-2013.csv")
     if not files:
         return
-    table_from_rows(con, "raw.toronto_office_expenses", {
-        "member": "VARCHAR", "ward": "VARCHAR", "period_start": "DATE", "period_end": "DATE",
-        "expense_type": "VARCHAR", "amount": "DOUBLE", "source_file": "VARCHAR",
-    }, office_expense_rows())
+    table_from_rows(
+        con,
+        "raw.toronto_office_expenses",
+        {
+            "member": "VARCHAR",
+            "ward": "VARCHAR",
+            "period_start": "DATE",
+            "period_end": "DATE",
+            "expense_type": "VARCHAR",
+            "amount": "DOUBLE",
+            "source_file": "VARCHAR",
+        },
+        office_expense_rows(),
+    )
     # In the 2013 file the last row is the total of the others.
-    replace_source(con, "core.expenses", "toronto.office_expenses", f"""
+    replace_source(
+        con,
+        "core.expenses",
+        "toronto.office_expenses",
+        f"""
         WITH rows_2013 AS (
             SELECT * EXCLUDE (source_path, "Grand Total"), {FILE_NAME} FROM {read_csv(files)}
             QUALIFY CAST(_id AS INTEGER) < max(CAST(_id AS INTEGER)) OVER ()
@@ -264,7 +306,8 @@ def load_office_expenses(con):
                period_start, period_end, 'office' AS category, expense_type AS description,
                amount, source_file
         FROM combined
-    """)
+    """,
+    )
 
 
 def load_council_travel(con):
@@ -278,7 +321,11 @@ def load_council_travel(con):
     # The 2019 rows were published without a ward, shifting every value one column
     # left: the name sits under Ward and travel under Professional & Technical.
     # Names come as 'Last, First' and are turned round to match the voting record.
-    replace_source(con, "core.expenses", "toronto.council_travel", f"""
+    replace_source(
+        con,
+        "core.expenses",
+        "toronto.council_travel",
+        f"""
         WITH rows AS (
             SELECT CAST(Year AS INTEGER) AS year,
                    CASE WHEN Year = '2019' THEN Ward ELSE Councillor END AS name,
@@ -297,7 +344,8 @@ def load_council_travel(con):
                'travel' AS category, 'Council business travel' AS description,
                CAST(amount AS DOUBLE) AS amount, source_file
         FROM rows WHERE name NOT LIKE '%Vacant%'
-    """)
+    """,
+    )
 
 
 def load_pcards(con):
@@ -323,13 +371,18 @@ def load_pcards(con):
             PARTITION BY "Batch-Transaction ID", "Transaction Date", "Transaction Amt.", "Merchant Name"
             ORDER BY CAST(_id AS INTEGER)) = 1
     """)
-    replace_source(con, "core.expenses", "toronto.pcards", """
+    replace_source(
+        con,
+        "core.expenses",
+        "toronto.pcards",
+        """
         SELECT 'toronto' AS level, 'staff' AS role, division AS organization,
                transaction_date AS period_start, transaction_date AS period_end,
                'purchasing_card' AS category, concat_ws(' - ', merchant, purpose) AS description,
                amount, source_file
         FROM raw.toronto_pcard
-    """)
+    """,
+    )
 
 
 def load_awarded_contracts(con):
@@ -345,7 +398,11 @@ def load_awarded_contracts(con):
     # - Newer rows give only the initial contract value. Zero means not stated.
     # - Amounts over $1B are typing errors: two are phone numbers (9054510208,
     #   4163927134), so they are set to NULL. So are entries that are not one number.
-    replace_source(con, "core.contracts", "toronto.awarded_contracts", f"""
+    replace_source(
+        con,
+        "core.contracts",
+        "toronto.awarded_contracts",
+        f"""
         WITH solicitations AS (
             SELECT *, unnest(CAST(CAST(Award AS JSON) ->> '$' AS JSON[])) AS winner, {FILE_NAME}
             FROM {read_csv(files)}
@@ -376,7 +433,8 @@ def load_awarded_contracts(con):
                     WHEN 'Professional Services' THEN 'services' ELSE 'other' END AS commodity_type,
                source_file
         FROM priced
-    """)
+    """,
+    )
 
 
 def load_non_competitive_contracts(con):
@@ -387,7 +445,11 @@ def load_non_competitive_contracts(con):
     # A few rows are exact repeats. One amount is in US dollars, so its value is
     # NULL and the published wording goes in the description. Zero means not stated.
     # The list shares no IDs with the awarded-contracts file.
-    replace_source(con, "core.contracts", "toronto.non_competitive_contracts", f"""
+    replace_source(
+        con,
+        "core.contracts",
+        "toronto.non_competitive_contracts",
+        f"""
         SELECT DISTINCT 'toronto' AS level, trim("Workspace Number") AS contract_id,
                trim(Division) AS organization, trim("Supplier Name") AS vendor,
                CASE WHEN "Contract Amount" LIKE '%USD%'
@@ -396,7 +458,8 @@ def load_non_competitive_contracts(con):
                nullif({number('"Contract Amount"')}, 0) AS value,
                'non_competitive' AS procurement_method, trim(Reason) AS method_detail, {FILE_NAME}
         FROM {read_csv(files)}
-    """)
+    """,
+    )
 
 
 def load_police_budget(con):
@@ -427,14 +490,14 @@ def load_police_budget(con):
                regexp_replace(CASE WHEN swapped THEN Cost_Element ELSE Feature_Category END, '^\\d-', '') AS category,
                CASE WHEN swapped THEN Feature_Category ELSE Cost_Element END AS cost_element,
                trim(Cost_Element_Long_Name) AS cost_element_name,
-               {number('Amount')} AS amount, {FILE_NAME}
+               {number("Amount")} AS amount, {FILE_NAME}
         FROM rows
     """)
     con.execute(f"""
         CREATE OR REPLACE TABLE raw.toronto_police_by_command AS
         WITH by_command AS (
             SELECT CAST(Year AS INTEGER) AS year, Type_of_Metric AS budget_type, trim(Command_Name) AS command,
-                   Category AS category, {number('Amount')} AS amount, {FILE_NAME}
+                   Category AS category, {number("Amount")} AS amount, {FILE_NAME}
             FROM {read_csv(command_files)}
         )
         SELECT * FROM by_command
@@ -446,14 +509,19 @@ def load_police_budget(con):
     """)
     # Gross spending, to compare with the operating budget's gross figures;
     # revenues (negative amounts) stay in the raw table.
-    replace_source(con, "core.spending", "toronto.police_budget", """
+    replace_source(
+        con,
+        "core.spending",
+        "toronto.police_budget",
+        """
         SELECT 'toronto' AS level, CAST(year AS VARCHAR) AS fiscal_year,
                make_date(year, 1, 1) AS period_start, make_date(year, 12, 31) AS period_end,
                'year' AS grain, 'Toronto Police Service' AS organization, command AS program,
                category, 'actual' AS measure, amount, source_file
         FROM raw.toronto_police_by_command
         WHERE budget_type = 'Actual Expenditures' AND category <> 'Revenues'
-    """)
+    """,
+    )
 
 
 def older_grant_rows():
@@ -461,13 +529,15 @@ def older_grant_rows():
     for path in raw_files(SPIDER, "community_grants", "*.xls*"):
         if "readme" in path.name:
             continue
-        year = int(re.search(r"20\d\d", path.name)[0])
+        year = int(first_match(r"20\d\d", path.name))
         workbook = open_workbook(path.read_bytes())
         header, *rows = sheet_rows(workbook, workbook.sheet_names[0])
         header = [text(cell) for cell in header]
-        total = next(i for i, name in enumerate(header) if name in ("Total Allocations", "Total Funding Amount"))
+        total = next(
+            i for i, name in enumerate(header) if name in ("Total Allocations", "Total Funding Amount")
+        )
         for row in rows:
-            cells = dict(zip(header, row))
+            cells = dict(zip(header, row, strict=False))
             recipient = text(cells["Organization"])
             if recipient in ("", "TOTAL ($)", "Number of Grants"):
                 continue
@@ -476,8 +546,11 @@ def older_grant_rows():
                 program = text(next(v for name, v in cells.items() if name.startswith("Funder")))
                 grants = [(program, row[total])]
             else:  # one row per organization, one column per program
-                grants = [(program, amount) for program, amount in zip(header[total + 1:], row[total + 1:])
-                          if is_number(amount)]
+                grants = [
+                    (program, amount)
+                    for program, amount in zip(header[total + 1 :], row[total + 1 :], strict=False)
+                    if is_number(amount)
+                ]
                 # A few organizations have a total but no program breakdown.
                 if not grants:
                     grants = [(None, row[total])]
@@ -485,8 +558,16 @@ def older_grant_rows():
             for program, amount in grants:
                 if not is_number(amount):  # the 2010-2013 files end with rows of footnotes
                     continue
-                yield (year, text(cells.get("Division", "")), program, recipient, ward, amount,
-                       text(cells.get("Total Number of Grants", "")), path.name)
+                yield (
+                    year,
+                    text(cells.get("Division", "")),
+                    program,
+                    recipient,
+                    ward,
+                    amount,
+                    text(cells.get("Total Number of Grants", "")),
+                    path.name,
+                )
 
 
 def grant_program_labels():
@@ -495,7 +576,7 @@ def grant_program_labels():
         workbook = open_workbook(path.read_bytes())
         for sheet in {"Info", "Information", "Legend"} & set(workbook.sheet_names):
             for row in sheet_rows(workbook, sheet)[1:]:
-                yield int(re.search(r"20\d\d", path.name)[0]), text(row[0]), text(row[1])
+                yield int(first_match(r"20\d\d", path.name)), text(row[0]), text(row[1])
 
 
 def load_community_grants(con):
@@ -522,14 +603,33 @@ def load_community_grants(con):
     # - Program codes are spelled out with the publisher's latest label for them.
     # - Wards are numbers before 2022. From 2019 they mean today's 25 wards and get
     #   their names; earlier numbers are the old 44-ward map and stay 'Ward 20'.
-    table_from_rows(con, "raw.toronto_older_grants", {
-        "year": "INTEGER", "division": "VARCHAR", "program": "VARCHAR", "recipient": "VARCHAR",
-        "ward": "VARCHAR", "amount": "DOUBLE", "grant_number": "VARCHAR", "source_file": "VARCHAR",
-    }, older_grant_rows())
-    table_from_rows(con, "toronto_grant_labels",
-                    {"year": "INTEGER", "code": "VARCHAR", "label": "VARCHAR"}, grant_program_labels())
+    table_from_rows(
+        con,
+        "raw.toronto_older_grants",
+        {
+            "year": "INTEGER",
+            "division": "VARCHAR",
+            "program": "VARCHAR",
+            "recipient": "VARCHAR",
+            "ward": "VARCHAR",
+            "amount": "DOUBLE",
+            "grant_number": "VARCHAR",
+            "source_file": "VARCHAR",
+        },
+        older_grant_rows(),
+    )
+    table_from_rows(
+        con,
+        "toronto_grant_labels",
+        {"year": "INTEGER", "code": "VARCHAR", "label": "VARCHAR"},
+        grant_program_labels(),
+    )
     ward_key = "regexp_replace(lower({}), '[^a-z]', '', 'g')"
-    replace_source(con, "core.grants", "toronto.community_grants", f"""
+    replace_source(
+        con,
+        "core.grants",
+        "toronto.community_grants",
+        f"""
         WITH labels AS (
             SELECT lower(code) AS code, arg_max(label, year) AS label FROM (
                 SELECT * FROM toronto_grant_labels
@@ -547,11 +647,11 @@ def load_community_grants(con):
         ), combined AS (
             SELECT CAST(date_from_filename AS INTEGER) AS year, trim(Division) AS division,
                    trim("Funding Program") AS program,
-                   regexp_replace({repaired('Organization')}, '\\s+', ' ', 'g') AS recipient,
+                   regexp_replace({repaired("Organization")}, '\\s+', ' ', 'g') AS recipient,
                    coalesce(toronto_wards.name, trim(Ward)) AS district,
                    {number('"Total Funding Amount"')} AS amount, {FILE_NAME}
             FROM recent
-            LEFT JOIN toronto_wards ON {ward_key.format('toronto_wards.name')} = {ward_key.format('Ward')}
+            LEFT JOIN toronto_wards ON {ward_key.format("toronto_wards.name")} = {ward_key.format("Ward")}
             UNION ALL
             SELECT DISTINCT ON (older.*) older.year, older.division, older.program, older.recipient,
                    CASE WHEN older.ward = 'NA' THEN NULL
@@ -566,7 +666,8 @@ def load_community_grants(con):
                district, make_date(year, 1, 1) AS agreement_date, make_date(year, 12, 31) AS end_date,
                amount AS value, source_file
         FROM combined LEFT JOIN labels ON labels.code = lower(program)
-    """)
+    """,
+    )
     con.execute("DROP TABLE toronto_wards")
     con.execute("DROP TABLE toronto_grant_labels")
 
@@ -667,7 +768,9 @@ def appendix_budget_tables(zip_path):
                 if sheet.visible != SheetVisibleEnum.Visible:
                     continue
                 rows = sheet_rows(workbook, sheet.name)
-                labels = [" ".join(text(c) for c in row if isinstance(c, str)).strip().upper() for row in rows]
+                labels = [
+                    " ".join(text(c) for c in row if isinstance(c, str)).strip().upper() for row in rows
+                ]
                 first = next((i for i, label in enumerate(labels) if label.startswith("SALARIES")), None)
                 last = next((i for i, label in enumerate(labels) if label.startswith("TOTAL NET EXP")), None)
                 if first is None or last is None:
@@ -675,8 +778,10 @@ def appendix_budget_tables(zip_path):
                 organization = next(text(c) for row in rows for c in row if isinstance(c, str) and text(c))
                 if organization == "Table 4":  # a copy of City Planning's table in the Ombudsman's file
                     continue
-                header = [" ".join(filter(None, (text(row[column]) for row in rows[:first])))
-                          for column in range(len(rows[0]))]
+                header = [
+                    " ".join(filter(None, (text(row[column]) for row in rows[:first])))
+                    for column in range(len(rows[0]))
+                ]
                 yield name.rsplit("/", 1)[-1], organization, header, rows[first:last]
 
 
@@ -703,8 +808,15 @@ def appendix_budget_rows(zip_path, wanted):
                 # Revenue is loaded for budgets only: core has one 'revenue' measure.
                 if is_revenue and kind == "actual":
                     continue
-                yield (year, "revenue" if is_revenue else kind, organization, None,
-                       re.sub(r" \(Le.*", "", label), amount * 1000, f"{zip_path.name}/{file_name}")
+                yield (
+                    year,
+                    "revenue" if is_revenue else kind,
+                    organization,
+                    None,
+                    re.sub(r" \(Le.*", "", label),
+                    amount * 1000,
+                    f"{zip_path.name}/{file_name}",
+                )
 
 
 def yearly_budget_rows(path, year):
@@ -720,26 +832,35 @@ def yearly_budget_rows(path, year):
     kind_column = next(i for i, name in enumerate(header) if name.lower() in ("expense/revenue", "ex/rev"))
     amount_column = header.index(str(year))
     for row in rows[1:]:
-        cells = dict(zip(header, row))
+        cells = dict(zip(header, row, strict=False))
         if not is_number(row[amount_column]) or not text(cells["Program"]) or cells["Program"] == 0:
             continue
         is_expense = row[kind_column].startswith("Exp")
         # Revenue is published as negative, except in the 2013-2014 file.
         sign = 1 if is_expense or "2013-2014" in path.name else -1
         service = text(cells.get("Service", ""))
-        yield (year, "budget" if is_expense else "revenue", cells["Program"],
-               None if service == "Not assigned" else service, cells["Category Name"],
-               sign * row[amount_column], path.name)
+        yield (
+            year,
+            "budget" if is_expense else "revenue",
+            cells["Program"],
+            None if service == "Not assigned" else service,
+            cells["Category Name"],
+            sign * row[amount_column],
+            path.name,
+        )
 
 
 def operating_budget_rows():
     """All approved budgets, plus the 2008-2010 actuals printed beside them."""
     folder = {path.name: path for path in raw_files(SPIDER, "operating_budget")}
     # The 2012 files restate 2010 as final actuals; in 2011 some were projections.
-    yield from appendix_budget_rows(folder["approved-operating-budget-summary-2011.zip"],
-                                    [(2008, "actual"), (2009, "actual"), (2010, "budget"), (2011, "budget")])
-    yield from appendix_budget_rows(folder["approved-operating-budget-summary-2012.zip"],
-                                    [(2010, "actual"), (2012, "budget")])
+    yield from appendix_budget_rows(
+        folder["approved-operating-budget-summary-2011.zip"],
+        [(2008, "actual"), (2009, "actual"), (2010, "budget"), (2011, "budget")],
+    )
+    yield from appendix_budget_rows(
+        folder["approved-operating-budget-summary-2012.zip"], [(2010, "actual"), (2012, "budget")]
+    )
     # No approved 2013 file exists; the 2013 column of the 2013-2014 file is the
     # budget in force when the next one was drafted. Its 2014 column is only the
     # recommendation, like the 'preliminary' 2016 file, so neither is loaded.
@@ -763,18 +884,39 @@ def load_operating_budget(con):
     # Zero lines are dropped: they are empty categories, or (TTC 2008) not published.
     totals = Counter()
     for year, measure, organization, service, category, amount, source_file in operating_budget_rows():
-        totals[year, measure, organization_name(organization), service or None,
-               category_name(category), source_file] += amount
-    table_from_rows(con, "toronto_operating_budget", {
-        "year": "INTEGER", "measure": "VARCHAR", "organization": "VARCHAR", "program": "VARCHAR",
-        "category": "VARCHAR", "source_file": "VARCHAR", "amount": "DOUBLE",
-    }, ((*key, amount) for key, amount in totals.items() if round(amount, 2)))
-    replace_source(con, "core.spending", "toronto.operating_budget", """
+        totals[
+            year,
+            measure,
+            organization_name(organization),
+            service or None,
+            category_name(category),
+            source_file,
+        ] += amount
+    table_from_rows(
+        con,
+        "toronto_operating_budget",
+        {
+            "year": "INTEGER",
+            "measure": "VARCHAR",
+            "organization": "VARCHAR",
+            "program": "VARCHAR",
+            "category": "VARCHAR",
+            "source_file": "VARCHAR",
+            "amount": "DOUBLE",
+        },
+        ((*key, amount) for key, amount in totals.items() if round(amount, 2)),
+    )
+    replace_source(
+        con,
+        "core.spending",
+        "toronto.operating_budget",
+        """
         SELECT 'toronto' AS level, CAST(year AS VARCHAR) AS fiscal_year,
                make_date(year, 1, 1) AS period_start, make_date(year, 12, 31) AS period_end,
                'year' AS grain, organization, program, category, measure, amount, source_file
         FROM toronto_operating_budget
-    """)
+    """,
+    )
     con.execute("DROP TABLE toronto_operating_budget")
 
 
@@ -820,20 +962,24 @@ def capital_plan_rows(path):
     header = [text(cell) for cell in rows[top]]
     if "Project Name" not in header:  # 2010: names are one row lower
         top += 1
-        header = [text(low) or high for low, high in zip(rows[top], header)]
-    column = {re.sub(r"[^a-z0-9]", "", name.lower()): i for i, name in reversed(list(enumerate(header))) if name}
+        header = [text(low) or high for low, high in zip(rows[top], header, strict=False)]
+    column = {
+        re.sub(r"[^a-z0-9]", "", name.lower()): i for i, name in reversed(list(enumerate(header))) if name
+    }
     project, subproject = column["projectname"], column["subprojectname"]
     program = column.get("programagencyname", column.get("program"))
     # From 2019 the ward number and name have a column each; before, one label.
     ward_name = column.get("wardname") if "ward" in column and "wardname" in column else column.get("ward")
     ward_number = column.get("wardnumber", column.get("ward")) if plan_year >= 2019 else None
-    ward_label = next(column[k] for k in ("ward", "wardname", "wardprojectnumber", "wardprojectnum") if k in column)
+    ward_label = next(
+        column[k] for k in ("ward", "wardname", "wardprojectnumber", "wardprojectnum") if k in column
+    )
     number_column = column.get("projectnum", ward_label)
     # The ten-year total is the last total column ('Total 10 Year', '2010 to 2019').
     total = max(i for i, name in enumerate(header) if re.search(r"total|20\d\d\D+20\d\d", name.lower()))
 
     ward, program_name = (None, None), None
-    for row in rows[top + 1:]:
+    for row in rows[top + 1 :]:
         label = text(row[ward_label])
         starts_ward = label and "Total" not in label and not re.fullmatch(PROJECT_NUMBER, label)
         if starts_ward and plan_year < 2019:
@@ -851,9 +997,13 @@ def capital_plan_rows(path):
             "plan_year": plan_year,
             "organization": program_name if program is not None else None,
             "project_number": number if re.fullmatch(PROJECT_NUMBER, number) else None,
-            "project": text(row[project]), "subproject": text(row[subproject]),
-            "ward_number": ward[0], "ward_name": ward[1],
-            "category": re.sub(r" C0\d$", "", text(row[column["category"]])) if "category" in column else None,
+            "project": text(row[project]),
+            "subproject": text(row[subproject]),
+            "ward_number": ward[0],
+            "ward_name": ward[1],
+            "category": re.sub(r" C0\d$", "", text(row[column["category"]]))
+            if "category" in column
+            else None,
             **{f"year_{i}": a * 1000 if is_number(a) else None for i, a in enumerate(amounts, start=1)},
             "ten_year_total": row[total] * 1000 if is_number(row[total]) else None,
             "source_file": path.name,
@@ -867,6 +1017,7 @@ def fill_capital_programs(projects):
     project number's prefix (as used in 2012) or, failing that, from other plans
     that have a project of the same name.
     """
+
     def key(name):
         return re.sub(r"[^a-z0-9]", "", name.lower())
 
@@ -897,25 +1048,40 @@ def load_capital_budget(con):
     raw.toronto_capital_by_ward keeps every plan with all ten years. Core gets
     each plan's first year, the only one that is an approved budget.
     """
-    files = [path for path in raw_files(SPIDER, "capital_budget_by_ward", "*.xls*")
-             if "by-program" not in path.name]  # a one-page summary of the 2018 plan
+    files = [
+        path
+        for path in raw_files(SPIDER, "capital_budget_by_ward", "*.xls*")
+        if "by-program" not in path.name
+    ]  # a one-page summary of the 2018 plan
     if not files:
         print(f"note: no files in {SPIDER}/capital_budget_by_ward, skipped")
         return
     projects = [row for path in files for row in capital_plan_rows(path)]
     fill_capital_programs(projects)
     columns = {
-        "plan_year": "INTEGER", "organization": "VARCHAR", "organization_from": "VARCHAR",
-        "project_number": "VARCHAR", "project": "VARCHAR", "subproject": "VARCHAR",
-        "ward_number": "VARCHAR", "ward_name": "VARCHAR", "category": "VARCHAR",
+        "plan_year": "INTEGER",
+        "organization": "VARCHAR",
+        "organization_from": "VARCHAR",
+        "project_number": "VARCHAR",
+        "project": "VARCHAR",
+        "subproject": "VARCHAR",
+        "ward_number": "VARCHAR",
+        "ward_name": "VARCHAR",
+        "category": "VARCHAR",
         **{f"year_{i}": "DOUBLE" for i in range(1, 11)},  # year_1 is plan_year itself
-        "ten_year_total": "DOUBLE", "source_file": "VARCHAR",
+        "ten_year_total": "DOUBLE",
+        "source_file": "VARCHAR",
     }
-    table_from_rows(con, "raw.toronto_capital_by_ward", columns,
-                    ([row[name] for name in columns] for row in projects))
+    table_from_rows(
+        con, "raw.toronto_capital_by_ward", columns, ([row[name] for name in columns] for row in projects)
+    )
     # The 2014 file holds about a sixth of a normal plan, so its total would
     # look like a collapse in spending; it stays in raw only.
-    replace_source(con, "core.spending", "toronto.capital_budget", """
+    replace_source(
+        con,
+        "core.spending",
+        "toronto.capital_budget",
+        """
         SELECT 'toronto' AS level, CAST(plan_year AS VARCHAR) AS fiscal_year,
                make_date(plan_year, 1, 1) AS period_start, make_date(plan_year, 12, 31) AS period_end,
                'year' AS grain, organization, project AS program, 'capital' AS category,
@@ -923,7 +1089,8 @@ def load_capital_budget(con):
         FROM raw.toronto_capital_by_ward
         WHERE plan_year <> 2014
         GROUP BY ALL HAVING sum(year_1) <> 0
-    """)
+    """,
+    )
 
 
 def consulting_rows():
@@ -947,18 +1114,36 @@ def load_consulting(con):
     """
     if not csv_files("consulting_services", "*.xlsx"):
         return
-    table_from_rows(con, "raw.toronto_consulting", {
-        "year": "INTEGER", "budget_type": "VARCHAR", "service_area": "VARCHAR", "expense_category": "VARCHAR",
-        "division": "VARCHAR", "contract_date": "VARCHAR", "contract_number": "VARCHAR",
-        "consultant": "VARCHAR", "description": "VARCHAR", "amount": "DOUBLE", "source_file": "VARCHAR",
-    }, consulting_rows())
-    replace_source(con, "core.payments", "toronto.consulting", """
+    table_from_rows(
+        con,
+        "raw.toronto_consulting",
+        {
+            "year": "INTEGER",
+            "budget_type": "VARCHAR",
+            "service_area": "VARCHAR",
+            "expense_category": "VARCHAR",
+            "division": "VARCHAR",
+            "contract_date": "VARCHAR",
+            "contract_number": "VARCHAR",
+            "consultant": "VARCHAR",
+            "description": "VARCHAR",
+            "amount": "DOUBLE",
+            "source_file": "VARCHAR",
+        },
+        consulting_rows(),
+    )
+    replace_source(
+        con,
+        "core.payments",
+        "toronto.consulting",
+        """
         SELECT 'toronto' AS level, CAST(year AS VARCHAR) AS fiscal_year,
                make_date(year, 1, 1) AS period_start, make_date(year, 12, 31) AS period_end,
                division AS organization, 'Consulting services' AS program, consultant AS payee,
                'vendor' AS payment_type, amount, source_file
         FROM raw.toronto_consulting
-    """)
+    """,
+    )
 
 
 LOADERS = {

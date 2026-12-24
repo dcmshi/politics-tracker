@@ -67,8 +67,11 @@ def main():
     rows, new_cache = [], {}
     for path in sorted(RAW.rglob("*")):
         relative = path.relative_to(RAW).as_posix()
-        if (not path.is_file() or relative.split("/")[0] in BOOKKEEPING
-                or path.name.endswith((".meta.json", ".part"))):
+        if (
+            not path.is_file()
+            or relative.split("/")[0] in BOOKKEEPING
+            or path.name.endswith((".meta.json", ".part"))
+        ):
             continue
         stat = path.stat()
         key = f"{stat.st_size}|{stat.st_mtime_ns}"
@@ -76,15 +79,17 @@ def main():
         checksum = cached["sha256"] if cached and cached["key"] == key else sha256(path)
         new_cache[relative] = {"key": key, "sha256": checksum}
         parts = relative.split("/")
-        rows.append({
-            "spider": parts[0],
-            "source": parts[1] if len(parts) > 2 else "",
-            "file": "/".join(parts[2:]) if len(parts) > 2 else parts[-1],
-            "url": urls.get(relative, ""),
-            "bytes": stat.st_size,
-            "sha256": checksum,
-            "fetched_at": fetched.get(relative, ""),
-        })
+        rows.append(
+            {
+                "spider": parts[0],
+                "source": parts[1] if len(parts) > 2 else "",
+                "file": "/".join(parts[2:]) if len(parts) > 2 else parts[-1],
+                "url": urls.get(relative, ""),
+                "bytes": stat.st_size,
+                "sha256": checksum,
+                "fetched_at": fetched.get(relative, ""),
+            }
+        )
 
     OUT.mkdir(exist_ok=True)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
@@ -106,8 +111,10 @@ def main():
         for (spider, source), (count, size, with_url) in sorted(totals.items()):
             writer.writerow([spider, source, count, size, with_url])
     total_bytes = sum(row["bytes"] for row in rows)
-    print(f"{len(rows):,} files, {total_bytes / 1e9:.2f} GB, "
-          f"{sum(1 for row in rows if row['url']):,} with a known source URL")
+    print(
+        f"{len(rows):,} files, {total_bytes / 1e9:.2f} GB, "
+        f"{sum(1 for row in rows if row['url']):,} with a known source URL"
+    )
 
 
 if __name__ == "__main__":

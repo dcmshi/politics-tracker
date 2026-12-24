@@ -29,9 +29,7 @@ from urllib.parse import unquote
 
 from tracker_scrapers.base import TrackerSpider, split_arg
 
-MANIFEST_URL = (
-    "https://www.ontario.ca/public-sector-salary-disclosure_artifacts/pssdfiles.json"
-)
+MANIFEST_URL = "https://www.ontario.ca/public-sector-salary-disclosure_artifacts/pssdfiles.json"
 KINDS = ["Compendium", "NoSalary", "Addendum"]
 FALLBACK_FORMATS = ["csv", "json", "ods"]
 RELEASE_DATE = re.compile(r"\d{4}-\d{2}-\d{2}(?=\.\w+$)")
@@ -56,7 +54,8 @@ class OntarioSunshineSpider(TrackerSpider):
         self.langs = split_arg(langs)
         self.formats = split_arg(formats)
 
-    def parse(self, response):
+    # Scrapy declares parse as an attribute that can be reassigned; ty wants a method to allow that too.
+    def parse(self, response):  # ty: ignore[incompatible-mutable-override]
         # The manifest may start with a byte-order mark, which json rejects.
         manifest = json.loads(response.body.decode("utf-8-sig"))
 
@@ -76,8 +75,7 @@ class OntarioSunshineSpider(TrackerSpider):
                     self.logger.warning("No %s listed for %s", kind, year)
                     continue
                 for lang in self.langs:
-                    yield from self.files_for(response, year, kind, lang,
-                                              by_kind[kind].get(lang, {}))
+                    yield from self.files_for(response, year, kind, lang, by_kind[kind].get(lang, {}))
 
     def files_for(self, response, year, kind, lang, by_format):
         chosen = []
@@ -85,15 +83,20 @@ class OntarioSunshineSpider(TrackerSpider):
             fmt = wanted
             if not by_format.get(wanted):
                 fmt = next((f for f in FALLBACK_FORMATS if by_format.get(f)), None)
-                self.logger.warning("No %s file listed for %s %s %s; taking %s instead",
-                                    wanted, year, kind, lang, fmt or "nothing")
+                self.logger.warning(
+                    "No %s file listed for %s %s %s; taking %s instead",
+                    wanted,
+                    year,
+                    kind,
+                    lang,
+                    fmt or "nothing",
+                )
             if fmt and fmt not in chosen:
                 chosen.append(fmt)
         for fmt in chosen:
             path = by_format[fmt]
             self.warn_superseded(year, PurePosixPath(unquote(path)).name)
-            yield self.file_item(year, response.urljoin(path),
-                                 year=year, kind=kind, lang=lang, format=fmt)
+            yield self.file_item(year, response.urljoin(path), year=year, kind=kind, lang=lang, format=fmt)
 
     def warn_superseded(self, year, name):
         """Warn about files on disk that differ from this one only by date."""

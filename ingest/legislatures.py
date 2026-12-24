@@ -84,6 +84,107 @@ def _first_last(name):
     return f"{re.sub(r'^Hon. ', '', first)} {last}".strip()
 
 
+# --- Ontario members ----------------------------------------------------------
+
+
+def _member_periods(path, section, heading):
+    """(label, start, end) rows of one history section of a member page.
+
+    ``heading`` is the XPath, from a row, of a string saying what
+    the period is about. End is None while the period is still running.
+    """
+    periods = []
+    for row in _html(path).xpath(f'//*[starts-with(@id, "collapsemember-{section}")]'
+                                 '//div[contains(@class, "views-row")]'):
+        dates = [date.fromisoformat(time.get("datetime")[:10]) for time in row.xpath(".//time")]
+        label = " ".join(row.xpath(heading).split())
+        periods.append((label, dates[0], dates[1] if len(dates) > 1 else None))
+    return periods
+
+
+def _member_rows(path):
+    """One dict per stretch of time an MPP held one riding for one party.
+
+    The page lists ridings per Parliament and party affiliations separately;
+    a row is the overlap of the two. Consecutive periods share a date: a
+    member who left a caucus on 10 March ends and starts a row that day.
+    """
+    name = _text(_html(path).xpath("//h1")[0]).removeprefix("Hon. ")
+    ridings = _member_periods(path, "riding", "concat(preceding::h4[1], '|', .//h5)")
+    parties = _member_periods(path, "party", "string(.//p/text())")
+    rows = []
+    for place, riding_start, riding_end in ridings:
+        riding, parliament = place.split("|")
+        for party, party_start, party_end in parties:
+            start = max(riding_start, party_start)
+            end = min((d for d in (riding_end, party_end) if d), default=None)
+            if end is None or start < end:
+                rows.append({"slug": path.stem, "person_name": name,
+                             "parliament": int(re.match(r"\d+", parliament).group()),
+                             "riding": riding, "party": party, "start_date": start, "end_date": end,
+                             "source_file": _relative(path)})
+    return rows
+
+
+class _Members:
+    """Finds an MPP's full name, riding and party on a given day.
+
+    Loaders that need it read the member pages themselves, so they do not
+    depend on ola_members having run first.
+    """
+
+    def __init__(self):
+        self.rows = [row for path in raw_files("reports", "ola_members", "*.html") for row in _member_rows(path)]
+        self.by_slug = defaultdict(list)
+        self.by_name = defaultdict(list)
+        for row in self.rows:
+            self.by_slug[row["slug"]].append(row)
+            self.by_name[row["person_name"]].append(row)
+
+    @staticmethod
+    def latest(rows, day):
+        """One member's row that started last, up to a day, or None.
+
+        On the day of a change the new riding or party applies. The member
+        may have left since; `sitting` leaves those out.
+        """
+        return max((r for r in rows if r["start_date"] <= day), key=lambda r: r["start_date"], default=None)
+
+    def sitting(self, day):
+        """The current row of every MPP in office on a day."""
+        rows = filter(None, (self.latest(member, day) for member in self.by_slug.values()))
+        return [r for r in rows if r["end_date"] is None or day <= r["end_date"]]
+
+    def identify(self, printed, day):
+        """The member row for a name as printed in a division, or None.
+
+        Divisions print last names only, and MPPs who share one as
+        'Smith (Bay of Quinte)'. Only a name that fits exactly one MPP
+        sitting that day counts.
+        """
+        last, printed_riding = re.fullmatch(r"(.+?)(?: \((.+)\))?", printed).groups()
+        # Kusendova was later printed as Kusendova-Bashta.
+        found = [r for r in self.sitting(day)
+                 if r["person_name"].endswith(f" {last}") or f" {last}-" in r["person_name"]]
+        if printed_riding:
+            found = [r for r in found if r["riding"] == printed_riding]
+        return found[0] if len(found) == 1 else None
+
+
+def load_ola_members(con):
+    """MPPs who sat in the 43rd or 44th Parliament of Ontario (since June 2022).
+
+    raw.ola_members has one row per member, Parliament, riding and party, with
+    dates. Earlier Parliaments appear only for members who also sat in these
+    two, so they are not complete. end_date is NULL for sitting members.
+    """
+    members = _Members()
+    if not members.rows:
+        print("note    legislatures.ola_members: no member pages found, skipped")
+        return
+    _save_raw(con, "ola_members", members.rows)
+
+
 # --- Ontario bills ------------------------------------------------------------
 
 BILL_FILE = re.compile(r"parliament-(\d+)--session-(\d+)--bill-(\w+)\.html")
@@ -171,65 +272,6 @@ def _session_on(day):
     return "44-1" if day >= FORTY_FOURTH_PARLIAMENT else "43-1"
 
 
-class _Members:
-    """Full names and ridings of MPPs, collected from the bill pages.
-
-    Divisions print last names only and expense files have no riding. Bill
-    pages link sponsors and voters to their member page (full name), and list
-    the debaters of each bill with their riding.
-    """
-
-    def __init__(self, bill_files):
-        self.by_slug = {}                   # 'doug-ford' -> 'Doug Ford'
-        self.serving = defaultdict(set)     # parliament -> full names
-        self.debaters = defaultdict(dict)   # parliament -> (first word, last name) -> riding
-        # The two Fords never spoke on a bill. Divisions print them with their
-        # riding; the votes tab of the same bills gives the full names.
-        self.debaters["43"].update({("Doug", "Ford"): "Etobicoke North", ("Michael", "Ford"): "York South—Weston"})
-        for path in bill_files:
-            parliament = BILL_FILE.fullmatch(path.name).group(1)
-            page = _html(path)
-            for link in page.xpath('//a[contains(@href, "/members/all/")]'):
-                if name := _text(link):
-                    name = _first_last(name) if ", " in name else name.removeprefix("Hon. ")
-                    self.by_slug[link.get("href").rsplit("/", 1)[1]] = name
-                    self.serving[parliament].add(name)
-            for item in page.xpath('//div[contains(@class, "bill-debates-tab")]//li'):
-                name = item.xpath('.//div[contains(@class, "full-name-by-last-name")]')
-                riding = item.xpath('.//div[contains(@class, "field-riding-name")]')
-                if name and riding and _text(riding[0]):
-                    last, _, first = _text(name[0]).partition(", ")
-                    first_word = first.removeprefix("Hon. ").split()[0]
-                    self.debaters[parliament][first_word, last] = _text(riding[0])
-
-    def riding(self, name, parliament):
-        """Riding, or None for an MPP who never spoke on a bill."""
-        # Riding boundaries were the same in both parliaments, so the other
-        # parliament is a fair second choice.
-        for candidate in (parliament, *(self.debaters.keys() - {parliament})):
-            for (first_word, last), riding in self.debaters[candidate].items():
-                # Middle initials differ between pages: Todd / Todd J. McCarthy.
-                if name.split()[0] == first_word and name.endswith(f" {last}"):
-                    return riding
-        return None
-
-    def identify(self, printed, parliament):
-        """Full name and riding for a name as printed in a division.
-
-        MPPs who share a last name are printed as 'Smith (Bay of Quinte)'. A
-        name that does not resolve to exactly one MPP is kept as printed.
-        """
-        match = re.fullmatch(r"(.+?) \((.+)\)", printed)
-        last, printed_riding = match.groups() if match else (printed, None)
-        # Kusendova was later printed as Kusendova-Bashta.
-        found = [n for n in self.serving[parliament] if n.endswith(f" {last}") or f" {last}-" in n]
-        if printed_riding:
-            found = [n for n in found if self.riding(n, parliament) in (printed_riding, None)]
-        if len(found) != 1:
-            return printed, printed_riding
-        return found[0], printed_riding or self.riding(found[0], parliament)
-
-
 def _division_names(table):
     """Names in the table under an 'Ayes (74)' heading.
 
@@ -313,8 +355,9 @@ def _divisions(path, members):
         ballots = []
         for ballot, table in division["names"].items():
             for printed in _division_names(table) if table is not None else []:
-                name, riding = members.identify(printed, session[:2])
-                ballots.append({"vote_id": vote_id, "person_name": name, "party": None, "district": riding,
+                member = members.identify(printed, day) or {}
+                ballots.append({"vote_id": vote_id, "person_name": member.get("person_name", printed),
+                                "party": member.get("party"), "district": member.get("riding"),
                                 "ballot": ballot, "source_file": _relative(path)})
         yield vote, ballots
 
@@ -323,14 +366,16 @@ def load_ola_votes(con):
     """Recorded votes in the Legislative Assembly of Ontario since August 2022.
 
     One saved Votes and Proceedings page per sitting day; most days have none.
-    Voice votes are not recorded. Absent MPPs are not listed. Party is not
-    printed in any downloaded page, so it stays NULL.
+    Voice votes are not recorded. Absent MPPs are not listed. Names are
+    printed without party; name, riding and party come from the member pages,
+    as they were on the day of the vote. A name that does not fit exactly one
+    MPP is kept as printed, with no party.
     """
     files = raw_files("reports", "ola_votes", "*.html")
     if not files:
         print("note    legislatures.ola_votes: no sitting-day pages found, skipped")
         return
-    members = _Members(raw_files("reports", "ola_bills", "*.html"))
+    members = _Members()
     pairs = [pair for path in files for pair in _divisions(path, members)]
     with _as_parquet([vote for vote, _ in pairs]) as table:
         replace_source(con, "core.votes", "legislatures.ola_votes", f"""
@@ -338,7 +383,7 @@ def load_ola_votes(con):
         """)
     with _as_parquet([ballot for _, ballots in pairs for ballot in ballots]) as table:
         replace_source(con, "core.vote_ballots", "legislatures.ola_votes",
-                       f"SELECT 'ontario' AS level, * REPLACE (party::VARCHAR AS party) FROM {table}")
+                       f"SELECT 'ontario' AS level, * FROM {table}")
 
 
 # --- Ontario MPP expenses -----------------------------------------------------
@@ -392,24 +437,28 @@ def load_mpp_expenses(con):
     if not lines:
         print("note    legislatures.mpp_expenses: no expense files found, skipped")
         return
-    members = _Members(raw_files("reports", "ola_bills", "*.html"))
+    members = _Members()
     raw_rows, core_rows = [], []
     for number, line in enumerate(lines, 1):
         record = line["record"]
-        name = line["person_name"] or members.by_slug.get(line["slug"]) or line["slug"].replace("-", " ").title()
+        rows = members.by_slug.get(line["slug"]) or members.by_name.get(line["person_name"]) or []
+        name = line["person_name"] or (rows[0]["person_name"] if rows else line["slug"].replace("-", " ").title())
         # A few dates are missing ("EMPTY_DATE") or mistyped (2005, years before
         # this disclosure existed); use the claim's other date.
         start, end = ((d if d and d.year >= 2018 else None) for d in (line["start"], line["end"]))
         start, end = start or end, end or start
         raw_rows.append({"line": number, "person_name": name, "role": line["role"], "title": line["title"],
                          **record, "source_file": line["source_file"]})
-        riding = members.riding(name, _session_on(end)[:2]) if line["role"] == "mpp" else None
+        # Party and riding on the day the claim ended. A few claims end shortly
+        # after the MPP left office (travel home, cancelled events) and get the
+        # last seat held. Staff have neither.
+        member = (members.latest(rows, end) if line["role"] == "mpp" else None) or {}
         for column, category in MPP_COLUMNS.items():
             amount = _money(record[column])
             if amount:
                 core_rows.append({
                     "person_name": name, "role": line["role"], "title": line["title"],
-                    "district": riding,
+                    "district": member.get("riding"), "party": member.get("party"),
                     "period_start": start, "period_end": end, "category": category,
                     "description": f"{column.removesuffix(' ($)')}: {record['Purpose of Expense'].strip()}"
                                    f" ({record['Location'].strip()})",
@@ -787,6 +836,7 @@ def load_fir_toronto(con):
 
 
 LOADERS = {
+    "ola_members": load_ola_members,
     "ola_bills": load_ola_bills,
     "ola_votes": load_ola_votes,
     "mpp_expenses": load_mpp_expenses,

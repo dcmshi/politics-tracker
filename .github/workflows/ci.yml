@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a run still in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # setup-uv publishes no major-version tags, so the full version is needed.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12" # the oldest version pyproject.toml allows
+          enable-cache: true
+      - run: uv sync --locked --dev
+      - run: uv run ruff check --output-format github
+      - run: uv run ruff format --check
+      - run: uv run ty check --output-format github
+      - run: uv run pytest
+
+  # The browser check (npm run smoke) is left out: it needs Chrome, and is meant
+  # to be run locally when pages change.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run validate-data
+      - run: npm run build

@@ -1,0 +1,10 @@
+{
+  "result": {
+    "resources": [
+      {"id": "11111111-bbbb", "name": "votes", "format": "CSV", "datastore_active": "True", "url": "https://example.org/datastore/dump/11111111-bbbb"},
+      {"id": "22222222-bbbb", "name": "votes.csv", "format": "CSV", "datastore_active": "False", "url": "https://example.org/download/votes.csv", "url_type": "upload", "last_modified": "2026-02-03T00:00:00"},
+      {"id": "33333333-bbbb", "name": "votes.xlsx", "format": "XLSX", "datastore_active": false, "url": "https://example.org/download/votes.xlsx", "url_type": "upload"},
+      {"id": "44444444-bbbb", "name": "readme", "format": "XLSX", "datastore_active": false, "url": "https://example.org/download/readme.xlsx", "url_type": "upload", "last_modified": "2025-01-01T00:00:00"}
+    ]
+  }
+}

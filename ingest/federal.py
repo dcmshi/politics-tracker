@@ -33,8 +33,10 @@ def _english(column):
 
 def _date(column):
     """A date, or NULL when unreadable or a placeholder such as 1899-12-30 or 9999-12-31."""
-    return (f"CASE WHEN TRY_CAST({column} AS DATE) BETWEEN DATE '1980-01-01' AND DATE '2100-12-31' "
-            f"THEN TRY_CAST({column} AS DATE) END")
+    return (
+        f"CASE WHEN TRY_CAST({column} AS DATE) BETWEEN DATE '1980-01-01' AND DATE '2100-12-31' "
+        f"THEN TRY_CAST({column} AS DATE) END"
+    )
 
 
 def _fiscal_year(date):
@@ -65,13 +67,13 @@ def _stage_contracts(con, path):
         CREATE OR REPLACE TEMP TABLE contract_rows AS
         SELECT
             row_number() OVER () AS row_id,
-            reference_number, owner_org, {_english('owner_org_title')} AS organization,
+            reference_number, owner_org, {_english("owner_org_title")} AS organization,
             -- Ids without any digit ("NULL", "N/A", "Acquisition Card") are not ids.
             CASE WHEN regexp_matches(procurement_id, '[0-9]') THEN trim(procurement_id) END AS procurement_id,
             trim(vendor_name) AS vendor_name, vendor_postal_code, buyer_name,
-            {_date('contract_date')} AS contract_date,
-            {_date('contract_period_start')} AS contract_period_start,
-            {_date('delivery_date')} AS delivery_date,
+            {_date("contract_date")} AS contract_date,
+            {_date("contract_period_start")} AS contract_period_start,
+            {_date("delivery_date")} AS delivery_date,
             TRY_CAST(contract_value AS DOUBLE) AS contract_value,
             TRY_CAST(original_value AS DOUBLE) AS original_value,
             TRY_CAST(amendment_value AS DOUBLE) AS amendment_value,
@@ -201,7 +203,11 @@ def load_contracts(con):
     # challenge. It is counted as non-competitive on the evidence of the rows: most
     # cite a limited-tendering reason, none reports more than one bid, and comments
     # that name a method mostly say "sole sourced". The code stays in method_detail.
-    replace_source(con, "core.contracts", "federal.contracts", f"""
+    replace_source(
+        con,
+        "core.contracts",
+        "federal.contracts",
+        f"""
         WITH award AS (  -- facts fixed at award, taken from the earliest report that has them
             SELECT contract_id,
                 min(contract_date) AS contract_date,
@@ -230,10 +236,12 @@ def load_contracts(con):
             '{path.name}' AS source_file
         FROM raw.federal_contracts r JOIN award a USING (contract_id)
         WHERE r.is_latest
-    """)
+    """,
+    )
 
 
 # --- Grants and contributions ----------------------------------------------------
+
 
 def load_grants(con):
     """Proactive Disclosure of Grants and Contributions.
@@ -260,21 +268,21 @@ def load_grants(con):
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE grant_rows AS
         SELECT ref_number, TRY_CAST(amendment_number AS INTEGER) AS amendment_number,
-            {_date('amendment_date')} AS amendment_date,
+            {_date("amendment_date")} AS amendment_date,
             -- Published as codes or words: "G", "Grant", "GRANT".
             upper(left(trim(agreement_type), 1)) AS agreement_type,
             recipient_type, recipient_business_number,
-            {_english('recipient_legal_name')} AS recipient_legal_name,
+            {_english("recipient_legal_name")} AS recipient_legal_name,
             trim(recipient_operating_name) AS recipient_operating_name,
-            recipient_country, recipient_province, {_english('recipient_city')} AS recipient_city,
-            recipient_postal_code, {_english('federal_riding_name_en')} AS federal_riding_name_en,
-            federal_riding_number, {_english('prog_name_en')} AS prog_name_en,
+            recipient_country, recipient_province, {_english("recipient_city")} AS recipient_city,
+            recipient_postal_code, {_english("federal_riding_name_en")} AS federal_riding_name_en,
+            federal_riding_number, {_english("prog_name_en")} AS prog_name_en,
             trim(agreement_title_en) AS agreement_title_en, trim(agreement_number) AS agreement_number,
             TRY_CAST(agreement_value AS DOUBLE) AS agreement_value,
-            {_date('agreement_start_date')} AS agreement_start_date,
-            {_date('agreement_end_date')} AS agreement_end_date,
+            {_date("agreement_start_date")} AS agreement_start_date,
+            {_date("agreement_end_date")} AS agreement_end_date,
             trim(description_en) AS description_en, owner_org,
-            {_english('owner_org_title')} AS organization,
+            {_english("owner_org_title")} AS organization,
             left(regexp_replace(lower(recipient_legal_name), '[^a-z0-9]', '', 'g'), 6) AS recipient_key,
             owner_org IN ('isc-sac', 'aandc-aadnc') AS reports_additions,
             regexp_matches(ref_number, 'Qrt[1-4]-[0-9]{{6}}$') AS has_total
@@ -303,7 +311,11 @@ def load_grants(con):
         FROM keyed
     """)
     con.execute("DROP TABLE grant_rows")
-    replace_source(con, "core.grants", "federal.grants", f"""
+    replace_source(
+        con,
+        "core.grants",
+        "federal.grants",
+        f"""
         WITH additions AS (
             SELECT grant_id,
                 -- One amendment can be split over several rows, so all rows of
@@ -341,10 +353,12 @@ def load_grants(con):
             coalesce(a.value, g.agreement_value) AS value, '{path.name}' AS source_file
         FROM raw.federal_grants g LEFT JOIN additions a USING (grant_id)
         WHERE g.is_latest
-    """)
+    """,
+    )
 
 
 # --- Fiscal Monitor (StatCan 10-10-0133) -------------------------------------------
+
 
 def load_fiscal_monitor(con):
     """StatCan 10-10-0133: monthly federal revenues and expenses, in millions.
@@ -369,8 +383,12 @@ def load_fiscal_monitor(con):
                 STATUS AS status
             FROM read_csv({sql_path(csv)}, all_varchar = true, header = true)
         """)
-    replace_source(con, "core.spending", "federal.fiscal_monitor", f"""
-        SELECT 'federal' AS level, {_fiscal_year('month')} AS fiscal_year,
+    replace_source(
+        con,
+        "core.spending",
+        "federal.fiscal_monitor",
+        f"""
+        SELECT 'federal' AS level, {_fiscal_year("month")} AS fiscal_year,
             month::DATE AS period_start, last_day(month) AS period_end, 'month' AS grain,
             regexp_replace(line, '^[A-Z]\\. ', '') AS category,
             CASE line WHEN 'B. Revenues' THEN 'revenue' ELSE 'actual' END AS measure,
@@ -378,7 +396,8 @@ def load_fiscal_monitor(con):
         FROM raw.federal_monthly_operations
         WHERE line IN ('B. Revenues', 'Program expenses', 'Public debt charges')
           AND amount IS NOT NULL
-    """)
+    """,
+    )
 
 
 # --- GC InfoBase (annual spending) ---------------------------------------------------
@@ -386,18 +405,18 @@ def load_fiscal_monitor(con):
 # Files kept as published in raw.infobase_<name>: they back the core rows below or
 # hold results, staffing and vote detail that has no core table.
 INFOBASE_RAW = {
-    "votes": "eav_eac_en.csv",                  # authorities and spending by vote / statutory item
-    "standard_objects": "eso_eac_en.csv",       # spending by expense category
-    "estimates_voted": "abv_apc_en.csv",        # Main and Supplementary Estimates, voted
-    "estimates_statutory": "sa_al_en.csv",      # same, statutory forecasts
-    "transfer_payments": "tp_pt_en.csv",        # each grant and contribution program
-    "programs": "programs.csv",                 # program names, one row per program and year
+    "votes": "eav_eac_en.csv",  # authorities and spending by vote / statutory item
+    "standard_objects": "eso_eac_en.csv",  # spending by expense category
+    "estimates_voted": "abv_apc_en.csv",  # Main and Supplementary Estimates, voted
+    "estimates_statutory": "sa_al_en.csv",  # same, statutory forecasts
+    "transfer_payments": "tp_pt_en.csv",  # each grant and contribution program
+    "programs": "programs.csv",  # program names, one row per program and year
     "programs_spending": "programs_spending.csv",
     "programs_ftes": "programs_ftes.csv",
-    "plan_explanations": "rbpo_rppo_en.csv",    # planned vs actual with the reason for the gap
-    "results": "pipo_irpo_en.csv",              # indicators with targets and status, 2020-21 on
+    "plan_explanations": "rbpo_rppo_en.csv",  # planned vs actual with the reason for the gap
+    "results": "pipo_irpo_en.csv",  # indicators with targets and status, 2020-21 on
     "results_2017_18": "a_per_1718_en.csv",
-    "results_values": "programs_results.csv",   # these three link by id, 2018-19 on
+    "results_values": "programs_results.csv",  # these three link by id, 2018-19 on
     "results_indicators": "programs_indicators.csv",
     "results_outcomes": "programs_outcomes.csv",
 }
@@ -406,8 +425,10 @@ INFOBASE_RAW = {
 def _annual_columns(start_year):
     """level, grain, fiscal_year and period columns for an April-start year."""
     start = f"make_date({start_year}, 4, 1)"
-    return (f"'federal' AS level, 'year' AS grain, {_fiscal_year(start)} AS fiscal_year, "
-            f"{start} AS period_start, make_date({start_year} + 1, 3, 31) AS period_end")
+    return (
+        f"'federal' AS level, 'year' AS grain, {_fiscal_year(start)} AS fiscal_year, "
+        f"{start} AS period_start, make_date({start_year} + 1, 3, 31) AS period_end"
+    )
 
 
 def load_infobase(con):
@@ -442,7 +463,11 @@ def load_infobase(con):
 
     # Labels are "FY 2011-12" or "FY 2011-2012"; both start the year at character 4.
     year = "CAST(substr(fy_ef, 4, 4) AS INTEGER)"
-    replace_source(con, "core.spending", "federal.infobase_org", f"""
+    replace_source(
+        con,
+        "core.spending",
+        "federal.infobase_org",
+        f"""
         WITH amounts AS (
             SELECT {year} AS y, org_name AS organization, 'actual' AS measure,
                 expenditures AS amount, 'eav_eac_en.csv' AS source_file FROM raw.infobase_votes
@@ -457,21 +482,31 @@ def load_infobase(con):
                   FROM raw.infobase_estimates_statutory)
             WHERE estimates_document = 'Main Estimates'
         )
-        SELECT {_annual_columns('y')}, trim(organization) AS organization, measure,
+        SELECT {_annual_columns("y")}, trim(organization) AS organization, measure,
             sum(amount) AS amount, source_file
         FROM amounts WHERE amount IS NOT NULL
         GROUP BY y, trim(organization), measure, source_file
-    """)
-    replace_source(con, "core.spending", "federal.infobase_object", f"""
+    """,
+    )
+    replace_source(
+        con,
+        "core.spending",
+        "federal.infobase_object",
+        f"""
         SELECT {_annual_columns(year)}, trim(org_name) AS organization, sobj_en AS category,
             'actual' AS measure, expenditures AS amount, 'eso_eac_en.csv' AS source_file
         FROM raw.infobase_standard_objects WHERE expenditures IS NOT NULL
-    """)
+    """,
+    )
     # Actuals start in 2013-14: earlier years lack about $57B of Finance's
     # transfers and debt charges. Plans start in 2018-19: 2017-18 covers only some
     # departments. Each row's plan 1 is for its own year; plans 2 and 3 are for the
     # next two, used only from the newest edition, for years that have no own row.
-    replace_source(con, "core.spending", "federal.infobase_program", f"""
+    replace_source(
+        con,
+        "core.spending",
+        "federal.infobase_program",
+        f"""
         WITH names AS (
             SELECT org_id, any_value(org_name) AS org_name FROM raw.infobase_votes GROUP BY org_id
         ), latest AS (SELECT max(year) AS y FROM raw.infobase_programs_spending
@@ -488,7 +523,7 @@ def load_infobase(con):
             SELECT year, year + 2, organization_id, program_id, program_code, 'planned',
                 expenditure_planned_3 FROM raw.infobase_programs_spending, latest WHERE year = latest.y
         )
-        SELECT {_annual_columns('a.y')}, trim(n.org_name) AS organization,
+        SELECT {_annual_columns("a.y")}, trim(n.org_name) AS organization,
             coalesce(trim(p.name_en), a.program_code) AS program, a.measure, a.amount,
             'programs_spending.csv' AS source_file
         FROM amounts a
@@ -496,7 +531,8 @@ def load_infobase(con):
         LEFT JOIN raw.infobase_programs p
             ON p.id = a.program_id AND p.year = a.year AND p.type = 'program'
         WHERE a.amount IS NOT NULL
-    """)
+    """,
+    )
 
 
 LOADERS = {

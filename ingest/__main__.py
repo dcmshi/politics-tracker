@@ -31,6 +31,7 @@ def collect():
             if error.name != f"ingest.{module_name}":
                 raise
             continue
+        assert module.__file__  # always set for a module loaded from a .py file
         for short, function in module.LOADERS.items():
             loaders[f"{module_name}.{short}"] = (function, Path(module.__file__))
     return loaders
@@ -52,14 +53,14 @@ def fingerprint(module_file, inputs):
             # Download bookkeeping files change without the data changing.
             if path.is_file() and not path.name.endswith((".meta.json", ".part")):
                 stat = path.stat()
-                digest.update(f"{path.relative_to(RAW_DIR).as_posix()}|{stat.st_size}|{stat.st_mtime_ns}".encode())
+                digest.update(
+                    f"{path.relative_to(RAW_DIR).as_posix()}|{stat.st_size}|{stat.st_mtime_ns}".encode()
+                )
     return digest.hexdigest()
 
 
 def is_current(con, name, module_file):
-    row = con.execute(
-        "SELECT fingerprint, inputs FROM core.load_state WHERE loader = ?", [name]
-    ).fetchone()
+    row = con.execute("SELECT fingerprint, inputs FROM core.load_state WHERE loader = ?", [name]).fetchone()
     if not row:
         return False
     inputs = [tuple(pair) for pair in json.loads(row[1])]
@@ -110,6 +111,7 @@ def main():
 
     # Sector mapping is cheap and depends on the seed file, so always re-apply.
     from ingest import sectors
+
     sectors.apply(con)
     print(f"{ran} loaded, {len(loaders) - ran - len(failed)} unchanged, {len(failed)} failed")
     con.close()

@@ -1,0 +1,10 @@
+{
+  "result": {
+    "resources": [
+      {"id": "11111111-aaaa", "name": "Contracts", "format": "CSV", "language": ["en", "fr"], "url": "https://example.org/files/contracts.csv", "url_type": "upload", "last_modified": "2026-01-02T03:04:05", "size": 1000},
+      {"id": "22222222-aaaa", "name": "Contrats", "format": "CSV", "language": ["fr"], "url": "https://example.org/files/contrats.csv", "url_type": "upload"},
+      {"id": "33333333-aaaa", "name": "Broken", "format": "CSV", "language": ["en"], "url": ""},
+      {"id": "44444444-aaaa", "name": "Guide", "format": "PDF", "language": ["en"], "url": "https://example.org/files/guide.pdf"}
+    ]
+  }
+}

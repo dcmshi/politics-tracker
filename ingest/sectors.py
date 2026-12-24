@@ -19,23 +19,38 @@ SEED = Path(__file__).with_name("seeds") / "sector_map.csv"
 SECTORS = [
     ("Health", "Hospitals, doctors, drugs, long-term care homes and public health.", "707"),
     ("Education", "Schools, colleges, universities, student aid and grants to those institutions.", "709"),
-    ("Social services and housing",
-     "Pensions and income support, employment insurance, child care, shelters, housing, "
-     "and services for Indigenous communities, veterans and newcomers.", "710, 706"),
-    ("Transportation and infrastructure",
-     "Roads, transit, rail, air, ports and public works. In the by-function data this money "
-     "is inside Economy and jobs, because Ontario's share is not published separately.", "7045"),
+    (
+        "Social services and housing",
+        "Pensions and income support, employment insurance, child care, shelters, housing, "
+        "and services for Indigenous communities, veterans and newcomers.",
+        "710, 706",
+    ),
+    (
+        "Transportation and infrastructure",
+        "Roads, transit, rail, air, ports and public works. In the by-function data this money "
+        "is inside Economy and jobs, because Ontario's share is not published separately.",
+        "7045",
+    ),
     ("Public safety and justice", "Police, fire, courts, prisons, border and emergency management.", "703"),
     ("Defence", "Armed forces, military equipment and military aid.", "702"),
-    ("Environment",
-     "Climate, parks and conservation, waste, water and wastewater, and carbon rebates.", "705"),
-    ("Economy and jobs",
-     "Business support, energy, farming, fishing, natural resources, research, job training "
-     "and labour rules. In the by-function data it also contains transport.", "704"),
+    (
+        "Environment",
+        "Climate, parks and conservation, waste, water and wastewater, and carbon rebates.",
+        "705",
+    ),
+    (
+        "Economy and jobs",
+        "Business support, energy, farming, fishing, natural resources, research, job training "
+        "and labour rules. In the by-function data it also contains transport.",
+        "704",
+    ),
     ("Culture and recreation", "Arts, broadcasting, libraries, sport, recreation and tourism.", "708"),
-    ("General government",
-     "Legislatures, tax collection, central agencies, foreign affairs and aid, shared services, "
-     "and general-purpose transfers to other governments such as equalization.", "701 except 7017"),
+    (
+        "General government",
+        "Legislatures, tax collection, central agencies, foreign affairs and aid, shared services, "
+        "and general-purpose transfers to other governments such as equalization.",
+        "701 except 7017",
+    ),
     ("Debt charges", "Interest and other costs of public debt.", "7017"),
     ("Other", "Contingency funds and amounts that belong to no single sector.", ""),
 ]
@@ -46,10 +61,14 @@ OWN_SECTOR_SOURCES = "source LIKE 'reference.%'"
 
 def load_sector_tables(con):
     """Replace core.sectors and core.sector_map with the lists kept in this repo."""
-    con.execute("CREATE OR REPLACE TABLE core.sectors ("
-                "sector VARCHAR, description VARCHAR, function_codes VARCHAR, sort_order INTEGER)")
-    con.executemany("INSERT INTO core.sectors VALUES (?, ?, nullif(?, ''), ?)",
-                    [(*row, order) for order, row in enumerate(SECTORS, start=1)])
+    con.execute(
+        "CREATE OR REPLACE TABLE core.sectors ("
+        "sector VARCHAR, description VARCHAR, function_codes VARCHAR, sort_order INTEGER)"
+    )
+    con.executemany(
+        "INSERT INTO core.sectors VALUES (?, ?, nullif(?, ''), ?)",
+        [(*row, order) for order, row in enumerate(SECTORS, start=1)],
+    )
     con.execute("DELETE FROM core.sector_map")
     # The seed's "note" column (caveats) has no place in the table.
     con.execute(f"""
@@ -57,8 +76,9 @@ def load_sector_tables(con):
         SELECT level, organization_pattern, program_pattern, sector
         FROM read_csv({sql_path(SEED)}, header = true, all_varchar = true, quote = '"', delim = ',')
     """)
-    unknown = con.execute("SELECT DISTINCT sector FROM core.sector_map "
-                          "WHERE sector NOT IN (SELECT sector FROM core.sectors)").fetchall()
+    unknown = con.execute(
+        "SELECT DISTINCT sector FROM core.sector_map WHERE sector NOT IN (SELECT sector FROM core.sectors)"
+    ).fetchall()
     if unknown:
         raise ValueError(f"sector_map.csv uses unknown sectors: {unknown}")
 
@@ -67,7 +87,9 @@ def apply(con):
     """Load the map, set core.spending.sector, print the share of dollars mapped."""
     load_sector_tables(con)
     # Clear earlier results first, so an edited map also corrects old rows.
-    con.execute(f"UPDATE core.spending SET sector = NULL WHERE sector IS NOT NULL AND NOT ({OWN_SECTOR_SOURCES})")
+    con.execute(
+        f"UPDATE core.spending SET sector = NULL WHERE sector IS NOT NULL AND NOT ({OWN_SECTOR_SOURCES})"
+    )
     # A rule naming a program beats one naming only the organization; after
     # that the longer pattern (wildcards not counted) wins.
     con.execute("""
@@ -119,11 +141,14 @@ def print_coverage(con):
 
 def unmapped(con, limit=50):
     """Largest organizations with unmapped spending: (level, organization, dollars, rows)."""
-    return con.execute("""
+    return con.execute(
+        """
         SELECT level, organization, sum(abs(amount)) AS dollars, count(*) AS row_count
         FROM core.spending WHERE sector IS NULL AND organization IS NOT NULL
         GROUP BY level, organization ORDER BY dollars DESC NULLS LAST LIMIT ?
-    """, [limit]).fetchall()
+    """,
+        [limit],
+    ).fetchall()
 
 
 if __name__ == "__main__":

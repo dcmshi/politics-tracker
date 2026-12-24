@@ -45,7 +45,9 @@ def write_if_changed(path, page):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--db", default=str(ROOT / "data" / "tracker.duckdb"))
     parser.add_argument("--only", default="", help="comma-separated page names: " + ", ".join(PAGES))
     parser.add_argument("--out", default=str(ROOT / "web" / "static" / "data"))
@@ -70,8 +72,10 @@ def main():
             print(f"FAILED    {name}: {type(error).__name__}: {error}", file=sys.stderr)
             continue
         empty = [key for key, value in page.items() if value is None]
-        print(f"{status:9} {name:15} {size / 1e6:5.2f} MB {time.time() - started:5.1f}s"
-              + (f"  no data for: {', '.join(empty)}" if empty else ""))
+        print(
+            f"{status:9} {name:15} {size / 1e6:5.2f} MB {time.time() - started:5.1f}s"
+            + (f"  no data for: {', '.join(empty)}" if empty else "")
+        )
     return 1 if failed else 0
 
 

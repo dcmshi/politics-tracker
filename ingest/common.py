@@ -5,6 +5,7 @@ writes rows into one or more ``core`` tables with :func:`replace_source`.
 Loaders must be safe to run again: each run replaces that loader's rows.
 """
 
+import re
 from pathlib import Path
 
 import duckdb
@@ -44,6 +45,14 @@ def raw_files(spider, name, pattern="*"):
     note_input(spider, name)
     folder = RAW_DIR / spider / name
     return sorted(p for p in folder.glob(pattern) if p.is_file() and not p.name.endswith(".meta.json"))
+
+
+def first_match(pattern, text):
+    """The first part of ``text`` matching a regular expression; an error if there is none."""
+    match = re.search(pattern, text)
+    if not match:
+        raise ValueError(f"nothing matches {pattern!r} in {text!r}")
+    return match[0]
 
 
 def sql_path(path):

@@ -25,7 +25,9 @@ def public_salaries(db):
     end = date(latest, 12, 31)
     gaps = f" Years not loaded yet: {year_ranges(missing)}." if missing else ""
     source = source_ref(SOURCE, end, SOURCES[SOURCE]["caveat"] + gaps)
-    factor = {year: db.deflator.factor("ontario", day(year), date(year, 12, 31)) for year in {FIRST_YEAR, *years}}
+    factor = {
+        year: db.deflator.factor("ontario", day(year), date(year, 12, 31)) for year in {FIRST_YEAR, *years}
+    }
 
     by_sector = db.rows("salaries_by_sector")
     employers = db.rows("salaries_employers", {"year": latest})
@@ -35,41 +37,127 @@ def public_salaries(db):
 
     sizes = {row["sector"]: row["headcount"] for row in by_sector if row["year"] == latest}
     biggest = sorted(sizes, key=lambda name: (-sizes[name], name))[:8]
-    sector_lines = [(f"employer_group_{i + 1}", name, "ontario",
-                     {day(row["year"]): row["headcount"] for row in by_sector if row["sector"] == name})
-                    for i, name in enumerate(biggest)]
+    sector_lines = [
+        (
+            f"employer_group_{i + 1}",
+            name,
+            "ontario",
+            {day(row["year"]): row["headcount"] for row in by_sector if row["sector"] == name},
+        )
+        for i, name in enumerate(biggest)
+    ]
     return {
         "latest_year": latest,
         "real_base_year": base,
         "threshold_today": cad(100000 * factor[FIRST_YEAR]),
         "stats": [
-            stat("listed", "People paid $100,000 or more", now["listed"], "count", label, source, before.get("listed"), prior),
-            stat("indexed", "Would be listed if the line had kept up with prices", now["indexed"], "count",
-                 f"{label}, above ${cad(now['indexed_threshold']):,}", source, before.get("indexed"), prior),
-            stat("total", "Total pay of people on the list", cad(now["total_salary"]), "cad", label, source,
-                 cad(before.get("total_salary")), prior),
+            stat(
+                "listed",
+                "People paid $100,000 or more",
+                now["listed"],
+                "count",
+                label,
+                source,
+                before.get("listed"),
+                prior,
+            ),
+            stat(
+                "indexed",
+                "Would be listed if the line had kept up with prices",
+                now["indexed"],
+                "count",
+                f"{label}, above ${cad(now['indexed_threshold']):,}",
+                source,
+                before.get("indexed"),
+                prior,
+            ),
+            stat(
+                "total",
+                "Total pay of people on the list",
+                cad(now["total_salary"]),
+                "cad",
+                label,
+                source,
+                cad(before.get("total_salary")),
+                prior,
+            ),
         ],
-        "headcount": time_series([
-            ("listed", "Paid $100,000 or more", "ontario", {day(year): row["listed"] for year, row in years.items()}),
-            ("indexed", f"Paid $100,000 or more in {FIRST_YEAR} buying power", "ontario",
-             {day(year): row["indexed"] for year, row in years.items()})], "year", "count", [source]),
+        "headcount": time_series(
+            [
+                (
+                    "listed",
+                    "Paid $100,000 or more",
+                    "ontario",
+                    {day(year): row["listed"] for year, row in years.items()},
+                ),
+                (
+                    "indexed",
+                    f"Paid $100,000 or more in {FIRST_YEAR} buying power",
+                    "ontario",
+                    {day(year): row["indexed"] for year, row in years.items()},
+                ),
+            ],
+            "year",
+            "count",
+            [source],
+        ),
         "headcount_by_sector": time_series(sector_lines, "year", "count", [source]),
-        "top_employers": ranked([bar(row["employer"], row["headcount"], None, row["sector"]) for row in employers[:15]],
-                                "count", label, [source]),
-        "by_sector": table([{
-            "year": row["year"], "sector": row["sector"], "headcount": row["headcount"], "total_salary": cad(row["total_salary"]),
-            "average_salary": cad(row["average_salary"]),
-            "average_salary_real": cad(row["average_salary"] * factor[row["year"]]) if factor[row["year"]] else None,
-        } for row in by_sector], [source]),
-        "employers": table([{
-            "employer": row["employer"], "sector": row["sector"], "headcount": row["headcount"],
-            "total_salary": cad(row["total_salary"]), "average_salary": cad(row["average_salary"]),
-        } for row in employers], [source], employers[0]["total_rows"]),
-        "job_titles": table([{
-            "job_title": row["job_title"], "sector": row["sector"], "headcount": row["headcount"],
-            "average_salary": cad(row["average_salary"]),
-        } for row in jobs], [source_ref(SOURCE, end, "Titles as published, so one job can appear under several spellings. Titles held "
-                                        "by fewer than five listed people are left out.")], jobs[0]["total_rows"] if jobs else 0),
+        "top_employers": ranked(
+            [bar(row["employer"], row["headcount"], None, row["sector"]) for row in employers[:15]],
+            "count",
+            label,
+            [source],
+        ),
+        "by_sector": table(
+            [
+                {
+                    "year": row["year"],
+                    "sector": row["sector"],
+                    "headcount": row["headcount"],
+                    "total_salary": cad(row["total_salary"]),
+                    "average_salary": cad(row["average_salary"]),
+                    "average_salary_real": cad(row["average_salary"] * factor[row["year"]])
+                    if factor[row["year"]]
+                    else None,
+                }
+                for row in by_sector
+            ],
+            [source],
+        ),
+        "employers": table(
+            [
+                {
+                    "employer": row["employer"],
+                    "sector": row["sector"],
+                    "headcount": row["headcount"],
+                    "total_salary": cad(row["total_salary"]),
+                    "average_salary": cad(row["average_salary"]),
+                }
+                for row in employers
+            ],
+            [source],
+            employers[0]["total_rows"],
+        ),
+        "job_titles": table(
+            [
+                {
+                    "job_title": row["job_title"],
+                    "sector": row["sector"],
+                    "headcount": row["headcount"],
+                    "average_salary": cad(row["average_salary"]),
+                }
+                for row in jobs
+            ],
+            [
+                source_ref(
+                    SOURCE,
+                    end,
+                    "Titles as published, so one job can appear under several spellings. Titles held "
+                    "by fewer than five listed people are left out.",
+                )
+            ],
+            jobs[0]["total_rows"] if jobs else 0,
+        ),
     }
 
 

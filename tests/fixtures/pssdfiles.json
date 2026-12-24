@@ -1,0 +1,12 @@
+{
+  "2023": {
+    "Compendium": {
+      "en": {"csv": "/files/a1/tbs-pssd-compendium-2023-en-2024-03-28.csv", "json": "/files/a1/tbs-pssd-compendium-2023-en-2024-03-28.json"},
+      "fr": {"csv": "/files/a1/tbs-pssd-compendium-2023-fr-2024-03-28.csv"}
+    },
+    "Addendum": {"en": {"csv": "", "ods": "/files/b2/addendum-2023-en-2024-09-01.ods"}}
+  },
+  "2024": {
+    "Compendium": {"en": {"csv": "/files/c3/tbs-pssd-compendium-2024-en-2025-03-28.csv"}}
+  }
+}

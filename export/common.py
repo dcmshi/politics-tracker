@@ -7,7 +7,7 @@ from pathlib import Path
 
 import duckdb
 
-from export.sources import SOURCES, source_ref
+from export.sources import source_ref as source_ref  # the pages import it from here
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = Path(__file__).with_name("queries")
@@ -23,13 +23,19 @@ class Database:
         self.con = duckdb.connect(str(path), read_only=True)
         # One thread-independent order for text aggregates such as mode() and any_value().
         self.con.execute("SET preserve_insertion_order = true; SET threads = 1")
-        self.tables = {f"{schema}.{name}" for schema, name in self.con.execute(
-            "SELECT schema_name, table_name FROM duckdb_tables()").fetchall()}
+        self.tables = {
+            f"{schema}.{name}"
+            for schema, name in self.con.execute(
+                "SELECT schema_name, table_name FROM duckdb_tables()"
+            ).fetchall()
+        }
         self._ready = set()
 
     def has(self, table):
         """True if a table exists and has rows."""
-        return table in self.tables and self.con.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() is not None
+        return (
+            table in self.tables and self.con.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() is not None
+        )
 
     def sql(self, name, **names):
         """A query's text; ``names`` replaces {placeholders}, which are never user input."""
@@ -46,8 +52,10 @@ class Database:
             extra = {}
             if name == "votes":
                 extra["vote_details"] = (
-                    "raw.toronto_vote_details" if "raw.toronto_vote_details" in self.tables else
-                    "(SELECT NULL AS vote_id, NULL AS agenda_item, NULL AS agenda_year, NULL AS motion_type WHERE false)")
+                    "raw.toronto_vote_details"
+                    if "raw.toronto_vote_details" in self.tables
+                    else "(SELECT NULL AS vote_id, NULL AS agenda_item, NULL AS agenda_year, NULL AS motion_type WHERE false)"
+                )
             self.con.execute(self.sql(f"setup_{name}", **extra))
             self._ready.add(name)
 
@@ -55,18 +63,27 @@ class Database:
         """Run queries/<name>.sql and return its rows as dicts."""
         cursor = self.con.execute(self.sql(name, **names), params or {})
         columns = [column[0] for column in cursor.description]
-        return [dict(zip(columns, row)) for row in cursor.fetchall()]
+        return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+
+    def _value(self, query, params=None):
+        """The single value a query returns, or None if it returns no row."""
+        row = self.con.execute(query, params).fetchone()
+        return row[0] if row else None
 
     def newest(self, source):
         """Last day covered by a spending source's actual figures."""
-        return self.con.execute("SELECT max(period_end) FROM core.spending WHERE source = ? AND measure = 'actual'",
-                                [source]).fetchone()[0]
+        return self._value(
+            "SELECT max(period_end) FROM core.spending WHERE source = ? AND measure = 'actual'", [source]
+        )
 
     def meta(self):
         """The database's own load time, so an unchanged database gives unchanged files."""
-        loaded = self.con.execute("SELECT max(loaded_at) FROM core.load_log").fetchone()[0]
-        loaded = loaded or datetime(1970, 1, 1)
-        return {"schema_version": 1, "generated_at": loaded.strftime("%Y-%m-%dT%H:%M:%SZ"), "is_sample": False}
+        loaded = self._value("SELECT max(loaded_at) FROM core.load_log") or datetime(1970, 1, 1)
+        return {
+            "schema_version": 1,
+            "generated_at": loaded.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "is_sample": False,
+        }
 
     @cached_property
     def deflator(self):
@@ -77,7 +94,10 @@ class Database:
         """Sector name -> id used by the website, in the order of core.sectors."""
         if "core.sectors" not in self.tables:
             return {}
-        names = [row[0] for row in self.con.execute("SELECT sector FROM core.sectors ORDER BY sort_order").fetchall()]
+        names = [
+            row[0]
+            for row in self.con.execute("SELECT sector FROM core.sectors ORDER BY sort_order").fetchall()
+        ]
         return {name: sector_key(name) for name in names}
 
     @cached_property
@@ -88,7 +108,9 @@ class Database:
         for row in self.rows("contracts_through"):
             through = row["through"]
             if row["level"] == "toronto":
-                complete = date(through.year if (through.month, through.day) == (12, 31) else through.year - 1, 1, 1)
+                complete = date(
+                    through.year if (through.month, through.day) == (12, 31) else through.year - 1, 1, 1
+                )
             else:
                 year_end = date(through.year, 3, 31)
                 complete = date(through.year - 1 if through >= year_end else through.year - 2, 4, 1)
@@ -137,7 +159,7 @@ def year_ranges(years):
 
 def cad(value):
     """Whole dollars: finer amounts would suggest precision the totals do not have."""
-    return None if value is None else int(round(value))
+    return None if value is None else round(value)
 
 
 def share(part, whole=1):
@@ -168,8 +190,9 @@ class Deflator:
     def __init__(self, con):
         self.series = {}
         for series, place, day, value in con.execute(
-                "SELECT series, geography, period_date, value FROM core.reference_series "
-                "WHERE value IS NOT NULL ORDER BY period_date").fetchall():
+            "SELECT series, geography, period_date, value FROM core.reference_series "
+            "WHERE value IS NOT NULL ORDER BY period_date"
+        ).fetchall():
             self.series.setdefault((series, place), {})[day] = value
         months = {}
         for day in self.series.get(("cpi", "Canada"), {}):
@@ -218,8 +241,16 @@ def note(title, text):
 def stat(key, label, value, unit, period, source, prior=None, prior_label=None):
     if value is None:
         prior = None
-    return {"key": key, "label": label, "value": value, "unit": unit, "period_label": period,
-            "prior_value": prior, "prior_label": prior_label if prior is not None else None, "source": source}
+    return {
+        "key": key,
+        "label": label,
+        "value": value,
+        "unit": unit,
+        "period_label": period,
+        "prior_value": prior,
+        "prior_label": prior_label if prior is not None else None,
+        "source": source,
+    }
 
 
 def table(rows, sources, total=None):
@@ -252,8 +283,11 @@ def all_starts(found, grain):
 
 def line_series(key, label, values, grain, convert=cad):
     """One nominal series from {start: value}, with nulls for missing periods."""
-    return {"key": key, "label": label,
-            "points": [[iso(day), convert(values.get(day))] for day in all_starts(values, grain)]}
+    return {
+        "key": key,
+        "label": label,
+        "points": [[iso(day), convert(values.get(day))] for day in all_starts(values, grain)],
+    }
 
 
 def time_series(lines, grain, unit, sources, db=None, events=()):
@@ -270,11 +304,26 @@ def time_series(lines, grain, unit, sources, db=None, events=()):
     real, base = None, None
     if db is not None and db.deflator.base_year:
         base = db.deflator.base_year
-        real = [{"key": key, "label": label, "points": [
-            [iso(day), db.deflator.per_person(values.get(day), level, day, period_end(day, grain))]
-            for day in all_starts(values, grain)]} for key, label, level, values in lines]
-    return {"grain": grain, "unit": unit, "nominal": nominal, "real_per_capita": real,
-            "real_base_year": base, "events": list(events), "sources": sources}
+        real = [
+            {
+                "key": key,
+                "label": label,
+                "points": [
+                    [iso(day), db.deflator.per_person(values.get(day), level, day, period_end(day, grain))]
+                    for day in all_starts(values, grain)
+                ],
+            }
+            for key, label, level, values in lines
+        ]
+    return {
+        "grain": grain,
+        "unit": unit,
+        "nominal": nominal,
+        "real_per_capita": real,
+        "real_base_year": base,
+        "events": list(events),
+        "sources": sources,
+    }
 
 
 def stacked(lines, grain, sources):
@@ -282,9 +331,15 @@ def stacked(lines, grain, sources):
     days = sorted({day for _, _, values in lines for day in values})
     if not days:
         return None
-    return {"grain": grain, "sources": sources, "series": [
-        {"key": key, "label": label, "points": [[iso(day), max(0, cad(values.get(day) or 0))] for day in days]}
-        for key, label, values in lines]}
-
-
-__all__ = [name for name in dir() if not name.startswith("_")]
+    return {
+        "grain": grain,
+        "sources": sources,
+        "series": [
+            {
+                "key": key,
+                "label": label,
+                "points": [[iso(day), max(0, cad(values.get(day) or 0))] for day in days],
+            }
+            for key, label, values in lines
+        ],
+    }

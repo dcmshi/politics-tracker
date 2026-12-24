@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfVote>
+  <Vote>
+    <ParliamentNumber>45</ParliamentNumber>
+    <SessionNumber>1</SessionNumber>
+    <DecisionEventDateTime>2025-06-04T23:30:00</DecisionEventDateTime>
+    <DecisionDivisionNumber>1</DecisionDivisionNumber>
+    <DecisionDivisionSubject>Example motion</DecisionDivisionSubject>
+    <DecisionResultName>Agreed To</DecisionResultName>
+    <DecisionDivisionNumberOfYeas>170</DecisionDivisionNumberOfYeas>
+    <DecisionDivisionNumberOfNays>160</DecisionDivisionNumberOfNays>
+    <BillNumberCode>C-2</BillNumberCode>
+  </Vote>
+  <Vote>
+    <ParliamentNumber>45</ParliamentNumber>
+    <SessionNumber>1</SessionNumber>
+    <DecisionEventDateTime>2025-06-05T15:00:00</DecisionEventDateTime>
+    <DecisionDivisionNumber>2</DecisionDivisionNumber>
+    <DecisionDivisionSubject>Another motion</DecisionDivisionSubject>
+    <DecisionResultName>Negatived</DecisionResultName>
+    <DecisionDivisionNumberOfYeas />
+    <DecisionDivisionNumberOfNays />
+    <BillNumberCode />
+  </Vote>
+</ArrayOfVote>

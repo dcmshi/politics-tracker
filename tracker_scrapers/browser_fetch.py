@@ -14,6 +14,7 @@ Usage:
 """
 
 import argparse
+import contextlib
 import json
 import sys
 import time
@@ -34,12 +35,9 @@ def target(entry):
 def fetch(page, url, path):
     """Open a download link in the browser and save what it delivers."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with page.expect_download(timeout=180_000) as pending:
-        try:
-            page.goto(url)
-        except Error:
-            # Navigating to a file link "fails" because it becomes a download.
-            pass
+    # Navigating to a file link "fails" because it becomes a download.
+    with page.expect_download(timeout=180_000) as pending, contextlib.suppress(Error):
+        page.goto(url)
     pending.value.save_as(path)
 
 

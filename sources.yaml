@@ -302,3 +302,11 @@ reports:
         - {url: "https://www.toronto.ca/legdocs/mmis/2014/ex/bgrd/backgroundfile-66123.pdf", title: "Operating variance to 2013-09-30", filename: operating-2013-09-30-report--66123.pdf, period_end: "2013-09-30", date: "2013-12-17"}
         - {url: "https://www.toronto.ca/legdocs/mmis/2013/bu/bgrd/backgroundfile-54784.pdf", title: "Operating variance to 2012-09-30", filename: operating-2012-09-30-report--54784.pdf, period_end: "2012-09-30"}
         - {url: "https://www.toronto.ca/legdocs/mmis/2008/ex/bgrd/backgroundfile-13935.pdf", title: "Operating variance to 2007-12-31", filename: operating-2007-12-31-report--13935.pdf, period_end: "2007-12-31", date: "2008-06-17"}
+
+    # Ontario MPPs: one page per member, with party and riding history by date.
+    # The two list pages cover everyone who sat in the 43rd and 44th Parliaments.
+    - name: ola_members
+      start:
+        - https://www.ola.org/en/members/parliament-44
+        - https://www.ola.org/en/members/parliament-43
+      files: '/en/members/all/[a-z0-9-]+$'

@@ -37,8 +37,11 @@ class SenateExpensesSpider(TrackerSpider):
             if self.wanted(folder):
                 # Without a quarter the service returns the latest one, whose
                 # period menu lists all the others.
-                yield scrapy.Request(self.fragment_url(view, {}), callback=self.parse_fragment,
-                                     cb_kwargs={"folder": folder, "view": view})
+                yield scrapy.Request(
+                    self.fragment_url(view, {}),
+                    callback=self.parse_fragment,
+                    cb_kwargs={"folder": folder, "view": view},
+                )
 
     def fragment_url(self, view, params):
         query = {"displayFor": view, "isHashRouted": "true", "Lang": "en", **params}
@@ -65,11 +68,17 @@ class SenateExpensesSpider(TrackerSpider):
             return
         self.seen.add((folder, name))
         url = self.fragment_url(view, params)
-        yield self.file_item(folder, url, filename=f"{name}.html",
-                             title=f"Senate {folder} {name}", period=name[:7], **{
-                                 "found_on": self.config["pages"][folder]})
+        yield self.file_item(
+            folder,
+            url,
+            filename=f"{name}.html",
+            title=f"Senate {folder} {name}",
+            period=name[:7],
+            **{"found_on": self.config["pages"][folder]},
+        )
         # Only a quarter's own page links to the other groups (committees,
         # House officers) and to the line items.
         if folder == "summary":
-            yield scrapy.Request(url, callback=self.parse_fragment,
-                                 cb_kwargs={"folder": folder, "view": view})
+            yield scrapy.Request(
+                url, callback=self.parse_fragment, cb_kwargs={"folder": folder, "view": view}
+            )

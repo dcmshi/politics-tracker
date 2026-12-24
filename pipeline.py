@@ -44,8 +44,10 @@ def pull(only, force):
     logs = ROOT / "data" / "raw" / "_logs"
     logs.mkdir(parents=True, exist_ok=True)
     # One spider at a time: several share a site and its requested delay.
-    codes = [run(python("-m", "scrapy", "crawl", name, "-s", f"LOG_FILE={logs / (name + '.log')}"))
-             for name in spiders]
+    codes = [
+        run(python("-m", "scrapy", "crawl", name, "-s", f"LOG_FILE={logs / (name + '.log')}"))
+        for name in spiders
+    ]
     return max(codes, default=0)
 
 

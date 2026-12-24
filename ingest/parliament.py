@@ -39,9 +39,12 @@ def _as_parquet(rows):
 # --- Bills --------------------------------------------------------------------
 
 BILL_STAGE_DATES = [
-    "PassedHouseFirstReadingDateTime", "PassedHouseSecondReadingDateTime",
-    "PassedHouseThirdReadingDateTime", "PassedSenateFirstReadingDateTime",
-    "PassedSenateSecondReadingDateTime", "PassedSenateThirdReadingDateTime",
+    "PassedHouseFirstReadingDateTime",
+    "PassedHouseSecondReadingDateTime",
+    "PassedHouseThirdReadingDateTime",
+    "PassedSenateFirstReadingDateTime",
+    "PassedSenateSecondReadingDateTime",
+    "PassedSenateThirdReadingDateTime",
     "ReceivedRoyalAssentDateTime",
 ]
 
@@ -60,9 +63,19 @@ def load_bills(con):
     # the local date; casting to a timestamp could shift it to another day.
     dates = ", ".join(f"left({c}, 10)::DATE" for c in BILL_STAGE_DATES)
     columns = ", ".join(
-        f"{c}: '{t}'" for c, t in
-        [(c, "VARCHAR") for c in ["NumberCode", "LongTitleEn", "ShortTitleEn", "StatusNameEn",
-                                  "BillDocumentTypeNameEn", "SponsorPersonName", *BILL_STAGE_DATES]]
+        f"{c}: '{t}'"
+        for c, t in [
+            (c, "VARCHAR")
+            for c in [
+                "NumberCode",
+                "LongTitleEn",
+                "ShortTitleEn",
+                "StatusNameEn",
+                "BillDocumentTypeNameEn",
+                "SponsorPersonName",
+                *BILL_STAGE_DATES,
+            ]
+        ]
         + [("ParliamentNumber", "INTEGER"), ("SessionNumber", "INTEGER")]
     )
     con.execute(f"""
@@ -71,7 +84,11 @@ def load_bills(con):
                'data/raw/parliament/bills/' || parse_filename(filename) AS source_file
         FROM read_json({_file_list(files)}, columns = {{{columns}}}, filename = true)
     """)
-    replace_source(con, "core.bills", "parliament.bills", f"""
+    replace_source(
+        con,
+        "core.bills",
+        "parliament.bills",
+        f"""
         SELECT 'federal' AS level,
                ParliamentNumber || '-' || SessionNumber || '/' || NumberCode AS bill_id,
                ParliamentNumber || '-' || SessionNumber AS session,
@@ -89,15 +106,19 @@ def load_bills(con):
                greatest({dates}) AS latest_date,
                source_file
         FROM raw.legisinfo_bills
-    """)
+    """,
+    )
 
 
 # --- Votes and ballots --------------------------------------------------------
 
+
 def _records(path, tag):
     """Each <tag> element of an XML file as a dict of child tag -> text."""
-    return [{child.tag: (child.text or "").strip() or None for child in element}
-            for element in ET.parse(path).getroot().iter(tag)]
+    return [
+        {child.tag: (child.text or "").strip() or None for child in element}
+        for element in ET.parse(path).getroot().iter(tag)
+    ]
 
 
 def _vote_id(record):
@@ -130,11 +151,16 @@ def load_votes(con):
         print("note    parliament.votes: no vote lists found, skipped")
         return
     with _as_parquet(rows) as table:
-        replace_source(con, "core.votes", "parliament.votes", f"""
+        replace_source(
+            con,
+            "core.votes",
+            "parliament.votes",
+            f"""
             SELECT 'federal' AS level, 'House of Commons' AS body,
                    * REPLACE (vote_date::DATE AS vote_date)
             FROM {table}
-        """)
+        """,
+        )
 
 
 # A few paired MPs voted anyway and are published as Yea or Nay with the paired
@@ -164,11 +190,13 @@ def load_ballots(con):
         print("note    parliament.ballots: no ballot files found, skipped")
         return
     with _as_parquet(rows) as table:
-        replace_source(con, "core.vote_ballots", "parliament.ballots",
-                       f"SELECT 'federal' AS level, * FROM {table}")
+        replace_source(
+            con, "core.vote_ballots", "parliament.ballots", f"SELECT 'federal' AS level, * FROM {table}"
+        )
 
 
 # --- MPs' expenses ------------------------------------------------------------
+
 
 def load_commons_expenses(con):
     """Members' Expenditures summary. One row per MP, riding and quarter.
@@ -206,7 +234,11 @@ def load_commons_expenses(con):
                (period_start + INTERVAL 3 MONTH - INTERVAL 1 DAY)::DATE AS period_end
         FROM published
     """)
-    replace_source(con, "core.expenses", "parliament.commons_expenses", """
+    replace_source(
+        con,
+        "core.expenses",
+        "parliament.commons_expenses",
+        """
         SELECT 'federal' AS level, person_name,
                -- "Vacant" rows are riding offices kept open between MPs.
                CASE WHEN person_name = 'Vacant' THEN 'other' ELSE 'mp' END AS role,
@@ -217,7 +249,8 @@ def load_commons_expenses(con):
                amount, source_file
         FROM raw.commons_member_expenses
         UNPIVOT (amount FOR category IN (Salaries, Travel, Hospitality, Contracts))
-    """)
+    """,
+    )
 
 
 # The site has two layouts each for travel and hospitality, so several published
@@ -241,8 +274,10 @@ def _detail_rows(kind, path):
         # First line: "Members – Detailed Travel Expenditures Report – Yip, Jean – Q1 2026"
         title = next(csv.reader(handle))[0].split(" – ")
         lines = [
-            {field: next((line[c].strip() or None for c in names if c in line), None)
-             for field, names in DETAIL_FIELDS.items()}
+            {
+                field: next((line[c].strip() or None for c in names if c in line), None)
+                for field, names in DETAIL_FIELDS.items()
+            }
             for line in csv.DictReader(handle)
         ]
     # A travel claim is one line with the cost followed by one line per leg
@@ -255,10 +290,14 @@ def _detail_rows(kind, path):
         if line["amount"] is None:
             continue
         leg = legs.get(line["claim"], {}) if line["claim"] else {}
-        filled = {field: value if value is not None else leg.get(field)
-                  for field, value in line.items()}
-        yield {"kind": kind, "person_name": title[-2].strip(), "quarter": path.parent.name,
-               **filled, "source_file": _relative(path)}
+        filled = {field: value if value is not None else leg.get(field) for field, value in line.items()}
+        yield {
+            "kind": kind,
+            "person_name": title[-2].strip(),
+            "quarter": path.parent.name,
+            **filled,
+            "source_file": _relative(path),
+        }
 
 
 def load_commons_expense_details(con):
@@ -334,7 +373,11 @@ def _load_disclosure(con, folder, category, columns, description, same_claim):
         FROM read_csv({_file_list(files)}, header = true, all_varchar = true, filename = true,
                       quote = '"', escape = '"')
     """)
-    replace_source(con, "core.expenses", name, f"""
+    replace_source(
+        con,
+        "core.expenses",
+        name,
+        f"""
         SELECT 'federal' AS level, name AS person_name, {DISCLOSURE_ROLE} AS role,
                title_en AS title, organization,
                -- Disclosure began in 2003; a few dates are typing errors such as
@@ -352,26 +395,38 @@ def _load_disclosure(con, folder, category, columns, description, same_claim):
         QUALIFY name IS NULL
              OR row_number() OVER (PARTITION BY owner_org, name, start_date, end_date, total,
                                    {same_claim} ORDER BY ref_number) = 1
-    """)
+    """,
+    )
 
 
 def load_travel_expenses(con):
     """Federal proactive disclosure of travel. One row per trip."""
     costs = ["airfare", "other_transport", "lodging", "meals", "other_expenses"]
-    _load_disclosure(con, "travel_expenses", "travel",
-                     columns=["purpose_en", "destination_en", *costs],
-                     description="purpose_en",
-                     same_claim=", ".join(["purpose_en", "destination_en", *costs]))
+    _load_disclosure(
+        con,
+        "travel_expenses",
+        "travel",
+        columns=["purpose_en", "destination_en", *costs],
+        description="purpose_en",
+        same_claim=", ".join(["purpose_en", "destination_en", *costs]),
+    )
 
 
 def load_hospitality_expenses(con):
     """Federal proactive disclosure of hospitality. One row per event."""
     details = ["description_en", "location_en", "vendor_en", "employee_attendees", "guest_attendees"]
-    _load_disclosure(con, "hospitality_expenses", "hospitality",
-                     columns=details, description="description_en", same_claim=", ".join(details))
+    _load_disclosure(
+        con,
+        "hospitality_expenses",
+        "hospitality",
+        columns=details,
+        description="description_en",
+        same_claim=", ".join(details),
+    )
 
 
 # --- Pay ----------------------------------------------------------------------
+
 
 def load_politician_pay(con):
     """Hand-checked salary rates, one row per role and effective date.

@@ -25,9 +25,15 @@ def real_caveat(db, *levels):
     """How the per-person view is made, in words."""
     if not db.deflator.base_year:
         return ""
-    place = " Toronto uses the metropolitan area's price index and the City's own population." if "toronto" in levels else ""
-    return (f"Per-person figures are in {db.deflator.base_year} dollars, using Statistics Canada's "
-            f"consumer price index and population estimates.{place}")
+    place = (
+        " Toronto uses the metropolitan area's price index and the City's own population."
+        if "toronto" in levels
+        else ""
+    )
+    return (
+        f"Per-person figures are in {db.deflator.base_year} dollars, using Statistics Canada's "
+        f"consumer price index and population estimates.{place}"
+    )
 
 
 def monthly(db):
@@ -43,8 +49,10 @@ def monthly_years(rows):
     """Complete federal fiscal years: {April 1: totals}."""
     years = {}
     for row in rows:
-        total = years.setdefault(fiscal_year_start(row["period_start"]),
-                                 {"months": 0, "expenses": 0, "revenue": 0, "debt_charges": 0})
+        total = years.setdefault(
+            fiscal_year_start(row["period_start"]),
+            {"months": 0, "expenses": 0, "revenue": 0, "debt_charges": 0},
+        )
         total["months"] += 1
         for key in ("expenses", "revenue", "debt_charges"):
             total[key] += row[key] or 0
@@ -85,7 +93,11 @@ def chart_years(db, level, sector, years):
     """
     if level != "toronto" or sector != HOUSING_SECTOR:
         return years
-    housing = {row["year_start"]: row["public_housing"] for row in db.rows("toronto_actual_sectors") if row["sector"] == sector}
+    housing = {
+        row["year_start"]: row["public_housing"]
+        for row in db.rows("toronto_actual_sectors")
+        if row["sector"] == sector
+    }
     return {start: amount - housing.get(start, 0) for start, amount in years.items()}
 
 
@@ -114,16 +126,29 @@ def sector_sources(db, levels, by_sector, real=True, housing=None):
     national = [level for level in levels if level != "toronto" and level in by_sector]
     if national:
         newest = max(max(years) for level in national for years in by_sector[level].values())
-        refs.append(source_ref(FUNCTION, newest.replace(year=newest.year + 1, month=3, day=31),
-                               f"{source_caveat(FUNCTION)} {method}".strip()))
+        refs.append(
+            source_ref(
+                FUNCTION,
+                newest.replace(year=newest.year + 1, month=3, day=31),
+                f"{source_caveat(FUNCTION)} {method}".strip(),
+            )
+        )
     if "toronto" in levels and "toronto" in by_sector:
         newest = max(max(years) for years in by_sector["toronto"].values())
         extra = "" if national else method
-        words = {"line": "Public housing is left out of this chart because the way it is counted changed in 2013 and again around 2023.",
-                 "total": "The way public housing is counted changed in 2013, which lowers later years by a few percent."}.get(housing, "")
-        text = ("Actual spending by the City and its agencies, as reported to the province. Leaves out depreciation and shows interest "
-                "as debt charges, to match Statistics Canada's method.")
-        refs.append(source_ref(CITY_ACTUAL, newest.replace(month=12, day=31), " ".join(filter(None, [text, words, extra]))))
+        words = {
+            "line": "Public housing is left out of this chart because the way it is counted changed in 2013 and again around 2023.",
+            "total": "The way public housing is counted changed in 2013, which lowers later years by a few percent.",
+        }.get(housing, "")
+        text = (
+            "Actual spending by the City and its agencies, as reported to the province. Leaves out depreciation and shows interest "
+            "as debt charges, to match Statistics Canada's method."
+        )
+        refs.append(
+            source_ref(
+                CITY_ACTUAL, newest.replace(month=12, day=31), " ".join(filter(None, [text, words, extra]))
+            )
+        )
     return refs
 
 
@@ -142,7 +167,9 @@ def pick_source(db, level, preferred, need_actual):
         usable.setdefault(row["source"], []).append(row)
     if not usable:
         return None
-    source = preferred if preferred in usable else max(usable, key=lambda s: (usable[s][-1]["organizations"], s))
+    source = (
+        preferred if preferred in usable else max(usable, key=lambda s: (usable[s][-1]["organizations"], s))
+    )
     years = usable[source]
     # Department plans reach past the present, so prefer the newest year with actual
     # spending. The City only publishes budgets: take its newest one, not its 2010 actuals.

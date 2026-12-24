@@ -31,8 +31,7 @@ class StatCanSpider(TrackerSpider):
     def link_failed(self, failure):
         # Without this, an HTTP error here is only an INFO line in the log.
         table = failure.request.cb_kwargs["table"]
-        self.logger.error("No download link for table %s (%s): %s",
-                          table["id"], table["name"], failure.value)
+        self.logger.error("No download link for table %s (%s): %s", table["id"], table["name"], failure.value)
 
     def parse_link(self, response, table):
         payload = response.json()

@@ -30,8 +30,11 @@ class PboSpider(TrackerSpider):
             yield self.list_request(1)
 
     def list_request(self, page):
-        return scrapy.Request(self.config["publications_url"].format(page=page),
-                              callback=self.parse_list, cb_kwargs={"page": page})
+        return scrapy.Request(
+            self.config["publications_url"].format(page=page),
+            callback=self.parse_list,
+            cb_kwargs={"page": page},
+        )
 
     def parse_list(self, response, page):
         data = response.json()
@@ -47,10 +50,15 @@ class PboSpider(TrackerSpider):
                 name += "~" + english["public"][-6:]
             self.seen.add(name)
             yield self.file_item(
-                "publications", english["public"], filename=f"{name}.pdf",
-                title=entry["title_en"], date=(entry.get("release_date") or "")[:10],
-                last_modified=entry.get("updated_at"), report_type=entry.get("type"),
+                "publications",
+                english["public"],
+                filename=f"{name}.pdf",
+                title=entry["title_en"],
+                date=(entry.get("release_date") or "")[:10],
+                last_modified=entry.get("updated_at"),
+                report_type=entry.get("type"),
                 abstract=(entry.get("metadata") or {}).get("abstract_en"),
-                found_on=entry["permalinks"]["en"]["website"])
+                found_on=entry["permalinks"]["en"]["website"],
+            )
         if page < data["meta"]["last_page"]:
             yield self.list_request(page + 1)
