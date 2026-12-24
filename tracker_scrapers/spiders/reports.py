@@ -92,6 +92,10 @@ class ReportsSpider(TrackerSpider):
 
     async def start(self):
         for site in self.config["sites"]:
+            # A site marked "on_request" is skipped unless it is named with
+            # -a only=..., e.g. one whose firewall blocks a full crawl.
+            if site.get("on_request") and site["name"] not in self.only:
+                continue
             if not self.wanted(site["name"]):
                 continue
             for document in site.get("documents", []):

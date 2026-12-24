@@ -130,7 +130,10 @@ reports:
       save_page: true
     # This host's firewall blocked us after about 190 quick downloads. Run it only
     # with a long delay set for publications.gc.ca; see ACCESS_LOG.md.
+    # The host's firewall blocked us after about 190 downloads, so this runs
+    # only when asked for by name (-a only=fiscal_monitor). See ACCESS_LOG.md.
     - name: fiscal_monitor
+      on_request: true
       start: https://publications.gc.ca/site/eng/9.505070/publication.html
       files: '/collections/.*\.pdf$'
       date_from: 'F12-4-(\d{4})-(\d{1,2})(?!\d)'
@@ -221,6 +224,8 @@ reports:
     - name: mpp_salary_statute
       documents:
         - {url: "https://www.ontario.ca/laws/statute/90l10", title: Legislative Assembly Act, filename: legislative-assembly-act.html}
+        # Premier and ministers are paid on top of the MPP rate under this one.
+        - {url: "https://www.ontario.ca/laws/statute/90e25", title: Executive Council Act, filename: executive-council-act.html}
 
     # Toronto
     - name: toronto_auditor_general

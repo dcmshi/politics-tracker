@@ -21,6 +21,10 @@ class PboSpider(TrackerSpider):
     # when that is newer than our copy, so age alone is no reason to.
     custom_settings = {"FILES_EXPIRES": 36500}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.seen = set()
+
     async def start(self):
         if self.wanted("publications"):
             yield self.list_request(1)
@@ -36,8 +40,14 @@ class PboSpider(TrackerSpider):
             if not english.get("public"):
                 self.logger.warning("No English file for %s", entry["id"])
                 continue
+            # A few old numbers were given to two files; tell them apart by the
+            # end of the file's code.
+            name = entry["id"]
+            if name in self.seen:
+                name += "~" + english["public"][-6:]
+            self.seen.add(name)
             yield self.file_item(
-                "publications", english["public"], filename=f"{entry['id']}.pdf",
+                "publications", english["public"], filename=f"{name}.pdf",
                 title=entry["title_en"], date=(entry.get("release_date") or "")[:10],
                 last_modified=entry.get("updated_at"), report_type=entry.get("type"),
                 abstract=(entry.get("metadata") or {}).get("abstract_en"),

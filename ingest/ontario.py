@@ -68,10 +68,6 @@ def clean(text):
     return re.sub(r"\s+", " ", str(text)).strip() if text is not None else ""
 
 
-def fiscal_label(start_year):
-    return f"{start_year}-{(start_year + 1) % 100:02d}"
-
-
 # --- Sunshine List ------------------------------------------------------------
 
 SALARY_COLUMNS = {
@@ -104,24 +100,25 @@ def salary_files():
     applying them again would duplicate people.
 
     A re-issued list differs from the old one only in the release date at the
-    end of its file name; both can be on disk, and only the latest is loaded.
+    end of its file name, or in "-with-addendum" (2015); both can be on disk,
+    and only the latest is loaded.
     """
     found = {}
     for spider, name in (("ontario_open_data", "sunshine_list"), ("ontario_sunshine", "")):
         for path in raw_files(spider, name, "**/*.csv"):
             relative = path.relative_to(RAW_DIR / spider).as_posix().lower()
-            if re.search(r"no-?salar|addend|dictionary", relative):
+            if re.search(r"no-?salar|(?<!with-)addend|dictionary", relative):
                 continue
             years = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", relative)
             if years:
                 release = re.search(r"\d{4}-\d\d-\d\d$", path.stem)
-                dated = (release[0] if release else "", path)
-                series = re.sub(r"[-_]?\d{4}-\d\d-\d\d$", "", path.stem.lower())
+                dated = (release[0] if release else "", "with-addendum" in relative, path)
+                series = re.sub(r"-with-addendum|[-_]?\d{4}-\d\d-\d\d$", "", path.stem.lower())
                 releases = found.setdefault((int(years[0]), spider), {})
                 releases[series] = max(releases.get(series, dated), dated)
     # Where both portals have a year, ontario.ca is the maintained copy.
     by_year = {year: releases for (year, _), releases in sorted(found.items())}
-    return [(year, path) for year, releases in by_year.items() for _, path in releases.values()]
+    return [(year, path) for year, releases in by_year.items() for *_, path in releases.values()]
 
 
 def salary_rows(files):
@@ -192,16 +189,24 @@ def load_public_salaries(con):
 
 STATEMENT_FIELDS = {
     # field -> words in the published header; the first match wins
-    "fiscal_year": ("year",), "amount": ("amount",), "organization": ("ministry",),
-    "expenditure_category": ("expenditure category",), "program": ("program",),
-    "sub_item": ("sub item",), "activity": ("activity",),
-    "standard_account": ("standard account",), "account_details": ("account details",),
+    "fiscal_year": ("year",), "amount": ("amount",),
+    "organization": ("ministry", "organization"),
+    "expenditure_category": ("expenditure category", "budget category"),
+    "activity": ("activity", "program component"), "program": ("program",),
+    "sub_item": ("sub item", "sub-item", "voted item"),
+    "standard_account": ("standard account", "expense type"),
+    "account_details": ("account details", "expense detail"),
     "revenue_type": ("revenue type",), "revenue_detail": ("revenue detail",),
 }
 STATEMENT_COLUMNS = {
     **{field: "DOUBLE" if field == "amount" else "VARCHAR" for field in STATEMENT_FIELDS},
     "source_file": "VARCHAR",
 }
+
+
+def blank_filler(text):
+    """The publisher writes "No Value" (any case) in empty cells."""
+    return "" if text.lower() == "no value" else text
 
 
 def match_fields(header, fields):
@@ -216,12 +221,13 @@ def match_fields(header, fields):
 def statement_rows(path):
     header, *rows = read_csv_rows(path)
     names = match_fields(header, STATEMENT_FIELDS)
+    if not {"fiscal_year", "amount", "organization"} <= set(names):
+        raise ValueError(f"{path.name}: unrecognized columns {header}")
     for row in rows:
         record = dict(zip(names, map(clean, row)))
         if not record.get("organization"):
             continue
-        # "No Value" is the publisher's filler for an empty cell.
-        values = {k: "" if v == "No Value" else v for k, v in record.items()}
+        values = {k: blank_filler(v) for k, v in record.items()}
         if "expenditure_category" not in values and "revenue_type" not in values:
             # 2016-17 has no such column; the file name says which schedule it is.
             name = path.name.lower()
@@ -229,6 +235,8 @@ def statement_rows(path):
                 "Capital Assets" if "capital_assets" in name
                 else "Operating Assets" if re.search("operating.?assets", name) else "Expense")
         values["amount"] = money(values["amount"])
+        # 2014-15 is labelled "2014-2015".
+        values["fiscal_year"] = re.sub(r"^(\d{4})-\d\d(\d\d)$", r"\1-\2", values["fiscal_year"])
         yield [*(values.get(field) for field in STATEMENT_FIELDS), path.name]
 
 
@@ -261,6 +269,7 @@ def load_ministry_statements(con):
                    WHEN account ILIKE 'Recover%prior year%' THEN 'Recovery of prior years'' expenditures'
                    WHEN account ILIKE 'Reimbursement%' THEN 'Reimbursements of expenditures'
                    WHEN account ILIKE 'Transportation and communication%' THEN 'Transportation and communication'
+                   WHEN account ILIKE 'Other transaction%' THEN 'Other transactions'
                    ELSE upper(left(account, 1)) || lower(substr(account, 2))
                END AS category,
                measure, amount, source_file
@@ -271,6 +280,99 @@ def load_ministry_statements(con):
             WHERE revenue_type IS NOT NULL OR expenditure_category ILIKE '%Expense'
         )
         WHERE amount <> 0
+    """)
+
+
+# --- Public Accounts: detailed schedule of payments ----------------------------
+
+PAYMENT_FIELDS = {
+    "amount": ("amount",), "organization": ("ministry",), "category": ("category",),
+    "payment_detail": ("payment detail",), "recipient": ("recipient",),
+    "statutory": ("statutory",), "legislature_role": ("role in legislature",),
+    "additional_detail": ("additional detail",),
+}
+PAYMENT_COLUMNS = {
+    "fiscal_year": "VARCHAR",
+    **{field: "DOUBLE" if field == "amount" else "VARCHAR" for field in PAYMENT_FIELDS},
+    "source_file": "VARCHAR",
+}
+
+
+def payments_fiscal_year(path, rows):
+    """The files have no year column, so the year comes from the file name.
+
+    2024-25 is published under a random id; there it is read from the periods
+    given for ministers' salaries ("April 1, 2024 To March 31, 2025").
+    """
+    in_name = re.search(r"(?<![0-9a-f])20\d\d-\d\d(?![0-9a-f])", path.name)
+    if in_name:
+        return in_name[0]
+    periods = re.findall(r"April 1, (20\d\d) To March 31, 20(\d\d)", "\n".join(map(" ".join, rows)))
+    if not periods:
+        raise ValueError(f"{path.name}: cannot tell the fiscal year")
+    return "-".join(max(set(periods), key=periods.count))
+
+
+def payment_rows(path):
+    header, *rows = read_csv_rows(path)
+    names = match_fields(header, PAYMENT_FIELDS)
+    if not {"amount", "organization", "category", "recipient"} <= set(names):
+        raise ValueError(f"{path.name}: unrecognized columns {header}")
+    fiscal_year = payments_fiscal_year(path, rows)
+    for row in rows:
+        record = {k: blank_filler(clean(v)) for k, v in zip(names, row)}
+        if not any(record.values()):
+            continue
+        record["amount"] = money(record["amount"])
+        # Some names keep the printed table's dot leaders ("Board………….").
+        record["recipient"] = re.sub(r"\s*\u2026+\.?$", "", record["recipient"])
+        yield [fiscal_year, *(record.get(field) for field in PAYMENT_FIELDS), path.name]
+
+
+def load_payments(con):
+    """Public Accounts of Ontario: Detailed Schedule of Payments.
+
+    One row per ministry, payment category and payee for a fiscal year, in
+    dollars (cash paid, so totals differ from expense in the ministry
+    statements). Only payees over a yearly threshold are named; the rest are
+    single "Accounts Under $50,000" style rows, kept so that totals hold.
+
+    payment_type: 'transfer' is transfer payments, including those required by
+    statute; 'vendor' is "Other Payments" (purchases of goods and services) and
+    temporary-help agencies; 'other' is travel, benefits, politicians'
+    salaries, pensions, loans, debt interest and election payments.
+    """
+    files = raw_files("ontario_open_data", "public_accounts_payments", "**/*.csv")
+    if not files:
+        print("note    ontario.payments: no files, skipped")
+        return
+    create_table(con, "raw.ontario_payments", PAYMENT_COLUMNS,
+                 (row for path in files for row in payment_rows(path)))
+    # "Note: ... Restated By Committee" rows repeat the committee travel listed
+    # just above them.
+    replace_source(con, "core.payments", "ontario.payments", """
+        SELECT 'ontario' AS level, fiscal_year,
+               make_date(left(fiscal_year, 4)::INT, 4, 1) AS period_start,
+               make_date(left(fiscal_year, 4)::INT + 1, 3, 31) AS period_end,
+               organization, payment_detail AS program, recipient AS payee,
+               CASE
+                   WHEN category ILIKE 'Transfer Payment%' THEN 'transfer'
+                   WHEN category ILIKE 'Statutory%' AND payment_detail ILIKE 'Transfer Payment%' THEN 'transfer'
+                   -- Not purchases, though filed under "Other Payments": loans
+                   -- in all years, and until 2019-20 also debt interest and
+                   -- teachers' pensions. 2017-18 gives no payment detail, so
+                   -- the payee has to identify them.
+                   WHEN payment_detail ILIKE 'Treasury Program%' OR payment_detail ILIKE 'Loans Receivable%'
+                     OR recipient ILIKE 'Interest On Ontario Securities%'
+                     OR recipient ILIKE 'Canada Pension Plan Investment Board%'
+                     OR recipient ILIKE 'Ontario Electricity Financial Corp%'
+                     OR recipient ILIKE 'Ontario Teachers%Pension Plan%' THEN 'other'
+                   WHEN category ILIKE 'Other Payment%' OR concat(category, payment_detail) ILIKE '%Temporary Help%' THEN 'vendor'
+                   ELSE 'other'
+               END AS payment_type,
+               amount, source_file
+        FROM raw.ontario_payments
+        WHERE category NOT ILIKE 'Note:%' AND amount IS NOT NULL
     """)
 
 
@@ -491,6 +593,7 @@ def load_cihi_health(con):
 LOADERS = {
     "public_salaries": load_public_salaries,
     "ministry_statements": load_ministry_statements,
+    "payments": load_payments,
     "fao_spending": load_fao_spending,
     "ontario_builds": load_ontario_builds,
     "cihi_health": load_cihi_health,
