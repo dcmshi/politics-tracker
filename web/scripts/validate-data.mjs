@@ -1,6 +1,6 @@
 // Checks the JSON files in static/data/ (and the samples) against src/lib/data/types.ts.
 //   npm run validate-data             check every file that exists
-//   npm run validate-data -- --schema also write the schemas to schema/, for use from Python
+//   npm run validate-data -- --schema also write the schemas to static/schema/: published with the site, and used from Python
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Ajv } from 'ajv';
@@ -27,12 +27,12 @@ const files = { ...schemasOf('PageDataMap'), ...schemasOf('FileDataMap') };
 const schemaOf = (path) => Object.entries(files).find(([key]) => new RegExp(`^${key.replaceAll('*', '[^/]+')}$`).test(path))?.[1];
 
 if (process.argv.includes('--schema')) {
-	rmSync(`${root}/schema`, { recursive: true, force: true });
-	mkdirSync(`${root}/schema`);
+	rmSync(`${root}/static/schema`, { recursive: true, force: true });
+	mkdirSync(`${root}/static/schema`);
 	// explore/*/years/* -> explore.any.years.any.schema.json. tests/conftest.py reads the names back.
 	const nameOf = (key) => key.replaceAll('/', '.').replaceAll('*', 'any');
-	for (const [key, schema] of Object.entries(files)) writeFileSync(`${root}/schema/${nameOf(key)}.schema.json`, JSON.stringify(schema, null, '\t') + '\n');
-	console.log(`Wrote ${Object.keys(files).length} schemas to web/schema/`);
+	for (const [key, schema] of Object.entries(files)) writeFileSync(`${root}/static/schema/${nameOf(key)}.schema.json`, JSON.stringify(schema, null, '\t') + '\n');
+	console.log(`Wrote ${Object.keys(files).length} schemas to web/static/schema/`);
 }
 
 const ajv = new Ajv({ allErrors: true, allowUnionTypes: true, strict: false });
@@ -71,5 +71,29 @@ for (const [folder, sample] of [['static/data', false], ['static/data/sample', t
 		if (sample || !file.startsWith('sample/')) checkFile(`${folder}/${file}`, schemaOf(file.slice(0, -5)), sample);
 	}
 }
+/** What the catalogue and llms.txt say is published, against what is. */
+function checkCatalogue() {
+	const problems = [];
+	const at = (path) => `${root}/static${path}`;
+	const patternOf = (path) => new RegExp(`^${path.replaceAll('.', '\\.').replace(/\{\w+\}/g, '[^/]+')}$`);
+	const published = jsonIn(at('/data')).filter((f) => !f.startsWith('sample/') && f !== 'index.json').map((f) => `/data/${f}`);
+	const { site, files: listed } = JSON.parse(readFileSync(at('/data/index.json'), 'utf8'));
+	const counted = new Set();
+	for (const { path, schema, summary, files, bytes } of listed) {
+		const found = published.filter((f) => patternOf(path).test(f));
+		found.forEach((f) => counted.add(f));
+		const size = found.reduce((sum, f) => sum + statSync(at(f)).size, 0);
+		if (found.length !== files || size !== bytes) problems.push(`${path} is listed as ${files} files of ${bytes} bytes; there are ${found.length} of ${size}`);
+		for (const other of [schema, summary]) if (other && !existsSync(at(other))) problems.push(`${path} names ${other}, which does not exist`);
+	}
+	for (const f of published) if (!counted.has(f)) problems.push(`${f} is not in the catalogue`);
+	for (const [, path] of readFileSync(at('/llms.txt'), 'utf8').matchAll(/\]\(([^)]+)\)/g))
+		if (path.startsWith(`${site}/`) && !path.includes('{') && !existsSync(at(path.slice(site.length)))) problems.push(`llms.txt links to ${path}, which does not exist`);
+	console.log(`${problems.length ? 'FAIL' : 'ok  '}  the catalogue and llms.txt list what is published`);
+	for (const p of problems) console.log(`        ${p}`);
+	if (problems.length) console.log('        Run the export again: uv run python -m export');
+	return problems.length === 0;
+}
+const complete = checkCatalogue();
 console.log(`${good} files match the contract${bad ? `; ${bad} do not` : ''}.`);
-process.exit(bad ? 1 : 0);
+process.exit(bad || !complete ? 1 : 0);

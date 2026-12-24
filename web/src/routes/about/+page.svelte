@@ -3,12 +3,15 @@
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README, SITE_ABOUT, SITE_INDEPENDENCE } from '#lib/config.ts';
+	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README, SITE_ABOUT, SITE_INDEPENDENCE, SITE_NAME, USE_THE_DATA } from '#lib/config.ts';
+	import { asset } from '$app/paths';
 	import { WAYS_TITLE } from '#lib/data/counting.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
 	import type { AccessIssueRow, CountedRow, CountingGroup, SourceRow } from '#lib/data/types.ts';
+	import { FLAGS } from '#lib/design/flags.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
+	const file = (path: string) => asset(path as Parameters<typeof asset>[0]);
 
 	const columns: Column<SourceRow>[] = [
 		{ key: 'name', label: 'Source', wide: true },
@@ -139,6 +142,48 @@
 			</dl>
 		</Section>
 		<Section
+			title={USE_THE_DATA}
+			intro="Everything on this site can be downloaded and reused, by people and by programs such as language models. No key or account is needed."
+		>
+			<dl>
+				<div>
+					<dt>Summaries</dt>
+					<dd>
+						Each page has a summary in plain Markdown, linked at the bottom of the page.
+						<a href={file('/llms.txt')} rel="external">llms.txt</a> lists them all.
+					</dd>
+				</div>
+				<div>
+					<dt>Data files</dt>
+					<dd>
+						Each page also has a JSON file with every figure on it. The <a href={file('/data/index.json')} rel="external">catalogue</a>
+						describes every file: what it holds, its governments, sources, dates and size, how its money is counted, and its JSON Schema.
+					</dd>
+				</div>
+				<div>
+					<dt>Licences</dt>
+					<dd>
+						The data belongs to its publishers, each under its own licence. The table of sources above gives the licence where we have
+						recorded one; otherwise see the publisher’s page.
+					</dd>
+				</div>
+				<div>
+					<dt>How to cite</dt>
+					<dd>
+						Name the publisher’s source, the period and how the figure is counted, then “via {SITE_NAME}” with a link to the page. Say when the data
+						was loaded{#if data.result.status === 'live'}: this copy, {fmt.date(d.meta.generated_at)}{/if}.
+					</dd>
+				</div>
+				<div>
+					<dt>What to keep in mind</dt>
+					<dd>
+						Never add the three governments together, or contracts and grants to spending. Compare only figures counted the same way. A
+						signal is a prompt for a closer look, not proof of waste.
+					</dd>
+				</div>
+			</dl>
+		</Section>
+		<Section
 			title="Contribute"
 			intro="The code and the data pipeline behind this site are open. Corrections and new sources are welcome, as GitHub issues or pull requests."
 		>
@@ -164,6 +209,23 @@
 						The <a href={REPOSITORY_README} rel="external noopener">README</a> covers setting up, downloading the data and building the site. The code
 						is in the <a href={REPOSITORY} rel="external noopener">public repository</a>.
 					</dd>
+				</div>
+			</dl>
+		</Section>
+		<Section title="Symbols" intro="Flags identify the governments this site covers. Showing one does not mean that government approves of the site.">
+			<dl>
+				{#each Object.values(FLAGS) as f (f.name)}
+					<div>
+						<dt>{f.name}</dt>
+						<dd>
+							{f.terms} <a href={f.terms_url} rel="external noopener">Terms</a>.
+							{f.drawing} <a href={f.drawing_url} rel="external noopener">Wikimedia Commons</a>.
+						</dd>
+					</div>
+				{/each}
+				<div>
+					<dt>Maple leaf</dt>
+					<dd>The leaf beside the site’s name was drawn for this site. It is not a government logo.</dd>
 				</div>
 			</dl>
 		</Section>

@@ -66,12 +66,13 @@ After changing a page, also run `npm run smoke` in `web/`. It opens every page o
 
 Build into the shared structure. A special case for one source or one page will be asked to move there.
 
-**A source.** Add the dataset to [`sources.yaml`](sources.yaml) under the spider that reads its publisher. Write a new spider in `tracker_scrapers/spiders/` only for a publisher none of them covers.
+Step by step, in [`AGENTS.md`](AGENTS.md#recipes), written for people and coding agents alike:
 
-**A loader.** Add a function to the module in `ingest/` for its level or publisher, and to that module's `LOADERS`. It writes to the standard tables in `ingest/schema.sql`, or to schema `raw` when no table fits or its rows repeat another source. Add a test with a small made-up file in `tests/fixtures/`.
+- [add a data source](AGENTS.md#add-a-data-source): from `sources.yaml` to a loader and its description
+- [add a chart or a section](AGENTS.md#add-a-chart-or-a-section)
+- [add a signal](AGENTS.md#add-a-signal)
+- [fix a wrong figure](AGENTS.md#fix-a-wrong-figure)
 
-**Its description.** Add it to `SOURCES` in `export/sources.py`: name, link, licence, limits, and its `basis`. Add a basis to `BASES` if none fits. A source kept in schema `raw` also goes in `RAW_SOURCES` in `export/config.py`.
+[`web/README.md`](web/README.md) has more under "Extending the site", also for governments and the explorer.
 
-**A page section.** Put the query in `export/queries/`, build the block in `export/pages/`, declare its shape in `web/src/lib/data/types.ts`, and show it in the page with the existing chart components. Then run `npm run validate-data -- --schema` in `web/`, which rewrites the schemas the Python tests check, and add a test. [`web/README.md`](web/README.md) has the full steps under "Extending the site", also for signals, governments and the explorer.
-
-Do not edit anything in `web/static/data/` by hand. Export it, and commit the files that changed.
+Do not edit anything the export writes by hand: `web/static/data/`, `web/static/summaries/`, `llms.txt`, `sitemap.xml` and `robots.txt`. Export it, and commit the files that changed.

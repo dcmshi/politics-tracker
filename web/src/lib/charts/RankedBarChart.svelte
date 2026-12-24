@@ -4,7 +4,7 @@
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import type { RankedBarData, RankedBarRow } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
-	import { LEVELS } from '#lib/data/levels.ts';
+	import LevelTag from '#lib/components/LevelTag.svelte';
 	import { levelCssColor } from '#lib/design/palette.ts';
 	import ChartFrame from './ChartFrame.svelte';
 	import Bars from './marks/Bars.svelte';
@@ -41,7 +41,7 @@
 	{#if levels.length > 1}
 		<ul>
 			{#each levels as level (level)}
-				<li><span class="key" style:background={levelCssColor(level)}></span>{LEVELS[level].label}</li>
+				<li><LevelTag {level} /></li>
 			{/each}
 		</ul>
 	{/if}
@@ -66,12 +66,5 @@
 		display: flex;
 		gap: var(--s4);
 		font-size: var(--text-sm);
-	}
-	.key {
-		display: inline-block;
-		width: 12px;
-		height: 12px;
-		border-radius: 2px;
-		margin-right: var(--s2);
 	}
 </style>

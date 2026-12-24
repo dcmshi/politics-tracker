@@ -35,7 +35,7 @@ def test_empty_database_exports_every_page(tmp_path, run_export, schema_of):
         assert {key: page[key] for key in sections} == dict.fromkeys(sections), name
 
     lines, again = run_export()
-    assert len(lines) == len(PAGES)
+    assert len(lines) == len(PAGES) + 1  # and the files for programs
     assert all(line.startswith("unchanged") for line in lines)
     assert again == files
 

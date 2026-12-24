@@ -1,0 +1,254 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/CatalogueData",
+	"definitions": {
+		"CatalogueData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"name": {
+					"type": "string"
+				},
+				"about": {
+					"type": "string"
+				},
+				"site": {
+					"type": "string",
+					"description": "Address that every path starts from."
+				},
+				"repository": {
+					"type": "string"
+				},
+				"rules": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "What anyone who repeats a figure has to keep."
+				},
+				"files": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CatalogueFile"
+					}
+				}
+			},
+			"required": [
+				"meta",
+				"name",
+				"about",
+				"site",
+				"repository",
+				"rules",
+				"files"
+			],
+			"additionalProperties": false,
+			"description": "Every other file under data/, made by export/access.py. Not read by the site's pages."
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"CatalogueFile": {
+			"type": "object",
+			"properties": {
+				"path": {
+					"type": "string",
+					"description": "e.g. \"/data/overview.json\", or \"/data/explore/{level}/years/{year}.json\" for a family."
+				},
+				"title": {
+					"type": "string"
+				},
+				"about": {
+					"type": "string"
+				},
+				"page": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Page that shows it. Null when no single page does."
+				},
+				"summary": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Markdown summary of that page."
+				},
+				"schema": {
+					"type": "string",
+					"description": "JSON Schema of the contents."
+				},
+				"names": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"values": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"name",
+							"values"
+						],
+						"additionalProperties": false
+					},
+					"description": "Each {name} in `path`, and where its values are. [] for a single file."
+				},
+				"levels": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Level"
+					},
+					"description": "Governments covered."
+				},
+				"data_through": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest day any source covers, up to the day the data was loaded. Null when no source is named."
+				},
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CatalogueSource"
+					}
+				},
+				"files": {
+					"type": "number",
+					"description": "Files that exist, their size together, and the largest one."
+				},
+				"bytes": {
+					"type": "number"
+				},
+				"largest_bytes": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"path",
+				"title",
+				"about",
+				"page",
+				"summary",
+				"schema",
+				"names",
+				"levels",
+				"data_through",
+				"sources",
+				"files",
+				"bytes",
+				"largest_bytes"
+			],
+			"additionalProperties": false,
+			"description": "One data file, or a family of files of one shape. Paths start at `CatalogueData.site`."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"CatalogueSource": {
+			"type": "object",
+			"properties": {
+				"key": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "SourceRow.source. Null when the block names the source another way than the About page."
+				},
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				},
+				"licence": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Null when none is recorded here: see the publisher's page."
+				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "As SourceRef.covers: the years of the source, which can be more than the file shows."
+				},
+				"data_through": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest day covered. Later than today for a budget or a plan."
+				},
+				"counted_as": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "Every way the file counts this source's money: Basis.label. [] when it shows no dollars from it."
+				}
+			},
+			"required": [
+				"key",
+				"name",
+				"url",
+				"licence",
+				"covers",
+				"data_through",
+				"counted_as"
+			],
+			"additionalProperties": false,
+			"description": "One source of a data file."
+		}
+	}
+}

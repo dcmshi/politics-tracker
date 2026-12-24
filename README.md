@@ -178,6 +178,16 @@ uv run python -m export --only contracts     # one page
 
 Each page of the site reads one JSON file from `web/static/data/`; what is too long for a page is in a folder of the same name. The queries behind each file are in `export/`, and the shape of every file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
 
+Every run also writes what programs read, from those files and the list of pages in `export/site.py`:
+
+| File on the site | Holds |
+|---|---|
+| `/llms.txt`, `/llms-full.txt` | the site in brief with links to everything below; all summaries in one file |
+| `/data/index.json` | the catalogue: every data file with its contents, governments, sources, licences, ways of counting, dates, size and schema |
+| `/summaries/<page>.md` | each page in Markdown, with the basis, period and source of every figure |
+| `/schema/*.schema.json` | the JSON Schema of every data file, written by `npm run validate-data -- --schema` |
+| `/sitemap.xml`, `/robots.txt` | the pages and summaries, for crawlers |
+
 ## Development
 
 `uv sync` also installs the development tools. Before pushing:
@@ -196,7 +206,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the
 
 ## Contributing
 
-Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the checks, the rules for handling figures, and how to add a source, a loader or a page section.
+Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the checks and the rules for handling figures. [`AGENTS.md`](AGENTS.md) has the layout, commands and step-by-step recipes, for coding agents and people.
 
 ## Project files
 
@@ -207,10 +217,12 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 | `VIZ_SPEC.md` | which chart answers which question, page fixes, and the rules the site follows |
 | `TODO.md` | manual checks and build phases |
 | `CONTRIBUTING.md` | how to report a wrong figure, and how to add to the project |
+| `AGENTS.md` | layout, commands, rules and recipes for coding agents |
+| `render.yaml` | how the site is hosted on Render |
 | `sources.yaml` | every dataset the spiders pull |
 | `tracker_scrapers/` | Scrapy project |
 | `ingest/` | loaders, schema, sector mapping |
-| `export/` | queries that produce the site's JSON |
+| `export/` | queries that produce the site's JSON, and the files for programs |
 | `web/` | static site (SvelteKit, ECharts, MapLibre) |
 | `inventory/` | list of every source file with URL and checksum |
 | `pipeline.py` | runs the steps above |

@@ -4,7 +4,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import CanadaFlag from '#lib/components/CanadaFlag.svelte';
+	import LevelFlag from '#lib/components/LevelFlag.svelte';
 	import MapleLeaf from '#lib/components/MapleLeaf.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import { REPOSITORY, REPOSITORY_ISSUES, SITE_INDEPENDENCE, SITE_NAME, SITE_PLACES } from '#lib/config.ts';
@@ -75,7 +75,7 @@
 						{#each group.links as link (link.href)}
 							<li>
 								<a href={link.href} aria-current={samePage(link.href) ? 'page' : undefined}>
-									{#if link.level}<span class="key" style:background={levelCssColor(link.level)}></span>{/if}{link.label}
+									{#if link.level}<span class="key" style:background={levelCssColor(link.level)}></span>{/if}{link.label}{#if link.level}<span class="flag"><LevelFlag level={link.level} height="0.8rem" /></span>{/if}
 								</a>
 							</li>
 						{/each}
@@ -98,7 +98,7 @@
 	<div class="page">
 		<main id="main" tabindex="-1">{@render children()}</main>
 		<footer>
-			<p class="independent"><CanadaFlag height="0.9rem" /><span>{SITE_INDEPENDENCE}</span></p>
+			<p class="independent"><LevelFlag level="federal" height="0.9rem" decorative /><span>{SITE_INDEPENDENCE}</span></p>
 			<p>The code and data pipeline are open. Contributions are welcome.</p>
 			<ul>
 				<li><a href={REPOSITORY} rel="external noopener">Code on GitHub</a></li>
@@ -192,6 +192,10 @@
 		width: 10px;
 		height: 10px;
 		border-radius: 2px;
+	}
+	.flag {
+		display: flex;
+		margin-left: auto;
 	}
 	.theme {
 		padding: var(--s3);

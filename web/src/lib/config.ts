@@ -14,3 +14,15 @@ export const REPOSITORY_CONTRIBUTING = `${REPOSITORY}/blob/main/CONTRIBUTING.md`
 
 /** Where the site is published, without a slash at the end. The export step reads it from here for llms.txt, the sitemap and links in the summaries. */
 export const SITE_URL = 'https://public-money-tracker.onrender.com';
+
+/** The picture a shared link shows, for every page. Made by `npm run preview-image` from the words above. */
+export const PREVIEW_LINE = 'Where public money goes — from published open data';
+export const PREVIEW = {
+	path: '/preview.png',
+	width: 1200,
+	height: 630,
+	alt: `${SITE_NAME}. ${SITE_PLACES}. ${PREVIEW_LINE}.`
+};
+
+/** Section of the About page that explains the files for programs. Every page links to it. */
+export const USE_THE_DATA = 'Use the data';

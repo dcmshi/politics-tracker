@@ -1,0 +1,36 @@
+name: Wrong figure
+description: A number, name or date on the site does not match its published source
+title: "Wrong figure: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Two figures can both be right when they are counted differently. Each chart says how it counts under “Counted as”.
+        Please leave out personal details, yours or anyone else's.
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Copy it from the address bar. It keeps the year, department or member you picked.
+    validations:
+      required: true
+  - type: input
+    id: figure
+    attributes:
+      label: Chart or table, and the figure shown
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: What the source says
+      description: The figure you expected, with its year.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the published source
+      description: The publisher's page or file, and the page or row in it.
+    validations:
+      required: true

@@ -14,7 +14,7 @@
 	--accent: light-dark(#0b655f, #4fcabe);
 	--accent-ink: light-dark(#ffffff, #0c1514);
 
-	/* Canadian red, for the site's mark and the flag only. Never in a chart, a signal or a
+	/* Canadian red, for the site's leaf only. Never in a chart, a signal or a
 	   warning, where red would read as "bad" or "over budget". */
 	--flag-red: #d52b1e;
 	--brand: light-dark(var(--flag-red), #ef5b4f);

@@ -2,13 +2,17 @@ import { assets } from '$app/manifest';
 import { asset } from '$app/paths';
 import type { FileDataMap, PageDataMap, PageName } from './types.ts';
 
-export type LoadResult<T> =
+export type LoadResult<T> = {
+	/** Name of the page's data file, for links to it. */
+	page: PageName;
+} & (
 	/** The exported file loaded. */
 	| { status: 'live'; data: T; problem: null }
 	/** No usable exported file; showing made-up sample figures. */
 	| { status: 'sample'; data: T; problem: string | null }
 	/** Neither file could be read. */
-	| { status: 'missing'; data: null; problem: string };
+	| { status: 'missing'; data: null; problem: string }
+);
 
 // Files present at build time. Checking first avoids a 404 in the console for
 // every page whose data has not been exported yet.
@@ -41,16 +45,16 @@ export async function loadPage<P extends PageName>(
 	const real = await read<PageDataMap[P]>(fetch, `data/${page}.json`);
 	if (typeof real !== 'string') {
 		return real.meta.is_sample
-			? { status: 'sample', data: real, problem: null }
-			: { status: 'live', data: real, problem: null };
+			? { page, status: 'sample', data: real, problem: null }
+			: { page, status: 'live', data: real, problem: null };
 	}
 
 	// "Not exported yet" is normal; anything else is a fault worth showing.
 	const problem = available.has(`data/${page}.json`) ? real : null;
 	const sample = await read<PageDataMap[P]>(fetch, `data/sample/${page}.json`);
 	return typeof sample === 'string'
-		? { status: 'missing', data: null, problem: problem ?? sample }
-		: { status: 'sample', data: sample, problem };
+		? { page, status: 'missing', data: null, problem: problem ?? sample }
+		: { page, status: 'sample', data: sample, problem };
 }
 
 const fetched = new Map<string, Promise<unknown>>();

@@ -1,0 +1,65 @@
+# Grants by riding
+
+> Federal grants by the riding their recipient is based in, and how many can be tied to one.
+
+Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+
+- Page: https://public-money-tracker.onrender.com/ridings/
+- Data (JSON): https://public-money-tracker.onrender.com/data/ridings.json
+- Schema of the data: https://public-money-tracker.onrender.com/schema/ridings.schema.json
+- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Data through: 2026-12-15. Each section gives its own date.
+
+**48% of the 82,120 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
+
+## Before you use these figures
+
+- Never add the federal, Ontario and Toronto figures together: money one government passes to another is counted by both. Only the figure for all governments together, on the overview page, takes the transfers out.
+- Never add contracts or grants to spending. They are commitments at their full value, which can be paid out over many years.
+- Compare two figures only when they are counted the same way. Quote each with its “counted as” and its period.
+- A signal under “Worth a closer look” is a prompt for a closer look, not proof of waste or wrongdoing.
+- Do not work out a change across a break in a series, or from a period marked as incomplete or not finished.
+- Amounts are the whole value agreed. An agreement often runs for many years. It is not spending in the year it was signed.
+
+“—” means not published or not known, never zero.
+
+## How many grants can be tied to a riding
+
+48% of the 82,120 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.
+
+Counted as: the full value of agreements when signed.
+
+| Year | Tied to a riding and its member | No riding stated | Riding or date not matched |
+| --- | --- | --- | --- |
+| 2015-16 | 65 | 7,100 | 0 |
+| 2016-17 | 295 | 23,002 | 13 |
+| 2017-18 | 726 | 40,809 | 11 |
+| 2018-19 | 5,447 | 74,733 | 184 |
+| 2019-20 | 11,534 | 79,234 | 153 |
+| 2020-21 | 20,309 | 90,348 | 60 |
+| 2021-22 | 16,438 | 93,099 | 197 |
+| 2022-23 | 54,495 | 47,912 | 596 |
+| 2023-24 | 32,703 | 74,587 | 431 |
+| 2024-25 | 31,771 | 70,386 | 669 |
+| 2025-26 | 39,387 | 39,756 | 2,977 |
+| 2026-27 | 39,264 | 27,200 | 1,436 |
+
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+
+Source: [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo). Who held each riding, by date.
+
+Totals are only part of what a riding received: Many grants state no riding, and how many do changes from year to year, so a riding's years cannot be compared with each other.
+
+## Also in the data file
+
+- `years`: 12 years, with the value of grants and how many are tied to a riding
+- `ridings`: 457 ridings, with who held each and its grants by year
+
+## Licences
+
+Name the publisher's source when you repeat a figure, with a link to it and to this page.
+
+| Source | Licence |
+| --- | --- |
+| [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) | Open Government Licence – Canada |
+| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Not recorded here: see the publisher's page |

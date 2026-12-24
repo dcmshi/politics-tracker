@@ -1,6 +1,6 @@
 /**
  * The site's maple leaf: one outline, drawn for this site, in a 100 by 100 box. The header mark,
- * the flag and the browser-tab icon all use it. It is a generic leaf, not any government's logo.
+ * the browser-tab icon and the preview image all use it. The flags are separate files, in assets/flags. It is a generic leaf, not any government's logo.
  */
 const RIGHT: [number, number][] = [
 	[59, 18.5],

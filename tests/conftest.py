@@ -14,7 +14,7 @@ import ingest.__main__ as runner
 from ingest import common, ontario, parliament
 
 FIXTURES = Path(__file__).with_name("fixtures")
-SCHEMAS = Path(__file__).parents[1] / "web" / "schema"
+SCHEMAS = Path(__file__).parents[1] / "web" / "static" / "schema"
 
 
 @pytest.fixture
@@ -80,7 +80,7 @@ def rows():
 def run_export(tmp_path, monkeypatch, capsys):
     """Run the export on a test database and check every file against its schema.
 
-    Returns the output lines and {path without ".json": content}, lists and all.
+    Returns the output lines and {path under data/ without ".json": content}, lists and all.
     """
     out = tmp_path / "out"
 
@@ -92,10 +92,11 @@ def run_export(tmp_path, monkeypatch, capsys):
         captured = capsys.readouterr()
         assert code == 0, captured.err
         pages = {}
-        for file in sorted(out.rglob("*.json")):
-            path = file.relative_to(out).as_posix().removesuffix(".json")
+        for file in sorted((out / "data").rglob("*.json")):
+            path = file.relative_to(out / "data").as_posix().removesuffix(".json")
             pages[path] = json.loads(file.read_text(encoding="utf-8"))
             jsonschema.validate(pages[path], load_schema(path))
+        del pages["index"]  # the catalogue of the others: see test_access.py
         return captured.out.splitlines(), pages
 
     return run

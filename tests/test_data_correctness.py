@@ -339,7 +339,7 @@ def export_pages(tmp_path, monkeypatch):
         arguments = ["--db", str(tmp_path / f"{name}.duckdb"), "--out", str(out), "--only", only]
         monkeypatch.setattr(sys, "argv", ["export", *arguments])
         assert exporter.main() == 0
-        return {path.stem: path.read_bytes() for path in out.glob("*.json")}
+        return {path.stem: path.read_bytes() for path in (out / "data").glob("*.json")}
 
     return run
 
@@ -375,7 +375,7 @@ def test_export_does_not_depend_on_load_order(export_pages):
     ]
     first = export_pages("contracts,flags", loads, "first")
     second = export_pages("contracts,flags", loads[::-1], "second")
-    assert set(first) == {"contracts", "flags"}
+    assert set(first) == {"contracts", "flags", "index"}
     assert first == second
 
 

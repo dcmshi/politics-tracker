@@ -1,0 +1,2 @@
+# Published as they are, and data/index.json states their size: the same line ends on every system.
+web/static/** text=auto eol=lf

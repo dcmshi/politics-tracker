@@ -45,14 +45,18 @@ site is built, and folders of files the site fetches when a reader gets to them.
 | `/ridings` | `ridings.json` |
 | `/about` | `about.json` |
 | any page with a line over time | `governments.json`, for the bands that show who governed |
+| none: for programs | `index.json`, the catalogue of all the others |
 
 `src/lib/data/types.ts` is the contract for these files: read its header first. `PageDataMap` and `FileDataMap` at its end name every file.
 
 ```bash
 npm run validate-data                # check every file against the contract
-npm run validate-data -- --schema    # also write schema/, which the Python tests check the export against
+npm run validate-data -- --schema    # also write static/schema/, which the Python tests check the export against
 npm run sample-data                  # rewrite the samples
 ```
+
+`validate-data` also checks that the catalogue and `llms.txt` match the files there are. Beside `data/`, the export writes `static/summaries/`,
+`llms.txt`, `sitemap.xml` and `robots.txt` (`export/access.py`), from the list of pages and sections in `export/site.py`.
 
 Files are read when the site is built, so rebuild after exporting. In dev, restart the server after adding a new file.
 
@@ -65,6 +69,11 @@ npm run build && npm run smoke -- shots    # opens every page in headless Chrome
 It scrolls through every built page first, because charts load as they come near the screen, and prints each page's height and the
 position of its first chart. It also opens views behind a choice (a department, a member, each signal), picked from the data. It fails on console errors, failed requests, requests to other sites, charts that did not draw, and pages wider
 than the screen. Use the same `BASE_PATH` for both commands.
+
+## Hosting
+
+Render builds the site from `main` as described in `render.yaml` in the project root. The headers there let pages on other sites read
+`/data`, `/schema`, `/summaries` and `llms.txt`; the build itself cannot set them.
 
 ## Where things are
 
@@ -100,9 +109,13 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it |
-| The site's name, what it covers, the line saying it is independent, or a link to the repository | `src/lib/config.ts`, the one place each is written |
-| The title and description of a page | `PageHead`, which `PageShell` fills in |
-| The maple leaf or the flag | `MapleLeaf` and `CanadaFlag`, both drawn from `src/lib/design/maple-leaf.ts`, as is the tab icon. No government's logo, wordmark or signature |
+| The site's name and address, what it covers, the line saying it is independent, or a link to the repository | `src/lib/config.ts`, the one place each is written |
+| Links to a page's JSON and Markdown | `PageFiles`, which `PageShell` puts at the end of every page |
+| The title, description, address and preview image of a page | `PageHead`, which `PageShell` fills in |
+| The picture a shared link shows | `static/preview.png`, one for every page. `npm run preview-image` redraws it from `config.ts`, `app.css` and the leaf |
+| The maple leaf | `MapleLeaf`, drawn from `src/lib/design/maple-leaf.ts`, as are the tab icon and the preview image |
+| A government's flag | `LevelFlag`, an addition to the government's colour, never in place of it. `src/lib/design/flags.ts` lists the flags; `src/lib/assets/flags/README.md` records whose drawings they are, the terms, and why Toronto's is missing. No government's logo, wordmark or signature |
+| A government's name in a table or a key | `LevelTag`: colour, name and flag |
 | Colour | `seriesCssColor(key)` or `seriesColor(theme, key)` |
 
 ECharts draws the time lines, areas, treemap, flow and budget charts, and is downloaded only when one of them nears the screen
@@ -113,13 +126,13 @@ runs and need no measuring.
 
 **A chart.** Add its type to `types.ts` (extend `ChartBlock`), build the block in `export/pages/`, add its sentence to
 `export/headlines.py`, and write a component in `src/lib/charts` around `ChartFrame`. Then run `npm run validate-data -- --schema`,
-add it to `scripts/make-sample-data.mjs`, and add a test to `tests/test_site_sections.py`. `run_export` in the tests checks every file it writes.
+add it to its page in `export/site.py` for the Markdown summary and to `scripts/make-sample-data.mjs`, and add a test to `tests/test_site_sections.py`. `run_export` in the tests checks every file it writes.
 
 **A section of a page.** Put a `Section` in the page. On the government pages a section that not every government can fill is
 a builder in `SECTIONS` in `export/pages/levels.py`; the page shows it when the block is not null.
 
 **A government.** Add it to `GOVERNMENTS` in `export/config.py`, to `Level` and `PageDataMap` in `types.ts`, to `src/lib/data/levels.ts`,
-and give it a colour in `palette.ts`. The menu, its page, the filters and the comparison charts follow from those.
+and give it a colour in `palette.ts`. If its terms allow, add its flag to `flags.ts`. The menu, its page, the filters and the comparison charts follow from those.
 
 **A source of dollars.** Describe it in `SOURCES` in `export/sources.py` with a `basis`; add one to `BASES` if none fits. If it counts a government's
 whole spending, give the basis its `source` and add it to `ways` in `export/config.py`: totals, notes and the About page follow. A source that
@@ -143,4 +156,4 @@ The first three palette colours belong to the three governments and mean nothing
 order in `app.css` was tested for colour blindness, so do not reorder it. Everything that is neither a government nor a sector
 uses one accent (`--mark`) and greys; spending and revenue are the two neutrals.
 
-Canadian red (`--brand`, `--flag-red`) is for the leaf and the flag only. In a chart or beside a signal it would read as a verdict.
+Canadian red (`--brand`, `--flag-red`) is for the leaf only; flags are files with colours of their own. In a chart or beside a signal it would read as a verdict.

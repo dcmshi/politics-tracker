@@ -272,7 +272,7 @@ def test_member_ballots_line_up_with_votes(tmp_path, export_pages):
 
 def test_second_export_changes_nothing_and_stale_files_go(tmp_path, small_government, export_pages):
     _, first = export_pages()
-    stale = tmp_path / "out" / "explore" / "federal" / "organizations" / "gone.json"
+    stale = tmp_path / "out" / "data" / "explore" / "federal" / "organizations" / "gone.json"
     stale.write_text("{}", encoding="utf-8")
     _, second = export_pages()
     assert not stale.exists()

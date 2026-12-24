@@ -1788,6 +1788,64 @@ export interface AboutData {
 }
 
 // ---------------------------------------------------------------------------
+// index.json, the catalogue for programs
+// ---------------------------------------------------------------------------
+
+/** One source of a data file. */
+export interface CatalogueSource {
+	/** SourceRow.source. Null when the block names the source another way than the About page. */
+	key: string | null;
+	name: string;
+	url: string;
+	/** Null when none is recorded here: see the publisher's page. */
+	licence: string | null;
+	/** As SourceRef.covers: the years of the source, which can be more than the file shows. */
+	covers: string | null;
+	/** Newest day covered. Later than today for a budget or a plan. */
+	data_through: IsoDate | null;
+	/** Every way the file counts this source's money: Basis.label. [] when it shows no dollars from it. */
+	counted_as: string[];
+}
+
+/** One data file, or a family of files of one shape. Paths start at `CatalogueData.site`. */
+export interface CatalogueFile {
+	/** e.g. "/data/overview.json", or "/data/explore/{level}/years/{year}.json" for a family. */
+	path: string;
+	title: string;
+	about: string;
+	/** Page that shows it. Null when no single page does. */
+	page: string | null;
+	/** Markdown summary of that page. */
+	summary: string | null;
+	/** JSON Schema of the contents. */
+	schema: string;
+	/** Each {name} in `path`, and where its values are. [] for a single file. */
+	names: { name: string; values: string }[];
+	/** Governments covered. */
+	levels: Level[];
+	/** Newest day any source covers, up to the day the data was loaded. Null when no source is named. */
+	data_through: IsoDate | null;
+	sources: CatalogueSource[];
+	/** Files that exist, their size together, and the largest one. */
+	files: number;
+	bytes: number;
+	largest_bytes: number;
+}
+
+/** Every other file under data/, made by export/access.py. Not read by the site's pages. */
+export interface CatalogueData {
+	meta: PageMeta;
+	name: string;
+	about: string;
+	/** Address that every path starts from. */
+	site: string;
+	repository: string;
+	/** What anyone who repeats a figure has to keep. */
+	rules: string[];
+	files: CatalogueFile[];
+}
+
+// ---------------------------------------------------------------------------
 // File name to type
 // ---------------------------------------------------------------------------
 
@@ -1814,6 +1872,7 @@ export interface PageDataMap {
 export type PageName = keyof PageDataMap;
 
 export interface FileDataMap {
+	index: CatalogueData;
 	governments: GovernmentsData;
 	'infrastructure/*': ProjectListData;
 	'votes/*': VotesLevelData;

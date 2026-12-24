@@ -1,6 +1,7 @@
 <!-- "Where each $100 goes": one panel per government on one shared axis. A phone shows one at a time. -->
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
+	import LevelFlag from '#lib/components/LevelFlag.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import { LEVELS } from '#lib/data/levels.ts';
 	import type { HundredData, Level } from '#lib/data/types.ts';
@@ -47,7 +48,7 @@
 	<div class="panels" role="group" aria-label={altText('Bar charts', title, data, description)}>
 		{#each panels as p (p.level)}
 			<section class={{ shown: p.level === shown }} style:--fill={levelCssColor(p.level)}>
-				<h4>{LEVELS[p.level].title}</h4>
+				<h4><span>{LEVELS[p.level].title}</span><LevelFlag level={p.level} height="1.5rem" /></h4>
 				<p>{p.period_label} · {fmt.cadCompact(p.total)} in total</p>
 				<ol>
 					{#each p.rows as r (r.sector)}
@@ -76,11 +77,17 @@
 		grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
 		gap: var(--s5);
 	}
+	/* The flag sits at the far end of the line, apart from the government's name. */
 	h4 {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s3);
+		min-height: 1.5rem;
 		margin: 0;
 		font-size: var(--text-md);
 	}
-	h4::before {
+	h4 span::before {
 		content: '';
 		display: inline-block;
 		width: 0.65em;

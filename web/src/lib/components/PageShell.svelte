@@ -9,8 +9,9 @@
 	import type { Counted, DataNote, Level, PageMeta, Stat } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
-	import CanadaFlag from './CanadaFlag.svelte';
 	import CountedAs from './CountedAs.svelte';
+	import LevelFlag from './LevelFlag.svelte';
+	import PageFiles from './PageFiles.svelte';
 	import PageHead from './PageHead.svelte';
 	import Notes from './Notes.svelte';
 	import StatRow from './StatRow.svelte';
@@ -19,7 +20,7 @@
 		title: string;
 		/** What the page covers. Shown as the opening line only when the data gives no answer. */
 		intro: string;
-		/** Adds the government's colour to the heading. */
+		/** Adds the government's colour to the heading, and its flag at the far end of the line. */
 		level?: Level;
 		/** Shows the national flag by the heading, on pages about the whole country. */
 		flag?: boolean;
@@ -59,9 +60,12 @@
 {/if}
 
 <header>
-	<h1>
-		{#if level}<span class="key" style:background={levelCssColor(level)}></span>{/if}{title}{#if flag}&nbsp;<CanadaFlag height="0.72em" />{/if}
-	</h1>
+	<div class="title">
+		<h1>
+			{#if level}<span class="key" style:background={levelCssColor(level)}></span>{/if}{title}{#if flag}&nbsp;<LevelFlag level="federal" height="0.72em" decorative />{/if}
+		</h1>
+		{#if level}<LevelFlag {level} height="2.25rem" />{/if}
+	</div>
 	<p class={{ answer }}>{answer ? fmt.keepYears(answer).replace(/\.?$/, '.') : intro}</p>
 	{#if answer && page?.answer_counted}<CountedAs {...page.answer_counted} />{/if}
 </header>
@@ -81,6 +85,7 @@
 			/>
 		{/if}
 		{@render children(page)}
+		{#if result.status === 'live'}<PageFiles page={result.page} />{/if}
 	</div>
 {:else}
 	<div class="banner" role="alert">
@@ -91,6 +96,12 @@
 <style>
 	header {
 		margin-bottom: var(--s3);
+	}
+	.title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s5);
 	}
 	header p {
 		margin-top: var(--s2);

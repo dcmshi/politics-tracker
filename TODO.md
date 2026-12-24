@@ -9,6 +9,7 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 - 2026-12-24: **Personnel spending per full-time equivalent** shows every year, however extreme, with a note that names and explains the extreme ones.
 - 2026-12-24: **Who was paid** keeps every file, every year from 2002-03 and ten payees per program and year. The size of `web/static/data/explore/federal/payees/` (120 files, 9 MB) is accepted.
 - 2026-12-24: **CanadaBuys** is kept. Its tables stay in raw, and the central buying department's contracts have a section of their own on the Contracts page, never added to the disclosed contracts.
+- 2026-12-24: the site's name is **Canada Public Money Tracker**. The flags of Canada and Ontario identify their governments, and every page shares one preview image.
 
 ## Needs the owner
 
@@ -17,6 +18,7 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 - [ ] **Toronto councillor expenses after March 2016**: open the routine disclosure page in a browser, or ask clksupp@toronto.ca for the data.
 - [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
+- [ ] **Flag of Toronto**: the City's terms conflict (`web/src/lib/assets/flags/README.md`). Ask protocol@toronto.ca, or decide to show it under the City's public page, which asks for permission only for commercial uses.
 - [ ] **Which new sources to add** (see the last section).
 
 ## Blocked at source

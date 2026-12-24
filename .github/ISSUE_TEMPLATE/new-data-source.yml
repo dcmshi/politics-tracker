@@ -1,0 +1,53 @@
+name: New data source
+description: Published data the site should use
+title: "New source: "
+body:
+  - type: markdown
+    attributes:
+      value: The data has to be published by the government or body it is about. Please leave out personal details.
+  - type: input
+    id: url
+    attributes:
+      label: Address of the dataset
+    validations:
+      required: true
+  - type: textarea
+    id: answers
+    attributes:
+      label: What it would show
+      description: The question it answers, and which government it is about.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: Its name and a link, or “not stated”.
+    validations:
+      required: true
+  - type: dropdown
+    id: robots
+    attributes:
+      label: Does the site's robots.txt allow the files to be fetched?
+      description: Look at /robots.txt on the host that serves the files, which can differ from the page's.
+      options:
+        - "Yes"
+        - "No"
+        - There is no robots.txt
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: File format
+      placeholder: CSV, XLSX, API, web pages, PDF
+    validations:
+      required: true
+  - type: input
+    id: period
+    attributes:
+      label: Period covered, and how often it is updated
+      placeholder: 2015-16 to 2025-26, yearly
+    validations:
+      required: true

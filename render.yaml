@@ -1,0 +1,32 @@
+# The website as it runs on Render: a static site built from web/, which needs no database.
+# Reference: https://render.com/docs/blueprint-spec
+#
+# The site is live already. Linking this file as a Blueprint applies it to the service of the same
+# name; without a Blueprint, the headers can be typed in the dashboard (the site, then Headers).
+services:
+  - type: web
+    name: public-money-tracker
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+    # Lets pages on other sites read the data, summaries and schemas.
+    headers:
+      - path: /data/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /schema/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /summaries/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /llms.txt
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /llms-full.txt
+        name: Access-Control-Allow-Origin
+        value: "*"
