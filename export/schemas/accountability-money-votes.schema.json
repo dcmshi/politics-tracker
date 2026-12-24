@@ -112,7 +112,8 @@
               "stated",
               "budget date",
               "introduced",
-              "agenda year"
+              "agenda year",
+              null
             ],
             "description": "stated in the title; from the date of the budget; from the date it was introduced or voted on; or the year of the council agenda"
           },

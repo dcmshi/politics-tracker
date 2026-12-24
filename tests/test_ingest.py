@@ -2,6 +2,7 @@
 
 import os
 import sys
+from decimal import Decimal
 
 import pytest
 
@@ -90,6 +91,26 @@ def test_first_match():
     assert common.first_match(r"20\d\d", "budget-2023-2024.xlsx") == "2023"
     with pytest.raises(ValueError, match=r"budget\.xlsx"):
         common.first_match(r"20\d\d", "budget.xlsx")
+
+
+def test_full_match():
+    assert common.full_match(r"(\d+)-(\d+)", "44-1").groups() == ("44", "1")
+    with pytest.raises(ValueError, match="45-1-x"):
+        common.full_match(r"(\d+)-(\d+)", "45-1-x")
+
+
+def test_connect_gives_an_older_database_new_columns_and_types(tmp_path):
+    path = tmp_path / "old.duckdb"
+    con = common.connect(path)
+    con.execute("ALTER TABLE core.infrastructure_projects DROP COLUMN province")
+    con.execute("ALTER TABLE core.infrastructure_projects ALTER total_cost SET DATA TYPE DOUBLE")
+    con.execute("INSERT INTO core.infrastructure_projects (level, source, total_cost) VALUES ('a', 'b', 1.5)")
+    con.close()
+    con = common.connect(path)
+    assert con.execute(
+        "SELECT total_cost, typeof(total_cost), province FROM core.infrastructure_projects"
+    ).fetchall() == [(Decimal("1.50"), "DECIMAL(18,2)", None)]
+    con.close()
 
 
 class FakeLoaders:

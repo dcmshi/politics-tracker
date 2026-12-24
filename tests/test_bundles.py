@@ -274,7 +274,8 @@ def test_member_ballots_line_up_with_votes(tmp_path, export_bundles):
     con.execute("""
         INSERT INTO core.votes (level, source, vote_id, session, vote_date, subject, bill_number, result, yeas, nays) VALUES
             ('ontario', 'x', '43-1/1', '43-1', '2024-03-19', 'Second Reading of Bill 174', '174', 'Carried', 1, 1),
-            ('ontario', 'x', '43-1/2', '43-1', '2024-03-20', 'Motion for closure on Third Reading of Bill 174', '174', 'Carried', 1, 0)""")
+            ('ontario', 'x', '43-1/2', '43-1', '2024-03-20', 'Motion for closure on Third Reading of Bill 174', '174', 'Carried', 1, 0),
+            ('federal', 'x', '44-1/9', '44-1', '2022-03-24', 'Concurrence in estimates', NULL, 'Agreed To', 1, 0)""")
     con.execute("""
         INSERT INTO core.vote_ballots (level, source, vote_id, person_name, party, district, ballot) VALUES
             ('ontario', 'x', '43-1/1', 'Ann', 'Blue', 'A', 'yes'), ('ontario', 'x', '43-1/1', 'Bob', 'Red', 'B', 'no'),
@@ -287,6 +288,9 @@ def test_member_ballots_line_up_with_votes(tmp_path, export_bundles):
     assert (item["kind"], item["fiscal_year"], item["votes"]) == ("appropriation", "2023-24", [0, 1])
     assert [vote["decides"] for vote in page["votes"]] == [True, False]
     assert {row["name"]: row["ballots"] for row in page["members"]} == {"Ann": "yy", "Bob": "n."}
+    # A motion that does not say which year it funds is left without one.
+    (motion,) = pages["accountability/money-votes/federal"]["items"]
+    assert (motion["kind"], motion["fiscal_year"], motion["fiscal_year_basis"]) == ("estimates", None, None)
     assert page["votes"][0]["parties"][0] == {
         "party": "Blue",
         "yes": 1,
@@ -301,17 +305,11 @@ def test_second_export_changes_nothing_and_stale_files_go(tmp_path, small_govern
     _, first = export_bundles()
     stale = tmp_path / "out" / "explore" / "federal" / "organizations" / "gone.json"
     stale.write_text("{}", encoding="utf-8")
-    # The leftover is deleted, and nothing else is touched.
-    lines, second = export_bundles_ignoring(export_bundles, stale)
+    _, second = export_bundles()
+    assert not stale.exists()
     assert second == first
     lines, _ = export_bundles()
     assert all(line.startswith("unchanged") for line in lines)
-
-
-def export_bundles_ignoring(run, stale):
-    lines, pages = run()
-    assert not stale.exists()
-    return lines, pages
 
 
 def test_fiscal_year_dates():

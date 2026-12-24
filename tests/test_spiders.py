@@ -1,5 +1,6 @@
 """Spider callbacks, given saved pages instead of the network."""
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -14,6 +15,9 @@ from tracker_scrapers.spiders.ckan import CanadaOpenDataSpider, TorontoOpenDataS
 from tracker_scrapers.spiders.commons_expenses import CommonsExpensesSpider
 from tracker_scrapers.spiders.ontario_sunshine import OntarioSunshineSpider
 from tracker_scrapers.spiders.page_links import PageLinksSpider
+from tracker_scrapers.spiders.parliament import ParliamentSpider
+from tracker_scrapers.spiders.reports import ReportsSpider
+from tracker_scrapers.spiders.senate_expenses import SenateExpensesSpider
 
 FIXTURES = Path(__file__).with_name("fixtures")
 
@@ -153,6 +157,18 @@ def test_commons_index_finds_the_quarters():
     assert [r.cb_kwargs["quarter"] for r in only] == ["2026-1"]
 
 
+def test_commons_quarter_is_final_once_a_newer_one_is_listed():
+    index = respond("commons_index.html", COMMONS)
+    past = {
+        r.cb_kwargs["quarter"]: r.cb_kwargs["is_past"] for r in CommonsExpensesSpider().parse_index(index)
+    }
+    assert past == {"2025-4": True, "2026-1": False}
+    page = respond("commons_quarter.html", f"{COMMONS}/2026/1")
+    for is_past in (True, False):
+        items = list(CommonsExpensesSpider(details="1").parse_quarter(page, "2026-1", is_past))
+        assert [item["immutable"] for item in items] == [is_past, is_past]
+
+
 def test_commons_quarter_page():
     report = "0a1b2c3d-0000-0000-0000-000000000001"
     member = "aaaaaaaa-0000-0000-0000-000000000002"
@@ -171,6 +187,53 @@ def test_commons_quarter_page_showing_another_period_is_not_saved(caplog):
     response = respond("commons_quarter.html", f"{COMMONS}/2025/4")
     assert list(CommonsExpensesSpider().parse_quarter(response, "2025-4")) == []
     assert "shows another period" in caplog.text
+
+
+# --- Senate expenses ----------------------------------------------------------------
+
+
+def test_senate_quarter_is_final_once_a_newer_one_is_listed():
+    menu = "".join(
+        f'<a href="#?Year={year}&amp;Quarter={quarter}&amp;Member=Senators">Q</a>'
+        for year, quarter in ((2025, 4), (2026, 1), (2026, 2))
+    )
+    line_items = '<a href="/en/details/#?Year=2025&amp;Quarter=4&amp;Expense=Travel&amp;Id=1">T</a>'
+    response = HtmlResponse("https://example.org", body=(menu + line_items).encode(), encoding="utf-8")
+    results = SenateExpensesSpider(details="1").parse_fragment(response, "summary", "Summary")
+    found = {r["filename"]: r["immutable"] for r in results if isinstance(r, dict)}
+    assert found == {
+        "2025-Q4-Senators.html": True,
+        "2026-Q1-Senators.html": True,
+        "2026-Q2-Senators.html": False,
+        "2025-Q4-Travel-1.html": True,
+    }
+
+
+# --- Parliament ---------------------------------------------------------------------
+
+
+def test_parliament_checks_the_open_session_every_run_and_keeps_closed_ones():
+    spider = ParliamentSpider()
+    spider.config = {**spider.config, "sessions": ["9-1", "45-2", "45-10"]}
+
+    async def collect():
+        return [item async for item in spider.start()]
+
+    for item in asyncio.run(collect()):
+        if item["session"] == "45-10":  # the newest, by number and not by spelling
+            assert item["expires_days"] == 0 and "immutable" not in item
+        else:
+            assert item["immutable"] is True
+
+
+# --- Reports ------------------------------------------------------------------------
+
+
+def test_reports_marks_files_of_an_immutable_site():
+    spider = ReportsSpider()
+    url = "https://example.org/a.pdf"
+    assert spider.report_item({"name": "site", "immutable": True}, url, "A")["immutable"] is True
+    assert "immutable" not in spider.report_item({"name": "other"}, url, "A")
 
 
 # --- Pages with file links ------------------------------------------------------------

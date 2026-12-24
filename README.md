@@ -48,7 +48,7 @@ That runs these steps in order. Each can be run alone, and several can be named 
 | Command | What it does | First run | Re-run |
 |---|---|---|---|
 | `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | 1–2 hours (two portals ask for 10–20 s between requests) | minutes |
-| `uv run python pipeline.py browser` | Downloads the files a site's robots.txt keeps from the spiders, using a real browser | 2 minutes | seconds |
+| `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 2 minutes | seconds |
 | `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb` | 3–5 minutes | seconds |
 | `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
 | `uv run python pipeline.py inventory` | Refreshes `inventory/` (the list of every source file) | 1 minute | seconds |
@@ -93,7 +93,7 @@ How the spiders behave:
 - They obey each site's `robots.txt` and requested delay, and identify themselves as a bot.
 - Files are saved unchanged under `data/raw/<spider>/<source>/`. Files of 200 MB or more are streamed to disk.
 - State for incremental runs is kept under `data/raw/_state/`; per-run logs under `data/raw/_logs/` and `data/raw/_pulls/`.
-- Files that only a browser can reach are listed in `data/raw/_blocked/` and fetched by `tracker_scrapers/browser_fetch.py` (the `browser` step).
+- Files that robots.txt keeps from them are only listed, in `data/raw/_blocked/`. The `browser` step (`tracker_scrapers/browser_fetch.py`) fetches those whose dataset has `browser: true` in `sources.yaml`, and leaves the rest. It skips unchanged files the same way the spiders do.
 
 The raw files are not committed (about 5 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
 

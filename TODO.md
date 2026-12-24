@@ -25,7 +25,7 @@ See `DESIGN.md` for sources, verification status and pipeline rationale.
 ### Lower priority
 
 - [ ] Fiscal Monitor page on canada.ca (failed to load from this machine): https://www.canada.ca/en/department-finance/services/publications.html
-- [ ] Federal infrastructure project list — is there something newer than the July 2025 file? https://housing-infrastructure.canada.ca/plan/icip-list-liste-pidc-eng.html
+- [x] **Federal infrastructure project list** — resolved: the open-data file is current (approvals to November 2026) and is fetched with the browser. https://housing-infrastructure.canada.ca/plan/icip-list-liste-pidc-eng.html
 - [ ] CIHI health spending tables — direct download link: https://www.cihi.ca/en/national-health-expenditure-trends
 - [ ] Senate expenses — any CSV export? https://sencanada.ca/en/proactive-disclosure/
 - [ ] Toronto council remuneration report (PDF): https://www.toronto.ca/city-government/council/budgets-and-expense-reports

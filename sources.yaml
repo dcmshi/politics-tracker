@@ -247,9 +247,6 @@ reports:
     # The council meeting system (secure.toronto.ca) refuses scripts, and nothing
     # else lists these reports, so their addresses were found with a web search.
     # Not complete: see ACCESS_LOG.md for the missing periods. Add new ones here.
-    # The council meeting system (secure.toronto.ca) refuses scripts, and nothing
-    # else lists these reports, so their addresses were found with a web search.
-    # Not complete: see ACCESS_LOG.md for the missing periods. Add new ones here.
     - name: toronto_variance_reports
       documents:
         - {url: "https://www.toronto.ca/legdocs/mmis/2027/cc/bgrd/backgroundfile-291522.pdf", title: "Operating variance to 2026-09-30 (presentation)", filename: operating-2026-09-30-presentation--291522.pdf, period_end: "2026-09-30", date: "2026-12-09"}
