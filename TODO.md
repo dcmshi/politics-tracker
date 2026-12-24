@@ -6,21 +6,47 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 
 ## Decided by the owner
 
-- 2026-12-24: **Personnel spending per full-time equivalent** shows every year, however extreme, with a note that names and explains the extreme ones.
-- 2026-12-24: **Who was paid** keeps every file, every year from 2002-03 and ten payees per program and year. The size of `web/static/data/explore/federal/payees/` (120 files, 9 MB) is accepted.
-- 2026-12-24: **CanadaBuys** is kept. Its tables stay in raw, and the central buying department's contracts have a section of their own on the Contracts page, never added to the disclosed contracts.
-- 2026-12-24: the site's name is **Canada Public Money Tracker**. The flags of Canada and Ontario identify their governments, and every page shares one preview image.
+All on 2026-12-24. The reasons and the full record are in `DESIGN.md`, section 8.
+
+**Figures and what they count**
+- **Personnel spending per full-time equivalent** shows every year, however extreme, with a note that names and explains the extreme ones.
+- **Who was paid** keeps every file, every year from 2002-03 and ten payees per program and year. The size of `web/static/data/explore/federal/payees/` (120 files, 9 MB) is accepted.
+- **CanadaBuys** is kept. Its tables stay in raw, and the central buying department's contracts have a section of their own on the Contracts page, never added to the disclosed contracts. Standing offers that carry a value stay in its figures. Its overlap with the disclosed contracts is printed as a range, strict to loose matching (44% to 57% in December 2026), worked out at each export.
+- **Sources with restrictive or unclear terms** (table at the end of `ACCESS_LOG.md`) keep being shown as they are, the Canadian Institute for Health Information and the Library of Parliament included.
+
+**Sources and fetching**
+- **Browser fetching is approved** for Toronto's development charge revenues and the City's provincial return, and for CanadaBuys (`browser: true` in `sources.yaml`), besides the Toronto files and the federal infrastructure list approved earlier. Any other dataset still needs the owner's word.
+- **In scope**: political donations, lobbying registries, the federal ethics registry, and Ontario travel and hospitality expenses, for all three governments where they exist.
+
+**The site**
+- The name is **Canada Public Money Tracker**. It is an **independent, non-commercial** project (no ads, no paid use), and says so on every page.
+- A maple leaf marks the site; the flags of Canada and Ontario identify their governments; every page shares one preview image.
+- The site is **deployed on Render** as a static site (https://public-money-tracker.onrender.com) and redeploys on every push to `main` that changes `web/`.
+- Every page links to the public repository and **welcomes contributions** (`CONTRIBUTING.md`, `AGENTS.md`).
+- The site is **easy for programs to read**: `llms.txt`, a data catalogue, published schemas and a Markdown summary per page. `llms-full.txt` may grow to 600 KB. The "worth a closer look" summary **names the top items** of each signal, each under its rule and its ordinary reason.
+
+**PDF analysis (OpenRouter)**
+- **Every important figure** is extracted from every document type, budgets included, so that numbers can be recovered later without paying to read a document again.
+- **Summaries**: one for the document and one for each of its sections.
+- **Council pay reports are read**: they name elected members, who hold public office.
+- **Budget**: all runs together are capped at US$25.
 
 ## Needs the owner
 
-- [ ] **PDF analysis: confirm and start.** The step is built, and nothing has been sent yet. In order: answer the format questions in `DESIGN.md` ("PDF analysis"); put `OPENROUTER_API_KEY` in `.env`; run `uv run python -m analysis eval --budget 1` and choose the models; set the budget in `analysis/config.yaml`; say which families go first.
+- [ ] **PDF analysis: start.** The step is built and the formats are decided (above); nothing has been sent yet. In order: put `OPENROUTER_API_KEY` in `.env` (and set a spending limit on the key at OpenRouter); read the benchmark comparison of the candidate models; run `uv run python -m analysis eval --budget 1` and choose the models; say which families go first (suggested: Toronto variance reports, then the Auditor General of Canada).
 - [ ] **Toronto meeting system**: ask the City Clerk for agenda attachments, to complete the variance and remuneration reports.
 - [ ] **Toronto councillor expenses after March 2016**: open the routine disclosure page in a browser, or ask clksupp@toronto.ca for the data.
 - [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
 - [ ] **Flag of Toronto**: the City's terms conflict (`web/src/lib/assets/flags/README.md`). Ask protocol@toronto.ca, or decide to show it under the City's public page, which asks for permission only for commercial uses.
+- [ ] **Flag beside the federal page heading**: keep it, or limit flags to the navigation and cards? On phones it sits close to the words "Government of Canada".
+- [ ] **Render headers**: add `Access-Control-Allow-Origin: *` for `/data/*`, `/schema/*`, `/summaries/*`, `/llms.txt` and `/llms-full.txt` in the Render dashboard (public-money-tracker, Headers), or apply `render.yaml` as a Blueprint. Until then other sites' browser tools cannot fetch the data files; scripts can.
+- [ ] **Still undecided from earlier**: thresholds of the signals (25% and $50 million; single bid 50%); the default order of "Over plan"; Ontario's headline total (audited accounts or the Financial Accountability Office); whether to make the CI jobs required checks.
 - [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Owner decided on 2026-12-24 to keep showing them as they are and that the site is and stays non-commercial (no ads, no paid use), which several of those terms require. Still open: whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
 - [ ] **Which new sources to add** (see the last section).
+- [ ] **Browser step for three registers**: the federal lobbying files, Toronto's lobbyist registry and Toronto's 2018 campaign contributions (`browser: true`, 8 files in all). Their loaders can be written once a file is at hand.
+- [ ] **Elections Ontario's consent** to fetch and publish totals from its contribution files. The spider waits for `permission: true`.
+- [ ] **Named donors**: names of private donors are in schema raw only, never in core or on the site. Should any ever be shown, for example businesses and unions before 2007?
 
 ## Blocked at source
 
@@ -46,6 +72,7 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 ### Loaded but not on the site
 
+- [ ] Donations, lobbying, ethics declarations and Ontario government expenses: tables, source notes and queries are ready (`core.donations`, `core.lobbying_*`, `core.ethics_disclosures`, `core.expenses`); no page shows them yet. The rules for showing them are in `DESIGN.md`, section 3.5.
 - [ ] Public Accounts of Canada: spending by type from 2002-03 to 2010-11 (`core.spending`, source `public_accounts.standard_objects`) and transfers by province (`raw.federal_transfers_by_province`).
 - [ ] Ontario bills and votes from 1995 to June 2022.
 - [ ] Toronto capital project pipeline, open solicitations and police spending by division (`raw.toronto_capital_pipeline`, `raw.toronto_open_solicitations`, `raw.toronto_police_divisions`).
@@ -68,9 +95,5 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 Never in the design. None is pulled. In order of value to the project's goals:
 
-1. Political donations: Elections Canada (https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e), Elections Ontario (https://finances.elections.on.ca/en/finances-overview), Toronto (`elections-campaign-contributions`).
-2. Lobbying: federal (https://lobbycanada.gc.ca/en/open-data/ refuses our bot, HTTP 403), Toronto (`lobbyist-registry`), Ontario (https://lobbyist.oico.on.ca/).
-3. Conflict of interest registry for federal office-holders and MPs (https://www.ethicscanada.ca/en/public-registry).
-4. Expenses of Ontario ministers and agency executives (https://www.ontario.ca/page/travel-meal-and-hospitality-expenses).
-5. Main and Supplementary Estimates by purpose, and departmental results reports (canada.ca, Treasury Board Secretariat).
-6. TTC, Toronto Police Services Board (https://tpsb.ca/), school board and hospital financial reports; federal position reclassifications (open.canada.ca).
+1. Main and Supplementary Estimates by purpose, and departmental results reports (canada.ca, Treasury Board Secretariat).
+2. TTC, Toronto Police Services Board (https://tpsb.ca/), school board and hospital financial reports; federal position reclassifications (open.canada.ca).

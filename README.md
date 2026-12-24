@@ -41,15 +41,44 @@ Nothing downstream is hand-edited, so deleting `data/tracker.duckdb` or `web/sta
 
 ## Setup
 
-Requirements: [uv](https://docs.astral.sh/uv/) (Python 3.12+), Node.js 20+ for the site, about 15 GB of free disk for the raw files and the database.
+Requirements:
+
+- [uv](https://docs.astral.sh/uv/), which installs Python 3.12 or later for you
+- Node.js 20 or later for the site (CI and the deployed site use 24)
+- git
+- about 15 GB of free disk, only if you download the raw files and build the database
 
 ```
 git clone https://github.com/dcmshi/politics-tracker
 cd politics-tracker
-uv sync
-uv run playwright install chromium     # only needed for the "browser" step below
-cd web && npm install && cd ..
+uv sync                                # Python environment, from uv.lock
+cd web && npm install && cd ..         # the site's packages
 ```
+
+**To see the site, nothing else is needed.** The aggregates it shows are committed in `web/static/data/`, so it runs without downloading anything:
+
+```
+cd web
+npm run dev                            # http://localhost:5173
+```
+
+**To check your setup:**
+
+```
+uv run pytest -q                       # the tests use small data of their own
+cd web && npm run check && npm run validate-data && npm run build
+```
+
+**To rebuild the data yourself**, two optional pieces:
+
+| Needed for | Set up with |
+|---|---|
+| The `browser` step: files a site's robots.txt keeps from the spiders, for datasets marked `browser: true` in `sources.yaml` | `uv run playwright install chromium` |
+| The `analyze` step's paid part: reading PDFs with a model ([below](#reading-the-pdfs)) | `cp .env.example .env`, then put your [OpenRouter](https://openrouter.ai) key in `.env` as `OPENROUTER_API_KEY`. The file is ignored by git. Nothing is spent until you also give a run a budget |
+
+Then follow [Re-create everything](#re-create-everything). Each step skips what has not changed, so a stopped run can be started again.
+
+**Deployment.** The site is a static build (`web/build/`). It is hosted on [Render](https://render.com) as a static site: root directory `web`, build command `npm ci && npm run build`, publish directory `build`, `NODE_VERSION` 24. It redeploys on every push to `main` that changes `web/`. [`render.yaml`](render.yaml) describes the same service and the `Access-Control-Allow-Origin` headers for the data files; apply it as a Blueprint or set the headers in the dashboard.
 
 ## Re-create everything
 
@@ -101,7 +130,11 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 | `senate_expenses` | Senators' expense disclosures and line items |
 | `pbo` | Parliamentary Budget Officer publications |
 | `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario Estimates and quarterly finances; Ontario bills, votes and members since 1995 |
-| `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, CIHI, municipal returns |
+| `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, CIHI, municipal returns, Elections Canada's contributions |
+| `ethics_registry` | Federal ethics commissioner: gifts, sponsored travel, recusals, orders and penalties |
+| `ontario_expenses` | Travel, meal and hospitality claims of Ontario ministers, their staff and senior public servants |
+| `ontario_lobbyists` | Ontario's lobbyists registry, read through its search form. The first full reading takes about eight hours and can be stopped and continued |
+| `elections_ontario` | Contributions in Ontario. Switched off until Elections Ontario consents (`permission` in `sources.yaml`) |
 
 **A normal pull keeps everything current.** `pipeline.py pull` passes no arguments, so what a spider fetches is decided in `sources.yaml`:
 
@@ -182,6 +215,10 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.staffing` | full-time equivalents of a program in a year, actual or planned |
 | `core.public_salaries` | one person on a public-sector salary disclosure for a year |
 | `core.expenses` | an expense claimed by or for a named person or office |
+| `core.donations` | one contribution to a party, riding association, candidate or contestant, without the donor's name |
+| `core.lobbying_registrations`, `core.lobbying_subjects`, `core.lobbying_targets` | one lobbying registration; a subject it is about; an office it names |
+| `core.lobbying_communications` | one contact between a lobbyist and an official (empty: the federal files are not reachable yet) |
+| `core.ethics_disclosures` | one gift, trip, recusal, order or penalty in an ethics registry |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
 | `core.infrastructure_projects` | one infrastructure project |
 | `core.reference_series` | consumer price index and population, for real per-capita figures |
@@ -197,6 +234,7 @@ Rules that keep the numbers honest (see [`DESIGN.md`](DESIGN.md)):
 
 - In `core.spending`, use one `source`, one `measure` and one `grain` per query. Different sources describe the same money at different breakdowns and must not be added together.
 - Every way of counting a government's spending is defined once, in `export/sources.py`, and set side by side on the About page.
+- Donations are private money and never added to spending. Leave out rows marked `counted_elsewhere` in a sum. Donors' names are only in schema `raw`, and must not be exported ([`DESIGN.md`](DESIGN.md), section 3.5).
 - CanadaBuys contracts stay in schema `raw`: departments report many of the same contracts themselves, and nothing tells dependably which. The Contracts page shows them in a section of their own, on their own basis, and they are never added to the disclosed contracts.
 - What a model read in a document stays in the `core.document_*` tables, with `basis = 'model_read'`. It is never added to spending, and its amounts are not added to each other: documents repeat the same figures.
 - Contract and grant values are multi-year commitments, not annual spending.

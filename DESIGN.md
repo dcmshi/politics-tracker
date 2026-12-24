@@ -1,7 +1,7 @@
 # Politics Tracker — Design Doc
 
-Status: draft, data-source survey complete. Nothing downloaded or built yet.
-Sources last checked: 2026-12-23.
+Status: built and deployed (https://public-money-tracker.onrender.com). Sections 1 to 5 are the original design and source survey; section 6 describes the pipeline as built; section 8 records the owner's decisions.
+Sources last checked: 2026-12-24.
 
 ## 1. Goal
 
@@ -118,6 +118,29 @@ FAO scope widened in 2024-25 to include the broader public sector; earlier years
 | StatCan 10-10-0020 | Municipal and local government finance | Annual | API |
 | CIHI National Health Expenditure tables | Provincial health spending by use of funds, 1975 onward | Annual, XLSX | Page |
 
+### 3.5 Donations, lobbying, ethics and government expenses
+
+Put in scope by the owner on 2026-12-24, for all three governments. Checked online the same day.
+
+| Source | What it gives | Granularity | Format | Status |
+|---|---|---|---|---|
+| Elections Canada, contributions | Parties, riding associations, candidates, leadership and nomination contestants, 1993 on | Per contribution; weekly update | CSV (7 zip files, 330 MB) | In |
+| Elections Ontario, contributions | The same for Ontario, 2014 on, for donors above $100 | Per contribution; nightly | CSV (zip) | Waits for written consent: its terms forbid scripts |
+| Toronto campaign contributions | Candidates in the 2018 election | Per contribution | Zip | robots.txt; waits for the browser step |
+| Federal lobbying registry | Registrations since 1996; contacts with officials since 2008 | Per registration and contact; weekly | CSV (zip) | Firewall; waits for the browser step |
+| Ontario lobbyists registry | Active registrations: client, subjects, goals, ministries and members named | Per registration | Search form | In, first reading under way |
+| Toronto lobbyist registry | Registrations and communications | Daily | XML (zip) | robots.txt; waits for the browser step |
+| Federal ethics registry | Gifts, sponsored travel, recusals, orders, penalties, assets and debts | Per declaration | Search pages | In |
+| Ontario MPPs' disclosure statements | Income sources, assets, gifts over $200, no amounts, 2005 on | Per member and year | Form | Not built |
+| Ontario travel, meal and hospitality expenses | Ministers, parliamentary assistants, staff, senior public servants, 2009-10 on | Per claim | JSON, one file a year | In |
+
+These sources name private people, and they invite conclusions the records do not support. Rules for using them:
+
+- **No private donor is named or can be looked up.** The site is built around those who receive money or are lobbied, the organizations that lobby, and office-holders. Donors' names stay in schema raw, their addresses are not loaded, and nothing under `web/static/data` may hold either. Figures that rest on fewer than five contributions are hidden.
+- **Lobbyists are not named** on the site: clients and organizations are. Staff and appointees in the ethics registry are counted, not named; elected members and ministers may be named. Declarations about private assets, debts and family stay in raw.
+- **No cause is suggested.** A donation, a lobbying registration and a contract or grant are never put side by side as if one led to another. A link is "worth a closer look" at most, and says what the records show (who, when, how much) and what they do not (why, or whether anything followed). Timing alone is not shown as a finding.
+- **Different things are not added.** Donations are private money, not spending. Lobbying has no dollar value. Gifts and trips are published without one. Each source has its own `basis`, or none.
+
 ## 4. Planned outputs
 
 **Where the money goes**
@@ -195,7 +218,24 @@ What the checks cannot see: whether the model understood the sentence, and what 
 
 #### Measured on 2026-12-24
 
-@@MEASURED@@
+The text of 3,399 PDFs (87,633 pages) and of the 4,021 web pages of Ontario bills was read on this machine. Pages are counted and tokens estimated from the text. Costs come from the price table and assumed answer lengths, with the first choices below. "Expected" assumes that 5% of the text also goes to the stronger model; "high" assumes 20%, and answers twice as long.
+
+| Family | Files | Pages | With text | Need OCR | Million tokens | Low | Expected | High |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Toronto variance reports | 53 | 1,892 | 99.7% | 5 | 1.20 | $0.10 | $0.58 | $2.78 |
+| Toronto council pay and expenses | 30 | 1,050 | 94.7% | 54 | 0.48 | $0.06 | $0.30 | $1.43 |
+| Ontario members' expenses | 11 | 172 | 83.1% | 28 | 0.09 | $0.02 | $0.07 | $0.32 |
+| Auditor General of Canada | 142 | 4,976 | 96.7% | 143 | 2.28 | $0.21 | $0.94 | $3.68 |
+| Auditor General of Ontario | 1,288 | 37,716 | 99.3% | 156 | 27.36 | $1.94 | $9.53 | $38.51 |
+| Auditor General of Toronto | 696 | 15,183 | 98.4% | 237 | 6.83 | $0.60 | $2.85 | $11.18 |
+| Parliamentary Budget Officer | 826 | 12,937 | 98.6% | 168 | 5.67 | $0.53 | $2.69 | $11.15 |
+| Ontario budgets and fall statements | 21 | 5,176 | 95.8% | 163 | 2.14 | $0.19 | $0.82 | $3.48 |
+| **Read by default** | **3,067** | **79,102** | **98.5%** | **954** | **46.05** | **$3.65** | **$17.79** | **$72.53** |
+| Fiscal Monitor (only when named) | 320 | 3,294 | 99.4% | 19 | 1.81 | $0.15 | $0.75 | $3.21 |
+| Public Accounts of Canada (only when named) | 12 | 5,237 | 100.0% | 0 | 3.87 | $0.26 | $1.29 | $5.74 |
+| Ontario bills (only when named) | 4,021 | 4,021 | 100.0% | 0 | 48.60 | $3.39 | $16.45 | $61.67 |
+
+Of the $17.79, one reading of everything by the extraction model is $4.14 and OCR is $0.26. Some $13 is the stronger model, so how often it is needed decides the bill; a first small run will show that. Five Inuktitut editions of federal audits are skipped, because the English ones are read. About a third of the pages needing OCR are first or last pages, many of them covers.
 
 #### Choice of models
 
@@ -252,3 +292,53 @@ Tracked with links in `TODO.md`. Since this list was written, items 3 and 5 were
 7. **Infrastructure Canada Projects**: last modified July 2025; confirm whether a newer project list exists under Housing, Infrastructure and Communities Canada.
 8. **CIHI**: confirm the direct download link for the health spending tables.
 9. **Senate, PBO, Ontario and Toronto auditors general**: pages load; nothing structured confirmed, so assume scraping or manual indexing.
+
+## 8. Decisions by the owner
+
+What the owner has decided, so that the code and the site can be read against it. Open questions are in `TODO.md` ("Needs the owner"). All dated 2026-12-24 unless a date is given.
+
+### Standing rules
+
+- **Completeness**: every possible source is covered; what cannot be fetched is logged in `ACCESS_LOG.md` with what would unlock it.
+- **Every step is incremental and can be regenerated** (`pipeline.py`): pulls, browser fetches, PDF reading, loading, exports.
+- **No one-offs**: every part of the site is clean and extendable. New figures, charts and pages go through the shared registries and components.
+- **Small public data is committed** with the code: the exported aggregates and the inventory of source files.
+- **Spiders obey robots.txt** and each site's delays. A real browser fetches a blocked file only for a dataset the owner has approved (`browser: true` in `sources.yaml`).
+
+### Sources
+
+| Decision | Detail |
+|---|---|
+| Browser fetching approved | Toronto open data files under the portal's blocked path (operating and capital budgets, community grants, consulting, councillor office expenses, development charge revenues, the City's provincial return); the federal infrastructure project list; CanadaBuys award notices and contract history |
+| Put in scope | Political donations, lobbying registries, the federal ethics registry, Ontario travel and hospitality expenses (section 3.5) |
+| CanadaBuys kept | Raw tables, plus one section of its own on the Contracts page. Never added to the disclosed contracts. Valued standing offers stay in |
+| Restrictive or unclear terms | Keep showing the figures as they are (CIHI and the Library of Parliament included). The site is non-commercial, which several terms require |
+
+### Figures
+
+| Decision | Detail |
+|---|---|
+| Personnel spending per full-time equivalent | Every year is shown; extreme years are named and explained in a note, not hidden |
+| Who was paid | Every year from 2002-03, ten payees per program and year; 9 MB of lazily loaded files accepted |
+| CanadaBuys overlap | Printed as a range from strict to loose matching, worked out at each export |
+| "Worth a closer look" summary | Names the top items of each signal, each under its rule and ordinary reason |
+
+### The site
+
+| Decision | Detail |
+|---|---|
+| Name and identity | "Canada Public Money Tracker"; a maple leaf mark; the flags of Canada and Ontario; one preview image for shared links. It must not look like a government site, and says it is independent and non-commercial |
+| Hosting | Render static site, built from `web/`, redeployed on each push to `main` |
+| Open to contributions | Every page links to the repository; `CONTRIBUTING.md` for people, `AGENTS.md` for coding agents; issue and pull-request templates |
+| Open to programs | `llms.txt`, `llms-full.txt` (up to 600 KB), `data/index.json`, `schema/`, `summaries/*.md`, a sitemap |
+
+### PDF analysis
+
+| Decision | Detail |
+|---|---|
+| Service | OpenRouter, with the prompts and formats kept in the repository |
+| Figures | Every important figure from every document type, budgets included, so numbers can be recovered without paying to read again |
+| Summaries | One per document and one per section |
+| Council pay reports | Read: they name elected members, who hold public office |
+| Budget | US$25 for all runs together |
+| Models | Not chosen yet: to be settled by published benchmarks and the project's own comparison run on its documents |
