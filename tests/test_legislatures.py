@@ -140,6 +140,31 @@ def test_votes_to_adjourn_have_totals_only_and_the_debate_goes_on(divisions):
     assert len(ballots) == 1
 
 
+def test_riding_printed_below_the_name_and_headings_repeated_on_a_new_page(divisions):
+    def line(*cells):
+        return f"<tr>{''.join(f'<td>{cell}</td>' for cell in cells)}</tr>"
+
+    page = (
+        line("", "AYES / POUR - 3", "")
+        + line("Del Duca", "Miller", "")
+        + line("O'Toole", "(Parry Sound-Muskoka)", "")
+        + line("AYES / POUR - Continued")
+        + line("NAYS / CONTRE - 1")
+        + line("NAYS")
+        + line("", "Miller", "")
+        + line("", "(Hamilton East-Stoney Creek)", "")
+        + text_row("And the Bill was accordingly read the second time.")
+    )
+    ((vote, ballots),) = divisions(page)
+    assert (vote["yeas"], vote["nays"]) == (3, 1)
+    assert [(b["person_name"], b["ballot"]) for b in ballots] == [
+        ("Teresa Del Duca", "yes"),
+        ("Ann Miller", "yes"),
+        ("Bill O’Toole", "yes"),
+        ("Paul Miller", "no"),
+    ]
+
+
 def test_names_run_together_are_not_guessed_at(divisions):
     names = "".join(f"<p>Arnott Guzzo Example{n}</p>" for n in range(20))
     page = f"<tr><td><p>AYES / POUR - 60</p></td></tr><tr><td>{names}</td></tr>"
@@ -180,3 +205,39 @@ def test_bill_steps_in_both_layouts(tmp_path, monkeypatch, rows, status):
     bill = legislatures._bill_record(path)
     assert (bill["bill_id"], bill["sponsor"], bill["status"]) == ("38-1/80", "Bruce Crozier", status)
     assert (bill["introduced_date"], bill["latest_date"]) == (date(2004, 5, 11), date(2004, 6, 24))
+
+
+def test_senate_line_items_in_the_layouts_before_and_after_april_2020(con, raw_dir, rows, monkeypatch):
+    monkeypatch.setattr(legislatures, "ROOT", raw_dir.parents[1])
+    folder = raw_dir / "senate_expenses" / "details"
+    folder.mkdir(parents=True)
+    pages = {
+        "2019-Q3-Travel-Senators-1.html": (
+            ["Traveller", "Start Week of", "End Week of", "Total Amount (before tax)"],
+            [["Doe, Ann", "2019-05-12", "2019-05-18", "$20.50"], ["", "2019-06-02", "2019-06-08", "$1.00"]],
+        ),
+        "2019-Q3-Hospitality-Senators-1.html": (
+            ["Date (Month of)", "Provider", "Amount (before tax)"],
+            [["2019-05", "Café", "$3.00"], ["Grand Total", "$3.00"]],
+        ),
+        "2024-Q3-Contract-Senators-1.html": (
+            ["Subject", "Original Contract Value", "Current Contract Value", "Comment"],
+            [["Training", "$10.00", "$12.00", "amended"]],
+        ),
+    }
+    for name, (header, body) in pages.items():
+        lines = "".join(f"<tr>{''.join(f'<td>{cell}</td>' for cell in row)}</tr>" for row in [header, *body])
+        (folder / name).write_text(
+            f'<div class="proactive-profile"><h2>Doe, Ann</h2></div><table>{lines}</table>', encoding="utf-8"
+        )
+    legislatures.load_senate_expense_details(con)
+    found = rows(con, "SELECT * FROM raw.senate_expense_details ORDER BY quarter, kind DESC, start_date")
+    assert [(r["kind"], r["start_date"], r["date_precision"], r["amount"]) for r in found] == [
+        ("travel", "2019-05-12", "week", 20.5),
+        ("travel", "2019-06-02", "week", 1.0),
+        ("hospitality", "2019-05", "month", 3.0),
+        ("contract", None, None, None),
+    ]
+    assert {r["person_name"] for r in found} == {"Ann Doe"}
+    assert found[1]["traveller"] == "Doe, Ann"  # printed on the first trip only
+    assert found[3]["current_contract_value"] == 12

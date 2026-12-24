@@ -10,8 +10,8 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 - [ ] **CanadaBuys** (28 files): fetch with a browser, or leave out? Low priority; it overlaps the contracts already loaded.
 - [ ] **Toronto meeting system**: ask the City Clerk for agenda attachments, to complete the variance and remuneration reports.
 - [ ] **Toronto councillor expenses after March 2016**: open the routine disclosure page in a browser, or ask clksupp@toronto.ca for the data.
-- [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables below.
-- [ ] **How much history to pull**: House of Commons line items for the other 24 quarters (about 25,000 requests), Senate line items for 2019 to 2023 (about 3,000), Ontario bills and votes before August 2022.
+- [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.
+- [ ] **Two more Toronto datasets** (development charge revenue; the City's yearly return to the Province): fetch with a browser? The portal's robots.txt keeps the spider from them.
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
 - [ ] **Which new sources to add** (see the last section).
 
@@ -29,25 +29,20 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 ### Keep the data current
 
-- [ ] **Make the normal pull fetch what it now leaves out.** `pipeline.py pull` runs every spider without options, so new House of Commons member votes (`parliament -a ballots=1`), Senate line items (`senate_expenses -a details=1`), Commons line items (`commons_expenses -a details=1`) and Fiscal Monitor issues (`reports -a only=fiscal_monitor`) stop at today's copies. Member votes matter most: new votes will load without them.
-- [ ] **Lists in `sources.yaml` that need a new line** each year or session: parliamentary sessions, Public Accounts volumes, Ontario budgets, ola.org vote sessions, Toronto variance reports.
+- [ ] **One list in `sources.yaml` still needs a new line** when a report comes out: Toronto's variance reports, because the meeting system that lists them refuses scripts. Sessions, Public Accounts, Ontario budgets and ola.org pages are now found from the publishers' own lists.
 - [ ] Monthly run with Windows Task Scheduler (none is set up).
-
-### Fix
-
-- [ ] The `reports` spider reads only links inside a page's `<main>`, which loses the 2018 and 2019 Ontario Budget PDFs. The 2016 fall statement has no start page. Check other sites for the same loss.
 
 ### Pull and load
 
-- [ ] House of Commons member votes for sessions 42-1, 43-1 and 43-2 (1,590 votes; about 1,600 requests). Votes on public money in those years have no member detail until then.
-- [ ] Fiscal Monitor: the 135 missing issues now load again.
-- [ ] Public Accounts of Canada data tables (transfer payments by recipient, professional services by supplier; 2003 to 2026).
 - [ ] Ontario Estimates (534 pages) and quarterly finances (20 pages): saved, not loaded.
 - [ ] Ontario municipal returns: only Toronto's rows are loaded from the yearly files, which hold every municipality. The provincial summaries (276 files) and Toronto workbooks (17) are not read.
 
 ### Loaded but not on the site
 
-- [ ] Senate line items and contracts; House of Commons line items (one quarter).
+- [ ] Public Accounts of Canada: payments by recipient and by supplier (`core.payments`), spending by type from 2002-03 to 2010-11 (`core.spending`, source `public_accounts.standard_objects`), transfers by province (`raw.federal_transfers_by_province`). They need entries in `export/sources.py`.
+- [ ] Ontario bills and votes from 1995 to June 2022.
+- [ ] Toronto capital project pipeline, open solicitations and police spending by division (`raw.toronto_capital_pipeline`, `raw.toronto_open_solicitations`, `raw.toronto_police_divisions`).
+- [ ] Senate line items and contracts (April 2019 on); House of Commons line items (July 2020 on, first full pull running on 2026-12-24).
 - [ ] GC InfoBase: staffing, transfer payments, and departments' own explanations for being over or under plan (`raw.infobase_plan_explanations`, useful beside the "over plan" signal).
 - [ ] Toronto incentive recipients (82 rows) and municipal finance (10-10-0020).
 - [ ] Police budgets for 2024 to 2026 exist, but actual spending stops at 2023.
@@ -55,20 +50,18 @@ Nothing to build until the publisher changes something or answers a request. Con
 ### PDF analysis (waits for the format decision)
 
 - [ ] Prompts, extraction script, schema validation, review folder.
-- [ ] Toronto variance reports (53) and council remuneration reports (30).
+- [ ] Toronto variance reports (53) and council remuneration reports (30 PDFs, 8 web pages).
 - [ ] Auditor general findings: Ontario (1,288 files), Toronto (715), Canada (149). Needed for the "auditor findings" signal, which the site says it does not cover.
 - [ ] MPP annual expense reports, 2015-16 to 2025-26 (11 PDFs).
-- [ ] Parliamentary Budget Officer (826), Fiscal Monitor (186), Public Accounts of Canada (12), Ontario budgets (18): saved, no use decided.
+- [ ] Parliamentary Budget Officer (826), Fiscal Monitor (320), Public Accounts of Canada (12), Ontario budgets (21): saved, no use decided.
 
 ## New sources to consider
 
 Never in the design. None is pulled. In order of value to the project's goals:
 
-1. Public Accounts of Canada data tables (open.canada.ca), as above: what was actually paid, by recipient and supplier.
-2. Toronto capital projects pipeline and procurement pipeline (open.toronto.ca: `capital-project-pipeline`, `procurement-pipeline`).
-3. Political donations: Elections Canada (https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e), Elections Ontario (https://finances.elections.on.ca/en/finances-overview), Toronto (`elections-campaign-contributions`).
-4. Lobbying: federal (https://lobbycanada.gc.ca/en/open-data/ refuses our bot, HTTP 403), Toronto (`lobbyist-registry`), Ontario (https://lobbyist.oico.on.ca/).
-5. Conflict of interest registry for federal office-holders and MPs (https://www.ethicscanada.ca/en/public-registry).
-6. Expenses of Ontario ministers and agency executives (https://www.ontario.ca/page/travel-meal-and-hospitality-expenses).
-7. Main and Supplementary Estimates by purpose, and departmental results reports (canada.ca, Treasury Board Secretariat).
-8. TTC, Toronto Police Services Board (https://tpsb.ca/), school board and hospital financial reports; federal position reclassifications (open.canada.ca).
+1. Political donations: Elections Canada (https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e), Elections Ontario (https://finances.elections.on.ca/en/finances-overview), Toronto (`elections-campaign-contributions`).
+2. Lobbying: federal (https://lobbycanada.gc.ca/en/open-data/ refuses our bot, HTTP 403), Toronto (`lobbyist-registry`), Ontario (https://lobbyist.oico.on.ca/).
+3. Conflict of interest registry for federal office-holders and MPs (https://www.ethicscanada.ca/en/public-registry).
+4. Expenses of Ontario ministers and agency executives (https://www.ontario.ca/page/travel-meal-and-hospitality-expenses).
+5. Main and Supplementary Estimates by purpose, and departmental results reports (canada.ca, Treasury Board Secretariat).
+6. TTC, Toronto Police Services Board (https://tpsb.ca/), school board and hospital financial reports; federal position reclassifications (open.canada.ca).

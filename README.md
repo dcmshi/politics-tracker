@@ -41,7 +41,7 @@ Nothing downstream is hand-edited, so deleting `data/tracker.duckdb` or `web/sta
 
 ## Setup
 
-Requirements: [uv](https://docs.astral.sh/uv/) (Python 3.12+), Node.js 20+ for the site, about 6 GB of free disk for the raw files.
+Requirements: [uv](https://docs.astral.sh/uv/) (Python 3.12+), Node.js 20+ for the site, about 12 GB of free disk for the raw files and the database.
 
 ```
 git clone https://github.com/dcmshi/politics-tracker
@@ -109,7 +109,6 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 | `ballots: true` (parliament) | how each member voted, one file per vote |
 | `details: true` (commons_expenses, senate_expenses) | line items for each member |
 | `since: 2024` (senate_expenses) | leave out earlier years; not set, so everything published is fetched |
-| `on_request: true` (a site under `reports`) | fetched only when named with `-a only=` |
 | `immutable: true`, `period: <regex>` (a site under `reports`) | files are final once published, or once a newer period is listed |
 
 An argument overrides the setting for one run, for example `-a ballots=0`. The first pull of these is long. After that a closed parliament, session or quarter is final and is not requested again, so a run costs only the open one.
@@ -124,7 +123,7 @@ How the spiders behave:
 - If a site's firewall starts sending web pages in place of PDFs, nothing more is requested from it in that run.
 - Files that robots.txt keeps from them are only listed, in `data/raw/_blocked/`. The `browser` step (`tracker_scrapers/browser_fetch.py`) fetches those whose dataset has `browser: true` in `sources.yaml`, and leaves the rest. It skips unchanged files the same way the spiders do.
 
-The raw files are not committed (about 5 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
+The raw files are not committed (over 9 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
 
 Sources we could not fetch, and open questions about data we did fetch, are in [`ACCESS_LOG.md`](ACCESS_LOG.md).
 

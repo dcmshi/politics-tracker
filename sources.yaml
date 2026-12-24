@@ -158,11 +158,13 @@ reports:
       # Reports moved from the old site all carry the date of the move.
       date_from: '(20[12]\d)(0[1-9]|1[0-2])(?!\d)'
       save_page: true
-    # The host's firewall blocked us after about 190 downloads, so this runs
-    # only when asked for by name (-a only=fiscal_monitor). See ACCESS_LOG.md.
+    # The host's firewall blocked us after about 190 downloads at one a second.
+    # At one every 20 seconds (DOWNLOAD_SLOTS in settings.py) 134 in a row went
+    # through, and a normal run asks only for the page and new issues. The issue
+    # for October 2005 answers with a browser check, so it is not requested.
     - name: fiscal_monitor
-      on_request: true
       immutable: true
+      skip: '/F12-4-2005-10-eng\.pdf$'
       start: https://publications.gc.ca/site/eng/9.505070/publication.html
       files: '/collections/.*\.pdf$'
       date_from: 'F12-4-(\d{4})-(\d{1,2})(?!\d)'

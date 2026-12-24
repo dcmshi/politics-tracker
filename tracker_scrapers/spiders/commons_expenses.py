@@ -48,7 +48,7 @@ class CommonsExpensesSpider(TrackerSpider):
         self.details = self.option("details", details)
 
     async def start(self):
-        yield scrapy.Request(self.config["start_url"], callback=self.parse_index)
+        yield scrapy.Request(self.config["start_url"], callback=self.parse_index, errback=self.page_failed)
 
     def parse_index(self, response):
         quarters = {}
@@ -66,6 +66,7 @@ class CommonsExpensesSpider(TrackerSpider):
                 yield scrapy.Request(
                     url,
                     callback=self.parse_quarter,
+                    errback=self.page_failed,
                     cb_kwargs={"quarter": quarter, "is_past": quarter < max(quarters)},
                     dont_filter=True,
                 )

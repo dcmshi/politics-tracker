@@ -361,6 +361,9 @@ class StreamFilesPipeline:
 class PullReportPipeline:
     """Runs last: sums up the pull, and lists the files robots.txt blocked.
 
+    The sums go to data/raw/_logs/<spider>.json, from which pipeline.py tells
+    whoever started the pull what is missing.
+
     The list goes to data/raw/_blocked/<spider>.json, which is the input of
     tracker_scrapers.browser_fetch; it fetches those whose dataset is marked
     "browser: true" in sources.yaml. A blocked file stays listed once the
@@ -406,6 +409,11 @@ class PullReportPipeline:
             self.counts["blocked" if reason == BLOCKED else "failed"] += 1
         return item
 
+    def save_summary(self, name, pages_failed):
+        path = Path(self.crawler.settings["FILES_STORE"], "_logs", f"{name}.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({**self.counts, "pages_failed": pages_failed}), encoding="utf-8")
+
     def close_spider(self, spider=None):
         name = self.crawler.spider.name
         pages_failed = self.crawler.stats.get_value("pages_failed", 0)
@@ -416,6 +424,7 @@ class PullReportPipeline:
             name,
             *(self.counts[key] for key in ("downloaded", "unchanged", "failed", "blocked")),
         )
+        self.save_summary(name, pages_failed)
 
         # A run with only= has not looked at the other folders; keep their entries.
         entries = [e for e in self.before if e["subdir"] not in self.subdirs] + self.blocked

@@ -38,7 +38,9 @@ class ParliamentSpider(TrackerSpider):
         self.ballots = self.option("ballots", ballots)
 
     async def start(self):
-        yield scrapy.Request(self.config["sessions_url"], callback=self.parse_sessions)
+        yield scrapy.Request(
+            self.config["sessions_url"], callback=self.parse_sessions, errback=self.page_failed
+        )
 
     def parse_sessions(self, response):
         """Queue the lists of every session offered by the page's session menu."""
@@ -75,16 +77,9 @@ class ParliamentSpider(TrackerSpider):
                     yield scrapy.Request(
                         url,
                         callback=self.parse_votes,
-                        errback=self.votes_failed,
+                        errback=self.page_failed,
                         cb_kwargs={"session": session},
                     )
-
-    def votes_failed(self, failure):
-        self.logger.error(
-            "No vote list for session %s, so no ballots: %s",
-            failure.request.cb_kwargs["session"],
-            failure.value,
-        )
 
     def parse_votes(self, response, session):
         parliament, sitting = session.split("-")

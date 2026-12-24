@@ -145,6 +145,8 @@ def _member_rows(path):
 
 # Dashes and apostrophes are typed differently on every page.
 PLAIN_MARKS = str.maketrans("–—’", "--'")
+# Names misspelled in a whole session's divisions.
+MISPRINTS = {"Balkisoon": "Balkissoon", "Cuzzeto": "Cuzzetto"}
 
 
 class _Members:
@@ -186,6 +188,7 @@ class _Members:
         sitting that day counts.
         """
         last, printed_riding = full_match(r"(.+?)(?: \((.+)\))?", printed.translate(PLAIN_MARKS)).groups()
+        last = MISPRINTS.get(last, last)
         found = []
         for row in self.sitting(day):
             name = row["person_name"].translate(PLAIN_MARKS)
@@ -455,18 +458,29 @@ def _plain_rows(page):
 def _plain_divisions(page):
     """Divisions of a page before August 2022, in the form of _marked_divisions."""
     lines, found, side = [], [], None
+    above = {}  # column -> (list of names, position) of the last name printed in it
     for cells in _plain_rows(page):
+        # Until 2000 the riding that tells two members apart stands below the name.
+        for column, cell in enumerate(cells):
+            if column in above and len(cell) == 1 and re.fullmatch(r"\([^()]+\)", cell[0]):
+                names, position = above.pop(column)
+                names[position] += f" {cell[0]}"
+                cell.clear()
         texts = [text for cell in cells for text in cell]
+        if not texts:
+            continue
         if totals := TOTALS.match(texts[0]):
             # A vote to adjourn. The debate it interrupted goes on, and may end in a vote itself.
             found.append({"lines": lines, "yeas": int(totals[1]), "nays": int(totals[2]), "names": {}})
             lines = [line for line in lines if not RESULT.search(line)]
             continue
         heading = SIDE.match(texts[0])
-        if heading and heading[3]:
-            continue  # "AYES / POUR - Continued" at the top of a printed page
+        printed_side = heading and ("yes" if heading[1].upper() == "AYES" else "no")
+        if heading and (heading[3] or printed_side == side):
+            continue  # repeated at the top of a printed page, as "AYES / POUR - Continued"
         if heading and heading[2]:
-            side = "yes" if heading[1].upper() == "AYES" else "no"
+            side = printed_side
+            above = {}
             if side == "yes":
                 found.append(
                     {"lines": lines, "yeas": int(heading[2]), "nays": 0, "names": {"yes": [], "no": []}}
@@ -483,11 +497,15 @@ def _plain_divisions(page):
         if side:
             names = found[-1]["names"][side]
             if all(LAST_NAME.fullmatch(text) and (not text.isupper() or len(text) < 3) for text in texts):
-                names += texts
+                for column, cell in enumerate(cells):
+                    names += cell
+                    if cell:
+                        above[column] = (names, len(names) - 1)
                 if len(names) >= found[-1]["yeas" if side == "yes" else "nays"]:
                     side = None
                 continue
             side = None
+        above = {}
         if texts[0].isupper() and not re.search(r"\d", texts[0]):
             lines = []  # a heading: what stands above it is other business
         # The first cell is the English one; an empty one means the row is French only.
@@ -806,7 +824,15 @@ DETAIL_COLUMNS = {
     "Original Contract Value": "original_contract_value",
     "Current Contract Value": "current_contract_value",
     "Comment": "comment",
+    # Until March 2020, trips are dated by week and hospitality by month.
+    "Start Week of": "start_date",
+    "End Week of": "end_date",
+    "Date (Month of)": "start_date",
+    "Amendment(s) in Previous Quarters": "amended_before",
+    "Amendment(s) in Current Quarter": "amended_in_quarter",
+    "Total Amended Contract Value": "current_contract_value",
 }
+DATE_PRECISION = {"Start Week of": "week", "Date (Month of)": "month"}  # else day
 DETAIL_MONEY = {
     "transport_air_bus_train",
     "transport_other",
@@ -816,14 +842,17 @@ DETAIL_MONEY = {
     "amount",
     "original_contract_value",
     "current_contract_value",
+    "amended_before",
+    "amended_in_quarter",
 }
 
 
 def load_senate_expense_details(con):
-    """Line items behind the Senate summary (2024 onward), in raw only.
+    """Line items behind the Senate summary (April 2019 onward), in raw only.
 
     The same money is already in core.expenses as quarterly totals. Contract
-    lines give contract values, not amounts paid in the quarter.
+    lines give contract values, not amounts paid in the quarter. date_precision
+    says whether start_date is a day, the week starting then, or a month.
     """
     rows = []
     for path in raw_files("senate_expenses", "details", "*.html"):
@@ -832,6 +861,10 @@ def load_senate_expense_details(con):
         profile = page.xpath('//div[contains(@class, "proactive-profile")]')[0]
         subtitles = [_text(p) for p in profile.xpath('.//p[contains(@class, "subtitle")]')]
         header, *body = _table_rows(page.xpath("//table")[0])
+        precision = next(
+            (DATE_PRECISION[column] for column in header if column in DATE_PRECISION),
+            None if kind == "Contract" else "day",
+        )
         traveller = None
         for cells in body:
             if len(cells) != len(header):  # "Sub-total", "Grand Total"
@@ -852,6 +885,7 @@ def load_senate_expense_details(con):
                     "affiliation_or_title": subtitles[0] if subtitles else None,
                     "province": subtitles[1] if len(subtitles) > 1 else None,
                     **row,
+                    "date_precision": precision,
                     "source_file": _relative(path),
                 }
             )

@@ -1,5 +1,6 @@
 """Shared pieces for every spider: the source list and the item shape."""
 
+import json
 from pathlib import Path
 
 import scrapy
@@ -55,6 +56,16 @@ class TrackerSpider(scrapy.Spider):
 
     def wanted(self, name):
         return not self.only or name in self.only
+
+    def page_failed(self, failure):
+        """Errback of every page: count one that could not be read, whose files this run misses."""
+        self.crawler.stats.inc_value("pages_failed")
+        self.logger.error("Could not read %s: %s", failure.request.url, failure.value)
+
+    def recorded_files(self, folder):
+        """State records (see FileState) of the files earlier runs saved in a folder."""
+        state_dir = Path(self.settings["FILES_STORE"], "_state", self.name, folder)
+        return [json.loads(path.read_text(encoding="utf-8")) for path in state_dir.glob("*.json")]
 
     def file_item(self, subdir, url, filename=None, size=None, **meta):
         """Describe one file to download into data/raw/<spider>/<subdir>/.

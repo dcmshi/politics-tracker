@@ -9,11 +9,10 @@ Usage:
     uv run scrapy crawl ontario_open_data -a dry_run=1
 """
 
-import json
 import re
 from collections import Counter
 from datetime import datetime
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 from urllib.parse import unquote, urlparse
 
 import scrapy
@@ -97,11 +96,6 @@ class CkanSpider(TrackerSpider):
                     cb_kwargs={"dataset": dataset, "folder": folder},
                 )
 
-    def page_failed(self, failure):
-        """Count a page that could not be read: its files are missing from this run."""
-        self.crawler.stats.inc_value("pages_failed")
-        self.logger.error("Could not read %s: %s", failure.request.url, failure.value)
-
     def _accept(self, dataset, name, url, fmt):
         formats = [f.upper() for f in dataset.get("formats", DEFAULT_FORMATS)]
         pattern = dataset.get("match", "")  # an empty pattern matches everything
@@ -172,7 +166,11 @@ class CkanSpider(TrackerSpider):
         entries = response.css("li.resource-item")
         if not entries:
             self.logger.warning("No files listed on %s", response.url)
-        known = self._recorded_files(folder)
+        known = {
+            resource[1]: record
+            for record in self.recorded_files(folder)
+            if (resource := RESOURCE_ID.search(record["url"]))
+        }
         for entry in entries:
             title = _text(entry, ".resource-item-title::text")
             fmt = entry.css("::attr(data-format)").get("")
@@ -197,17 +195,6 @@ class CkanSpider(TrackerSpider):
                     errback=self.page_failed,
                     cb_kwargs={"folder": folder, "details": details, "fmt": fmt},
                 )
-
-    def _recorded_files(self, folder):
-        """Resource id -> state record, for the files earlier runs saved here."""
-        state_dir = Path(self.settings["FILES_STORE"], "_state", self.name, folder)
-        found = {}
-        for path in state_dir.glob("*.json"):
-            record = json.loads(path.read_text(encoding="utf-8"))
-            resource = RESOURCE_ID.search(record["url"])
-            if resource:
-                found[resource[1]] = record
-        return found
 
     def parse_resource_page(self, response, folder, details, fmt):
         """Find the download link; a few files are on another Ontario site."""

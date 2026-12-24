@@ -47,6 +47,7 @@ from urllib.parse import unquote, urldefrag, urlparse
 
 import scrapy
 from scrapy.http import TextResponse
+from w3lib.url import safe_url_string
 
 from tracker_scrapers.base import TrackerSpider
 
@@ -92,8 +93,8 @@ def period_of(site, *urls):
 
 
 def same_file_key(url):
-    """The address without http/https; pages mix both for the same file."""
-    return url.partition("://")[2]
+    """The address without http/https and with accents escaped; pages mix both for the same file."""
+    return safe_url_string(url).partition("://")[2]
 
 
 def clean(parts):
@@ -107,14 +108,11 @@ class ReportsSpider(TrackerSpider):
         super().__init__(*args, **kwargs)
         self.seen = set()  # (site, url) already queued for download
         self.names = {}  # (site, file name) -> url
+        self.saved = {}  # site -> {url: file name} from earlier runs
         self.newest = {}  # site -> newest period linked, for sites with `period`
 
     async def start(self):
         for site in self.config["sites"]:
-            # A site marked "on_request" is skipped unless it is named with
-            # -a only=..., e.g. one whose firewall blocks a full crawl.
-            if site.get("on_request") and site["name"] not in self.only:
-                continue
             if not self.wanted(site["name"]):
                 continue
             for document in site.get("documents", []):
@@ -131,16 +129,21 @@ class ReportsSpider(TrackerSpider):
             cb_kwargs={"site": site, "level": level, "link_text": link_text},
         )
 
-    def page_failed(self, failure):
-        self.logger.error("Could not read %s: %s", failure.request.url, failure.value)
-
     def report_item(self, site, url, title, filename=None, **meta):
         filename = filename or file_name(url)
         stamp = site.get("date_from") and re.search(site["date_from"], filename)
         if stamp:
             meta["date"] = f"{stamp[1]}-{int(stamp[2]):02d}"
-        # Never let two addresses overwrite each other's file.
         key = same_file_key(url)
+        # A file linked from several pages is named after the first one read, which
+        # can be another one each time. Keep the name it already has.
+        if site["name"] not in self.saved:
+            records = self.recorded_files(site["name"])
+            self.saved[site["name"]] = {
+                same_file_key(r["url"]): PurePosixPath(r["path"]).name for r in records
+            }
+        filename = self.saved[site["name"]].get(key, filename)
+        # Never let two addresses overwrite each other's file.
         if self.names.setdefault((site["name"], filename.lower()), key) != key:
             tag = hashlib.sha1(url.encode()).hexdigest()[:6]
             self.logger.warning("%s: %s is used twice, set name_parts", site["name"], filename)

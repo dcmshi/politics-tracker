@@ -49,6 +49,7 @@ class SenateExpensesSpider(TrackerSpider):
                 yield scrapy.Request(
                     self.fragment_url(view, {}),
                     callback=self.parse_fragment,
+                    errback=self.page_failed,
                     cb_kwargs={"folder": folder, "view": view},
                 )
 
@@ -97,5 +98,8 @@ class SenateExpensesSpider(TrackerSpider):
         # House officers) and to the line items.
         if folder == "summary":
             yield scrapy.Request(
-                url, callback=self.parse_fragment, cb_kwargs={"folder": folder, "view": view}
+                url,
+                callback=self.parse_fragment,
+                errback=self.page_failed,
+                cb_kwargs={"folder": folder, "view": view},
             )

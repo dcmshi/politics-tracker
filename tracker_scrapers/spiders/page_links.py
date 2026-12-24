@@ -35,9 +35,6 @@ class PageLinksSpider(TrackerSpider):
             if self.wanted(site["name"]):
                 yield self.page_request(site["start"], site, listing=True)
 
-    def page_failed(self, failure):
-        self.logger.error("Could not read %s: %s", failure.request.url, failure.value)
-
     def parse_page(self, response, site, listing):
         links = {response.urljoin(href) for href in response.css("a::attr(href)").getall()}
         files = {url for url in links if re.search(site["files"], url, re.IGNORECASE)}

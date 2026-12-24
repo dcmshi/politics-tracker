@@ -267,47 +267,56 @@ def test_arguments_override_the_settings():
 # --- Reports ------------------------------------------------------------------------
 
 
-def test_reports_marks_files_of_an_immutable_site():
+@pytest.fixture
+def reports_spider(tmp_path):
     spider = ReportsSpider()
+    spider.settings = Settings({"FILES_STORE": str(tmp_path)})
+    return spider
+
+
+def test_reports_marks_files_of_an_immutable_site(reports_spider):
+    spider = reports_spider
     url = "https://example.org/a.pdf"
     assert spider.report_item({"name": "site", "immutable": True}, url, "A")["immutable"] is True
     assert not spider.report_item({"name": "other"}, url, "A")["immutable"]
 
 
-def reports_page(site, body, url="https://example.org/list", level=0, spider=None):
+def reports_page(spider, site, body, url="https://example.org/list", level=0):
     """What the reports spider takes from a page: (files, pages to visit)."""
     response = HtmlResponse(url, body=body.encode(), encoding="utf-8")
-    results = list((spider or ReportsSpider()).parse_page(response, {"name": "site", **site}, level, ""))
+    results = list(spider.parse_page(response, {"name": "site", **site}, level, ""))
     return (
         {r["url"]: r for r in results if isinstance(r, dict)},
         [r.url for r in results if isinstance(r, scrapy.Request)],
     )
 
 
-def test_reports_reads_links_outside_main_but_not_in_menus():
+def test_reports_reads_links_outside_main_but_not_in_menus(reports_spider):
     body = """<header><a href="/menu.pdf">m</a></header><nav><a href="/nav.pdf">n</a></nav>
         <div><a href="/above.pdf">Download</a></div>
         <main><a href="/inside.pdf">i</a><nav><a href="/contents.pdf">c</a></nav></main>
         <footer><a href="/foot.pdf">f</a></footer>"""
-    files, _ = reports_page({"files": r"\.pdf$"}, body)
+    files, _ = reports_page(reports_spider, {"files": r"\.pdf$"}, body)
     assert [url.rsplit("/", 1)[1] for url in files] == ["above.pdf", "inside.pdf", "contents.pdf"]
 
 
-def test_reports_derives_pages_that_no_page_links():
+def test_reports_derives_pages_that_no_page_links(reports_spider):
     site = {
         "files": r"\.pdf$",
         "derive": [r"/(20\d\d)/$", r"/\1/autumn/contents.html"],
         "follow": r"/20\d\d/(autumn/contents\.html)?$",
     }
-    _, pages = reports_page(site, '<a href="/2024/">2024</a><a href="/about/">About</a>')
+    _, pages = reports_page(reports_spider, site, '<a href="/2024/">2024</a><a href="/about/">About</a>')
     assert pages == ["https://example.org/2024/", "https://example.org/2024/autumn/contents.html"]
 
 
-def test_reports_names_files_after_their_page_unless_told_how():
+def test_reports_names_files_after_their_page_unless_told_how(reports_spider):
     body = '<a href="/2024/report.pdf">r</a>'
 
     def name(site):
-        files, _ = reports_page({"files": r"\.pdf$", **site}, body, "https://example.org/audit.html", level=1)
+        reports_spider.seen.clear()
+        site = {"files": r"\.pdf$", **site}
+        files, _ = reports_page(reports_spider, site, body, "https://example.org/audit.html", level=1)
         return files["https://example.org/2024/report.pdf"]["filename"]
 
     assert name({}) == "audit--report.pdf"
@@ -315,20 +324,28 @@ def test_reports_names_files_after_their_page_unless_told_how():
     assert name({"name_parts": 2}) == "2024--report.pdf"
 
 
-def test_reports_files_of_past_periods_are_final():
+def test_reports_keeps_the_name_a_file_was_saved_under(reports_spider, tmp_path):
+    record = tmp_path / "_state" / "reports" / "site" / "first--a.pdf.json"
+    record.parent.mkdir(parents=True)
+    record.write_text('{"url": "http://example.org/a.pdf", "path": "reports/site/first--a.pdf"}')
+    page = "https://example.org/second.html"
+    files, _ = reports_page(reports_spider, {"files": r"\.pdf$"}, '<a href="/a.pdf">a</a>', page, level=1)
+    assert files["https://example.org/a.pdf"]["filename"] == "first--a.pdf"
+
+
+def test_reports_files_of_past_periods_are_final(reports_spider):
     site = {
         "files": r"/day-\d$",
         "follow": r"/session-\d+$",
         "period": r"/parliament-(\d+)/session-(\d+)",
         "name_parts": 3,
     }
-    spider = ReportsSpider()
     addresses = [f"https://example.org/parliament-{name}" for name in ("9/session-3", "10/session-1")]
     links = "".join(f'<a href="{address}">s</a>' for address in addresses)
-    assert reports_page(site, links, spider=spider)[1] == addresses
+    assert reports_page(reports_spider, site, links)[1] == addresses
     for address, final in zip(addresses, (True, False), strict=True):
         day = f"{address}/day-1"
-        files, _ = reports_page(site, f'<a href="{day}">d</a>', address, level=1, spider=spider)
+        files, _ = reports_page(reports_spider, site, f'<a href="{day}">d</a>', address, level=1)
         assert files[day]["immutable"] is final
 
 

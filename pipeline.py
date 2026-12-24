@@ -20,6 +20,7 @@ exit code is non-zero if any step failed.
 """
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -43,11 +44,29 @@ def pull(only, force):
     spiders = [name for name in listed.stdout.split() if not only or name in only]
     logs = ROOT / "data" / "raw" / "_logs"
     logs.mkdir(parents=True, exist_ok=True)
+    codes = []
     # One spider at a time: several share a site and its requested delay.
-    codes = [
-        run(python("-m", "scrapy", "crawl", name, "-s", f"LOG_FILE={logs / (name + '.log')}"))
-        for name in spiders
-    ]
+    for name in spiders:
+        summary = logs / f"{name}.json"
+        summary.unlink(missing_ok=True)
+        log = logs / f"{name}.log"
+        code = run(python("-m", "scrapy", "crawl", name, "-s", f"LOG_FILE={log}"))
+        # A spider ends normally whatever it missed, so say what that was. One
+        # without a summary did not finish.
+        if summary.exists():
+            print(
+                ", ".join(
+                    f"{count} {key.replace('_', ' ')}"
+                    for key, count in json.loads(summary.read_text()).items()
+                    if count
+                )
+                or "nothing to fetch"
+            )
+        else:
+            code = code or 1
+        if code:
+            print(f"{name} did not finish: see {log}")
+        codes.append(code)
     return max(codes, default=0)
 
 

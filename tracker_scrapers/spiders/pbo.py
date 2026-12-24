@@ -33,6 +33,7 @@ class PboSpider(TrackerSpider):
         return scrapy.Request(
             self.config["publications_url"].format(page=page),
             callback=self.parse_list,
+            errback=self.page_failed,
             cb_kwargs={"page": page},
         )
 

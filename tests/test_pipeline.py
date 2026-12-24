@@ -1,5 +1,6 @@
 """pipeline.py's arguments. The steps themselves are replaced, so nothing runs."""
 
+import subprocess
 import sys
 
 import pytest
@@ -70,3 +71,25 @@ def test_commands_built_for_ingest_and_export(monkeypatch):
     pipeline.ingest(["federal", "toronto"], True)
     pipeline.export([], False)
     assert commands == [["-m", "ingest", "--only", "federal,toronto", "--force"], ["-m", "export"]]
+
+
+def test_pull_says_what_each_spider_missed(monkeypatch, tmp_path, capsys):
+    logs = tmp_path / "data" / "raw" / "_logs"
+    logs.mkdir(parents=True)
+    (logs / "crashes.json").write_text('{"downloaded": 9}')  # left by an earlier run
+
+    def crawl(command, **_):
+        name = command[4]
+        if name == "works":
+            (logs / "works.json").write_text('{"unchanged": 5, "failed": 2, "pages_failed": 0}')
+        return 0
+
+    listed = subprocess.CompletedProcess([], 0, stdout="works\ncrashes\n")
+    monkeypatch.setattr(pipeline, "ROOT", tmp_path)
+    monkeypatch.setattr(pipeline, "run", crawl)
+    monkeypatch.setattr(pipeline.subprocess, "run", lambda *_, **__: listed)
+    assert pipeline.pull([], False) == 1
+    printed = capsys.readouterr().out
+    assert "5 unchanged, 2 failed\n" in printed
+    assert "crashes did not finish" in printed
+    assert "9 downloaded" not in printed
