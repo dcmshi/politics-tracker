@@ -53,6 +53,7 @@ After changing a page, also run `npm run smoke` in `web/`. It opens every page o
 - Do not type a figure into a page or a caution. It comes from the data, through `export/`.
 - When a source changes what it counts, add the change to `BREAKS` in `export/config.py`, so no line or change is drawn across it.
 - A signal is a reason to look closer, not proof of waste. It names programs, organizations and contracts, never people, and always gives the ordinary explanation.
+- What a language model read in a document is labelled as such, with its page and quote, and is never added to figures from data files.
 - Record gaps, blocked files and odd values in `ACCESS_LOG.md`.
 
 ## Rules for spiders
@@ -71,6 +72,7 @@ Step by step, in [`AGENTS.md`](AGENTS.md#recipes), written for people and coding
 - [add a data source](AGENTS.md#add-a-data-source): from `sources.yaml` to a loader and its description
 - [add a chart or a section](AGENTS.md#add-a-chart-or-a-section)
 - [add a signal](AGENTS.md#add-a-signal)
+- [add a document family or a prompt](AGENTS.md#add-a-document-family-or-a-prompt), for reading PDFs with a language model
 - [fix a wrong figure](AGENTS.md#fix-a-wrong-figure)
 
 [`web/README.md`](web/README.md) has more under "Extending the site", also for governments and the explorer.

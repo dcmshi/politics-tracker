@@ -19,7 +19,7 @@ Aggregate public data for three governments — **Canada (federal)**, **Ontario*
 - **Transfers must not be double-counted** (e.g. federal health transfer to Ontario, then Ontario health spending).
 - **Raw dollars mislead.** Adjust for inflation and population before comparing years.
 - **Fiscal years differ.** Federal and Ontario run April–March; Toronto runs January–December.
-- **Licences differ.** Most data is under an Open Government Licence; Ontario Public Accounts files are under the Ontario.ca Terms of Use instead.
+- **Licences differ.** Most data is under an Open Government Licence; others have terms of their own, kept in `LICENCES` in `export/sources.py`.
 
 ## 3. Data sources
 
@@ -174,57 +174,68 @@ Why: almost every source is a direct CSV/XLSX download or a JSON API (three CKAN
 - **Schedule**: monthly via Windows Task Scheduler is enough. The fastest sources that matter are monthly; daily ones (Toronto bids, CanadaBuys) lose nothing by being pulled monthly since they are cumulative.
 - **Exceptions that need more than a download**:
   - House of Commons expense pages: fetch the page per quarter, then follow its CSV link. A few lines of `requests` + HTML parsing.
-  - PDF-only sources (Toronto variance reports, Toronto remuneration report, auditor reports): analysed with a language model through OpenRouter, plus manual review. See "PDF analysis" below. (FAO no longer needs this; it publishes an XLSX.)
+  - PDF-only sources (Toronto variance reports, Toronto remuneration report, auditor reports): read with a language model through OpenRouter, plus manual review. See "PDF analysis" below. (FAO no longer needs this; it publishes an XLSX.)
   - ola.org: blocks scripted requests, so it would need a real browser (Playwright) or manual downloads. Decide after the manual check in section 7.
 
 ### PDF analysis (OpenRouter)
 
-Decision: PDFs are analysed by a model called through OpenRouter. The prompt is saved in the repo (`prompts/`) so runs are repeatable and automated. **The prompt is not written until the output format below is confirmed.**
+Built 2026-12-24 as the package `analysis/` and the pipeline step `analyze`; how to run it is in `README.md`. No document has been sent to a model yet: there was no key, and the formats below are not confirmed.
 
-- API key in `.env` as `OPENROUTER_API_KEY` (already git-ignored).
-- One prompt file per document type, versioned in git; each output records the prompt version, model and source file hash.
-- Output is one JSON file per PDF in `data/extracted/<source>/`, validated against a schema before loading. Anything that fails validation goes to a review folder rather than into the database.
-- Every extracted number carries its page number so it can be checked against the PDF.
+How it works:
 
-Draft output formats, **pending confirmation**:
+- **What is read** is listed in `analysis/documents.yaml`: families of documents, each with a type. A type is a prompt (`analysis/prompts/<type>.md`) and an output format (`analysis/schemas/<type>.json`).
+- **Text first, on this machine.** pypdfium2 reads the text layer. It was chosen over pypdf and pdfplumber because it also draws pages as images, which reading scans needs, and over PyMuPDF because its licence is permissive (BSD/Apache, not AGPL). It has wheels for Python 3.14 on Windows.
+- **Images only where needed.** A page goes to the OCR model if it has no text layer, or one that is gibberish.
+- **Parts.** A document is sent in parts of about 10,000 tokens (some 15 pages), so that a long list of figures fits in the answer. A part whose answer is cut off is sent again in halves.
+- **Checks.** Every answer must fit the schema. Every record needs a quote that is on its page, and the number must be in the quote. A failed answer is asked for again, then put to a stronger model, then set aside for review.
+- **Origin.** Each result keeps the file's checksum, prompt version, models, time, tokens and cost; each record its page, quote and model.
+- **Apart from the data.** Results are loaded into `core.document_*` with a basis of their own, never into spending.
 
-Variance and remuneration reports (tables of numbers) — one record per row:
+What the checks cannot see: whether the model understood the sentence, and what it left out. For a scanned page, the quote is checked against the OCR model's reading, not the image.
 
-```json
-{
-  "source_file": "backgroundfile-289469.pdf",
-  "report_type": "operating_variance",
-  "period_end": "2026-04-30",
-  "program": "Toronto Paramedic Services",
-  "measure": "gross_expenditure",
-  "budget": 123.4,
-  "actual": 120.1,
-  "variance": -3.3,
-  "unit": "CAD millions",
-  "page": 14
-}
-```
+#### Measured on 2026-12-24
 
-Auditor reports (text findings) — one record per finding:
+@@MEASURED@@
 
-```json
-{
-  "source_file": "report-5-2026.pdf",
-  "auditor": "Auditor General of Canada",
-  "report_title": "...",
-  "published": "2026-06-10",
-  "organization": "Public Services and Procurement Canada",
-  "sector": "infrastructure",
-  "finding": "One-sentence summary of what was found.",
-  "amount": 59.5,
-  "amount_unit": "CAD millions",
-  "amount_kind": "cost overrun",
-  "quote": "Short verbatim passage supporting the finding.",
-  "page": 22
-}
-```
+#### Choice of models
 
-Open questions for confirmation: these two shapes; whether to store dollar amounts in millions or raw dollars; which model to use.
+Read on 2026-12-24 from OpenRouter's public list (`https://openrouter.ai/api/v1/models`, and `/endpoints` for the candidates) and its pages on PDF inputs, structured outputs, provider routing, prompt caching, batches, limits and errors. Prices are US dollars per million tokens, in / out. The scores are Artificial Analysis' legal and finance indexes as that list repeats them, higher is better; they are not a test of our task. Every model here takes images and supports JSON-schema output.
+
+| Job | First choice | Second choice |
+|---|---|---|
+| OCR of pages without text | `mistralai/mistral-5-nano`, page as image | OpenRouter's `mistral-ocr` engine, made for scans, $2 per 1,000 pages (`ocr_method` in the config) |
+| Extraction | `mistralai/mistral-5-nano`, 0.042 / 0.12, legal 41, finance 49 | `anthropic/claude-haiku-5.5`, 0.10 / 0.50, legal 40, finance 45 |
+| Parts that fail twice | `google/gemini-helium`, 1.50 / 7.50, legal 63, finance 64 | `anthropic/claude-sonnet-5.6`, 2 / 10, legal 64, finance 67 |
+
+- `deepseek/deepseek-v4.1-flash-1214` (legal 41, finance 47) is listed at 0.012 / 0.12, but that is the cheapest of some 60 providers; most ask 0.075 / 0.30 or more, and they run it at different precision. It is the third candidate in the comparison.
+- `mistral-5-nano` came out on 2026-12-17, `gemini-helium` on 2026-12-18 and `claude-sonnet-5.6` on 2026-12-21, so little is known of them in use.
+- No OCR scores were found on OpenRouter. `python -m analysis eval` measures it: it reads back pages whose text is known.
+- Half-price batches exist for some models, not for `mistral-5-nano`. They are not built: the saving would be a few dollars.
+- `claude-haiku-5.5` costs five times as much for a request of 100,000 tokens or more, one more reason for small parts.
+
+#### Output formats: draft v0, pending confirmation
+
+The full formats are in `analysis/schemas/`. Every record also has `page`, `quote` and, for an amount, the number as printed and its unit.
+
+| Type | One record is | Main fields |
+|---|---|---|
+| `variance_report` | a printed row | organization, program, measure, period end, budget, actual, variance, reason |
+| `pay_and_expenses` | an amount for an elected member | person, district, label, period, amount |
+| `audit_report` | a finding or recommendation | organization, program, finding, response, amount and what it is |
+| `financial_report` | an amount | label, kind (actual, planned, forecast, estimate, change), organization, program, period, amount |
+| `bill` | an amount in the bill | section, label, kind (authorizes spending or borrowing, tax or fee, fine), amount; and what the bill does to public money in a sentence |
+
+All have a summary in plain language. Differences from the first draft: the auditor's name, title and date come from the download log, not the model; `sector` is left to our own sector map; recommendations and the audited body's response were added.
+
+Questions for the owner:
+
+1. Are these five types and their fields right? Anything missing, such as the sector, or a rating of how serious a finding is?
+2. Dollars or millions? As built, the number is kept as printed with its unit, and the loader works out dollars.
+3. Should the pay reports be read at all, given that they name people? They are limited to elected members.
+4. How much detail from budgets and accounts: every amount that says something on its own (as built), or only the main totals?
+5. Is a summary per document enough, or also one per chapter for annual reports of hundreds of pages?
+
+Changing a prompt or a format makes every document of that type be read, and paid for, again. So settle these on a small sample first.
 
 Revisit Scrapy only if ola.org or the auditor sites turn out to need crawling hundreds of pages.
 

@@ -7,12 +7,12 @@ every run, so it cannot fall behind them. After `--only` it covers the pages not
 import json
 from xml.sax.saxutils import escape
 
-from export.config import LEVELS
+from export.config import LEVELS, NAMED_ITEMS_FULL
 from export.site import FILES, PAGES, RULES, setting
-from export.sources import SOURCES
-from export.summaries import data_through, licence, link, refs_in, source_key, summary
+from export.sources import SOURCES, licence_rows
+from export.summaries import data_through, licence, licence_line, link, refs_in, source_key, summary
 
-# llms-full.txt is every summary in one file, left out if they ever grow past this.
+# llms-full.txt is every summary in one file. It names fewer items to stay under this, and is left out if that is not enough.
 FULL_LIMIT = 300_000
 
 
@@ -30,9 +30,9 @@ def publish(static, write):
             path.unlink()
             results.append("written")
     index = llms(files, texts)
-    full = "\n\n---\n\n".join([index, *texts.values()])
-    has_full = len(full.encode()) <= FULL_LIMIT
-    if has_full:
+    full = one_file(index, data)
+    has_full = full is not None
+    if full is not None:
         results.append(write(static / "llms-full.txt", full))
     else:
         (static / "llms-full.txt").unlink(missing_ok=True)
@@ -40,6 +40,16 @@ def publish(static, write):
     results.append(write(static / "sitemap.xml", sitemap(data)))
     results.append(write(static / "robots.txt", robots()))
     return "written" if "written" in results else "unchanged"
+
+
+def one_file(index, data):
+    """Every summary in one text, naming as many items as fit. None when even the fewest do not."""
+    for named in NAMED_ITEMS_FULL:
+        texts = [summary(name, PAGES[name], page, named, terms=False) for name, page in data.items()]
+        full = "\n\n---\n\n".join([index, *texts])
+        if len(full.encode()) <= FULL_LIMIT:
+            return full
+    return None
 
 
 def read(static, path):
@@ -92,6 +102,7 @@ def catalogue(static, data, loaded):
         "site": setting("SITE_URL"),
         "repository": setting("REPOSITORY"),
         "rules": list(RULES),
+        "licences": licence_rows({source["licence"] for each in entries for source in each["sources"]}),
         "files": entries,
     }
 
@@ -214,6 +225,9 @@ def llms(files, summaries, has_full=False):
             ]
         ),
         "A part of an address in {braces} varies. The catalogue says where its values are.",
+        "## Licences",
+        "The data belongs to its publishers. The catalogue gives the licence of each source; these are their terms in short.",
+        "\n".join(licence_line(row) for row in files["licences"]),
         "## Contribute",
         "\n".join(
             [

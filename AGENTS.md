@@ -15,6 +15,7 @@ sources.yaml ─► tracker_scrapers/ ─► data/raw/ ─► ingest/ ─► dat
 |---|---|
 | `sources.yaml` | every dataset the spiders fetch |
 | `tracker_scrapers/spiders/` | spiders, one per publisher or kind of portal |
+| `analysis/` | reads saved PDFs with language models: `documents.yaml` (what), `prompts/`, `schemas/`, `config.yaml` (models, prices, budget) |
 | `ingest/` | loaders by level or publisher; `schema.sql` has the standard tables; `seeds/` has the lists kept by hand |
 | `export/sources.py` | every source: name, link, licence, limits, and its `basis` (how it counts money) |
 | `export/config.py` | governments, breaks in a series, thresholds |
@@ -57,8 +58,9 @@ Do not run the whole pipeline to test a change: the first pull takes about 15 ho
 
 | Task | Command |
 |---|---|
-| One step of the pipeline | `uv run python pipeline.py pull` (or `browser`, `ingest`, `export`, `inventory`, `site`), with `--only a,b` |
+| One step of the pipeline | `uv run python pipeline.py pull` (or `browser`, `analyze`, `ingest`, `export`, `inventory`, `site`), with `--only a,b` |
 | List what a spider would fetch | `uv run scrapy crawl <spider> -a only=<dataset> -a dry_run=1` |
+| What reading the PDFs would cost; nothing is sent | `uv run python -m analysis --dry-run --only <family>` |
 | List loaders; run one | `uv run python -m ingest --list`; `uv run python -m ingest --only toronto.pcards` |
 | Export some pages | `uv run python -m export --only contracts,flags` |
 | Write the JSON Schemas after changing `types.ts` | `cd web && npm run validate-data -- --schema` |
@@ -89,7 +91,7 @@ The full text and reasons are in CONTRIBUTING: [figures](CONTRIBUTING.md#rules-f
 3. Check with `-a dry_run=1`, then fetch only that dataset with `-a only=<name>`.
 4. Write a loader in the module of `ingest/` for its level or publisher and add it to that module's `LOADERS`. Fill a table of `ingest/schema.sql`; use schema `raw` when none fits or its rows repeat another source.
 5. Test the loader on a small made-up file in `tests/fixtures/` or written by the test.
-6. Describe it in `SOURCES` in `export/sources.py`, with a `basis` from `BASES`, or a new one if it counts money a new way. A source in schema `raw` also goes in `RAW_SOURCES` in `export/config.py`.
+6. Describe it in `SOURCES` in `export/sources.py`, with a `basis` from `BASES`, or a new one if it counts money a new way, and a licence from `LICENCES`, or a new one with the publisher's terms. A source in schema `raw` also goes in `RAW_SOURCES` in `export/config.py`.
 7. Show it: see the next recipe.
 8. Record blocked files, gaps and odd values in `ACCESS_LOG.md`, and add the source to the table in `README.md` if its spider is new.
 
@@ -109,6 +111,14 @@ The full text and reasons are in CONTRIBUTING: [figures](CONTRIBUTING.md#rules-f
 2. Write `export/queries/signal_<name>.sql`, with the columns the other signal queries return.
 3. Add an entry to `SIGNALS` in `export/signals.py`: name, measure, rule in words, ordinary reason, and its source.
 4. Test one case that raises it and one just under the threshold. The page, its filters, the explorer and the summary need no change.
+
+### Add a document family or a prompt
+
+1. Add the folder to `families` in `analysis/documents.yaml`, with an existing type if one fits. Check it with `uv run python -m analysis --dry-run --only <family>`, which sends nothing.
+2. For a new kind of document, add a type there, `analysis/prompts/<type>.md` and `analysis/schemas/<type>.json`. Every field is required and unknown is `null`; every record has `page` and `quote`. The rules all types share are in `prompts/_rules.md`.
+3. Name lists of records `figures`, `findings` or `rows`, and reuse the field names of the other schemas: the loader (`ingest/analysis.py`) goes by them.
+4. Never raise a budget in `config.yaml` or send paid requests unless the maintainer asked for it. Changing a prompt or schema makes all its documents be paid for again: say so.
+5. Test with the fake client in `tests/test_analysis.py`.
 
 ### Fix a wrong figure
 

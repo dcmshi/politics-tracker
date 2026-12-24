@@ -262,6 +262,12 @@ PARTY_NAMES = {
     "Progressive Conservative Party of Ontario": ("Progressive Conservative", "PC"),
 }
 
+# --- Summaries ---
+# Programs, organizations and records named under each signal in the Markdown summary.
+NAMED_ITEMS = 10
+# The same in llms-full.txt, which has a size limit: the first of these that fits is used.
+NAMED_ITEMS_FULL = (NAMED_ITEMS, 5, 3, 1)
+
 # --- Signals ---
 # Chosen to give a readable number of results, not from any official standard. Shown on the site.
 SIGNAL_RULES = {

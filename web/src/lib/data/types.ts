@@ -1743,7 +1743,10 @@ export interface SourceRow {
 	/** Core table it fills, e.g. "spending". */
 	core_table: string;
 	granularity: string;
+	/** LicenceRow.name. Null when no one publisher's terms cover it. */
 	licence: string | null;
+	/** The words its licence asks for, filled in for this source. */
+	attribution: string | null;
 	row_count: number | null;
 	/** How it counts money: Basis.label. Null for a source of no dollars. */
 	counted_as: string | null;
@@ -1757,6 +1760,19 @@ export interface SourceRow {
 	loaded_at: IsoDate | null;
 	caveat: string | null;
 	url: string;
+}
+
+/** The terms of one licence, in short. From LICENCES in export/sources.py. */
+export interface LicenceRow {
+	name: string;
+	/** The publisher's page of terms, or the page that names the licence when there is none. */
+	url: string;
+	conditions: string;
+	/** The words the publisher asks for, or null when it prescribes none. */
+	attribution: string | null;
+	/** False when only a search engine's extract of the terms was seen. */
+	read: boolean;
+	checked: IsoDate;
 }
 
 /** A source we want but cannot fully fetch. From ACCESS_LOG.md. */
@@ -1784,6 +1800,8 @@ export interface AboutData {
 	counting: CountingGroup[] | null;
 	/** Sorted by level, then name. */
 	sources: SourceRow[] | null;
+	/** The terms of every licence named in `sources`. */
+	licences: LicenceRow[] | null;
 	unavailable: AccessIssueRow[] | null;
 }
 
@@ -1797,7 +1815,7 @@ export interface CatalogueSource {
 	key: string | null;
 	name: string;
 	url: string;
-	/** Null when none is recorded here: see the publisher's page. */
+	/** LicenceRow.name, in `CatalogueData.licences`. Null when none is recorded here: see the publisher's page. */
 	licence: string | null;
 	/** As SourceRef.covers: the years of the source, which can be more than the file shows. */
 	covers: string | null;
@@ -1842,6 +1860,8 @@ export interface CatalogueData {
 	repository: string;
 	/** What anyone who repeats a figure has to keep. */
 	rules: string[];
+	/** The terms of every licence named by a source of a file. */
+	licences: LicenceRow[];
 	files: CatalogueFile[];
 }
 

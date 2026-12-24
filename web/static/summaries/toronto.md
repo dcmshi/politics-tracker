@@ -407,9 +407,17 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 
 | Source | Licence |
 | --- | --- |
-| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Not recorded here: see the publisher's page |
+| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 | [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) | Open Government Licence – Toronto |
 | [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Open Government Licence – Toronto |
 | [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/) | Open Government Licence – Toronto |
 | [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/) | Open Government Licence – Toronto |
 | [City of Toronto, development charge revenues](https://open.toronto.ca/dataset/development-charge-revenues/) | Open Government Licence – Toronto |
+
+- [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Ontario.
+- Contains information licensed under the Open Government Licence – Toronto.

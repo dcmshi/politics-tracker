@@ -129,6 +129,14 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 
 | Source | Licence |
 | --- | --- |
-| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Not recorded here: see the publisher's page |
+| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Speaker's Permission, House of Commons |
+| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Legislative Assembly of Ontario, terms of use |
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Open Government Licence – Toronto |
+
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Speaker's Permission, House of Commons](https://www.ourcommons.ca/en/important-notices): Proceedings may be reproduced if accurate and not presented as official. Not for commercial purposes.
+- [Legislative Assembly of Ontario, terms of use](https://www.ola.org/en/office-assembly/copyright-privacy): Excerpts may be used if the use is reasonable, fair and non-commercial, and credits the Assembly.
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Toronto.

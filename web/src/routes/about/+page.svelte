@@ -7,7 +7,7 @@
 	import { asset } from '$app/paths';
 	import { WAYS_TITLE } from '#lib/data/counting.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
-	import type { AccessIssueRow, CountedRow, CountingGroup, SourceRow } from '#lib/data/types.ts';
+	import type { AccessIssueRow, CountedRow, CountingGroup, LicenceRow, SourceRow } from '#lib/data/types.ts';
 	import { FLAGS } from '#lib/design/flags.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
@@ -40,9 +40,18 @@
 		{ key: 'dated_ahead', label: 'Dated after loading, not counted as newer', format: 'count' },
 		{ key: 'loaded_at', label: 'Last updated', format: 'date' },
 		{ key: 'row_count', label: 'Records', format: 'count' },
-		{ key: 'licence', label: 'Licence' },
+		{ key: 'licence', label: 'Licence', wide: true },
+		{ key: 'attribution', label: 'Attribution', wide: true },
 		{ key: 'caveat', label: 'Limits', wide: true },
 		{ key: 'url', label: 'Link', format: 'link' }
+	];
+	const licences: Column<LicenceRow>[] = [
+		{ key: 'name', label: 'Licence', wide: true },
+		{ key: 'conditions', label: 'Conditions', wide: true },
+		{ key: 'attribution', label: 'Attribution asked for', wide: true },
+		{ key: 'read', label: 'Read on the publisher’s page', format: 'yes_no' },
+		{ key: 'checked', label: 'Checked', format: 'date' },
+		{ key: 'url', label: 'Terms', format: 'link' }
 	];
 	const missing: Column<AccessIssueRow>[] = [
 		{ key: 'source', label: 'Source', wide: true },
@@ -90,6 +99,12 @@
 		</Section>
 		<Section title="Sources">
 			<DataTable caption="Data sources" {columns} rows={d.sources} searchLabel="Search sources" />
+		</Section>
+		<Section
+			title="Licences"
+			intro="What each publisher asks of anyone who repeats its figures, in short. Where a page refused our request, the terms are as quoted by a search engine. Read the publisher’s own page before relying on this."
+		>
+			<DataTable caption="Licences of the sources" columns={licences} rows={d.licences} searchLabel="Search licences" />
 		</Section>
 		<Section title="Not available yet" intro="Sources we want but could not get in full. Gaps on this site often trace back to one of these.">
 			<DataTable caption="Sources not available yet" columns={missing} rows={d.unavailable} searchLabel="Search missing sources" />
@@ -163,8 +178,8 @@
 				<div>
 					<dt>Licences</dt>
 					<dd>
-						The data belongs to its publishers, each under its own licence. The table of sources above gives the licence where we have
-						recorded one; otherwise see the publisher’s page.
+						The data belongs to its publishers, each under its own licence. The table of sources above names the licence and the
+						attribution to use, and the table of licences gives the conditions. Some allow only non-commercial use.
 					</dd>
 				</div>
 				<div>

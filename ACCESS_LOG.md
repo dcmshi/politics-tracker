@@ -68,3 +68,20 @@ Fetched and loaded, but with an open question. Each is kept as published until c
 | GC InfoBase, full-time equivalents | 2010-11 covers four organizations only and is left out. For 2025-26 three organizations have a plan but no result yet. | The government-wide change from 2024-25 to 2025-26 (447,983 to 438,396) is not shown anywhere, as it is not like for like. |
 | Ontario Estimates | Three pages caption or word a table wrongly (Finance 2026-27, Energy and Mines 2025-26, Natural Resources 2025-26). The loader goes by the totals, and stops if a year's ministries do not add up to the published summary table. | All eleven years, 2016-17 to 2026-27, agree with it to the dollar. The two ministries of 2016-17 whose pages are refused have a total but no programs. |
 | Toronto's yearly return: City's copy and Province's | Total revenue and total spending are the same in both for 2024 and 2025, and so is every spending line. A few revenue amounts sit on other lines: three small tax adjustments (-$27.3M together) in 2024, and in 2025 $168.5M that the City puts under income from its businesses and the Province under the change in their equity. | None for totals. The site uses the Province's copy only. |
+
+## Terms of use that do not clearly allow what the site does
+
+Checked on 2026-12-24. The terms of every source are in `LICENCES` in `export/sources.py`, and on the About page. These are the ones that ask for permission, limit the use, or say nothing. Nothing was taken off the site: that is the owner's decision.
+
+| Source | What the terms say | What the site shows from it |
+|---|---|---|
+| Canadian Institute for Health Information | Free to use for "education, non-commercial research, internal reference and private study". Other uses need written permission (copyright@cihi.ca), and the terms also forbid recalculating the material and putting it into software applications. (https://www.cihi.ca/en/about-cihi/terms-of-use) | Ontario's health spending over the long run |
+| Library of Parliament (ParlInfo, pay history) | Permission "must be obtained from the Library prior to use". (https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices) | Terms of office of ministers and prime ministers; an MP's base pay over time |
+| Parliament of Canada, LEGISinfo | Permission "may be sought from the appropriate source". The House of Commons also lists these bills as open data. (https://www.parl.ca/ImportantNotices-e.html) | List of bills |
+| House of Commons, Members' Expenditures | Listed as open data, with no licence text. The Speaker's Permission names only proceedings, and is not for commercial use. (https://www.ourcommons.ca/en/open-data) | MPs' expenses |
+| Senate of Canada; Legislative Assembly of Ontario | Non-commercial use only, with credit. The Assembly allows "excerpts"; the Senate asks for a statement that it is a copy, with the address. | Senators' and MPPs' expenses, Ontario bills and votes |
+| Financial Accountability Office of Ontario | Its reports say "© King's Printer for Ontario". No terms of use were found on its site. | Ontario's spending during the year |
+| Ontario's salary list | The data catalogue gives the Public Sector Salary Disclosure Act as the licence, not the Open Government Licence as this project said before, and says the data "is open". Read on the 2020 list only; the address tried for 2025 has no page in the catalogue. | Salary list by employer, sector and job title |
+| Ontario.ca pages (Estimates, quarterly finances, Public Accounts) | Non-commercial use with credit and no alteration, as quoted by a search engine: ontario.ca refuses our requests (HTTP 403). | Ministry spending, plans and payments |
+| City of Toronto website (list of mayors) | Not to be copied without written permission, except as copyright law allows. (https://www.toronto.ca/home/copyright-information/) | Mayors' names and terms |
+| Pay rates checked by hand | From pages of several publishers, so no one licence is given. | Table of pay rates |

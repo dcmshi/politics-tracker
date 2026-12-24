@@ -433,3 +433,13 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Public Accounts of Canada, transfer payments](https://open.canada.ca/data/en/dataset/69bdc3eb-e919-4854-bc52-a435a3e19092) | Open Government Licence – Canada |
 | [GC InfoBase, results indicators](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
 | [GC InfoBase, expenditures by standard object](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
+
+- [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization.
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-09-30. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Contains information licensed under the Open Government Licence – Canada.

@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from export.access import FULL_LIMIT
+from export.access import FULL_LIMIT, one_file
 from export.common import time_series
+from export.config import NAMED_ITEMS
 from export.site import FILES, PAGES, RULES, setting
-from export.sources import SOURCES
+from export.sources import LICENCES, SOURCES, STATCAN_LICENCE, attribution, licence_rows
 from export.summaries import find, lines, summary
 from ingest.common import connect, replace_source
 
@@ -86,12 +87,75 @@ def test_figures_of_a_series_and_a_total_match_the_data():
     assert f"| Health | ${health['value']:,} |" in text
 
 
-def test_closer_look_summary_names_nobody_without_the_rule():
+def named_under(text, label):
+    """The first table under a signal of the closer-look summary, as rows of cells."""
+    block = text.split(f"\n### {label}\n")[1].split("\n### ")[0].split("\n## ")[0]
+    lines = (
+        block.split("\n| ---")[0].splitlines()[-1:]
+        + block.split("\n| ---")[1].split("\n\n")[0].splitlines()[1:]
+    )
+    return block, [
+        [cell.replace("\\|", "|") for cell in re.split(r"(?<!\\) \| ", line[2:-2])] for line in lines
+    ]
+
+
+def test_closer_look_summary_names_the_first_items_of_the_page_with_their_rule():
+    """The order is that of CloserLook.svelte, worked out here from the page's data on its own."""
     data, text = published("flags"), text_of("flags")
     assert "not proof of waste" in text
-    assert text.count("Ordinary reason:") == len(data["signals"])
-    names = {row["program"] for row in data["initiatives"] if row["program"] and len(row["program"]) > 25}
-    assert not [name for name in names if name in text]
+    for signal in data["signals"]:
+        rows = [
+            (
+                len(block["years"]),
+                sum(year["amount"] or 0 for year in block["years"]),
+                block["metric"],
+                row,
+                block,
+            )
+            for row in data["initiatives"]
+            for block in row["signals"]
+            if block["signal"] == signal["id"]
+        ]
+        rows.sort(key=lambda found: found[:3] if signal["order"] == "years" else found[1:3], reverse=True)
+        block, (header, *cells) = named_under(text, signal["label"])
+        for said in (signal["rule"], f"Ordinary reason: {signal['ordinary_reason']}", "not proof of waste"):
+            assert said in block and block.index(said) < block.index("| ---")
+        assert len(cells) == min(NAMED_ITEMS, len(rows))
+        for (years, amount, metric, row, _), found in zip(rows, cells, strict=False):
+            shown = dict(zip(header, found, strict=True))
+            assert shown["Organization"] == " ".join(row["organization"].split())
+            assert shown.get("Program", "—") == " ".join((row["program"] or "—").split())
+            assert shown["Years raised"] == str(years)
+            unit = f"{metric:.1%}" if signal["metric_unit"] == "percent" else f"{metric:,}"
+            assert shown[signal["metric_label"]].removeprefix("up to ") == unit
+            if signal["amount_label"]:
+                assert shown[signal["amount_label"]] == f"${amount:,}"
+
+
+def test_named_items_are_fewer_before_the_one_file_is_left_out(monkeypatch):
+    data = {"flags": published("flags")}
+    longest = one_file("", data)
+    assert longest
+    monkeypatch.setattr("export.access.FULL_LIMIT", len(longest.encode()) - 1)
+    shorter = one_file("", data)
+    assert shorter and len(shorter) < len(longest)
+    assert shorter.count("Ordinary reason:") == longest.count("Ordinary reason:")
+    monkeypatch.setattr("export.access.FULL_LIMIT", 10)
+    assert one_file("", data) is None
+
+
+def test_every_licence_a_source_names_has_its_terms():
+    named = {info["licence"] for info in SOURCES.values()} - {None}
+    assert named - set(LICENCES) == set(), "add it to LICENCES in export/sources.py"
+    assert all(terms.url.startswith("https://") and terms.conditions for terms in LICENCES.values())
+
+
+def test_attribution_is_filled_in_for_each_source():
+    words = attribution(STATCAN_LICENCE, "Statistics Canada, table 1", "2026-03-31")
+    assert words and words.startswith("Adapted from Statistics Canada, table 1, 2026-03-31. ")
+    assert attribution(None, "A source", None) is None
+    (row,) = licence_rows({STATCAN_LICENCE})
+    assert "[name of the source]" in row["attribution"]
 
 
 def test_politicians_summary_names_no_member():

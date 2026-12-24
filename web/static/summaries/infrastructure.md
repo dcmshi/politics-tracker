@@ -174,3 +174,13 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d) | Open Government Licence – Canada |
 | [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects) | Open Government Licence – Ontario |
 | [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Open Government Licence – Toronto |
+
+- [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.
+- Contains information licensed under the Open Government Licence – Ontario.
+- Contains information licensed under the Open Government Licence – Toronto.

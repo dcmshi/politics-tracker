@@ -234,19 +234,34 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Pay rates checked by hand](https://www.ourcommons.ca/boie/en/by-laws-and-policies/mas/allowance-and-additional-salaries) | Not recorded here: see the publisher's page |
 | [Pay rates checked by hand](https://news.ontario.ca/en/release/1005974/ontario-adjusting-compensation-for-members-of-provincial-parliament-with-all-party-support) | Not recorded here: see the publisher's page |
 | [Pay rates checked by hand](https://www.toronto.ca/city-government/council/budgets-and-expense-reports) | Not recorded here: see the publisher's page |
-| [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | Not recorded here: see the publisher's page |
-| [House of Commons, recorded votes](https://www.ourcommons.ca/members/en/votes) | Not recorded here: see the publisher's page |
-| [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, members' expense disclosure](https://www.ola.org/en/members/expense-disclosure) | Not recorded here: see the publisher's page |
-| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Not recorded here: see the publisher's page |
+| [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | House of Commons open data |
+| [House of Commons, recorded votes](https://www.ourcommons.ca/members/en/votes) | Speaker's Permission, House of Commons |
+| [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Senate of Canada, Intellectual Property |
+| [Legislative Assembly of Ontario, members' expense disclosure](https://www.ola.org/en/members/expense-disclosure) | Legislative Assembly of Ontario, terms of use |
+| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Speaker's Permission, House of Commons |
+| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Legislative Assembly of Ontario, terms of use |
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Open Government Licence – Toronto |
-| [Legislative Assembly of Ontario, member pages](https://www.ola.org/en/members/parliament-44) | Not recorded here: see the publisher's page |
-| [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Not recorded here: see the publisher's page |
-| [Library of Parliament, indemnities, salaries and allowances](https://lop.parl.ca/en/parlinfo/people/indemnities) | Not recorded here: see the publisher's page |
-| [Ontario, Legislative Assembly Act and Executive Council Act](https://www.ontario.ca/laws/statute/90l10) | Not recorded here: see the publisher's page |
+| [Legislative Assembly of Ontario, member pages](https://www.ola.org/en/members/parliament-44) | Legislative Assembly of Ontario, terms of use |
+| [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Parliament of Canada, Important Notices |
+| [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Legislative Assembly of Ontario, terms of use |
+| [Library of Parliament, indemnities, salaries and allowances](https://lop.parl.ca/en/parlinfo/people/indemnities) | Library of Parliament, Notices |
+| [Ontario, Legislative Assembly Act and Executive Council Act](https://www.ontario.ca/laws/statute/90l10) | King's Printer for Ontario, legal materials |
 | [City of Toronto, council business travel](https://open.toronto.ca/dataset/council-business-travel-expenses/) | Open Government Licence – Toronto |
 | [City of Toronto, councillor office expenses](https://open.toronto.ca/dataset/councillors-constituency-services-office-expense-reporting/) | Open Government Licence – Toronto |
 | [Government of Canada, proactive disclosure of travel](https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce) | Open Government Licence – Canada |
 | [Government of Canada, proactive disclosure of hospitality](https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54) | Open Government Licence – Canada |
+
+- [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Speaker's Permission, House of Commons](https://www.ourcommons.ca/en/important-notices): Proceedings may be reproduced if accurate and not presented as official. Not for commercial purposes.
+- [House of Commons open data](https://www.ourcommons.ca/en/open-data): No licence text. The House lists this as open data, which it defines as “freely shared, used and built on without restrictions”. Its written permission names only proceedings.
+- [Parliament of Canada, Important Notices](https://www.parl.ca/ImportantNotices-e.html): Under copyright: permission to reproduce or use the content “may be sought from the appropriate source”. The House of Commons also lists LEGISinfo's bills as open data.
+- [Library of Parliament, Notices](https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices): Permission to reproduce or otherwise use the content “must be obtained from the Library prior to use”.
+- [Senate of Canada, Intellectual Property](https://sencanada.ca/en/intellectual-property/): Documents other than proceedings may be reproduced for non-commercial use if accurate, with the Senate named as author, the title, and a statement that it is a copy of the version at the linked address. Not to be shown as official or endorsed.
+- [Legislative Assembly of Ontario, terms of use](https://www.ola.org/en/office-assembly/copyright-privacy): Excerpts may be used if the use is reasonable, fair and non-commercial, and credits the Assembly.
+- [King's Printer for Ontario, legal materials](https://www.ontario.ca/page/copyright-information): Laws may be reproduced free and without permission if accurate, with the notice “© King's Printer for Ontario” and the year of first publication, and a statement that the copy is not an official version. (Seen only as quoted by a search engine.)
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Toronto.
+- Contains information licensed under the Open Government Licence – Canada.

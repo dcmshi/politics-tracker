@@ -522,9 +522,20 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | Source | Licence |
 | --- | --- |
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario.ca Terms of Use |
-| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | Not recorded here: see the publisher's page |
+| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | © King's Printer for Ontario, no terms given |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [Public Accounts of Ontario, Detailed Schedule of Payments](https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments) | Ontario.ca Terms of Use |
-| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | Not recorded here: see the publisher's page |
-| [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | Not recorded here: see the publisher's page |
-| [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Open Government Licence – Ontario |
+| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | King's Printer for Ontario, copyright information |
+| [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | CIHI Terms of Use |
+| [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Public Sector Salary Disclosure Act |
+
+- [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization.
+- [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
+- [King's Printer for Ontario, copyright information](https://www.ontario.ca/page/copyright-information): Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
+- [Public Sector Salary Disclosure Act](https://data.ontario.ca/dataset/public-sector-salary-disclosure-2020): The Ontario Data Catalogue gives this Act as the licence and says the data “is open”. It states no terms for reuse.
+- [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor): The office's reports carry this copyright notice. We found no terms of use on its site.
+- [CIHI Terms of Use](https://www.cihi.ca/en/about-cihi/terms-of-use): Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute credited as the source. Any other use needs its written permission.
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.

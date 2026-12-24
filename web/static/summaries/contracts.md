@@ -637,3 +637,11 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [CanadaBuys, contract history](https://open.canada.ca/data/en/dataset/4fe645a1-ffcd-40c1-9385-2c771be956a4) | Open Government Licence – Canada |
 | [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/) | Open Government Licence – Toronto |
 | [Government of Canada, contracts of $10,000 and under](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) | Open Government Licence – Canada |
+
+- [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.
+- Contains information licensed under the Open Government Licence – Toronto.

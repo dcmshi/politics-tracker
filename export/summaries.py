@@ -7,10 +7,10 @@ table. A figure is printed with how it is counted, its period and its source, as
 
 import re
 
-from export.config import LEVEL_LABEL
+from export.config import LEVEL_LABEL, NAMED_ITEMS
 from export.headlines import money, period
 from export.site import RULES, setting
-from export.sources import SOURCES
+from export.sources import SOURCES, attribution, licence_rows
 
 NO_VALUE = "—"
 # Periods shown of a line, newest last: enough for a change over ten years, or one year of parts.
@@ -34,6 +34,8 @@ def shown(value, unit="text"):
         return f"{sign}${abs(value):,.0f}"
     if unit == "percent":
         return f"{value:.1%}"
+    if unit == "yes_no":
+        return "Yes" if value else "No"
     return f"{value:,}"
 
 
@@ -376,12 +378,129 @@ def ways(group):
     return parts
 
 
+def raising(signal, initiatives):
+    """What raises a signal, in the order the page lists it: see CloserLook.svelte."""
+
+    def place(row):
+        years = row["block"]["years"] if signal["order"] == "years" else []
+        return -len(years), -(row["amount"] or 0), -row["block"]["metric"]
+
+    rows = [
+        {**row, "block": block, "amount": total(block)}
+        for row in initiatives or []
+        for block in row["signals"]
+        if block["signal"] == signal["id"]
+    ]
+    return sorted(rows, key=place)
+
+
+def total(block):
+    """The amount of a signal as the page adds it up, over the years listed."""
+    amounts = [year["amount"] for year in block["years"] if year["amount"] is not None]
+    return sum(amounts) if amounts else None
+
+
+def named_items(signal, limit, marked):
+    """The first programs or organizations that raise a signal, with the figures the page gives."""
+    rows = signal["raised"][:limit]
+    unit = signal["metric_unit"]
+
+    def years(block):
+        labels = [year["fiscal_year"] for year in block["years"]]
+        count = sum(label in marked["years"] for label in labels)
+        note = (
+            f" ({'only' if count == len(labels) else f'{count} of them'} in {marked['label']})"
+            if count
+            else ""
+        )
+        return ", ".join(labels) + note
+
+    def metric(block):
+        several = signal["metric_over"] == "highest" and len(block["years"]) > 1
+        return ("up to " if several else "") + shown(block["metric"], unit)
+
+    with_other = any(row["block"]["other"] for row in rows)
+    with_program = any(row["program"] for row in rows)
+    matched = len(signal["raised"])
+    first = "most years, then " if signal["order"] == "years" else ""
+    first += "most dollars" if signal["amount_label"] else "largest share"
+    return [
+        (f"The first {len(rows)} of {matched:,}" if len(rows) < matched else "Every one that matches")
+        + (f", in order of {first}" if matched > 1 else "")
+        + ". Worth a closer look; not proof of waste.",
+        table(
+            [
+                *(["Program", "Organization"] if with_program else ["Organization"]),
+                "Government",
+                "Years raised",
+                "Which years",
+                signal["metric_label"],
+                *([signal["other_reading"]] if with_other else []),
+                *([signal["amount_label"]] if signal["amount_label"] else []),
+            ],
+            [
+                [
+                    *([shown(row["program"])] if with_program else []),
+                    shown(row["organization"]),
+                    shown(row["level"], "level"),
+                    shown(len(row["block"]["years"]), "count"),
+                    years(row["block"]),
+                    metric(row["block"]),
+                    *([shown((row["block"]["other"] or {}).get("metric"), unit)] if with_other else []),
+                    *([shown(row["amount"], "cad")] if signal["amount_label"] else []),
+                ]
+                for row in rows
+            ],
+        ),
+        *named_cases(signal, limit),
+    ]
+
+
+def named_cases(signal, limit):
+    """The largest contracts or projects behind a signal that measures each one by itself."""
+    cases = [
+        (case, row["organization"])
+        for row in signal["raised"]
+        for case in row["block"]["cases"]
+        if case["metric"] is not None
+    ]
+    if not cases:
+        return []
+    cases.sort(key=lambda pair: -(pair[0]["amount"] or 0))
+    months = signal["metric_unit"] == "count"
+    return [
+        "The largest single records behind it:",
+        table(
+            [
+                "Name",
+                "Detail",
+                "Organization",
+                "Years",
+                "Months late" if months else "Growth",
+                signal["amount_label"],
+            ],
+            [
+                [
+                    shown(case["name"]),
+                    shown(case["detail"]),
+                    shown(organization),
+                    ", ".join(year["fiscal_year"] for year in case["years"]),
+                    shown(case["metric"], signal["metric_unit"]),
+                    shown(case["amount"], "cad"),
+                ]
+                for case, organization in cases[:limit]
+            ],
+        ),
+    ]
+
+
 def rule(signal):
     return [
         f"### {signal['label']}",
         f"{signal['measure']} {signal['rule']}",
         f"Ordinary reason: {signal['ordinary_reason']}",
         f"Programs or organizations that match: {shown(signal['initiatives'], 'count')}.",
+        *signal["named"],
     ]
 
 
@@ -464,12 +583,15 @@ def newest_each(blocks):
     return list(seen.values())
 
 
-def render_section(section, data):
+def render_section(section, data, named):
     block = find(data, section.field)
     if not block:
         return []
     if section.newest:
         block = newest_each(block)
+    if section.named_in:
+        found = [{**each, "raised": raising(each, data[section.named_in])} for each in block]
+        block = [{**each, "named": named_items(each, named, data["marked_years"])} for each in found]
     several = isinstance(block, list) and not section.columns
     parts = (
         [part for each in block for part in described(section, each, one_of_several=True)]
@@ -523,15 +645,30 @@ def numbers(stats):
     return ["## Main numbers", table(["", "Value", "Period", "Before", "Counted as", "Source"], rows)]
 
 
-def licences(refs):
+def licences(refs, terms):
     rows = {}
     for ref in refs:
         rows[link(ref["name"], ref["url"])] = licence(ref) or "Not recorded here: see the publisher's page"
+    words = [attribution(licence(ref), ref["name"], ref["as_of"]) for ref in refs]
+    asked = list(dict.fromkeys(filter(None, words)))
+    named = licence_rows(set(rows.values())) if terms else []
     return [
         "## Licences",
         "Name the publisher's source when you repeat a figure, with a link to it and to this page.",
-        table(["Source", "Licence"], [[name, terms] for name, terms in rows.items()]),
+        table(["Source", "Licence"], [list(row) for row in rows.items()]),
+        *(["\n".join(licence_line(row, asked=False) for row in named)] if named else []),
+        *(["Attribution the publishers ask for:", "\n".join(f"- {text}" for text in asked)] if asked else []),
     ]
+
+
+def licence_line(row, asked=True):
+    """One licence in a list: its terms in short, and the words it asks for."""
+    parts = [f"- {link(row['name'], row['url'])}: {row['conditions']}"]
+    if asked and row["attribution"]:
+        parts.append(f"Attribution: “{row['attribution']}”")
+    if not row["read"]:
+        parts.append("(Seen only as quoted by a search engine.)")
+    return " ".join(parts)
 
 
 def data_through(data, loaded):
@@ -541,8 +678,11 @@ def data_through(data, loaded):
     return max((day for day in days if day and day <= loaded[:10]), default=None)
 
 
-def summary(name, page, data):
-    """The Markdown of one page, from its JSON."""
+def summary(name, page, data, named=NAMED_ITEMS, terms=True):
+    """The Markdown of one page, from its JSON. ``named`` is how many items to name under each signal.
+
+    ``terms`` is False in the file of all summaries, which gives the terms of every licence once, at its start.
+    """
     site = setting("SITE_URL")
     through = data_through(data, data["meta"]["generated_at"])
     parts = [
@@ -576,7 +716,7 @@ def summary(name, page, data):
     done = set()
     empty = True
     for section in page.sections:
-        found = render_section(section, data)
+        found = render_section(section, data, named)
         root = section.field.split(".")[0]
         if found:
             empty = False
@@ -597,5 +737,5 @@ def summary(name, page, data):
         parts += ["## Also in the data file", "\n".join(held)]
     refs = refs_in(data)
     if refs:
-        parts += licences(refs)
+        parts += licences(refs, terms)
     return "\n\n".join(parts) + "\n"

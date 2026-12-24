@@ -63,12 +63,13 @@ That runs these steps in order. Each can be run alone, and several can be named 
 |---|---|---|---|
 | `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 15 hours, half of it for MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
 | `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 2 minutes | seconds |
+| `uv run python pipeline.py analyze` | Reads the saved PDFs: their text on this machine, and figures and findings with a model on OpenRouter once a budget is set ([below](#reading-the-pdfs)) | 8 minutes for the text | seconds |
 | `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb`, then takes the space left by replaced rows out of the file | 3–5 minutes | seconds |
 | `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
 | `uv run python pipeline.py inventory` | Refreshes `inventory/` (the list of every source file) | 1 minute | seconds |
 | `uv run python pipeline.py site` | Builds the static site into `web/build/` | 1 minute | 1 minute |
 
-Options: `--only a,b` limits `pull` to those spiders, `ingest` to those loaders and `export` to those pages. `--force` re-runs loaders whose inputs have not changed.
+Options: `--only a,b` limits `pull` to those spiders, `analyze` to those document families, `ingest` to those loaders and `export` to those pages. `--force` re-runs loaders whose inputs have not changed.
 
 To view the site while working on it:
 
@@ -127,6 +128,36 @@ The raw files are not committed (over 11 GB). Instead, [`inventory/files.csv`](i
 
 Sources we could not fetch, and open questions about data we did fetch, are in [`ACCESS_LOG.md`](ACCESS_LOG.md).
 
+## Reading the PDFs
+
+Some 3,400 saved PDFs (audits, budgets, variance reports) hold findings and figures that no data file has. The `analysis` package reads them, and Ontario's bills, in two stages:
+
+1. **Text**, on this machine and free. Nearly every page has a text layer.
+2. **Records**, with a language model through [OpenRouter](https://openrouter.ai), which costs money: a summary, and figures or findings, each with its page and a quote. A record is kept only if its quote is on the page and holds the number. Pages without text are first read from their image.
+
+**Nothing is sent or spent until you set a budget.** To start:
+
+```
+uv run python -m analysis --dry-run                             # files, pages, tokens and cost
+cp .env.example .env                                            # then put your key in .env
+uv run python -m analysis eval --budget 1                       # candidate models on the same pages
+uv run python -m analysis --only toronto_variance_reports --limit 5 --budget 0.25
+```
+
+| Option | Effect |
+|---|---|
+| `--only a,b` | families from `analysis/documents.yaml`, or file names (`ar2024.pdf`) |
+| `--limit 5` | at most five documents per family, newest first |
+| `--budget 0.25` | the most this run may spend, in US dollars |
+| `--retry-failed` | ask again for the parts whose answers failed the checks |
+| `--force` | do finished documents again, at full cost |
+
+- **Cost control**: before each request the most it can cost is set aside, and the run stops when that does not fit. `total_usd` in `analysis/config.yaml` caps all runs together; `data/extracted/spend.jsonl` lists every charge. Set a limit on the key itself as well, on OpenRouter's site.
+- **Models, prices and limits** are in [`analysis/config.yaml`](analysis/config.yaml). `uv run python -m analysis prices` compares the prices with OpenRouter's current list.
+- **Prompts and formats** are in `analysis/prompts/` and `analysis/schemas/`. The formats are drafts.
+- **Re-runs** skip a document until its file, prompt, format or models change. What was paid for before a stop is kept.
+- Results are in `data/extracted/documents/`; those that failed the checks are in `data/extracted/review/` and are not loaded. `ingest` puts the rest in `core.document_reads`, `core.document_findings` and `core.document_figures`.
+
 ## Loading the database (ingestion)
 
 ```
@@ -154,6 +185,7 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
 | `core.infrastructure_projects` | one infrastructure project |
 | `core.reference_series` | consumer price index and population, for real per-capita figures |
+| `core.document_reads`, `core.document_findings`, `core.document_figures` | a document read by a language model; one finding of an auditor; one amount. Check the original before relying on any |
 
 Query it directly with the DuckDB CLI or Python:
 
@@ -166,6 +198,7 @@ Rules that keep the numbers honest (see [`DESIGN.md`](DESIGN.md)):
 - In `core.spending`, use one `source`, one `measure` and one `grain` per query. Different sources describe the same money at different breakdowns and must not be added together.
 - Every way of counting a government's spending is defined once, in `export/sources.py`, and set side by side on the About page.
 - CanadaBuys contracts stay in schema `raw`: departments report many of the same contracts themselves, and nothing tells dependably which. The Contracts page shows them in a section of their own, on their own basis, and they are never added to the disclosed contracts.
+- What a model read in a document stays in the `core.document_*` tables, with `basis = 'model_read'`. It is never added to spending, and its amounts are not added to each other: documents repeat the same figures.
 - Contract and grant values are multi-year commitments, not annual spending.
 - Federal and Ontario figures cannot be summed: transfers between governments are counted by both.
 
@@ -221,6 +254,7 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 | `render.yaml` | how the site is hosted on Render |
 | `sources.yaml` | every dataset the spiders pull |
 | `tracker_scrapers/` | Scrapy project |
+| `analysis/` | reads saved documents: settings, prompts, output formats |
 | `ingest/` | loaders, schema, sector mapping |
 | `export/` | queries that produce the site's JSON, and the files for programs |
 | `web/` | static site (SvelteKit, ECharts, MapLibre) |
@@ -229,4 +263,4 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 
 ## Licences of the data
 
-Most sources are published under the Open Government Licence of Canada, Ontario or Toronto. Ontario's Public Accounts files are under the Ontario.ca terms of use instead. This project republishes aggregates with attribution and links to each source.
+Most sources are published under the Open Government Licence of Canada, Ontario or Toronto. Others have terms of their own: some allow only non-commercial use, and a few ask for permission. The terms of each are in `LICENCES` in `export/sources.py`, on the site's About page and in the catalogue; the unclear ones are listed at the end of [`ACCESS_LOG.md`](ACCESS_LOG.md). This project republishes aggregates with attribution and links to each source.

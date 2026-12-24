@@ -13,12 +13,13 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 
 ## Needs the owner
 
-- [ ] **Confirm the PDF extraction formats** in `DESIGN.md` ("PDF analysis"): the two record shapes, dollars or millions, and which model. Then put `OPENROUTER_API_KEY` in `.env`. This blocks every PDF item under "Not yet built". No `prompts/`, `data/extracted/` or `.env` exists yet.
+- [ ] **PDF analysis: confirm and start.** The step is built, and nothing has been sent yet. In order: answer the format questions in `DESIGN.md` ("PDF analysis"); put `OPENROUTER_API_KEY` in `.env`; run `uv run python -m analysis eval --budget 1` and choose the models; set the budget in `analysis/config.yaml`; say which families go first.
 - [ ] **Toronto meeting system**: ask the City Clerk for agenda attachments, to complete the variance and remuneration reports.
 - [ ] **Toronto councillor expenses after March 2016**: open the routine disclosure page in a browser, or ask clksupp@toronto.ca for the data.
 - [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
 - [ ] **Flag of Toronto**: the City's terms conflict (`web/src/lib/assets/flags/README.md`). Ask protocol@toronto.ca, or decide to show it under the City's public page, which asks for permission only for commercial uses.
+- [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Decide whether to keep showing them as they are, and whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
 - [ ] **Which new sources to add** (see the last section).
 
 ## Blocked at source
@@ -54,9 +55,10 @@ Nothing to build until the publisher changes something or answers a request. Con
 - [ ] Toronto incentive recipients (82 rows) and municipal finance (10-10-0020).
 - [ ] Police budgets for 2024 to 2026 exist, but actual spending stops at 2023.
 
-### PDF analysis (waits for the format decision)
+### PDF analysis (built; waits for the format decision and a key)
 
-- [ ] Prompts, extraction script, schema validation, review folder.
+- [ ] Describe `analysis.documents`, `analysis.findings` and `analysis.figures` in `export/sources.py`, with a basis of their own, before the first results are exported: the About page lists every loaded source.
+- [ ] Show the results on the site: audit findings by organization, and a link from a program to what the auditor said of it.
 - [ ] Toronto variance reports (53) and council remuneration reports (30 PDFs, 8 web pages).
 - [ ] Auditor general findings: Ontario (1,288 files), Toronto (715), Canada (149). Needed for the "auditor findings" signal, which the site says it does not cover.
 - [ ] MPP annual expense reports, 2015-16 to 2025-26 (11 PDFs).

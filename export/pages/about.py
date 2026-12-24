@@ -5,11 +5,17 @@ import re
 from export.common import ROOT, iso, year_ranges
 from export.config import LEVELS
 from export.counts import all_ways
-from export.sources import BASES, DERIVED, SOURCES
+from export.sources import BASES, DERIVED, SOURCES, attribution, licence_rows
 
 
 def about(db):
-    return {"counting": all_ways(db), "sources": loaded_sources(db), "unavailable": access_issues()}
+    sources = loaded_sources(db)
+    return {
+        "counting": all_ways(db),
+        "sources": sources,
+        "licences": licence_rows({row["licence"] for row in sources or []}) or None,
+        "unavailable": access_issues(),
+    }
 
 
 def loaded_sources(db):
@@ -27,6 +33,9 @@ def loaded_sources(db):
                 "core_table": row["core_table"].removeprefix("core."),
                 "granularity": info.get("granularity", ""),
                 "licence": info.get("licence"),
+                "attribution": attribution(
+                    info.get("licence"), info.get("name", row["source"]), iso(row["data_through"])
+                ),
                 "row_count": row["row_count"],
                 "covers": year_ranges(db.coverage.get(row["source"], [])) or None,
                 "data_through": iso(row["data_through"]),

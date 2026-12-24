@@ -33,7 +33,8 @@ class Section:
 
     ``field`` is its place in the file, with a dot for a block inside a block. ``columns`` are
     (key, label, unit) for a block of plain rows; other shapes are recognized. ``newest`` keeps the first
-    entry for each government, of a list that has one per Parliament.
+    entry for each government, of a list that has one per Parliament. ``named_in`` is the field that
+    holds what raises each signal, of which the first few are named.
     """
 
     field: str
@@ -41,6 +42,7 @@ class Section:
     note: str = ""
     columns: tuple[tuple[str, str, str], ...] = ()
     newest: bool = False
+    named_in: str = ""
 
 
 @dataclass(frozen=True)
@@ -301,8 +303,10 @@ PAGES = {
             Section(
                 "signals",
                 "The rules, and how many match each",
-                "Which programs and organizations match, with the years and amounts, is in `initiatives` in the data file. Name one only "
-                "together with its rule and the ordinary reason. Signals can be about the same dollars: never add their amounts.",
+                "The first that match each rule are named here, in the order the page lists them; all of them are in `initiatives` in the data "
+                "file. Name one only together with its rule and the ordinary reason. Signals can be about the same dollars: never add their "
+                "amounts.",
+                named_in="initiatives",
             ),
             Section("year_end", "Records by month of the fiscal year"),
         ),
@@ -402,6 +406,18 @@ PAGES = {
                     ("data_through", "Data through", "text"),
                     ("licence", "Licence", "text"),
                     ("caveat", "Limits", "text"),
+                ),
+            ),
+            Section(
+                "licences",
+                "Licences",
+                "What each publisher asks of anyone who repeats its figures, in short. Read its own page before relying on this.",
+                columns=(
+                    ("name", "Licence", "link"),
+                    ("conditions", "Conditions", "text"),
+                    ("attribution", "Attribution asked for", "text"),
+                    ("read", "Read on the publisher's page", "yes_no"),
+                    ("checked", "Checked", "text"),
                 ),
             ),
             Section(

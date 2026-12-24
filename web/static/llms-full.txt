@@ -41,7 +41,7 @@ Every page of the site has a Markdown summary and a JSON data file, made togethe
 - [Politicians](https://public-money-tracker.onrender.com/data/politicians.json): What members are paid, how their expenses spread, and how parties vote. 2.5 MB.
 - [Votes on public money](https://public-money-tracker.onrender.com/data/votes.json): Budget, supply and tax votes, by party. Voting for money is not the same as being responsible for it. 37 KB.
 - [Grants by riding](https://public-money-tracker.onrender.com/data/ridings.json): Federal grants by the riding their recipient is based in, and how many can be tied to one. 657 KB.
-- [About the data](https://public-money-tracker.onrender.com/data/about.json): Every way of counting side by side, and every source with its years, licence and limits. 45 KB.
+- [About the data](https://public-money-tracker.onrender.com/data/about.json): Every way of counting side by side, and every source with its years, licence and limits. 55 KB.
 - [Who governed when](https://public-money-tracker.onrender.com/data/governments.json): Prime ministers, premiers and mayors with their terms, for the bands behind lines over time. 7 KB.
 - [Infrastructure projects of one government](https://public-money-tracker.onrender.com/data/infrastructure/{level}.json): Each project with its status, dates, cost and municipality, costliest first. 2 files, 3.0 MB in all.
 - [Votes on public money of one government](https://public-money-tracker.onrender.com/data/votes/{level}.json): Every bill or motion on money, each vote on it, and how each member voted. 3 files, 1.6 MB in all.
@@ -52,6 +52,28 @@ Every page of the site has a Markdown summary and a JSON data file, made togethe
 - [Accounts of one government that are counted another way](https://public-money-tracker.onrender.com/data/explore/{level}/separate/{measure}.json): Kept apart because they cannot be added to the steps of the explorer. 1 file, 155 KB in all.
 
 A part of an address in {braces} varies. The catalogue says where its values are.
+
+## Licences
+
+The data belongs to its publishers. The catalogue gives the licence of each source; these are their terms in short.
+
+- [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement. Attribution: “Contains information licensed under the Open Government Licence – Canada.”
+- [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. Attribution: “Contains information licensed under the Open Government Licence – Ontario.” (Seen only as quoted by a search engine.)
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement. Attribution: “Contains information licensed under the Open Government Licence – Toronto.”
+- [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization. Attribution: “Adapted from [name of the source], [date of its data]. This does not constitute an endorsement by Statistics Canada of this product.”
+- [Speaker's Permission, House of Commons](https://www.ourcommons.ca/en/important-notices): Proceedings may be reproduced if accurate and not presented as official. Not for commercial purposes.
+- [House of Commons open data](https://www.ourcommons.ca/en/open-data): No licence text. The House lists this as open data, which it defines as “freely shared, used and built on without restrictions”. Its written permission names only proceedings.
+- [Parliament of Canada, Important Notices](https://www.parl.ca/ImportantNotices-e.html): Under copyright: permission to reproduce or use the content “may be sought from the appropriate source”. The House of Commons also lists LEGISinfo's bills as open data.
+- [Library of Parliament, Notices](https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices): Permission to reproduce or otherwise use the content “must be obtained from the Library prior to use”.
+- [Senate of Canada, Intellectual Property](https://sencanada.ca/en/intellectual-property/): Documents other than proceedings may be reproduced for non-commercial use if accurate, with the Senate named as author, the title, and a statement that it is a copy of the version at the linked address. Not to be shown as official or endorsed.
+- [Legislative Assembly of Ontario, terms of use](https://www.ola.org/en/office-assembly/copyright-privacy): Excerpts may be used if the use is reasonable, fair and non-commercial, and credits the Assembly.
+- [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
+- [King's Printer for Ontario, copyright information](https://www.ontario.ca/page/copyright-information): Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
+- [King's Printer for Ontario, legal materials](https://www.ontario.ca/page/copyright-information): Laws may be reproduced free and without permission if accurate, with the notice “© King's Printer for Ontario” and the year of first publication, and a statement that the copy is not an official version. (Seen only as quoted by a search engine.)
+- [Public Sector Salary Disclosure Act](https://data.ontario.ca/dataset/public-sector-salary-disclosure-2020): The Ontario Data Catalogue gives this Act as the licence and says the data “is open”. It states no terms for reuse.
+- [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor): The office's reports carry this copyright notice. We found no terms of use on its site.
+- [CIHI Terms of Use](https://www.cihi.ca/en/about-cihi/terms-of-use): Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute credited as the source. Any other use needs its written permission.
+- [City of Toronto, copyright information](https://www.toronto.ca/home/copyright-information/): The website may not be copied or published without the copyright owner's written permission, except as copyright law allows.
 
 ## Contribute
 
@@ -460,10 +482,19 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | --- | --- |
 | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) | Statistics Canada Open Licence |
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario.ca Terms of Use |
-| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Not recorded here: see the publisher's page |
+| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0017 (provincial finances)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001701) | Statistics Canada Open Licence |
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Contains information licensed under the Open Government Licence – Ontario.
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-09-30. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0005 (consolidated spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0017 (provincial finances), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
 
 
 ---
@@ -903,6 +934,13 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Public Accounts of Canada, transfer payments](https://open.canada.ca/data/en/dataset/69bdc3eb-e919-4854-bc52-a435a3e19092) | Open Government Licence – Canada |
 | [GC InfoBase, results indicators](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
 | [GC InfoBase, expenditures by standard object](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-09-30. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Contains information licensed under the Open Government Licence – Canada.
 
 
 ---
@@ -1431,12 +1469,16 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | Source | Licence |
 | --- | --- |
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario.ca Terms of Use |
-| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | Not recorded here: see the publisher's page |
+| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | © King's Printer for Ontario, no terms given |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [Public Accounts of Ontario, Detailed Schedule of Payments](https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments) | Ontario.ca Terms of Use |
-| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | Not recorded here: see the publisher's page |
-| [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | Not recorded here: see the publisher's page |
-| [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Open Government Licence – Ontario |
+| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | King's Printer for Ontario, copyright information |
+| [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | CIHI Terms of Use |
+| [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Public Sector Salary Disclosure Act |
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
 
 
 ---
@@ -1850,12 +1892,17 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 
 | Source | Licence |
 | --- | --- |
-| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Not recorded here: see the publisher's page |
+| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 | [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) | Open Government Licence – Toronto |
 | [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Open Government Licence – Toronto |
 | [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/) | Open Government Licence – Toronto |
 | [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/) | Open Government Licence – Toronto |
 | [City of Toronto, development charge revenues](https://open.toronto.ca/dataset/development-charge-revenues/) | Open Government Licence – Toronto |
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Ontario.
+- Contains information licensed under the Open Government Licence – Toronto.
 
 
 ---
@@ -2787,7 +2834,12 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | Source | Licence |
 | --- | --- |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
-| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Not recorded here: see the publisher's page |
+| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Contains information licensed under the Open Government Licence – Ontario.
 
 
 ---
@@ -3432,6 +3484,11 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/) | Open Government Licence – Toronto |
 | [Government of Canada, contracts of $10,000 and under](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) | Open Government Licence – Canada |
 
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.
+- Contains information licensed under the Open Government Licence – Toronto.
+
 
 ---
 
@@ -3612,6 +3669,12 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects) | Open Government Licence – Ontario |
 | [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Open Government Licence – Toronto |
 
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.
+- Contains information licensed under the Open Government Licence – Ontario.
+- Contains information licensed under the Open Government Licence – Toronto.
+
 
 ---
 
@@ -3648,7 +3711,7 @@ Canada Public Money Tracker. This is an independent project, not affiliated with
 
 ## The rules, and how many match each
 
-Which programs and organizations match, with the years and amounts, is in `initiatives` in the data file. Name one only together with its rule and the ordinary reason. Signals can be about the same dollars: never add their amounts.
+The first that match each rule are named here, in the order the page lists them; all of them are in `initiatives` in the data file. Name one only together with its rule and the ordinary reason. Signals can be about the same dollars: never add their amounts.
 
 ### Over plan
 
@@ -3661,6 +3724,14 @@ Actual spending above what was planned or approved for the year. Raised when a p
 Ordinary reason: Demand-driven programs grow with need, and budgets are often topped up during the year.
 
 Programs or organizations that match: 362.
+
+The first 3 of 362, in order of most years, then most dollars. Worth a closer look; not proof of waste.
+
+| Program | Organization | Government | Years raised | Which years | Above plan | Spent above plan |
+| --- | --- | --- | --- | --- | --- | --- |
+| Emergency Management Assistance | Department of Indigenous Services | Federal | 8 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 717.4% | $3,531,793,809 |
+| Business Growth | Atlantic Canada Opportunities Agency | Federal | 7 | 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 379.3% | $637,389,161 |
+| Europe, Arctic, Middle East and Maghreb Policy & Diplomacy | Department of Foreign Affairs, Trade and Development | Federal | 7 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25 (2 of them in the pandemic years) | up to 47.6% | $159,956,717 |
 
 Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f), covers 2013-14 to 2025-26, data as of 2026-03-31.
 
@@ -3682,6 +3753,14 @@ Ordinary reason: Projects slip for reasons such as weather or negotiations, and 
 
 Programs or organizations that match: 266.
 
+The first 3 of 267, in order of most years, then most dollars. Worth a closer look; not proof of waste.
+
+| Program | Organization | Government | Years raised | Which years | Below plan | Planned but not spent |
+| --- | --- | --- | --- | --- | --- | --- |
+| National Trade Corridors | Department of Transport | Federal | 8 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 78.5% | $2,807,326,961 |
+| Bridging Digital Divides | Department of Industry | Federal | 7 | 2018-19, 2019-20, 2020-21, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | up to 70.7% | $2,488,078,555 |
+| Protecting Oceans and Waterways | Department of Transport | Federal | 7 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 48.3% | $418,866,865 |
+
 Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f), covers 2013-14 to 2025-26, data as of 2026-03-31.
 
 Source: [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor), covers 2020-21 to 2025-26, data as of 2026-03-31.
@@ -3702,6 +3781,14 @@ Ordinary reason: Projects slip for reasons such as weather or negotiations, and 
 
 Programs or organizations that match: 36.
 
+The first 3 of 36, in order of most years, then most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Left unspent | Not spent |
+| --- | --- | --- | --- | --- | --- |
+| The Jacques-Cartier and Champlain Bridges Inc. | Federal | 14 | 2011-12, 2012-13, 2013-14, 2014-15, 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25 (2 of them in the pandemic years) | up to 53.0% | $1,582,403,129 |
+| Windsor-Detroit Bridge Authority | Federal | 11 | 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 70.0% | $3,229,897,132 |
+| Office of the Superintendent of Financial Institutions | Federal | 11 | 2014-15, 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 32.9% | $898,384,157 |
+
 Source: [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f), covers 2011-12 to 2025-26, data as of 2026-03-31.
 
 ### Contract grew after award
@@ -3716,6 +3803,22 @@ Ordinary reason: Planned option years and added scope are recorded as amendments
 
 Programs or organizations that match: 25.
 
+The first 3 of 25, in order of most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Growth of the contract that grew most | Added after award |
+| --- | --- | --- | --- | --- | --- |
+| Department of National Defence | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 180666.3% | $10,526,322,592 |
+| Department of Public Works and Government Services | Federal | 10 | 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 84842.7% | $9,574,030,500 |
+| Shared Services Canada | Federal | 10 | 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 21684.4% | $3,439,164,558 |
+
+The largest single records behind it:
+
+| Name | Detail | Organization | Years | Growth | Added after award |
+| --- | --- | --- | --- | --- | --- |
+| Thales Canada INC. | Ships and boats | Department of National Defence | 2025-26, 2026-27 | 281.1% | $2,585,875,091 |
+| PCL CONSTRUCTORS CANADA INC. | Miscellaneous expenditures not Elsewhere Classified | Department of Public Works and Government Services | 2021-22 | 377.9% | $2,259,994,113 |
+| PARSONS INC | Other professional services not elsewhere specified | Department of Public Works and Government Services | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 | 4089.2% | $2,036,838,190 |
+
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
 
 ### Awarded without competition
@@ -3729,6 +3832,14 @@ Share of contracts awarded without competition, by value and by number. Raised w
 Ordinary reason: Emergencies, patents and security needs can leave only one possible supplier.
 
 Programs or organizations that match: 4.
+
+The first 3 of 4, in order of most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Share of contract value | Counting advance notices as no competition | Awarded without competition |
+| --- | --- | --- | --- | --- | --- | --- |
+| Statistics Canada | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 57.8% | 62.4% | $220,300,400 |
+| Real Estate Services | Toronto | 3 | 2021, 2022, 2023 (1 of them in the pandemic years) | 71.7% | — | $136,369,088 |
+| Technology Services | Toronto | 5 | 2021, 2022, 2023, 2024, 2025 (1 of them in the pandemic years) | 51.0% | — | $133,749,053 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
 
@@ -3746,6 +3857,14 @@ Ordinary reason: Specialized work has few suppliers, and some firms do not bid w
 
 Programs or organizations that match: 19.
 
+The first 3 of 19, in order of most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Share of competitive contract value | Awarded on one bid |
+| --- | --- | --- | --- | --- | --- |
+| Department of Fisheries and Oceans | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 90.2% | $11,710,646,105 |
+| Department of National Defence | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.2% | $1,932,880,260 |
+| Department of Health | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 85.9% | $1,018,537,525 |
+
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
 
 ### Few vendors
@@ -3759,6 +3878,14 @@ Share of contract value held by an organization's three largest vendors. Raised 
 Ordinary reason: Some markets, such as transit vehicles, have few suppliers.
 
 Programs or organizations that match: 5.
+
+The first 3 of 5, in order of most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Held by three vendors | Contracts with the three vendors |
+| --- | --- | --- | --- | --- | --- |
+| Department of Veterans Affairs | Federal | 3 | 2021-22, 2022-23, 2024-25 (1 of them in the pandemic years) | 90.0% | $1,563,830,354 |
+| Treasury Board Secretariat | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 75.1% | $1,043,254,686 |
+| Solid Waste Management Services | Toronto | 4 | 2021, 2022, 2024, 2025 (1 of them in the pandemic years) | 77.9% | $396,405,134 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
 
@@ -3776,6 +3903,14 @@ Ordinary reason: Short-term specialist work can cost less than hiring.
 
 Programs or organizations that match: 14.
 
+The first 3 of 14, in order of most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Share of contract value | Contracts with consultants |
+| --- | --- | --- | --- | --- | --- |
+| Shared Services Canada | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 28.6% | $3,011,233,285 |
+| Department of Employment and Social Development | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 52.9% | $1,747,258,391 |
+| Department of Citizenship and Immigration | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 44.0% | $672,264,112 |
+
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
 
 ### Year-end contracts
@@ -3789,6 +3924,14 @@ Share of a year's contracts signed in the last month of the fiscal year, by numb
 Ordinary reason: Annual renewals and grant payments are often scheduled for year-end.
 
 Programs or organizations that match: 11.
+
+The first 3 of 11, in order of most years, then most dollars. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Signed in the last month | Value of those contracts |
+| --- | --- | --- | --- | --- | --- |
+| Parole Board of Canada | Federal | 3 | 2021-22, 2022-23, 2024-25 (1 of them in the pandemic years) | up to 28.8% | $1,426,514 |
+| Courts Administration Service | Federal | 2 | 2022-23, 2025-26 | up to 24.0% | $11,163,029 |
+| Library and Archives of Canada | Federal | 2 | 2021-22, 2025-26 (1 of them in the pandemic years) | up to 29.1% | $10,006,877 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
 
@@ -3806,6 +3949,12 @@ Ordinary reason: Annual renewals and grant payments are often scheduled for year
 
 Programs or organizations that match: 1.
 
+Every one that matches. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Spent in the last month | Card spending in that month |
+| --- | --- | --- | --- | --- | --- |
+| ECONOMIC DEVELOPMENT & CULTURE | Toronto | 1 | 2021 (only in the pandemic years) | 22.0% | $191,779 |
+
 Source: [City of Toronto, purchasing-card transactions](https://open.toronto.ca/dataset/pcard-expenditures/), covers 2011 to 2026, data as of 2026-07-31. Purchases by city staff. Cardholders are not named.
 
 ### Results targets missed
@@ -3820,6 +3969,14 @@ Ordinary reason: Targets can be ambitious, or outside the program's control.
 
 Programs or organizations that match: 23.
 
+The first 3 of 23, in order of most years, then largest share. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Targets not met |
+| --- | --- | --- | --- | --- |
+| Public Service Commission | Federal | 5 | 2020-21, 2021-22, 2022-23, 2023-24, 2024-25 (2 of them in the pandemic years) | up to 61.8% |
+| Civilian Review and Complaints Commission for the Royal Canadian Mounted Police | Federal | 4 | 2020-21, 2021-22, 2022-23, 2023-24 (2 of them in the pandemic years) | up to 80.0% |
+| Offices of the Information and Privacy Commissioners of Canada | Federal | 4 | 2020-21, 2022-23, 2023-24, 2024-25 (1 of them in the pandemic years) | up to 78.6% |
+
 Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f), covers 2013-14 to 2025-26, data as of 2026-03-31.
 
 ### Project past its target date
@@ -3833,6 +3990,20 @@ Projects not marked complete long after their published target date. Raised when
 Ordinary reason: The date or status may not have been updated, and dates move for weather, permits or added work.
 
 Programs or organizations that match: 1.
+
+Every one that matches. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Months late, for the latest project | Total cost of the projects |
+| --- | --- | --- | --- | --- | --- |
+| Infrastructure | Ontario | 2 | 2023-24, 2024-25 | up to 33 | $85,054,506 |
+
+The largest single records behind it:
+
+| Name | Detail | Organization | Years | Months late | Total cost of the projects |
+| --- | --- | --- | --- | --- | --- |
+| Maley Drive Extension (Greater Sudbury) | Target date 2024-12-31; under construction | Infrastructure | 2024-25 | 21 | $53,400,000 |
+| Sarnia Sewer Upgrades (Sarnia) | Target date 2023-12-31; under construction | Infrastructure | 2023-24 | 33 | $30,017,232 |
+| Serpent River Landfill Site (The North Shore) | Target date 2023-12-31; under construction | Infrastructure | 2023-24 | 33 | $584,250 |
 
 Source: [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects). Ontario's own share of each project's cost is not published.
 
@@ -3913,7 +4084,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | Source | Licence |
 | --- | --- |
 | [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
-| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | Not recorded here: see the publisher's page |
+| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | © King's Printer for Ontario, no terms given |
 | [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) | Open Government Licence – Toronto |
 | [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/) | Open Government Licence – Toronto |
 | [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
@@ -3922,6 +4093,12 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/) | Open Government Licence – Toronto |
 | [City of Toronto, purchasing-card transactions](https://open.toronto.ca/dataset/pcard-expenditures/) | Open Government Licence – Toronto |
 | [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects) | Open Government Licence – Ontario |
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.
+- Contains information licensed under the Open Government Licence – Toronto.
+- Contains information licensed under the Open Government Licence – Ontario.
 
 
 ---
@@ -4162,22 +4339,27 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Pay rates checked by hand](https://www.ourcommons.ca/boie/en/by-laws-and-policies/mas/allowance-and-additional-salaries) | Not recorded here: see the publisher's page |
 | [Pay rates checked by hand](https://news.ontario.ca/en/release/1005974/ontario-adjusting-compensation-for-members-of-provincial-parliament-with-all-party-support) | Not recorded here: see the publisher's page |
 | [Pay rates checked by hand](https://www.toronto.ca/city-government/council/budgets-and-expense-reports) | Not recorded here: see the publisher's page |
-| [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | Not recorded here: see the publisher's page |
-| [House of Commons, recorded votes](https://www.ourcommons.ca/members/en/votes) | Not recorded here: see the publisher's page |
-| [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, members' expense disclosure](https://www.ola.org/en/members/expense-disclosure) | Not recorded here: see the publisher's page |
-| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Not recorded here: see the publisher's page |
+| [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | House of Commons open data |
+| [House of Commons, recorded votes](https://www.ourcommons.ca/members/en/votes) | Speaker's Permission, House of Commons |
+| [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Senate of Canada, Intellectual Property |
+| [Legislative Assembly of Ontario, members' expense disclosure](https://www.ola.org/en/members/expense-disclosure) | Legislative Assembly of Ontario, terms of use |
+| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Speaker's Permission, House of Commons |
+| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Legislative Assembly of Ontario, terms of use |
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Open Government Licence – Toronto |
-| [Legislative Assembly of Ontario, member pages](https://www.ola.org/en/members/parliament-44) | Not recorded here: see the publisher's page |
-| [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Not recorded here: see the publisher's page |
-| [Library of Parliament, indemnities, salaries and allowances](https://lop.parl.ca/en/parlinfo/people/indemnities) | Not recorded here: see the publisher's page |
-| [Ontario, Legislative Assembly Act and Executive Council Act](https://www.ontario.ca/laws/statute/90l10) | Not recorded here: see the publisher's page |
+| [Legislative Assembly of Ontario, member pages](https://www.ola.org/en/members/parliament-44) | Legislative Assembly of Ontario, terms of use |
+| [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Parliament of Canada, Important Notices |
+| [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Legislative Assembly of Ontario, terms of use |
+| [Library of Parliament, indemnities, salaries and allowances](https://lop.parl.ca/en/parlinfo/people/indemnities) | Library of Parliament, Notices |
+| [Ontario, Legislative Assembly Act and Executive Council Act](https://www.ontario.ca/laws/statute/90l10) | King's Printer for Ontario, legal materials |
 | [City of Toronto, council business travel](https://open.toronto.ca/dataset/council-business-travel-expenses/) | Open Government Licence – Toronto |
 | [City of Toronto, councillor office expenses](https://open.toronto.ca/dataset/councillors-constituency-services-office-expense-reporting/) | Open Government Licence – Toronto |
 | [Government of Canada, proactive disclosure of travel](https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce) | Open Government Licence – Canada |
 | [Government of Canada, proactive disclosure of hospitality](https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54) | Open Government Licence – Canada |
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Toronto.
+- Contains information licensed under the Open Government Licence – Canada.
 
 
 ---
@@ -4313,9 +4495,13 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 
 | Source | Licence |
 | --- | --- |
-| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Not recorded here: see the publisher's page |
-| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Not recorded here: see the publisher's page |
+| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Speaker's Permission, House of Commons |
+| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Legislative Assembly of Ontario, terms of use |
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Open Government Licence – Toronto |
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Toronto.
 
 
 ---
@@ -4384,7 +4570,11 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | Source | Licence |
 | --- | --- |
 | [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) | Open Government Licence – Canada |
-| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Not recorded here: see the publisher's page |
+| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Library of Parliament, Notices |
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.
 
 
 ---
@@ -4493,32 +4683,32 @@ Its spending, each way of counting it. These are never added.
 | [Government of Canada, contracts of $10,000 and under](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) | Federal | purchases of $10,000 or less | 2016 to 2025 | 2025-12-31 | Open Government Licence – Canada | Calendar years. Purchases on acquisition cards are included. |
 | [Government of Canada, proactive disclosure of hospitality](https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54) | Federal | expenses as disclosed | 2003-04 to 2026-27 | 2026-12-08 | Open Government Licence – Canada | The number of organizations reporting has grown over the years. Roles are our best reading of job titles. |
 | [Government of Canada, proactive disclosure of travel](https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce) | Federal | expenses as disclosed | 2003-04 to 2026-27 | 2026-12-15 | Open Government Licence – Canada | Reported travel jumps around 2016–17 for reasons we do not know, partly because more organizations report. Do not read it as growth. Roles are our best reading of job titles. |
-| [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | Federal | expenses as disclosed | 2020-21 to 2026-27 | 2026-09-30 | — | “Salaries” in this source pays each member's employees, not the member. |
-| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Federal | — | 2015-16 to 2026-27 | 2026-12-08 | — | The House does not list who was absent. |
-| [House of Commons, recorded votes](https://www.ourcommons.ca/members/en/votes) | Federal | — | 2015-16 to 2026-27 | 2026-12-08 | — | Only recorded votes. Many decisions pass on a voice vote and leave no individual record. |
+| [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | Federal | expenses as disclosed | 2020-21 to 2026-27 | 2026-09-30 | House of Commons open data | “Salaries” in this source pays each member's employees, not the member. |
+| [House of Commons, how each member voted](https://www.ourcommons.ca/members/en/votes) | Federal | — | 2015-16 to 2026-27 | 2026-12-08 | Speaker's Permission, House of Commons | The House does not list who was absent. |
+| [House of Commons, recorded votes](https://www.ourcommons.ca/members/en/votes) | Federal | — | 2015-16 to 2026-27 | 2026-12-08 | Speaker's Permission, House of Commons | Only recorded votes. Many decisions pass on a voice vote and leave no individual record. |
 | [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d) | Federal | published project cost | — | — | Open Government Licence – Canada | The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each. |
-| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | — | Which minister answers for which department is our reading, kept in a list in this project's code. |
-| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | — | Which minister answers for which department is our reading, kept in a list in this project's code. |
-| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | — | Which minister answers for which department is our reading, kept in a list in this project's code. |
-| [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Federal | — | 2015-16 to 2026-27 | 2026-12-16 | — | — |
+| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | Library of Parliament, Notices | Which minister answers for which department is our reading, kept in a list in this project's code. |
+| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | Library of Parliament, Notices | Which minister answers for which department is our reading, kept in a list in this project's code. |
+| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | Library of Parliament, Notices | Which minister answers for which department is our reading, kept in a list in this project's code. |
+| [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Federal | — | 2015-16 to 2026-27 | 2026-12-16 | Parliament of Canada, Important Notices | — |
 | [Public Accounts of Canada, expenditures by standard object](https://open.canada.ca/data/en/dataset/9c4bcc95-bd73-4476-b86f-03553d489a45) | Federal | department spending approved by Parliament | 2002-03 to 2010-11 | 2011-03-31 | Open Government Licence – Canada | Used for 2002-03 to 2010-11 only. From 2011-12 the same dollars come from GC InfoBase. |
 | [Public Accounts of Canada, professional and special services](https://open.canada.ca/data/en/dataset/ac597ff8-ee13-48c3-b315-42e528090af2) | Federal | cash paid in the year | 2002-03 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Payments under $100,000 are one line per department. Before 2009-10 those small payments are not listed at all. |
 | [Public Accounts of Canada, transfer payments](https://open.canada.ca/data/en/dataset/69bdc3eb-e919-4854-bc52-a435a3e19092) | Federal | cash paid in the year | 2002-03 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Payments under $100,000 are one line per program. Before 2009-10 those small payments are not listed at all. |
-| [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Federal | expenses as disclosed | 2019-20 to 2026-27 | 2026-09-30 | — | Travel, hospitality and office costs. Senators' staff pay is not included. |
+| [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Federal | expenses as disclosed | 2019-20 to 2026-27 | 2026-09-30 | Senate of Canada, Intellectual Property | Travel, hospitality and office costs. Senators' staff pay is not included. |
 | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) | Federal | all federal costs, monthly accounts | 2009-10 to 2026-27 | 2026-09-30 | Statistics Canada Open Licence | Monthly figures are unaudited and differ from the audited year-end accounts, which add adjustments made after March. |
-| [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | Ontario | health spending by the province, health institute's method | 1975 to 2024 | 2024-12-31 | — | The newest years are the institute's forecasts. |
-| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | Ontario | the Financial Accountability Office's early count | 2020-21 to 2025-26 | 2026-03-31 | — | — |
-| [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Ontario | — | 1995-96 to 2026-27 | 2026-12-10 | — | The type of bill is worked out from its sponsor. |
-| [Legislative Assembly of Ontario, members' expense disclosure](https://www.ola.org/en/members/expense-disclosure) | Ontario | expenses as disclosed | 2024-25 to 2026-27 | 2026-11-15 | — | Travel, lodging, meals and hospitality only. Office budgets and staff pay are not published. Repayments are negative. |
-| [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | — | — |
-| [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | — | — |
-| [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | — | — |
-| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Ontario | — | 1996-97, 1998-99 to 2026-27 | 2026-12-10 | — | Voice votes leave no record, and absent members are not listed. Parties come from the members' pages. |
-| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Ontario | — | 1996-97, 1998-99 to 2026-27 | 2026-12-10 | — | Voice votes leave no record, and absent members are not listed. Parties come from the members' pages. |
+| [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | Ontario | health spending by the province, health institute's method | 1975 to 2024 | 2024-12-31 | CIHI Terms of Use | The newest years are the institute's forecasts. |
+| [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | Ontario | the Financial Accountability Office's early count | 2020-21 to 2025-26 | 2026-03-31 | © King's Printer for Ontario, no terms given | — |
+| [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Ontario | — | 1995-96 to 2026-27 | 2026-12-10 | Legislative Assembly of Ontario, terms of use | The type of bill is worked out from its sponsor. |
+| [Legislative Assembly of Ontario, members' expense disclosure](https://www.ola.org/en/members/expense-disclosure) | Ontario | expenses as disclosed | 2024-25 to 2026-27 | 2026-11-15 | Legislative Assembly of Ontario, terms of use | Travel, lodging, meals and hospitality only. Office budgets and staff pay are not published. Repayments are negative. |
+| [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | Legislative Assembly of Ontario, terms of use | — |
+| [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | Legislative Assembly of Ontario, terms of use | — |
+| [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | Legislative Assembly of Ontario, terms of use | — |
+| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Ontario | — | 1996-97, 1998-99 to 2026-27 | 2026-12-10 | Legislative Assembly of Ontario, terms of use | Voice votes leave no record, and absent members are not listed. Parties come from the members' pages. |
+| [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Ontario | — | 1996-97, 1998-99 to 2026-27 | 2026-12-10 | Legislative Assembly of Ontario, terms of use | Voice votes leave no record, and absent members are not listed. Parties come from the members' pages. |
 | [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects) | Ontario | published project cost | — | — | Open Government Licence – Ontario | Ontario's own share of each project's cost is not published. |
-| [Ontario, Expenditure Estimates](https://www.ontario.ca/page/expenditure-estimates) | Ontario | spending put to the legislature | 2016-17 to 2026-27 | 2027-03-31 | — | Amounts asked for in the Estimates of each year. Supplementary Estimates, asked for during a year, are not in it. |
-| [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Ontario | pay on the disclosure list | 1996 to 2025 | 2025-12-31 | Open Government Licence – Ontario | Lists people paid $100,000 or more. That line has not moved since 1996, so inflation alone adds names each year. |
-| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | Ontario | the finance ministry's forecast for the year | 2016-17 to 2026-27 | 2027-03-31 | — | The newest edition of each year. A plan is restated when ministries or accounting rules change during the year. |
+| [Ontario, Expenditure Estimates](https://www.ontario.ca/page/expenditure-estimates) | Ontario | spending put to the legislature | 2016-17 to 2026-27 | 2027-03-31 | King's Printer for Ontario, copyright information | Amounts asked for in the Estimates of each year. Supplementary Estimates, asked for during a year, are not in it. |
+| [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Ontario | pay on the disclosure list | 1996 to 2025 | 2025-12-31 | Public Sector Salary Disclosure Act | Lists people paid $100,000 or more. That line has not moved since 1996, so inflation alone adds names each year. |
+| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | Ontario | the finance ministry's forecast for the year | 2016-17 to 2026-27 | 2027-03-31 | King's Printer for Ontario, copyright information | The newest edition of each year. A plan is restated when ministries or accounting rules change during the year. |
 | [Public Accounts of Ontario, Detailed Schedule of Payments](https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments) | Ontario | cash paid in the year | 2014-15 to 2025-26 | 2026-03-31 | Ontario.ca Terms of Use | Payees below a yearly threshold are not named. |
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario | ministry spending in the audited accounts | 2014-15 to 2025-26 | 2026-03-31 | Ontario.ca Terms of Use | Ministries are renamed and merged often, so follow one across years with care. |
 | [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) | Toronto | the approved operating budget | 2010 to 2026 | 2026-12-31 | Open Government Licence – Toronto | — |
@@ -4530,18 +4720,41 @@ Its spending, each way of counting it. These are never added.
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Toronto | — | 2009 to 2026 | 2026-12-10 | Open Government Licence – Toronto | 75% of votes have no date, most of them older ones. |
 | [City of Toronto, councillor office expenses](https://open.toronto.ca/dataset/councillors-constituency-services-office-expense-reporting/) | Toronto | expenses as disclosed | 2008 to 2016 | 2016-03-31 | Open Government Licence – Toronto | The 2013 file does not name councillors. |
 | [City of Toronto, development charge revenues](https://open.toronto.ca/dataset/development-charge-revenues/) | Toronto | development charges when collected | 2017 to 2022 | 2022-12-31 | Open Government Licence – Toronto | The City notes that amounts can be adjusted during the year. |
-| [City of Toronto, mayors and council terms](https://www.toronto.ca/explore-enjoy/history-art-culture/mayors-councillors-reeves-chairmen/mayor-reeve-chairman/) | Toronto | — | — | — | — | Dates were checked by hand on City news releases and in the Municipal Elections Act. |
+| [City of Toronto, mayors and council terms](https://www.toronto.ca/explore-enjoy/history-art-culture/mayors-councillors-reeves-chairmen/mayor-reeve-chairman/) | Toronto | — | — | — | City of Toronto, copyright information | Dates were checked by hand on City news releases and in the Municipal Elections Act. |
 | [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/) | Toronto | contract ceilings at award | 2013 to 2026 | 2026-12-18 | Open Government Licence – Toronto | Published separately from competitive awards, with the City's stated reason. |
 | [City of Toronto, purchasing-card transactions](https://open.toronto.ca/dataset/pcard-expenditures/) | Toronto | card purchases | 2011 to 2026 | 2026-07-31 | Open Government Licence – Toronto | Purchases by city staff. Cardholders are not named. |
 | [City of Toronto, revenues and expenses in its yearly return](https://open.toronto.ca/dataset/revenues-and-expenses/) | Toronto | all revenue in the City's yearly accounts | 2024 to 2025 | 2025-12-31 | Open Government Licence – Toronto | The City's own copy of its return to the Province, used here only to check the Province's: the totals agree. |
 | [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Toronto | the approved capital plan | 2010 to 2013, 2015 to 2026 | 2026-12-31 | Open Government Licence – Toronto | 87% of the newest plan is labelled “City Wide”. |
-| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | actual city spending, without depreciation | 2009 to 2025 | 2025-12-31 | — | The newest return may still be revised. |
+| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | actual city spending, without depreciation | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | The newest return may still be revised. |
 | [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/) | Toronto | the police budget by command | 2016 to 2023 | 2023-12-31 | Open Government Licence – Toronto | — |
 | [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | — | all governments together, transfers counted once | 2008 to 2025 | 2025-12-31 | Statistics Canada Open Licence | Leaves out the Canada and Quebec Pension Plans and government businesses such as power companies. |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | — | spending by purpose, Statistics Canada method | 2008-09 to 2025-26 | 2026-03-31 | Statistics Canada Open Licence | Transport is inside “Economy and jobs” because Ontario's share is not published separately. |
 | [Statistics Canada, table 17-10-0009 (population)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000901) | — | — | 1946 to 2026 | 2026-10-01 | Statistics Canada Open Licence | — |
 | [Statistics Canada, table 17-10-0155 (municipal population)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710015501) | — | — | 2001 to 2025 | 2025-07-01 | Statistics Canada Open Licence | Covers the City of Toronto only, not the metropolitan area. |
 | [Statistics Canada, table 18-10-0004 (consumer prices)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401) | — | — | 1914 to 2026 | 2026-11-01 | Statistics Canada Open Licence | The Toronto index covers the metropolitan area. |
+
+## Licences
+
+What each publisher asks of anyone who repeats its figures, in short. Read its own page before relying on this.
+
+| Licence | Conditions | Attribution asked for | Read on the publisher's page | Checked |
+| --- | --- | --- | --- | --- |
+| [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada) | Any lawful use, commercial too. No suggestion of official status or endorsement. | Contains information licensed under the Open Government Licence – Canada. | Yes | 2026-12-24 |
+| [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario) | Any use, commercial too. Personal information is not covered. | Contains information licensed under the Open Government Licence – Ontario. | No | 2026-12-24 |
+| [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/) | Any lawful use, commercial too. No suggestion of official status or endorsement. | Contains information licensed under the Open Government Licence – Toronto. | Yes | 2026-12-24 |
+| [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence) | Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization. | Adapted from [name of the source], [date of its data]. This does not constitute an endorsement by Statistics Canada of this product. | Yes | 2026-12-24 |
+| [Speaker's Permission, House of Commons](https://www.ourcommons.ca/en/important-notices) | Proceedings may be reproduced if accurate and not presented as official. Not for commercial purposes. | — | Yes | 2026-12-24 |
+| [House of Commons open data](https://www.ourcommons.ca/en/open-data) | No licence text. The House lists this as open data, which it defines as “freely shared, used and built on without restrictions”. Its written permission names only proceedings. | — | Yes | 2026-12-24 |
+| [Parliament of Canada, Important Notices](https://www.parl.ca/ImportantNotices-e.html) | Under copyright: permission to reproduce or use the content “may be sought from the appropriate source”. The House of Commons also lists LEGISinfo's bills as open data. | — | Yes | 2026-12-24 |
+| [Library of Parliament, Notices](https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices) | Permission to reproduce or otherwise use the content “must be obtained from the Library prior to use”. | — | Yes | 2026-12-24 |
+| [Senate of Canada, Intellectual Property](https://sencanada.ca/en/intellectual-property/) | Documents other than proceedings may be reproduced for non-commercial use if accurate, with the Senate named as author, the title, and a statement that it is a copy of the version at the linked address. Not to be shown as official or endorsed. | — | Yes | 2026-12-24 |
+| [Legislative Assembly of Ontario, terms of use](https://www.ola.org/en/office-assembly/copyright-privacy) | Excerpts may be used if the use is reasonable, fair and non-commercial, and credits the Assembly. | — | Yes | 2026-12-24 |
+| [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use) | Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. | — | No | 2026-12-24 |
+| [King's Printer for Ontario, copyright information](https://www.ontario.ca/page/copyright-information) | Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. | — | No | 2026-12-24 |
+| [Public Sector Salary Disclosure Act](https://data.ontario.ca/dataset/public-sector-salary-disclosure-2020) | The Ontario Data Catalogue gives this Act as the licence and says the data “is open”. It states no terms for reuse. | — | Yes | 2026-12-24 |
+| [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor) | The office's reports carry this copyright notice. We found no terms of use on its site. | — | Yes | 2026-12-24 |
+| [CIHI Terms of Use](https://www.cihi.ca/en/about-cihi/terms-of-use) | Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute credited as the source. Any other use needs its written permission. | — | Yes | 2026-12-24 |
+| [City of Toronto, copyright information](https://www.toronto.ca/home/copyright-information/) | The website may not be copied or published without the copyright owner's written permission, except as copyright law allows. | — | Yes | 2026-12-24 |
 
 ## Not available yet
 

@@ -28,6 +28,13 @@
 					},
 					"description": "What anyone who repeats a figure has to keep."
 				},
+				"licences": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/LicenceRow"
+					},
+					"description": "The terms of every licence named by a source of a file."
+				},
 				"files": {
 					"type": "array",
 					"items": {
@@ -42,6 +49,7 @@
 				"site",
 				"repository",
 				"rules",
+				"licences",
 				"files"
 			],
 			"additionalProperties": false,
@@ -72,6 +80,49 @@
 		},
 		"IsoDateTime": {
 			"type": "string"
+		},
+		"LicenceRow": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string",
+					"description": "The publisher's page of terms, or the page that names the licence when there is none."
+				},
+				"conditions": {
+					"type": "string"
+				},
+				"attribution": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The words the publisher asks for, or null when it prescribes none."
+				},
+				"read": {
+					"type": "boolean",
+					"description": "False when only a search engine's extract of the terms was seen."
+				},
+				"checked": {
+					"$ref": "#/definitions/IsoDate"
+				}
+			},
+			"required": [
+				"name",
+				"url",
+				"conditions",
+				"attribution",
+				"read",
+				"checked"
+			],
+			"additionalProperties": false,
+			"description": "The terms of one licence, in short. From LICENCES in export/sources.py."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
 		},
 		"CatalogueFile": {
 			"type": "object",
@@ -185,10 +236,6 @@
 				"toronto"
 			]
 		},
-		"IsoDate": {
-			"type": "string",
-			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
-		},
 		"CatalogueSource": {
 			"type": "object",
 			"properties": {
@@ -210,7 +257,7 @@
 						"string",
 						"null"
 					],
-					"description": "Null when none is recorded here: see the publisher's page."
+					"description": "LicenceRow.name, in `CatalogueData.licences`. Null when none is recorded here: see the publisher's page."
 				},
 				"covers": {
 					"type": [

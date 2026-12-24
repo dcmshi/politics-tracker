@@ -917,7 +917,8 @@ write('about', {
 		level,
 		core_table,
 		granularity,
-		licence: 'Open Government Licence',
+		licence: 'Sample licence',
+		attribution: 'Made-up attribution.',
 		row_count: Math.round(between(500, 90000)),
 		counted_as: s.basis.label,
 		covers: s.covers,
@@ -927,6 +928,9 @@ write('about', {
 		caveat: s.caveat,
 		url: s.url
 	})),
+	licences: [
+		{ name: 'Sample licence', url: 'https://example.com/licence', conditions: 'Made-up conditions.', attribution: 'Made-up attribution.', read: true, checked: '2026-12-23' }
+	],
 	unavailable: [{ source: 'Sample missing source', level: 'Ontario', status: 'blocked', reason: 'Made-up reason.', checked: '2026-12-23' }]
 });
 

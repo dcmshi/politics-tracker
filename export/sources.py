@@ -18,6 +18,144 @@ OGL_CANADA = "Open Government Licence – Canada"
 OGL_ONTARIO = "Open Government Licence – Ontario"
 OGL_TORONTO = "Open Government Licence – Toronto"
 STATCAN_LICENCE = "Statistics Canada Open Licence"
+COMMONS_PERMISSION = "Speaker's Permission, House of Commons"
+COMMONS_OPEN_DATA = "House of Commons open data"
+PARLIAMENT_NOTICE = "Parliament of Canada, Important Notices"
+LIBRARY_NOTICE = "Library of Parliament, Notices"
+SENATE_TERMS = "Senate of Canada, Intellectual Property"
+OLA_TERMS = "Legislative Assembly of Ontario, terms of use"
+ONTARIO_TERMS = "Ontario.ca Terms of Use"
+ONTARIO_COPYRIGHT = "King's Printer for Ontario, copyright information"
+ONTARIO_LAW = "King's Printer for Ontario, legal materials"
+SALARY_ACT = "Public Sector Salary Disclosure Act"
+FAO_NOTICE = "© King's Printer for Ontario, no terms given"
+CIHI_TERMS = "CIHI Terms of Use"
+TORONTO_COPYRIGHT = "City of Toronto, copyright information"
+
+
+@dataclass(frozen=True)
+class Licence:
+    """What a publisher's terms ask of a site that repeats its figures. Kept to what the terms say."""
+
+    url: str
+    conditions: str
+    # The words the publisher asks for. {name} and {date} are the source's own.
+    attribution: str | None = None
+    # False when the page refused us and only a search engine's extract of it was seen.
+    read: bool = True
+    checked: str = "2026-12-24"
+
+
+ANY_USE = "Any lawful use, commercial too. No suggestion of official status or endorsement."
+CROWN = (
+    "Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not "
+    "altered. Commercial reproduction needs a licence."
+)
+
+# The name a source gives as its licence -> its terms.
+LICENCES = {
+    OGL_CANADA: Licence(
+        "https://open.canada.ca/en/open-government-licence-canada",
+        ANY_USE,
+        "Contains information licensed under the Open Government Licence – Canada.",
+    ),
+    OGL_ONTARIO: Licence(
+        "https://www.ontario.ca/page/open-government-licence-ontario",
+        "Any use, commercial too. Personal information is not covered.",
+        "Contains information licensed under the Open Government Licence – Ontario.",
+        read=False,
+    ),
+    OGL_TORONTO: Licence(
+        "https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/",
+        ANY_USE,
+        "Contains information licensed under the Open Government Licence – Toronto.",
+    ),
+    STATCAN_LICENCE: Licence(
+        "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
+        "Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other "
+        "databases to identify a person, business or organization.",
+        "Adapted from {name}, {date}. This does not constitute an endorsement by Statistics Canada of this product.",
+    ),
+    COMMONS_PERMISSION: Licence(
+        "https://www.ourcommons.ca/en/important-notices",
+        "Proceedings may be reproduced if accurate and not presented as official. Not for commercial purposes.",
+    ),
+    COMMONS_OPEN_DATA: Licence(
+        "https://www.ourcommons.ca/en/open-data",
+        "No licence text. The House lists this as open data, which it defines as “freely shared, used and built on without restrictions”. "
+        "Its written permission names only proceedings.",
+    ),
+    PARLIAMENT_NOTICE: Licence(
+        "https://www.parl.ca/ImportantNotices-e.html",
+        "Under copyright: permission to reproduce or use the content “may be sought from the appropriate source”. The House of Commons also "
+        "lists LEGISinfo's bills as open data.",
+    ),
+    LIBRARY_NOTICE: Licence(
+        "https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices",
+        "Permission to reproduce or otherwise use the content “must be obtained from the Library prior to use”.",
+    ),
+    SENATE_TERMS: Licence(
+        "https://sencanada.ca/en/intellectual-property/",
+        "Documents other than proceedings may be reproduced for non-commercial use if accurate, with the Senate named as author, the "
+        "title, and a statement that it is a copy of the version at the linked address. Not to be shown as official or endorsed.",
+    ),
+    OLA_TERMS: Licence(
+        "https://www.ola.org/en/office-assembly/copyright-privacy",
+        "Excerpts may be used if the use is reasonable, fair and non-commercial, and credits the Assembly.",
+    ),
+    ONTARIO_TERMS: Licence(
+        "https://www.ontario.ca/page/terms-use",
+        f"Refers to the King's Printer's copyright page. {CROWN}",
+        read=False,
+    ),
+    ONTARIO_COPYRIGHT: Licence("https://www.ontario.ca/page/copyright-information", CROWN, read=False),
+    ONTARIO_LAW: Licence(
+        "https://www.ontario.ca/page/copyright-information",
+        "Laws may be reproduced free and without permission if accurate, with the notice “© King's Printer for Ontario” and the year "
+        "of first publication, and a statement that the copy is not an official version.",
+        read=False,
+    ),
+    SALARY_ACT: Licence(
+        "https://data.ontario.ca/dataset/public-sector-salary-disclosure-2020",
+        "The Ontario Data Catalogue gives this Act as the licence and says the data “is open”. It states no terms for reuse.",
+    ),
+    FAO_NOTICE: Licence(
+        "https://fao-on.org/en/reports/?series=expenditure-monitor",
+        "The office's reports carry this copyright notice. We found no terms of use on its site.",
+    ),
+    CIHI_TERMS: Licence(
+        "https://www.cihi.ca/en/about-cihi/terms-of-use",
+        "Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute "
+        "credited as the source. Any other use needs its written permission.",
+    ),
+    TORONTO_COPYRIGHT: Licence(
+        "https://www.toronto.ca/home/copyright-information/",
+        "The website may not be copied or published without the copyright owner's written permission, except as copyright law allows.",
+    ),
+}
+
+
+def attribution(name, source, date):
+    """The words a licence asks for, filled in for one source. None when it asks for none."""
+    words = LICENCES[name].attribution if name in LICENCES else None
+    return words and words.format(name=source, date=date or "date not stated")
+
+
+def licence_rows(names):
+    """The terms of each licence named, as the About page and the catalogue list them."""
+    general = {"name": "[name of the source]", "date": "[date of its data]"}
+    return [
+        {
+            "name": name,
+            "url": terms.url,
+            "conditions": terms.conditions,
+            "attribution": terms.attribution and terms.attribution.format(**general),
+            "read": terms.read,
+            "checked": terms.checked,
+        }
+        for name, terms in LICENCES.items()
+        if name in names
+    ]
 
 
 # Runs of the accountability loader that only link and reshape data listed here under its own
@@ -180,6 +318,7 @@ BASES = {
 def _source(level, name, url, granularity, licence, caveat, basis=None, always=None):
     """``level`` is the government the source is about, or None for one that covers several.
 
+    ``licence`` is a key of LICENCES, or None when no one publisher's terms cover it.
     ``basis`` is a key of BASES, for a source of dollar amounts. ``always`` is a caution printed
     even where a chart replaces the caveat with its own.
     """
@@ -333,7 +472,7 @@ SOURCES = {
         "Parliament of Canada, LEGISinfo",
         "https://www.parl.ca/legisinfo/en/bills",
         "Per bill",
-        None,
+        PARLIAMENT_NOTICE,
         None,
     ),
     "parliament.votes": _source(
@@ -341,7 +480,7 @@ SOURCES = {
         "House of Commons, recorded votes",
         "https://www.ourcommons.ca/members/en/votes",
         "Per vote",
-        None,
+        COMMONS_PERMISSION,
         "Only recorded votes. Many decisions pass on a voice vote and leave no individual record.",
     ),
     "parliament.ballots": _source(
@@ -349,7 +488,7 @@ SOURCES = {
         "House of Commons, how each member voted",
         "https://www.ourcommons.ca/members/en/votes",
         "Per member and vote",
-        None,
+        COMMONS_PERMISSION,
         "The House does not list who was absent.",
     ),
     "parliament.commons_expenses": _source(
@@ -357,7 +496,7 @@ SOURCES = {
         "House of Commons, Members' Expenditures",
         "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
         "Quarterly, per member",
-        None,
+        COMMONS_OPEN_DATA,
         "“Salaries” in this source pays each member's employees, not the member.",
         basis="expenses",
     ),
@@ -385,7 +524,7 @@ SOURCES = {
         "Library of Parliament, indemnities, salaries and allowances",
         "https://lop.parl.ca/en/parlinfo/people/indemnities",
         "Per rate",
-        None,
+        LIBRARY_NOTICE,
         None,
         basis="pay_rates",
     ),
@@ -403,7 +542,7 @@ SOURCES = {
         "Financial Accountability Office of Ontario, Expenditure Monitor",
         "https://fao-on.org/en/reports/?series=expenditure-monitor",
         "Quarterly, per ministry and program",
-        None,
+        FAO_NOTICE,
         None,
         basis="ontario_monitor",
     ),
@@ -412,7 +551,7 @@ SOURCES = {
         "Ontario, Expenditure Estimates",
         "https://www.ontario.ca/page/expenditure-estimates",
         "Yearly, per ministry and program",
-        None,
+        ONTARIO_COPYRIGHT,
         "Amounts asked for in the Estimates of each year. Supplementary Estimates, asked for during a year, are not in it.",
         basis="ontario_estimates",
     ),
@@ -421,7 +560,7 @@ SOURCES = {
         "Ontario, Quarterly Finances",
         "https://www.ontario.ca/page/ontario-quarterly-finances",
         "Yearly forecast per ministry, revised each quarter",
-        None,
+        ONTARIO_COPYRIGHT,
         "The newest edition of each year. A plan is restated when ministries or accounting rules change during the year.",
         basis="ontario_outlook",
     ),
@@ -430,7 +569,7 @@ SOURCES = {
         "Ontario, Public Sector Salary Disclosure",
         "https://www.ontario.ca/page/public-sector-salary-disclosure",
         "Yearly, per person",
-        OGL_ONTARIO,
+        SALARY_ACT,
         "Lists people paid $100,000 or more. That line has not moved since 1996, so inflation alone adds names each year.",
         basis="public_pay",
     ),
@@ -448,7 +587,7 @@ SOURCES = {
         "Canadian Institute for Health Information, National Health Expenditure Trends",
         "https://www.cihi.ca/en/national-health-expenditure-trends",
         "Yearly, per use of funds",
-        None,
+        CIHI_TERMS,
         "The newest years are the institute's forecasts.",
         basis="provincial_health",
     ),
@@ -457,7 +596,7 @@ SOURCES = {
         "Public Accounts of Ontario, Detailed Schedule of Payments",
         "https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments",
         "Yearly, per payee",
-        "Ontario.ca Terms of Use",
+        ONTARIO_TERMS,
         "Payees below a yearly threshold are not named.",
         basis="payments",
     ),
@@ -466,7 +605,7 @@ SOURCES = {
         "Public Accounts of Ontario, Ministry Statements and Schedules",
         "https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules",
         "Yearly, per ministry and program",
-        "Ontario.ca Terms of Use",
+        ONTARIO_TERMS,
         "Ministries are renamed and merged often, so follow one across years with care.",
         basis="ontario_accounts",
     ),
@@ -475,7 +614,7 @@ SOURCES = {
         "Ontario, Legislative Assembly Act and Executive Council Act",
         "https://www.ontario.ca/laws/statute/90l10",
         "Per position",
-        None,
+        ONTARIO_LAW,
         "The law sets percentages, not dollars, and we found no published table of the resulting amounts.",
     ),
     "legislatures.fir_toronto": _source(
@@ -483,7 +622,7 @@ SOURCES = {
         "Ontario municipal affairs ministry, Financial Information Return (Toronto)",
         "https://efis.fma.csc.gov.on.ca/fir/",
         "Yearly, per service",
-        None,
+        OGL_ONTARIO,
         "The newest return may still be revised.",
         basis="city_spending",
     ),
@@ -510,7 +649,7 @@ SOURCES = {
         "Legislative Assembly of Ontario, bills",
         "https://www.ola.org/en/legislative-business/bills/all",
         "Per bill",
-        None,
+        OLA_TERMS,
         "The type of bill is worked out from its sponsor.",
     ),
     "legislatures.ola_votes": _source(
@@ -518,7 +657,7 @@ SOURCES = {
         "Legislative Assembly of Ontario, recorded votes",
         "https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1",
         "Per vote",
-        None,
+        OLA_TERMS,
         "Voice votes leave no record, and absent members are not listed. Parties come from the members' pages.",
     ),
     "legislatures.ola_members": _source(
@@ -526,7 +665,7 @@ SOURCES = {
         "Legislative Assembly of Ontario, member pages",
         "https://www.ola.org/en/members/parliament-44",
         "Per member and party",
-        None,
+        OLA_TERMS,
         "Gives each member's party and riding with dates, so a member who changed party is counted under the party held on the day.",
     ),
     "legislatures.mpp_expenses": _source(
@@ -534,7 +673,7 @@ SOURCES = {
         "Legislative Assembly of Ontario, members' expense disclosure",
         "https://www.ola.org/en/members/expense-disclosure",
         "Per claim",
-        None,
+        OLA_TERMS,
         "Travel, lodging, meals and hospitality only. Office budgets and staff pay are not published. "
         "Repayments are negative.",
         basis="expenses",
@@ -544,7 +683,7 @@ SOURCES = {
         "Senate of Canada, proactive disclosure",
         "https://sencanada.ca/en/proactive/summary/",
         "Quarterly, per senator",
-        None,
+        SENATE_TERMS,
         "Travel, hospitality and office costs. Senators' staff pay is not included.",
         basis="expenses",
     ),
@@ -702,7 +841,7 @@ SOURCES = {
         "Library of Parliament, ParlInfo",
         "https://lop.parl.ca/en/parlinfo",
         "Per person and period in office",
-        None,
+        LIBRARY_NOTICE,
         "Which minister answers for which department is our reading, kept in a list in this project's code.",
     ),
     "accountability.ola_members": _source(
@@ -710,7 +849,7 @@ SOURCES = {
         "Legislative Assembly of Ontario, pages of past and present members",
         "https://www.ola.org/en/members/parliament-44",
         "Per person and period in office",
-        None,
+        OLA_TERMS,
         None,
     ),
     "accountability.toronto_mayors": _source(
@@ -718,7 +857,7 @@ SOURCES = {
         "City of Toronto, mayors and council terms",
         "https://www.toronto.ca/explore-enjoy/history-art-culture/mayors-councillors-reeves-chairmen/mayor-reeve-chairman/",
         "Per term",
-        None,
+        TORONTO_COPYRIGHT,
         "Dates were checked by hand on City news releases and in the Municipal Elections Act.",
     ),
 }

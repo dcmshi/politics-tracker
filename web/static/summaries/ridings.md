@@ -62,4 +62,11 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | Source | Licence |
 | --- | --- |
 | [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) | Open Government Licence – Canada |
-| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Not recorded here: see the publisher's page |
+| [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Library of Parliament, Notices |
+
+- [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
+- [Library of Parliament, Notices](https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices): Permission to reproduce or otherwise use the content “must be obtained from the Library prior to use”.
+
+Attribution the publishers ask for:
+
+- Contains information licensed under the Open Government Licence – Canada.

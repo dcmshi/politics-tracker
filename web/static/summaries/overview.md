@@ -395,7 +395,20 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | --- | --- |
 | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) | Statistics Canada Open Licence |
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario.ca Terms of Use |
-| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Not recorded here: see the publisher's page |
+| [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0017 (provincial finances)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001701) | Statistics Canada Open Licence |
+
+- [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
+- [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization.
+- [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
+
+Attribution the publishers ask for:
+
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Contains information licensed under the Open Government Licence – Ontario.
+- Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-09-30. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0005 (consolidated spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0017 (provincial finances), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
