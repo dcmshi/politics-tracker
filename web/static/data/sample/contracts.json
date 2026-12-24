@@ -1839,6 +1839,347 @@
 			}
 		]
 	},
+	"central_share_by_count": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "federal",
+				"label": "Federal",
+				"points": [
+					[
+						"2017-04-01",
+						0.3231
+					],
+					[
+						"2018-04-01",
+						0.3063
+					],
+					[
+						"2019-04-01",
+						0.2934
+					],
+					[
+						"2020-04-01",
+						0.2896
+					],
+					[
+						"2021-04-01",
+						0.2958
+					],
+					[
+						"2022-04-01",
+						0.2806
+					],
+					[
+						"2023-04-01",
+						0.3018
+					],
+					[
+						"2024-04-01",
+						0.2729
+					],
+					[
+						"2025-04-01",
+						0.2703
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"central_share": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "federal",
+				"label": "Federal",
+				"points": [
+					[
+						"2017-04-01",
+						0.2629
+					],
+					[
+						"2018-04-01",
+						0.2522
+					],
+					[
+						"2019-04-01",
+						0.2628
+					],
+					[
+						"2020-04-01",
+						0.2976
+					],
+					[
+						"2021-04-01",
+						0.2954
+					],
+					[
+						"2022-04-01",
+						0.3088
+					],
+					[
+						"2023-04-01",
+						0.3003
+					],
+					[
+						"2024-04-01",
+						0.2679
+					],
+					[
+						"2025-04-01",
+						0.3022
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"central_count_by_method": {
+		"headline": null,
+		"grain": "year",
+		"unit": "count",
+		"events": [],
+		"series": [
+			{
+				"key": "competitive",
+				"label": "Competitive contracts",
+				"points": [
+					[
+						"2016-04-01",
+						1656
+					],
+					[
+						"2017-04-01",
+						1710
+					],
+					[
+						"2018-04-01",
+						1949
+					],
+					[
+						"2019-04-01",
+						1837
+					],
+					[
+						"2020-04-01",
+						2066
+					],
+					[
+						"2021-04-01",
+						1972
+					],
+					[
+						"2022-04-01",
+						2213
+					],
+					[
+						"2023-04-01",
+						2289
+					],
+					[
+						"2024-04-01",
+						2192
+					],
+					[
+						"2025-04-01",
+						2522
+					]
+				]
+			},
+			{
+				"key": "advance_notice",
+				"label": "Contracts after an advance notice",
+				"points": [
+					[
+						"2016-04-01",
+						52
+					],
+					[
+						"2017-04-01",
+						49
+					],
+					[
+						"2018-04-01",
+						59
+					],
+					[
+						"2019-04-01",
+						59
+					],
+					[
+						"2020-04-01",
+						71
+					],
+					[
+						"2021-04-01",
+						75
+					],
+					[
+						"2022-04-01",
+						75
+					],
+					[
+						"2023-04-01",
+						78
+					],
+					[
+						"2024-04-01",
+						85
+					],
+					[
+						"2025-04-01",
+						79
+					]
+				]
+			},
+			{
+				"key": "non_competitive",
+				"label": "Contracts without competition",
+				"points": [
+					[
+						"2016-04-01",
+						593
+					],
+					[
+						"2017-04-01",
+						763
+					],
+					[
+						"2018-04-01",
+						722
+					],
+					[
+						"2019-04-01",
+						844
+					],
+					[
+						"2020-04-01",
+						707
+					],
+					[
+						"2021-04-01",
+						767
+					],
+					[
+						"2022-04-01",
+						844
+					],
+					[
+						"2023-04-01",
+						766
+					],
+					[
+						"2024-04-01",
+						848
+					],
+					[
+						"2025-04-01",
+						831
+					]
+				]
+			},
+			{
+				"key": "unknown",
+				"label": "Not stated",
+				"points": [
+					[
+						"2016-04-01",
+						240
+					],
+					[
+						"2017-04-01",
+						303
+					],
+					[
+						"2018-04-01",
+						315
+					],
+					[
+						"2019-04-01",
+						318
+					],
+					[
+						"2020-04-01",
+						311
+					],
+					[
+						"2021-04-01",
+						286
+					],
+					[
+						"2022-04-01",
+						381
+					],
+					[
+						"2023-04-01",
+						342
+					],
+					[
+						"2024-04-01",
+						397
+					],
+					[
+						"2025-04-01",
+						360
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Proactive Publication, Contracts",
+				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
 	"small_contracts": {
 		"rows": [
 			{

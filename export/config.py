@@ -219,15 +219,18 @@ METHOD_FROM = date(2017, 4, 1)
 WINDOW = 5
 # "Grew after award" lists: at least this much at award, and at least this increase.
 MIN_ORIGINAL, MIN_INCREASE = 100_000, 1_000_000
+# Departments disclose each contract above this. The central buying department's own list also holds
+# smaller ones, but few of them in later years, so its figures start here too.
+DISCLOSED_ABOVE = 10_000
 # Upper edges of the contract size bands; the last band is open.
 SIZE_BANDS = (25e3, 100e3, 1e6, 10e6, 100e6)
 
 # --- Staff ---
 # The type of spending that pays an organization's own people.
 STAFF_COST_TYPE = "Personnel"
-# Spending per full-time equivalent is worked out from this many up. Above this many times the
-# year's middle organization, the money pays people who are not in the staff count.
-STAFF_MINIMUM, STAFF_COST_LIMIT = 10, 2
+# Every year's cost for each full-time equivalent is shown. The site names the years with fewer staff
+# than this, and those above this many times the year's middle organization, and says why.
+STAFF_FEW, STAFF_COST_HIGH = 10, 2
 
 # --- Results, projects and pay ---
 # Targets with an outcome a department needs before its share is shown.

@@ -79,8 +79,10 @@ Rules:
 
 Beside the steps, a federal organization also has (added 2026-12-24):
 
-- **Staff**: full-time equivalents, actual and planned, and personnel spending for each one. Total spending is never divided by staff, since most of it can be money passed on. Years in which an organization pays people outside its own count are left out, and the page says so.
+- **Staff**: full-time equivalents, actual and planned, and personnel spending for each one. Total spending is never divided by staff, since most of it can be money passed on. Every year is shown, on an axis from zero (owner's decision, 2026-12-24). The page names the years far above the usual or resting on very few staff and says why; only a year with no staff at all has no figure, and the page says that too.
 - **Who was paid**: transfer payments and professional services from the Public Accounts, by their own program or type of service, then the ten largest payees, with the other named payees and the unnamed ones as one bar each, so the bars add up. It is reached from the records, has its own years (from 2002-03) and is never a step of the spending. A year before 2009-10 always says that it lists only payments of $100,000 or more.
+
+The Contracts page also has a section for **the central buying department** (added 2026-12-24): the share of its CanadaBuys contracts awarded without competition, by number and by value, since 2009-10, and how many there were. It is another source than the disclosed contracts and shares many of them, so it has its own basis (`central_contracts`), its own charts, and no sum or line in common with them.
 
 Ontario's plans for 2016-17 to 2019-20 are the Estimates, set beside the audited accounts, which count the same way. Later years keep the accountability office's plan beside its own actual figure.
 

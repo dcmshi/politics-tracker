@@ -4,10 +4,15 @@ What is left, as checked against the files, the database and the publishers' sit
 
 Done and removed from this list: project setup, all spiders, all loaders for structured data, sector mapping, inflation and population adjustment, signals, the site, the drill-down, money votes and grants by riding. The manual checks of ola.org's data page (it offers MPP contact details and links to expenses only), the MP pay table, the CIHI link, the Fiscal Monitor page and the Senate (no CSV export) are also settled.
 
+## Decided by the owner
+
+- 2026-12-24: **Personnel spending per full-time equivalent** shows every year, however extreme, with a note that names and explains the extreme ones.
+- 2026-12-24: **Who was paid** keeps every file, every year from 2002-03 and ten payees per program and year. The size of `web/static/data/explore/federal/payees/` (120 files, 9 MB) is accepted.
+- 2026-12-24: **CanadaBuys** is kept. Its tables stay in raw, and the central buying department's contracts have a section of their own on the Contracts page, never added to the disclosed contracts.
+
 ## Needs the owner
 
 - [ ] **Confirm the PDF extraction formats** in `DESIGN.md` ("PDF analysis"): the two record shapes, dollars or millions, and which model. Then put `OPENROUTER_API_KEY` in `.env`. This blocks every PDF item under "Not yet built". No `prompts/`, `data/extracted/` or `.env` exists yet.
-- [ ] **CanadaBuys** is fetched and loaded in raw only, because about half of it repeats the disclosed contracts. Is a separate chart wanted: the share of the central buying department's own awards made without competition, by count, since 2009? It would stand alone and never be added to the disclosed contracts.
 - [ ] **Toronto meeting system**: ask the City Clerk for agenda attachments, to complete the variance and remuneration reports.
 - [ ] **Toronto councillor expenses after March 2016**: open the routine disclosure page in a browser, or ask clksupp@toronto.ca for the data.
 - [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.

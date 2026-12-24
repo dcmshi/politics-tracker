@@ -165,7 +165,7 @@ Rules that keep the numbers honest (see [`DESIGN.md`](DESIGN.md)):
 
 - In `core.spending`, use one `source`, one `measure` and one `grain` per query. Different sources describe the same money at different breakdowns and must not be added together.
 - Every way of counting a government's spending is defined once, in `export/sources.py`, and set side by side on the About page.
-- CanadaBuys contracts stay in schema `raw`: departments report many of the same contracts themselves, and nothing tells dependably which.
+- CanadaBuys contracts stay in schema `raw`: departments report many of the same contracts themselves, and nothing tells dependably which. The Contracts page shows them in a section of their own, on their own basis, and they are never added to the disclosed contracts.
 - Contract and grant values are multi-year commitments, not annual spending.
 - Federal and Ontario figures cannot be summed: transfers between governments are counted by both.
 
@@ -194,6 +194,10 @@ Tests are in `tests/`, with small made-up input files in `tests/fixtures/`. The 
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on every push and pull request, but never downloads source data. The browser test of the site (`npm run smoke`, see [`web/README.md`](web/README.md)) is not part of it; run that locally after changing pages.
 
+## Contributing
+
+Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the checks, the rules for handling figures, and how to add a source, a loader or a page section.
+
 ## Project files
 
 | Path | Contents |
@@ -202,6 +206,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the
 | `ACCESS_LOG.md` | blocked or partial sources; data-quality questions |
 | `VIZ_SPEC.md` | which chart answers which question, page fixes, and the rules the site follows |
 | `TODO.md` | manual checks and build phases |
+| `CONTRIBUTING.md` | how to report a wrong figure, and how to add to the project |
 | `sources.yaml` | every dataset the spiders pull |
 | `tracker_scrapers/` | Scrapy project |
 | `ingest/` | loaders, schema, sector mapping |

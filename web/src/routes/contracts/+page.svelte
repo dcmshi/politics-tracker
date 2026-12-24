@@ -117,6 +117,25 @@
 				data={d.bids_received}
 			/>
 		</Section>
+		<Section
+			title="The central buying department"
+			intro="Public Services and Procurement Canada buys for many departments and publishes its own list of awards on CanadaBuys. It is a different source from the contracts above, with many of the same contracts in it, so its figures are never added to them."
+			columns
+		>
+			<StackedLineCharts
+				title="Central buying department’s contracts awarded without competition"
+				description="By fiscal year of award. Each contract counts once, however often it was amended, at its value now. A few very large contracts can move the share by value a lot."
+				panels={[
+					{ label: 'By number of contracts', data: d.central_share_by_count },
+					{ label: 'By value', data: d.central_share }
+				]}
+			/>
+			<StackedAreaChart
+				title="Central buying department’s contracts by award method"
+				description="By number of contracts; choose “Number” to see how many there were each year. After an advance notice, a supplier is named beforehand and others may object."
+				data={d.central_count_by_method}
+			/>
+		</Section>
 		<Section title="Growth after award">
 			<DumbbellChart
 				title="Federal contracts that grew the most"

@@ -67,6 +67,8 @@ Contract fields useful for inefficiency flags (confirmed present): `contract_dat
 
 Note: the CanadaBuys datasets were restructured in March–April 2026; check current column layouts.
 
+Owner decisions, 2026-12-24: every payee file is kept (each year from 2002-03, ten payees per program and year; 120 files, 9 MB), and the size is accepted. CanadaBuys is kept in raw and shown as a separate section of the Contracts page, never added to the disclosed contracts. The staff chart shows every year, with a note on the extreme ones.
+
 ### 3.2 Ontario
 
 | Source | What it gives | Granularity | Format | Verified |

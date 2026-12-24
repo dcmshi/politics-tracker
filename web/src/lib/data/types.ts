@@ -793,6 +793,15 @@ export interface ContractsData {
 	/** Federal contracts by method, by number and by value. Series keys are ProcurementMethods. */
 	count_by_method: StackedAreaData | null;
 	value_by_method: StackedAreaData | null;
+	/**
+	 * The central buying department's contracts from CanadaBuys: a list of its own that overlaps the
+	 * departments' disclosure, so never in one chart or sum with the fields above. Share awarded
+	 * without competition, by number and by value, with series key 'federal' and the same dates.
+	 */
+	central_share_by_count: TimeSeriesData | null;
+	central_share: TimeSeriesData | null;
+	/** The number behind those shares. Series keys are ProcurementMethods. */
+	central_count_by_method: StackedAreaData | null;
 	/** Federal, by total contract value. */
 	top_vendors: RankedBarData | null;
 	/** Toronto, by total award value. */
@@ -1495,9 +1504,9 @@ export interface ExploreOrganizationYear extends RealChange {
 export interface ExploreStaff {
 	/** Series "actual" and "planned". */
 	people: TimeSeriesData;
-	/** Personnel spending divided by full-time equivalents, as published dollars. */
+	/** Personnel spending divided by full-time equivalents, as published dollars, for every year with both. */
 	cost: TimeSeriesData | null;
-	/** Why years are left out of `cost`. Null when none is, or they were too small to divide. */
+	/** Which years of `cost` are unusually high or rest on few staff, why, and which have no staff to divide by. Null when none. */
 	cost_note: string | null;
 }
 

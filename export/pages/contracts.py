@@ -39,10 +39,11 @@ from export.config import (
     MIN_ORIGINAL,
     SIZE_BANDS,
 )
-from export.counts import small_contracts
+from export.counts import central_contracts, small_contracts
 from export.pages.spending import real_caveat
 
 FEDERAL = "federal.contracts"
+CENTRAL = "canadabuys.contract_history"
 CITY = "toronto.awarded_contracts"
 CITY_SOLE = "toronto.non_competitive_contracts"
 FEDERAL_GRANTS = "federal.grants"
@@ -74,6 +75,7 @@ def contracts(db):
         **answer(bands),
         "stats": contract_stats + grant_stats,
         **result,
+        **central_sections(db),
         "consulting": consulting(db),
         "small_contracts": small_contracts_table(db),
         "notes": notes(db),
@@ -148,6 +150,7 @@ def contract_sections(db):
 
     grown = growth(db)
     all_refs = [ref for level in levels for ref in refs(db, level)]
+    federal_refs = method_refs(db, [level for level in levels if level == "federal"])
     return {
         "contract_stats": contract_stats(db, yearly, window),
         "size_bands": size_bands(db, window),
@@ -167,8 +170,12 @@ def contract_sections(db):
         "non_competitive_share_by_count": shares_chart(
             "contracts", "By number of contracts, the federal share awarded without competition"
         ),
-        "count_by_method": by_method(db, method.get("federal"), "contracts", "count", "federal contracts"),
-        "value_by_method": by_method(db, method.get("federal"), "value", "cad", "federal contract value"),
+        "count_by_method": by_method(
+            method.get("federal"), "contracts", "count", "federal contracts", federal_refs
+        ),
+        "value_by_method": by_method(
+            method.get("federal"), "value", "cad", "federal contract value", federal_refs
+        ),
         "top_vendors": top_vendors(db, "federal", window["first"], window["last"]),
         "top_vendors_toronto": top_vendors(db, "toronto", window["first_toronto"], window["last_toronto"]),
         "bids_received": bids(db, window),
@@ -204,8 +211,8 @@ def yearly_chart(values, unit, sources, headline, **options):
     return titled(block, headline(block))
 
 
-def by_method(db, years, measure, unit, subject):
-    """Federal contracts by how they were awarded, as parts of each year."""
+def by_method(years, measure, unit, subject, sources):
+    """Contracts by how they were awarded, as parts of each year."""
     if not years:
         return None
     block = stacked(
@@ -214,10 +221,43 @@ def by_method(db, years, measure, unit, subject):
             for key, words in METHODS.items()
         ],
         "year",
-        refs(db, "federal", METHOD_CAVEAT),
+        sources,
         unit,
     )
     return titled(block, say.shares(block, subject))
+
+
+def central_sections(db):
+    """The central buying department's contracts, from a list of its own (CanadaBuys).
+
+    Departments disclose many of the same contracts, so nothing here is added to the other blocks or
+    put in one chart with them.
+    """
+    years = db.once(central_contracts)
+    if not years:
+        return dict.fromkeys(["central_share_by_count", "central_share", "central_count_by_method"])
+    newest = max(years)
+    sources = [db.ref(CENTRAL, year_end(newest))]
+
+    def shares_chart(measure, subject):
+        shares = {start: method_share(row, "non_competitive", measure) for start, row in years.items()}
+        block = time_series([("federal", "Share", "federal", shares)], "year", "percent", sources)
+        notice = method_share(years[newest], "advance_notice", measure)
+        return titled(
+            block, say.share_range(block, "federal", subject, ("awarded after an advance notice", notice))
+        )
+
+    return {
+        "central_share_by_count": shares_chart(
+            "contracts", "By number, the central buying department's share awarded without competition"
+        ),
+        "central_share": shares_chart(
+            "value", "By value, the central buying department's share awarded without competition"
+        ),
+        "central_count_by_method": by_method(
+            years, "contracts", "count", "the central buying department's contracts", sources
+        ),
+    }
 
 
 def band_labels():

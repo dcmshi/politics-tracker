@@ -4,8 +4,9 @@ A caveat in export/sources.py names a placeholder; the function here works it ou
 sentence changes with the data. One that has nothing to report gives "".
 """
 
-from export.common import dollars, percent, year_ranges
-from export.config import CONTRACTS_FROM
+from export.common import dollars, percent, year_label, year_ranges
+from export.config import CONTRACTS_FROM, DISCLOSED_ABOVE
+from export.counts import central_contracts
 
 
 def duplicates(db):
@@ -42,4 +43,57 @@ def city_wide(db):
     return f"{percent(apart / total)} of the newest plan is labelled “City Wide”." if total and apart else ""
 
 
-FACTS = {fact.__name__: fact for fact in (duplicates, method_unknown, undated, city_wide)}
+def central_method_unknown(db):
+    years = db.once(central_contracts)
+    worst = {}
+    for measure in ("contracts", "value"):
+        unknown = {
+            start: row.get("unknown", {}).get(measure, 0) / sum(found[measure] for found in row.values())
+            for start, row in years.items()
+        }
+        start = max(unknown, key=lambda day: unknown[day], default=None)
+        if start and unknown[start]:
+            words = "number" if measure == "contracts" else "value"
+            worst[measure] = f"{unknown[start]:.1%} by {words} ({year_label(start)})"
+    if not worst:
+        return ""
+    return (
+        "Shares are of contracts that state how they were awarded; at most, those that do not were "
+        f"{' and '.join(worst.values())}."
+    )
+
+
+def central_undated(db):
+    if not db.has("raw.canadabuys_contract_history"):
+        return ""
+    db.setup("central_contracts")
+    count = db.rows("facts_central_undated", {"above": DISCLOSED_ABOVE})[0]["contracts"]
+    return f"So are {count:,} that give no award date." if count else ""
+
+
+def central_overlap(db):
+    if not db.has("raw.canadabuys_contract_history") or not db.has("raw.federal_contracts"):
+        return ""
+    db.setup("central_contracts", "vendor_key")
+    row = db.rows("facts_central_overlap", {"above": DISCLOSED_ABOVE})[0]
+    if not row["found"]:
+        return ""
+    return (
+        f"Many of these contracts are also in the departments' own disclosure: approximate matching by number, date, value and "
+        f"vendor finds about {percent(row['found'] / row['contracts'])} of them there. The rest may be missing from it or "
+        "written differently."
+    )
+
+
+FACTS = {
+    fact.__name__: fact
+    for fact in (
+        duplicates,
+        method_unknown,
+        undated,
+        city_wide,
+        central_method_unknown,
+        central_undated,
+        central_overlap,
+    )
+}

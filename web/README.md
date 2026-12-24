@@ -100,6 +100,7 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it |
+| A link to the repository, its issues or its guides | `src/lib/config.ts`, the one place its address is written |
 | Colour | `seriesCssColor(key)` or `seriesColor(theme, key)` |
 
 ECharts draws the time lines, areas, treemap, flow and budget charts, and is downloaded only when one of them nears the screen

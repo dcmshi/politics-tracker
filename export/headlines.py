@@ -357,13 +357,17 @@ def staff_trend(block, name):
     )
 
 
-def staff_cost(block, name):
-    """'Personnel spending at X was $132,068 for each full-time equivalent in 2025-26'."""
+def staff_cost(block, name, middle=None):
+    """'Personnel spending at X was $132,068 for each full-time equivalent in 2025-26'.
+
+    ``middle`` is the middle organization's, given where X is far above it.
+    """
     points = points_of(block, "cost")
     if not points:
         return None
     day, value = points[-1]
-    return f"Personnel spending at {name} was ${value:,.0f} for each full-time equivalent in {period(day, 'year')}"
+    text = f"Personnel spending at {name} was ${value:,.0f} for each full-time equivalent in {period(day, 'year')}"
+    return f"{text}, against ${middle:,.0f} at the middle organization" if middle else text
 
 
 def top_bar(block, text):

@@ -3,6 +3,7 @@
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
+	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README } from '#lib/config.ts';
 	import { WAYS_TITLE } from '#lib/data/counting.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
 	import type { AccessIssueRow, CountedRow, CountingGroup, SourceRow } from '#lib/data/types.ts';
@@ -134,6 +135,35 @@
 				<div>
 					<dt>Flags are questions</dt>
 					<dd>A flag marks a pattern worth checking. It is not proof of waste or wrongdoing.</dd>
+				</div>
+			</dl>
+		</Section>
+		<Section
+			title="Contribute"
+			intro="The code and the data pipeline behind this site are open. Corrections and new sources are welcome, as GitHub issues or pull requests."
+		>
+			<dl>
+				<div>
+					<dt>Report a wrong figure</dt>
+					<dd>
+						<a href={REPOSITORY_ISSUES} rel="external noopener">Open an issue</a> with the page, the figure, and the published source that says
+						otherwise.
+					</dd>
+				</div>
+				<div>
+					<dt>Suggest or add a source</dt>
+					<dd>
+						It has to be published by the government or body it is about. The
+						<a href={REPOSITORY_CONTRIBUTING} rel="external noopener">contributing guide</a> explains how to add one and the rules for handling the
+						figures.
+					</dd>
+				</div>
+				<div>
+					<dt>Run it yourself</dt>
+					<dd>
+						The <a href={REPOSITORY_README} rel="external noopener">README</a> covers setting up, downloading the data and building the site. The code
+						is in the <a href={REPOSITORY} rel="external noopener">public repository</a>.
+					</dd>
 				</div>
 			</dl>
 		</Section>

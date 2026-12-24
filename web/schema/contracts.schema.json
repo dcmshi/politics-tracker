@@ -96,6 +96,38 @@
 						}
 					]
 				},
+				"central_share_by_count": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The central buying department's contracts from CanadaBuys: a list of its own that overlaps the departments' disclosure, so never in one chart or sum with the fields above. Share awarded without competition, by number and by value, with series key 'federal' and the same dates."
+				},
+				"central_share": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"central_count_by_method": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The number behind those shares. Series keys are ProcurementMethods."
+				},
 				"top_vendors": {
 					"anyOf": [
 						{
@@ -276,6 +308,9 @@
 				"non_competitive_share_by_count",
 				"count_by_method",
 				"value_by_method",
+				"central_share_by_count",
+				"central_share",
+				"central_count_by_method",
 				"top_vendors",
 				"top_vendors_toronto",
 				"bids_received",

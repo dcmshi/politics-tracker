@@ -230,14 +230,14 @@
 							"type": "null"
 						}
 					],
-					"description": "Personnel spending divided by full-time equivalents, as published dollars."
+					"description": "Personnel spending divided by full-time equivalents, as published dollars, for every year with both."
 				},
 				"cost_note": {
 					"type": [
 						"string",
 						"null"
 					],
-					"description": "Why years are left out of `cost`. Null when none is, or they were too small to divide."
+					"description": "Which years of `cost` are unusually high or rest on few staff, why, and which have no staff to divide by. Null when none."
 				}
 			},
 			"required": [

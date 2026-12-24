@@ -100,6 +100,62 @@ def test_growth_chart_matches_its_table(page):
     assert chart["headline"].startswith(f"{table['total_rows']:,} federal contracts at least doubled")
 
 
+# --- The central buying department's own list ----------------------------------------
+
+# The day of the newest load, up to which records count.
+LOADED = "INSERT INTO core.load_log VALUES ('example', 'core.contracts', 0, TIMESTAMP '2012-12-01')"
+CENTRAL = """
+    CREATE TABLE raw.canadabuys_contract_history AS
+    SELECT * FROM (VALUES
+        -- Awarded once and amended twice; the total is on every row. Counts once, in the first year.
+        ('A/001', '000', DATE '2009-04-01', 100000.0, 'Paving Ltd.', 'Non-competitive'),
+        ('A/001', '001', DATE '2009-04-01', 100000.0, 'Paving Ltd.', NULL),
+        ('A/001', '002', DATE '2011-05-01', 100000.0, 'Paving Ltd.', 'Competitive - Open bidding'),
+        ('B/001', '000', DATE '2009-06-01', 300000.0, 'Desks Inc', 'Competitive - Open bidding'),
+        ('C/001', '000', DATE '2009-07-01', 300000.0, 'Desks Inc', 'Competitive - Traditional'),
+        ('D/001', '000', DATE '2009-08-01', 300000.0, 'Desks Inc', 'Advance contract award notice'),
+        ('E/001', '000', DATE '2009-09-01', 500000.0, 'Desks Inc', NULL),
+        ('F/001', '000', DATE '2009-09-01', 10000.0, 'Desks Inc', 'Non-competitive'),  -- not above $10,000
+        ('G/001', '003', NULL, 900000.0, 'Desks Inc', 'Non-competitive'),  -- no award date
+        ('H/001', '000', DATE '2010-05-01', 200000.0, 'Desks Inc', 'Competitive - Selective tendering'),
+        ('I/001', '000', DATE '2011-05-01', 200000.0, 'Desks Inc', 'Non-competitive'),
+        ('J/001', '000', DATE '2012-06-01', 200000.0, 'Desks Inc', 'Non-competitive'),  -- a year not over
+        ('K/001', '000', DATE '2009-02-01', 200000.0, 'Desks Inc', 'Non-competitive')  -- a year that starts before the list
+    ) AS t(contract_number, amendment_number, contract_award_date, total_contract_value, supplier_legal_name, procurement_method)"""
+
+
+def test_central_contracts_count_once_and_stand_alone(page):
+    contracts = page("contracts", CENTRAL, LOADED)
+    by_count, by_value = contracts["central_share_by_count"], contracts["central_share"]
+    # Of the four of 2009-10 that state a method, one had no competition.
+    assert by_count["nominal"][0]["points"] == [["2009-04-01", 0.25], ["2010-04-01", 0], ["2011-04-01", 1]]
+    assert by_value["nominal"][0]["points"][0] == ["2009-04-01", 0.1]
+    methods = {line["key"]: line["points"][0][1] for line in contracts["central_count_by_method"]["series"]}
+    assert methods == {"competitive": 2, "advance_notice": 1, "non_competitive": 1, "unknown": 1}
+    # Nothing of it reaches the figures from the departments' disclosure.
+    assert contracts["contracts_by_year"] is None
+    (source,) = by_count["sources"]
+    assert source["basis"]["label"].startswith(
+        "contracts above $10,000 awarded by the central buying department"
+    )
+    assert "20.0% by number (2009-10) and 33.3% by value (2009-10)" in source["caveat"]
+    assert "So are 1 that give no award date" in source["caveat"]
+
+
+def test_central_contracts_say_how_many_the_disclosure_repeats(page):
+    disclosed = """
+        CREATE TABLE raw.federal_contracts AS SELECT * FROM (VALUES
+            ('A00001', DATE '2009-06-01', 300000.0, 300000.0, 'Other name'),  -- B: day and value
+            ('A00002', DATE '2009-08-20', 310000.0, 310000.0, 'DESKS INC.')  -- C and D: vendor, near day and value
+        ) AS t(procurement_id, contract_date, contract_value, original_value, vendor_name)"""
+    about = page("about", CONTRACTS, CENTRAL, LOADED, disclosed)
+    (source,) = [row for row in about["sources"] if row["source"] == "canadabuys.contract_history"]
+    assert "finds about 33% of them there" in source["caveat"]  # 3 of 9 dated ones above $10,000
+    federal = next(group for group in about["counting"] if group["level"] == "federal")
+    (central,) = [row for row in federal["other_measures"] if "central buying" in row["basis"]["label"]]
+    assert (central["period_label"], central["amount"]) == ("2011-12", 200_000)
+
+
 # --- Flags ------------------------------------------------------------------------
 
 

@@ -10,7 +10,7 @@ totals from here too, so a figure and its explanation cannot disagree.
 from collections import defaultdict
 
 from export.common import basis_block, cad, share, year_end, year_label
-from export.config import GOVERNMENTS, LEVELS
+from export.config import DISCLOSED_ABOVE, GOVERNMENTS, LEVELS
 from export.headlines import lower_first
 from export.sources import BASES, SOURCES
 
@@ -86,6 +86,17 @@ def all_governments(db):
 def small_contracts(db):
     """Federal purchases of $10,000 and under by department, newest full year."""
     return db.rows("small_contracts") if db.has("raw.federal_small_contracts") else []
+
+
+def central_contracts(db):
+    """{year start: {method: its contracts and value}} of the central buying department. Use db.once(...)."""
+    if not db.has("raw.canadabuys_contract_history"):
+        return {}
+    db.setup("central_contracts")
+    years = defaultdict(dict)
+    for row in db.rows("central_contracts", {"above": DISCLOSED_ABOVE, "last_day": db.last_day}):
+        years[row["year_start"]][row["method"]] = row
+    return dict(years)
 
 
 def provincial_health(db):
@@ -216,6 +227,15 @@ def all_ways(db):
                 )
         for level, basis, rows in (
             ("federal", "small_contracts", small_contracts(db)),
+            (
+                "federal",
+                "central_contracts",
+                [
+                    {"year_start": start, "amount": found["value"]}
+                    for start, methods in db.once(central_contracts).items()
+                    for found in methods.values()
+                ],
+            ),
             (
                 "ontario",
                 "provincial_health",

@@ -135,6 +135,11 @@ BASES = {
         "the full value of contracts when signed",
         "The whole value agreed, with later changes, in the year of signing. It can be paid out over decades, so it is not a year's spending.",
     ),
+    "central_contracts": Basis(
+        "contracts above $10,000 awarded by the central buying department, as listed on CanadaBuys",
+        "Awards by Public Services and Procurement Canada, mostly for other departments, each counted once in the year of award at its "
+        "whole value with later changes. This is another list than the departments' own disclosure, and the two are never added together.",
+    ),
     "small_contracts": Basis(
         "purchases of $10,000 or less",
         "Yearly totals per department. No suppliers are named, and the contracts above $10,000 are not in it.",
@@ -234,9 +239,11 @@ SOURCES = {
         OPEN_CANADA + "4fe645a1-ffcd-40c1-9385-2c771be956a4",
         "Per contract and amendment, awarded by the central buying department",
         OGL_CANADA,
-        "Not used in any figure: departments report many of the same contracts in their own disclosure, and the two lists share no "
-        "dependable number to tell which.",
-        basis="contracts",
+        "{central_method_unknown} Contracts of $10,000 or less are left out. {central_undated} Standing offers and supply arrangements, "
+        "which set terms for later purchases, are in the figures when they carry a value, because older entries do not say "
+        "which they are.",
+        basis="central_contracts",
+        always="{central_overlap}",
     ),
     "canadabuys.award_notices": _source(
         "federal",
@@ -244,8 +251,8 @@ SOURCES = {
         OPEN_CANADA + "a1acb126-9ce8-40a9-b889-5da2b1dd20cb",
         "Per notice",
         OGL_CANADA,
-        "Not used in any figure, for the same reason as the CanadaBuys contract history.",
-        basis="contracts",
+        "Not used in any figure: the contract history lists the same awards, with their later changes.",
+        basis="central_contracts",
     ),
     "federal.infrastructure_projects": _source(
         "federal",

@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import Segmented from '#lib/components/Segmented.svelte';
+	import { REPOSITORY, REPOSITORY_ISSUES } from '#lib/config.ts';
 	import { LEVELS, LEVEL_KEYS } from '#lib/data/levels.ts';
 	import type { Level } from '#lib/data/types.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
@@ -90,7 +91,17 @@
 			</div>
 		</nav>
 	</aside>
-	<main id="main" tabindex="-1">{@render children()}</main>
+	<div class="page">
+		<main id="main" tabindex="-1">{@render children()}</main>
+		<footer>
+			<p>The code and data pipeline are open. Contributions are welcome.</p>
+			<ul>
+				<li><a href={REPOSITORY} rel="external noopener">Code on GitHub</a></li>
+				<li><a href={REPOSITORY_ISSUES} rel="external noopener">Report a wrong figure</a></li>
+				<li><a href="{resolve('/about')}#contribute">How to contribute</a></li>
+			</ul>
+		</footer>
+	</div>
 </div>
 
 <style>
@@ -144,7 +155,7 @@
 		list-style: none;
 		padding: 0;
 	}
-	li a {
+	nav li a {
 		display: flex;
 		align-items: center;
 		gap: var(--s2);
@@ -154,10 +165,10 @@
 		text-decoration: none;
 		font-size: var(--text-sm);
 	}
-	li a:hover {
+	nav li a:hover {
 		background: var(--surface-2);
 	}
-	li a[aria-current] {
+	nav li a[aria-current] {
 		background: var(--surface-2);
 		font-weight: 650;
 	}
@@ -173,11 +184,33 @@
 	.menu {
 		display: none;
 	}
-	main {
-		padding: var(--s6) clamp(1rem, 3vw, 3rem) var(--s7);
+	.page {
+		display: flex;
+		flex-direction: column;
 		width: 100%;
 		max-width: 88rem;
+		--side: clamp(1rem, 3vw, 3rem);
+	}
+	main {
+		flex: 1;
+		padding: var(--s6) var(--side) var(--s7);
 		outline: none;
+	}
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--s2) var(--s5);
+		margin: 0 var(--side);
+		padding: var(--s4) 0 var(--s5);
+		border-top: 1px solid var(--rule);
+		font-size: var(--text-sm);
+		color: var(--ink-2);
+	}
+	footer ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2) var(--s4);
 	}
 	@media (max-width: 56rem) {
 		.site {
@@ -212,7 +245,8 @@
 		}
 	}
 	@media print {
-		aside {
+		aside,
+		footer {
 			display: none;
 		}
 		.site {

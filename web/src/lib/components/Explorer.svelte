@@ -500,12 +500,13 @@
 						{#if org!.staff.cost}
 							<TimeSeriesChart
 								title="Personnel spending per full-time equivalent"
-								description="{org!.name}, by fiscal year, not adjusted for inflation. Only spending on its own people is divided: total spending also holds money passed on to others."
+								description="{org!.name}, by fiscal year, not adjusted for inflation. Only spending on its own people is divided: total spending also holds money passed on to others.{org!.staff.cost_note ? ` ${org!.staff.cost_note}` : ''}"
 								data={org!.staff.cost}
 								level={index.level}
 							/>
+						{:else if org!.staff.cost_note}
+							<p>{org!.staff.cost_note}</p>
 						{/if}
-						{#if org!.staff.cost_note}<p>{org!.staff.cost_note}</p>{/if}
 					{:else}
 						<p>None published for {org!.name}. {missing('staff')}</p>
 					{/if}

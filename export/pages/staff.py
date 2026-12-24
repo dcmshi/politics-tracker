@@ -4,44 +4,44 @@ from collections import defaultdict
 from statistics import median
 
 from export import headlines as say
-from export.common import time_series
-from export.config import STAFF_COST_LIMIT, STAFF_COST_TYPE, STAFF_MINIMUM
+from export.common import time_series, year_label, year_ranges
+from export.config import STAFF_COST_HIGH, STAFF_COST_TYPE, STAFF_FEW
 
 
 class Staff:
     """Every organization's staff, from one source.
 
     Only spending on personnel is divided by staff: total spending mixes in money passed on to
-    others. ``categories`` is {organization: {year: {type of spending: dollars}}}, from
-    ``spending_source``.
+    others. Every year is kept, however high or low: what makes a figure extreme is said beside it.
+    ``categories`` is {organization: {year: {type of spending: dollars}}}, from ``spending_source``.
     """
 
     def __init__(self, db, level, source, categories, spending_source):
         self.db, self.level, self.source, self.spending_source = db, level, source, spending_source
         self.fte = defaultdict(lambda: defaultdict(dict))  # {organization: {measure: {year: staff}}}
+        self.costs = defaultdict(dict)  # {organization: {year: dollars for each full-time equivalent}}
+        self.few = defaultdict(list)  # {organization: years with fewer than STAFF_FEW}
+        self.nobody = defaultdict(list)  # {organization: years with personnel spending and no staff}
         for row in db.rows("explore_staff", {"source": source}):
-            staff = row["fte"]
+            organization_id, start, staff = row["organization_id"], row["year_start"], row["fte"]
             # Tenths matter only to the smallest organizations.
-            self.fte[row["organization_id"]][row["measure"]][row["year_start"]] = (
+            self.fte[organization_id][row["measure"]][start] = (
                 round(staff, 1) if staff < 100 and staff % 1 else round(staff)
             )
-        costs = defaultdict(dict)  # {year: {organization: dollars for each full-time equivalent}}
-        for organization_id, measures in self.fte.items():
-            for start, staff in measures["actual"].items():
-                spent = categories.get(organization_id, {}).get(start, {}).get(STAFF_COST_TYPE)
-                if spent and staff >= STAFF_MINIMUM:
-                    costs[start][organization_id] = spent / staff
-        middle = {start: median(found.values()) for start, found in costs.items()}
-        self.costs = {
-            start: {key: cost for key, cost in found.items() if 0 < cost <= STAFF_COST_LIMIT * middle[start]}
-            for start, found in costs.items()
-        }
-        self.too_high = {
-            key
-            for start, found in costs.items()
-            for key, cost in found.items()
-            if cost > STAFF_COST_LIMIT * middle[start]
-        }
+            spent = categories.get(organization_id, {}).get(start, {}).get(STAFF_COST_TYPE)
+            if row["measure"] != "actual" or not spent:
+                continue
+            if staff:
+                self.costs[organization_id][start] = spent / staff
+                if staff < STAFF_FEW:
+                    self.few[organization_id].append(start)
+            else:
+                self.nobody[organization_id].append(start)
+        by_year = defaultdict(list)
+        for found in self.costs.values():
+            for start, cost in found.items():
+                by_year[start].append(cost)
+        self.middle = {start: median(found) for start, found in by_year.items()}
 
     @property
     def years(self):
@@ -70,11 +70,7 @@ class Staff:
                     "cost",
                     "Personnel spending per full-time equivalent",
                     self.level,
-                    {
-                        start: found[organization_id]
-                        for start, found in self.costs.items()
-                        if organization_id in found
-                    },
+                    self.costs.get(organization_id, {}),
                 )
             ],
             "year",
@@ -86,16 +82,42 @@ class Staff:
             events=events,
         )
         if cost:
-            cost["headline"] = say.staff_cost(cost, name)
-        return {
-            "people": people,
-            "cost": cost,
-            "cost_note": COST_NOTE if organization_id in self.too_high else None,
-        }
+            newest = max(self.costs[organization_id])
+            high = newest in self.high_years(organization_id)
+            cost["headline"] = say.staff_cost(cost, name, self.middle[newest] if high else None)
+        return {"people": people, "cost": cost, "cost_note": self.cost_note(organization_id)}
+
+    def high_years(self, organization_id):
+        return [
+            start
+            for start, cost in self.costs.get(organization_id, {}).items()
+            if cost > STAFF_COST_HIGH * self.middle[start]
+        ]
+
+    def cost_note(self, organization_id):
+        """How to read the years that are far from the usual, and which cannot be worked out. None if there are none."""
+        words = []
+        if high := self.high_years(organization_id):
+            newest = max(high)
+            words.append(
+                f"Unusually high in {year_ranges(high)}: more than {STAFF_COST_HIGH} times the middle organization "
+                f"(${self.middle[newest]:,.0f} in {year_label(newest)}). {WHY_HIGH}"
+            )
+        if few := self.few.get(organization_id):
+            words.append(
+                f"Fewer than {STAFF_FEW} full-time equivalents in {year_ranges(few)}, so one person more or less moves the "
+                "figure a lot."
+            )
+        if nobody := self.nobody.get(organization_id):
+            words.append(
+                f"No figure for {year_ranges(nobody)}: personnel spending is reported but no full-time equivalents, and "
+                "nothing can be divided by zero."
+            )
+        return " ".join(words) or None
 
 
-COST_NOTE = (
-    "Years are left out in which personnel spending is more than twice what is usual for each full-time equivalent. That "
-    "happens when an organization pays people it does not count as its own staff, such as judges or election workers, pays "
-    "benefits for other departments, or had its staff for only part of the year."
+WHY_HIGH = (
+    "This can happen when an organization pays people it does not count as its own staff, such as judges or election workers, "
+    "pays benefits for other departments, has very few staff, or had its staff for only part of the year. It does not mean its own "
+    "staff are paid this much."
 )

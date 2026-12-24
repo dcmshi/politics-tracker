@@ -11,6 +11,13 @@ const rand = () => {
 	seed = (seed * 1664525 + 1013904223) % 4294967296;
 	return seed / 4294967296;
 };
+/** Makes something without moving the random numbers on, so adding it leaves every other sample as it was. */
+const apart = (make) => {
+	const kept = seed;
+	const made = make();
+	seed = kept;
+	return made;
+};
 const between = (a, b) => a + rand() * (b - a);
 const pick = (list) => list[Math.floor(rand() * list.length)];
 const round = (v, to = 1) => Math.round(v / to) * to;
@@ -433,6 +440,11 @@ write('contracts', {
 	non_competitive_share_by_count: nominalOnly('percent', shareLines(0.3), SRC.contracts),
 	count_by_method: byMethod('count', 60000),
 	value_by_method: byMethod('cad', 28e9),
+	...apart(() => ({
+		central_share_by_count: nominalOnly('percent', shareLines(0.3).slice(0, 1), SRC.contracts),
+		central_share: nominalOnly('percent', shareLines(0.28).slice(0, 1), SRC.contracts),
+		central_count_by_method: byMethod('count', 4000)
+	})),
 	small_contracts: table([{ fiscal_year: '2025', organization: 'Sample Department A', contracts: 90000, value: 40e6, card_share: 0.9 }], [SRC.contracts]),
 	top_vendors: { unit: 'cad', period_label: 'Jan 2023 to Dec 2026', apart: null, rows: ranked(contracts, 'vendor', 'contract'), sources: [SRC.contracts] },
 	top_recipients: { unit: 'cad', period_label: 'Jan 2023 to Dec 2026', apart: null, rows: ranked(grants, 'recipient', 'grant'), sources: [SRC.grants] },

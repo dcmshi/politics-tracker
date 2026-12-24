@@ -420,15 +420,47 @@ def test_staff_and_what_each_costs(staffed_government, export_pages):
     assert staff["cost_note"] is None
 
 
-def test_no_cost_for_each_where_the_money_pays_others(staffed_government, export_pages):
+def test_an_extreme_cost_is_shown_and_explained(staffed_government, export_pages):
     _, pages = export_pages()
     judges = pages["explore/federal/organizations/3"]["staff"]
     assert judges["people"]["nominal"][0]["points"] == [["2024-04-01", 20]]
-    assert judges["cost"] is None
+    # $20 million for 20, where the middle of the three organizations is $120,000.
+    assert judges["cost"]["nominal"][0]["points"] == [["2024-04-01", 1_000_000]]
+    assert judges["cost"]["headline"].endswith("in 2024-25, against $120,000 at the middle organization")
+    assert judges["cost_note"].startswith(
+        "Unusually high in 2024-25: more than 2 times the middle organization ($120,000 in 2024-25)."
+    )
     assert "judges" in judges["cost_note"]
+    assert "Fewer than" not in judges["cost_note"]
     assert pages["explore/federal/organizations/2"]["staff"] is None
     missing = {row["step"]: row["text"] for row in pages["explore/federal/index"]["missing"]}
     assert missing["staff"].startswith("Staff figures cover 2023-24 to 2024-25.")
+
+
+def test_only_a_year_without_staff_has_no_cost(tmp_path, staffed_government, export_pages):
+    con = connect(tmp_path / "test.duckdb")
+    con.execute("""
+        INSERT INTO core.staffing
+        SELECT 'federal', 'federal.infobase_staff', y || '-' || right((y + 1)::VARCHAR, 2), make_date(y, 4, 1),
+            make_date(y + 1, 3, 31), 'Small Office', 'All', 'actual', fte, 'x'
+        FROM (VALUES (2021, 0), (2022, 0.04), (2023, 4)) AS t(y, fte)""")
+    con.execute("""
+        INSERT INTO core.spending
+            (level, source, fiscal_year, period_start, period_end, grain, organization, category, measure, amount)
+        SELECT 'federal', source, y || '-' || right((y + 1)::VARCHAR, 2), make_date(y, 4, 1), make_date(y + 1, 3, 31),
+            'year', 'Small Office', category, 'actual', 400000
+        FROM (VALUES ('federal.infobase_org', NULL), ('federal.infobase_object', 'Personnel')) AS s(source, category),
+            range(2021, 2024) AS t(y)""")
+    con.close()
+    _, pages = export_pages()
+    staff = pages["explore/federal/organizations/4"]["staff"]
+    assert staff["cost"]["nominal"][0]["points"] == [
+        ["2022-04-01", 10_000_000],  # by the published 0.04, not by the rounded 0.0 that is shown
+        ["2023-04-01", 100_000],
+        ["2024-04-01", 120_000],
+    ]
+    assert "Fewer than 10 full-time equivalents in 2022-23 to 2023-24" in staff["cost_note"]
+    assert "No figure for 2021-22" in staff["cost_note"]
 
 
 def test_payees_add_up_program_by_program(staffed_government, export_pages):
