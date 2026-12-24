@@ -8,4 +8,5 @@ dependencies = [
     "polars>=2.2.0",
     "pyyaml>=6.0.5",
     "requests>=2.34.2",
+    "scrapy>=2.20.0",
 ]

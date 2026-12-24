@@ -11,10 +11,8 @@ See `DESIGN.md` for sources, verification status and pipeline rationale.
 - [ ] **MPP salaries** — find the official current pay table. News reports give $157,350 base from 2025 (75% of MP pay); the legal basis is Bill 34.
   - https://www.ola.org/en/legislative-business/bills/parliament-44/session-1/bill-34
   - https://www.ontario.ca/laws/statute/s25002
-- [ ] **Sunshine List 2021–2025** — each year's page has a "Download data / CSV" button whose link is built by script. Click it and note the file URL pattern.
-  - https://www.ontario.ca/public-sector-salary-disclosure/2025/all-sectors-and-seconded-employees/
-  - https://www.ontario.ca/public-sector-salary-disclosure/2024/all-sectors-and-seconded-employees/
-  - https://www.ontario.ca/page/public-sector-salary-disclosure (index of all years)
+- [x] **Sunshine List 2021–2025** — resolved: the pages read their download links from one manifest file; the `ontario_sunshine` spider reads it and downloads the files.
+  - https://www.ontario.ca/public-sector-salary-disclosure_artifacts/pssdfiles.json
 - [x] **House of Commons "Salaries" column** — resolved: the page states it is the salaries of Members' *employees*, not the MP's own pay. MP pay must come from the rate table.
   - https://www.ourcommons.ca/proactivedisclosure/en/members/2026/1
   - https://www.ourcommons.ca/proactivedisclosure/en/members/understandingreport
@@ -40,6 +38,7 @@ See `DESIGN.md` for sources, verification status and pipeline rationale.
 - [ ] Folder layout: `sources.yaml`, `pull.py`, `load/`, `data/raw/<source>/<pull-date>/`, `data/tracker.duckdb`
 
 ### Phase 1 — pull script
+- [x] Scrapy project (`tracker_scrapers/`): polite settings, raw-file pipeline, pull log in `data/raw/_pulls/`
 - [ ] `sources.yaml`: name, level, kind (ckan / statcan / url / page-link), id or URL, cadence
 - [ ] CKAN downloader (federal, Ontario, Toronto) with skip-if-unchanged on last-modified
 - [ ] StatCan downloader (full-table CSV)
@@ -65,7 +64,8 @@ See `DESIGN.md` for sources, verification status and pipeline rationale.
 ### Phase 5 — Ontario
 - [ ] Public Accounts schedule of payments and ministry statements
 - [ ] FAO quarterly XLSX
-- [ ] Sunshine List (1996–2020 via portal; 2021–2025 pending manual check)
+- [x] Sunshine List 2021–2025: `uv run scrapy crawl ontario_sunshine` (2025 pulled and checked; other years not yet run)
+- [ ] Sunshine List 1996–2020 via data.ontario.ca
 - [ ] Ontario Builds projects
 
 ### Phase 6 — politicians
@@ -73,8 +73,13 @@ See `DESIGN.md` for sources, verification status and pipeline rationale.
 - [ ] Expenses: Commons, federal travel/hospitality, Toronto councillors; MPP pending ola.org check
 - [ ] Votes: Commons, Toronto council; Ontario pending ola.org check
 
-### Phase 7 — PDF and report sources
+### Phase 7 — PDF and report sources (OpenRouter)
+- [ ] **Confirm output formats** in `DESIGN.md` → "PDF analysis" (blocks the items below)
+- [ ] Save prompts in `prompts/`, one per document type
+- [ ] `OPENROUTER_API_KEY` in `.env`; choose model
+- [ ] Extraction script with schema validation and a review folder for failures
 - [ ] Toronto operating/capital variance reports
+- [ ] Toronto council remuneration report
 - [ ] Auditor general findings index (federal, Ontario, Toronto)
 
 ### Phase 8 — scheduling and output

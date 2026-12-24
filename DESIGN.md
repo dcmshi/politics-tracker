@@ -74,7 +74,7 @@ Note: the CanadaBuys datasets were restructured in March–April 2026; check cur
 | Public Accounts: Ministry Statements and Schedules | Spending, revenue, assets by ministry and program (84 files) | Annual | CSV | API |
 | FAO Expenditure Monitor | Unaudited spending vs. plan by ministry and program | Quarterly | PDF; spreadsheet download unconfirmed | Page; Hand for spreadsheet |
 | Ontario Builds: key infrastructure projects | Projects by category | Quarterly updates | CSV | API |
-| Public sector salary disclosure ("Sunshine List") | Everyone paid $100K+ | Annual, 1996–2020 on data.ontario.ca; 2021–2025 on ontario.ca | CSV (to 2020) | API to 2020; Hand for 2021–2025 |
+| Public sector salary disclosure ("Sunshine List") | Everyone paid $100K+ | Annual, 1996–2020 on data.ontario.ca; 2021–2025 on ontario.ca via manifest | CSV/JSON | API to 2020; 2025 downloaded (404,922 rows) |
 | Financial Information Return (FIR) | Every municipality's finances, including Toronto | Annual | data.ontario.ca copy stops at 2020; FIR site has open data by schedule and year | Page |
 | Legislative Assembly (ola.org) data resources | MPP expenses, some CSV/JSON | — | — | Hand (site blocks scripted requests) |
 | ola.org bills and votes | Bills since 1995; recorded votes from the 43rd Parliament | Per bill/vote | HTML | Hand |
@@ -151,7 +151,14 @@ All flags are labelled as prompts for a closer look; a sole-source contract or u
 
 ## 6. Pipeline
 
-**Recommendation: flat files plus one pull script, run monthly. No Scrapy.**
+**Decision (2026-12-23): Scrapy is the download framework.** The original recommendation below was flat files plus a plain script; the owner chose Scrapy so that awkward sources (links built in the browser, per-quarter pages) share one polite, logged downloader. The storage layout and load step below are unchanged.
+
+- Project: `tracker_scrapers/`, one spider per source, run with `uv run scrapy crawl <name>`.
+- Settings: obeys robots.txt, 1-second delay, generic bot user agent, files skipped if already on disk.
+- Files land in `data/raw/<source>/<subdir>/<original file name>`; each run writes a log of URLs, paths and checksums to `data/raw/_pulls/`.
+- First spider: `ontario_sunshine` (Sunshine List 2021 onward, via the site's manifest `pssdfiles.json`).
+
+Original recommendation, kept for context: flat files plus one pull script, run monthly.
 
 Why: almost every source is a direct CSV/XLSX download or a JSON API (three CKAN portals and StatCan). Scrapy is built for crawling many HTML pages, and very little here needs that.
 
@@ -161,8 +168,57 @@ Why: almost every source is a direct CSV/XLSX download or a JSON API (three CKAN
 - **Schedule**: monthly via Windows Task Scheduler is enough. The fastest sources that matter are monthly; daily ones (Toronto bids, CanadaBuys) lose nothing by being pulled monthly since they are cumulative.
 - **Exceptions that need more than a download**:
   - House of Commons expense pages: fetch the page per quarter, then follow its CSV link. A few lines of `requests` + HTML parsing.
-  - PDF-only sources (Toronto variance reports, Toronto remuneration report, FAO, auditor reports): table extraction with a PDF library, plus manual review. This is parsing work, not crawling.
+  - PDF-only sources (Toronto variance reports, Toronto remuneration report, auditor reports): analysed with a language model through OpenRouter, plus manual review. See "PDF analysis" below. (FAO no longer needs this; it publishes an XLSX.)
   - ola.org: blocks scripted requests, so it would need a real browser (Playwright) or manual downloads. Decide after the manual check in section 7.
+
+### PDF analysis (OpenRouter)
+
+Decision: PDFs are analysed by a model called through OpenRouter. The prompt is saved in the repo (`prompts/`) so runs are repeatable and automated. **The prompt is not written until the output format below is confirmed.**
+
+- API key in `.env` as `OPENROUTER_API_KEY` (already git-ignored).
+- One prompt file per document type, versioned in git; each output records the prompt version, model and source file hash.
+- Output is one JSON file per PDF in `data/extracted/<source>/`, validated against a schema before loading. Anything that fails validation goes to a review folder rather than into the database.
+- Every extracted number carries its page number so it can be checked against the PDF.
+
+Draft output formats, **pending confirmation**:
+
+Variance and remuneration reports (tables of numbers) — one record per row:
+
+```json
+{
+  "source_file": "backgroundfile-289469.pdf",
+  "report_type": "operating_variance",
+  "period_end": "2026-04-30",
+  "program": "Toronto Paramedic Services",
+  "measure": "gross_expenditure",
+  "budget": 123.4,
+  "actual": 120.1,
+  "variance": -3.3,
+  "unit": "CAD millions",
+  "page": 14
+}
+```
+
+Auditor reports (text findings) — one record per finding:
+
+```json
+{
+  "source_file": "report-5-2026.pdf",
+  "auditor": "Auditor General of Canada",
+  "report_title": "...",
+  "published": "2026-06-10",
+  "organization": "Public Services and Procurement Canada",
+  "sector": "infrastructure",
+  "finding": "One-sentence summary of what was found.",
+  "amount": 59.5,
+  "amount_unit": "CAD millions",
+  "amount_kind": "cost overrun",
+  "quote": "Short verbatim passage supporting the finding.",
+  "page": 22
+}
+```
+
+Open questions for confirmation: these two shapes; whether to store dollar amounts in millions or raw dollars; which model to use.
 
 Revisit Scrapy only if ola.org or the auditor sites turn out to need crawling hundreds of pages.
 
