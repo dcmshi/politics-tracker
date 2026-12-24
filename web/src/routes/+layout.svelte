@@ -4,9 +4,10 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import favicon from '#lib/assets/favicon.svg';
+	import CanadaFlag from '#lib/components/CanadaFlag.svelte';
+	import MapleLeaf from '#lib/components/MapleLeaf.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
-	import { REPOSITORY, REPOSITORY_ISSUES } from '#lib/config.ts';
+	import { REPOSITORY, REPOSITORY_ISSUES, SITE_INDEPENDENCE, SITE_NAME, SITE_PLACES } from '#lib/config.ts';
 	import { LEVELS, LEVEL_KEYS } from '#lib/data/levels.ts';
 	import type { Level } from '#lib/data/types.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
@@ -54,13 +55,16 @@
 	});
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head><link rel="icon" href={resolve('/favicon.svg')} type="image/svg+xml" /></svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
 <div class="site">
 	<aside>
 		<div class="top">
-			<a class="brand" href={resolve('/')}>Public Money Tracker</a>
+			<a class="brand" href={resolve('/')}>
+				<MapleLeaf size="1.75rem" />
+				<span>{SITE_NAME}<small>{SITE_PLACES}</small></span>
+			</a>
 			<button class="btn menu" aria-expanded={open} aria-controls="nav" onclick={() => (open = !open)}>Menu</button>
 		</div>
 		<nav id="nav" class={{ open }} aria-label="Main">
@@ -94,6 +98,7 @@
 	<div class="page">
 		<main id="main" tabindex="-1">{@render children()}</main>
 		<footer>
+			<p class="independent"><CanadaFlag height="0.9rem" /><span>{SITE_INDEPENDENCE}</span></p>
 			<p>The code and data pipeline are open. Contributions are welcome.</p>
 			<ul>
 				<li><a href={REPOSITORY} rel="external noopener">Code on GitHub</a></li>
@@ -135,14 +140,25 @@
 		margin-top: var(--s5);
 	}
 	.brand {
-		display: block;
+		display: flex;
+		align-items: flex-start;
+		gap: var(--s2);
 		font-weight: 750;
 		font-size: var(--text-lg);
 		letter-spacing: -0.02em;
 		line-height: 1.15;
 		color: var(--ink);
 		text-decoration: none;
-		padding: 0 var(--s3);
+		padding-left: var(--s3);
+	}
+	.brand small {
+		white-space: nowrap;
+		display: block;
+		margin-top: var(--s1);
+		font-size: var(--text-xs);
+		font-weight: 550;
+		letter-spacing: 0;
+		color: var(--ink-2);
 	}
 	nav h2 {
 		font-size: var(--text-xs);
@@ -207,6 +223,12 @@
 		font-size: var(--text-sm);
 		color: var(--ink-2);
 	}
+	.independent {
+		display: flex;
+		flex-basis: 100%;
+		align-items: baseline;
+		gap: var(--s2);
+	}
 	footer ul {
 		display: flex;
 		flex-wrap: wrap;
@@ -226,9 +248,11 @@
 			display: flex;
 			justify-content: space-between;
 			align-items: center;
+			gap: var(--s3);
 		}
 		.brand {
 			padding: 0;
+			font-size: var(--text-md);
 		}
 		.menu {
 			display: block;

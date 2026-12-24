@@ -9,7 +9,9 @@
 	import type { Counted, DataNote, Level, PageMeta, Stat } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
+	import CanadaFlag from './CanadaFlag.svelte';
 	import CountedAs from './CountedAs.svelte';
+	import PageHead from './PageHead.svelte';
 	import Notes from './Notes.svelte';
 	import StatRow from './StatRow.svelte';
 
@@ -19,12 +21,14 @@
 		intro: string;
 		/** Adds the government's colour to the heading. */
 		level?: Level;
+		/** Shows the national flag by the heading, on pages about the whole country. */
+		flag?: boolean;
 		result: LoadResult<T>;
 		/** The one chart a reader should see first. */
 		lead?: Snippet<[T]>;
 		children: Snippet<[T]>;
 	}
-	let { title, intro, level, result, lead, children }: Props = $props();
+	let { title, intro, level, flag = false, result, lead, children }: Props = $props();
 
 	const page = $derived(result.data as (T & Record<string, unknown>) | null);
 	providePage(
@@ -45,10 +49,7 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{title} | Public Money Tracker</title>
-	<meta name="description" content={answer ?? intro} />
-</svelte:head>
+<PageHead {title} description={answer ?? intro} />
 
 {#if result.status === 'sample'}
 	<div class="banner" role="note">
@@ -59,7 +60,7 @@
 
 <header>
 	<h1>
-		{#if level}<span class="key" style:background={levelCssColor(level)}></span>{/if}{title}
+		{#if level}<span class="key" style:background={levelCssColor(level)}></span>{/if}{title}{#if flag}&nbsp;<CanadaFlag height="0.72em" />{/if}
 	</h1>
 	<p class={{ answer }}>{answer ? fmt.keepYears(answer).replace(/\.?$/, '.') : intro}</p>
 	{#if answer && page?.answer_counted}<CountedAs {...page.answer_counted} />{/if}

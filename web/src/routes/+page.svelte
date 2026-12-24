@@ -10,8 +10,9 @@
 </script>
 
 <PageShell
-	title="Where public money goes"
-	intro="Spending by the Government of Canada, Ontario and the City of Toronto, built from the records they publish. Each figure links to its source."
+	title="Where public money goes in Canada"
+	flag
+	intro="Spending by the federal government, Ontario and the City of Toronto, built from the records they publish. Each figure links to its source."
 	result={data.result}
 >
 	{#snippet lead(d)}

@@ -3,7 +3,7 @@
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README } from '#lib/config.ts';
+	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README, SITE_ABOUT, SITE_INDEPENDENCE } from '#lib/config.ts';
 	import { WAYS_TITLE } from '#lib/data/counting.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
 	import type { AccessIssueRow, CountedRow, CountingGroup, SourceRow } from '#lib/data/types.ts';
@@ -67,7 +67,7 @@
 
 <PageShell
 	title="About the data"
-	intro="Where the figures come from, how current they are, and what they cannot tell you."
+	intro="{SITE_ABOUT} {SITE_INDEPENDENCE} This page says where the figures come from, how current they are, and what they cannot tell you."
 	result={data.result}
 >
 	{#snippet children(d)}

@@ -14,6 +14,11 @@
 	--accent: light-dark(#0b655f, #4fcabe);
 	--accent-ink: light-dark(#ffffff, #0c1514);
 
+	/* Canadian red, for the site's mark and the flag only. Never in a chart, a signal or a
+	   warning, where red would read as "bad" or "over budget". */
+	--flag-red: #d52b1e;
+	--brand: light-dark(var(--flag-red), #ef5b4f);
+
 	/* Categorical series, in fixed order. Checked for red-green colour blindness
 	   between neighbours, and for 3:1 contrast on --surface, in both modes.
 	   The first three also work side by side in any order: they are the three

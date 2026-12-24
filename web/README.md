@@ -1,4 +1,4 @@
-# Public Money Tracker: website
+# Canada Public Money Tracker: website
 
 Static SvelteKit site. It reads pre-built JSON files and never touches the database.
 
@@ -100,7 +100,9 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it |
-| A link to the repository, its issues or its guides | `src/lib/config.ts`, the one place its address is written |
+| The site's name, what it covers, the line saying it is independent, or a link to the repository | `src/lib/config.ts`, the one place each is written |
+| The title and description of a page | `PageHead`, which `PageShell` fills in |
+| The maple leaf or the flag | `MapleLeaf` and `CanadaFlag`, both drawn from `src/lib/design/maple-leaf.ts`, as is the tab icon. No government's logo, wordmark or signature |
 | Colour | `seriesCssColor(key)` or `seriesColor(theme, key)` |
 
 ECharts draws the time lines, areas, treemap, flow and budget charts, and is downloaded only when one of them nears the screen
@@ -140,3 +142,5 @@ The first three palette colours belong to the three governments and mean nothing
 (the list in `ingest/sectors.py`) have fixed colours: eight hues, a dark neutral for debt charges, and one grey for the rest. The
 order in `app.css` was tested for colour blindness, so do not reorder it. Everything that is neither a government nor a sector
 uses one accent (`--mark`) and greys; spending and revenue are the two neutrals.
+
+Canadian red (`--brand`, `--flag-red`) is for the leaf and the flag only. In a chart or beside a signal it would read as a verdict.
