@@ -1,0 +1,237 @@
+"""Federal politicians: bills, House of Commons votes, expenses and pay."""
+
+import xml.etree.ElementTree as ET
+from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import polars as pl
+
+from ingest.common import RAW_DIR, ROOT, raw_files, replace_source, sql_path
+
+SEED_PAY = ROOT / "ingest" / "seeds" / "politician_pay.csv"
+
+
+def _relative(path):
+    """Path as stored in source_file: relative to the project, forward slashes."""
+    return path.relative_to(ROOT).as_posix()
+
+
+def _file_list(paths):
+    """A SQL list literal of file paths for read_csv."""
+    return "[" + ", ".join(sql_path(p) for p in paths) + "]"
+
+
+@contextmanager
+def _as_parquet(rows):
+    """Write dicts to a temporary Parquet file and yield its path as SQL.
+
+    Much faster than row-by-row inserts for the several hundred thousand
+    ballots, and DuckDB cannot read a polars frame without pyarrow.
+    """
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "rows.parquet"
+        pl.DataFrame(rows, infer_schema_length=None).write_parquet(path)
+        yield f"read_parquet({sql_path(path)})"
+
+
+# --- Bills --------------------------------------------------------------------
+
+BILL_STAGE_DATES = [
+    "PassedHouseFirstReadingDateTime", "PassedHouseSecondReadingDateTime",
+    "PassedHouseThirdReadingDateTime", "PassedSenateFirstReadingDateTime",
+    "PassedSenateSecondReadingDateTime", "PassedSenateThirdReadingDateTime",
+    "ReceivedRoyalAssentDateTime",
+]
+
+
+def load_bills(con):
+    """LEGISinfo bill list. One row per bill in the current session."""
+    files = raw_files("parliament", "bills", "*.json")
+    if not files:
+        print("note    parliament.bills: no bill list found, skipped")
+        return
+    # Timestamps carry their own Ottawa offset, so the first ten characters are
+    # the local date; casting to a timestamp could shift it to another day.
+    dates = ", ".join(f"left({c}, 10)::DATE" for c in BILL_STAGE_DATES)
+    columns = ", ".join(
+        f"{c}: '{t}'" for c, t in
+        [(c, "VARCHAR") for c in ["NumberCode", "LongTitleEn", "ShortTitleEn", "StatusNameEn",
+                                  "BillDocumentTypeNameEn", "SponsorPersonName", *BILL_STAGE_DATES]]
+        + [("ParliamentNumber", "INTEGER"), ("SessionNumber", "INTEGER")]
+    )
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.legisinfo_bills AS
+        SELECT * FROM read_json({_file_list(files)}, columns = {{{columns}}})
+    """)
+    replace_source(con, "core.bills", "parliament.bills", f"""
+        SELECT 'federal' AS level,
+               ParliamentNumber || '-' || SessionNumber || '/' || NumberCode AS bill_id,
+               ParliamentNumber || '-' || SessionNumber AS session,
+               NumberCode AS number,
+               -- The short title is the name people know; many bills have none.
+               coalesce(nullif(trim(ShortTitleEn), ''), trim(LongTitleEn)) AS title,
+               BillDocumentTypeNameEn AS bill_type,
+               nullif(trim(SponsorPersonName), '') AS sponsor,
+               StatusNameEn AS status,
+               -- First reading in whichever chamber the bill started in.
+               least(left(PassedHouseFirstReadingDateTime, 10)::DATE,
+                     left(PassedSenateFirstReadingDateTime, 10)::DATE) AS introduced_date,
+               -- The file's own "latest event" date is always the 0001-01-01
+               -- placeholder, so use the latest stage the bill has passed.
+               greatest({dates}) AS latest_date,
+               '{_relative(files[0])}' AS source_file
+        FROM raw.legisinfo_bills
+    """)
+
+
+# --- Votes and ballots --------------------------------------------------------
+
+def _records(path, tag):
+    """Each <tag> element of an XML file as a dict of child tag -> text."""
+    return [{child.tag: (child.text or "").strip() or None for child in element}
+            for element in ET.parse(path).getroot().iter(tag)]
+
+
+def _vote_id(record):
+    return f"{record['ParliamentNumber']}-{record['SessionNumber']}/{record['DecisionDivisionNumber']}"
+
+
+def _integer(text):
+    """Vote totals are blank for one 42-1 vote (number 871); keep those NULL."""
+    return int(text) if text else None
+
+
+def load_votes(con):
+    """House of Commons recorded votes. One row per vote, one file per session."""
+    rows = [
+        {
+            "vote_id": _vote_id(r),
+            "session": f"{r['ParliamentNumber']}-{r['SessionNumber']}",
+            "vote_date": r["DecisionEventDateTime"][:10],
+            "subject": r["DecisionDivisionSubject"],
+            "bill_number": r.get("BillNumberCode"),
+            "result": r["DecisionResultName"],
+            "yeas": _integer(r["DecisionDivisionNumberOfYeas"]),
+            "nays": _integer(r["DecisionDivisionNumberOfNays"]),
+            "source_file": _relative(path),
+        }
+        for path in raw_files("parliament", "votes", "*.xml")
+        for r in _records(path, "Vote")
+    ]
+    if not rows:
+        print("note    parliament.votes: no vote lists found, skipped")
+        return
+    with _as_parquet(rows) as table:
+        replace_source(con, "core.votes", "parliament.votes", f"""
+            SELECT 'federal' AS level, 'House of Commons' AS body,
+                   * REPLACE (vote_date::DATE AS vote_date)
+            FROM {table}
+        """)
+
+
+# A few paired MPs voted anyway and are published as Yea or Nay with the paired
+# flag also set. The House counts them in its totals, so the vote value decides.
+BALLOTS = {"Yea": "yes", "Nay": "no", "Paired": "paired"}
+
+
+def load_ballots(con):
+    """How each MP voted. One file per vote, one row per MP who voted or was paired.
+
+    The House does not list absent MPs, so no ballot is ever "absent".
+    """
+    files = sorted((RAW_DIR / "parliament" / "ballots").glob("*/*.xml"))
+    rows = [
+        {
+            "vote_id": _vote_id(r),
+            "person_name": f"{r['PersonOfficialFirstName']} {r['PersonOfficialLastName']}",
+            "party": r.get("CaucusShortName"),
+            "district": r.get("ConstituencyName"),
+            "ballot": BALLOTS.get(r.get("VoteValueName"), "other"),
+            "source_file": _relative(path),
+        }
+        for path in files
+        for r in _records(path, "VoteParticipant")
+    ]
+    if not rows:
+        print("note    parliament.ballots: no ballot files found, skipped")
+        return
+    with _as_parquet(rows) as table:
+        replace_source(con, "core.vote_ballots", "parliament.ballots",
+                       f"SELECT 'federal' AS level, * FROM {table}")
+
+
+# --- MPs' expenses ------------------------------------------------------------
+
+def load_commons_expenses(con):
+    """Members' Expenditures summary. One row per MP, riding and quarter.
+
+    Amounts are for the quarter alone, not cumulative: within a fiscal year
+    77% of members report lower salaries in Q3 than in Q2, which a running
+    total could not do. Negative amounts are kept as published.
+
+    The year in a file name is the one the fiscal year ENDS in: 2026-1 is
+    April-June 2025. That file is the first to list MPs elected on 28 April
+    2025, and 2025-4 still has the old ridings.
+    """
+    files = raw_files("commons_expenses", "summary", "members-summary-*.csv")
+    if not files:
+        print("note    parliament.commons_expenses: no quarterly files found, skipped")
+        return
+    # Names come as "Carney,  Right Hon. Mark". The split first/last name lets
+    # queries match MPs to core.vote_ballots, which has "Mark Carney".
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.commons_member_expenses AS
+        WITH published AS (
+            SELECT regexp_replace(trim(Name), '\\s+', ' ', 'g') AS person_name,
+                   trim(Constituency) AS constituency, trim(Caucus) AS caucus,
+                   Salaries, Travel, Hospitality, Contracts,
+                   regexp_extract(filename, '(\\d{{4}})-(\\d)\\.csv$', ['year', 'quarter']) AS label,
+                   'data/raw/commons_expenses/summary/' || parse_filename(filename) AS source_file
+            FROM read_csv({_file_list(files)}, header = true, filename = true)
+        )
+        SELECT person_name,
+               regexp_replace(split_part(person_name, ', ', 2), '^(Right )?Hon\\. ', '') AS first_name,
+               split_part(person_name, ', ', 1) AS last_name,
+               * EXCLUDE (person_name, label),
+               (make_date(label.year::INTEGER - 1, 4, 1)
+                   + to_months(3 * (label.quarter::INTEGER - 1)))::DATE AS period_start,
+               (period_start + INTERVAL 3 MONTH - INTERVAL 1 DAY)::DATE AS period_end
+        FROM published
+    """)
+    replace_source(con, "core.expenses", "parliament.commons_expenses", """
+        SELECT 'federal' AS level, person_name,
+               -- "Vacant" rows are riding offices kept open between MPs.
+               CASE WHEN person_name = 'Vacant' THEN 'other' ELSE 'mp' END AS role,
+               'House of Commons' AS organization,
+               constituency AS district, caucus AS party, period_start, period_end,
+               -- "Salaries" pays the MP's employees, not the MP.
+               CASE category WHEN 'Salaries' THEN 'staff_salaries' ELSE lower(category) END AS category,
+               amount, source_file
+        FROM raw.commons_member_expenses
+        UNPIVOT (amount FOR category IN (Salaries, Travel, Hospitality, Contracts))
+    """)
+
+
+# --- Pay ----------------------------------------------------------------------
+
+def load_politician_pay(con):
+    """Hand-checked salary rates, one row per role and effective date.
+
+    Roles ending in "_additional" are paid on top of the MP allowance.
+    """
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.politician_pay AS
+        SELECT * FROM read_csv({sql_path(SEED_PAY)}, header = true, columns = {{
+            level: 'VARCHAR', role: 'VARCHAR', effective_date: 'DATE',
+            annual_salary: 'DOUBLE', source_url: 'VARCHAR', note: 'VARCHAR'}})
+    """)
+
+
+LOADERS = {
+    "bills": load_bills,
+    "votes": load_votes,
+    "ballots": load_ballots,
+    "commons_expenses": load_commons_expenses,
+    "politician_pay": load_politician_pay,
+}

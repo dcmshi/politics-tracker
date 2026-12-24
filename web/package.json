@@ -1,0 +1,40 @@
+{
+	"name": "politics-tracker-web",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"sample-data": "node scripts/make-sample-data.mjs",
+		"smoke": "node scripts/smoke.mjs",
+		"validate-data": "node scripts/validate-data.mjs"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@types/geojson": "^7946.0.16",
+		"@types/node": "^26.6.12",
+		"ajv": "^8.20.0",
+		"playwright": "^1.66.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"ts-json-schema-generator": "^3.0.0",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8"
+	},
+	"dependencies": {
+		"@fontsource-variable/public-sans": "^5.3.1",
+		"@tanstack/svelte-table": "^9.3.7",
+		"echarts": "^6.1.0",
+		"maplibre-gl": "^6.23.1"
+	}
+}

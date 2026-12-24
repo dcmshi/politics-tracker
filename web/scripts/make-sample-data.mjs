@@ -1,0 +1,517 @@
+// Writes MADE-UP figures to static/data/sample/ so every component renders before
+// real data exists. Names are obviously fake. Repeatable: same output every run.
+// Run with: npm run sample-data
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const out = new URL('../static/data/sample/', import.meta.url);
+mkdirSync(out, { recursive: true });
+
+let seed = 20261223;
+const rand = () => {
+	seed = (seed * 1664525 + 1013904223) % 4294967296;
+	return seed / 4294967296;
+};
+const between = (a, b) => a + rand() * (b - a);
+const pick = (list) => list[Math.floor(rand() * list.length)];
+const round = (v, to = 1) => Math.round(v / to) * to;
+const pad = (n) => String(n).padStart(2, '0');
+
+const meta = { schema_version: 1, generated_at: '2026-12-23T00:00:00Z', is_sample: true };
+const src = (name, url, caveat = null) => ({
+	name: `SAMPLE of ${name}`,
+	url,
+	as_of: '2026-09-30',
+	caveat: caveat ?? 'Made-up figures for layout only.'
+});
+const SRC = {
+	fiscal: src('Statistics Canada, table 10-10-0133', 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301', 'Made-up figures for layout only. The real monthly series is unaudited.'),
+	function: src('Statistics Canada, table 10-10-0024', 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401'),
+	infobase: src('GC InfoBase', 'https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f'),
+	ontario: src('Public Accounts of Ontario', 'https://data.ontario.ca/'),
+	toronto: src('City of Toronto open data', 'https://open.toronto.ca/'),
+	contracts: src('Proactive Publication, Contracts', 'https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b'),
+	grants: src('Proactive Disclosure, Grants and Contributions', 'https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013'),
+	commons: src('House of Commons, Members’ expenditures', 'https://www.ourcommons.ca/ProactiveDisclosure/en/members'),
+	infra: src('Ontario Builds and Infrastructure Canada project lists', 'https://data.ontario.ca/')
+};
+const levelSrc = { federal: SRC.infobase, ontario: SRC.ontario, toronto: SRC.toronto };
+
+const SECTORS = [
+	['health', 'Health'],
+	['education', 'Education'],
+	['social_protection', 'Social protection'],
+	['economic_affairs', 'Economy and transport'],
+	['general_public_services', 'General government and debt interest'],
+	['public_order_safety', 'Public order and safety'],
+	['defence', 'Defence'],
+	['housing_community', 'Housing and community'],
+	['environment', 'Environment'],
+	['recreation_culture', 'Recreation and culture']
+];
+const WEIGHTS = {
+	federal: [0.13, 0.03, 0.34, 0.11, 0.22, 0.04, 0.08, 0.02, 0.02, 0.01],
+	ontario: [0.4, 0.25, 0.1, 0.08, 0.09, 0.03, 0, 0.02, 0.01, 0.02],
+	toronto: [0.05, 0, 0.17, 0.22, 0.12, 0.15, 0, 0.14, 0.07, 0.08]
+};
+const TOTAL = { federal: 500e9, ontario: 205e9, toronto: 17e9 };
+const PEOPLE = { federal: 41e6, ontario: 16e6, toronto: 3.1e6 };
+const LEVELS = ['federal', 'ontario', 'toronto'];
+const NAME = { federal: 'Federal', ontario: 'Ontario', toronto: 'Toronto' };
+const YEARS = Array.from({ length: 15 }, (_, i) => 2011 + i);
+const yearDate = (level, y) => (level === 'toronto' ? `${y}-01-01` : `${y}-04-01`);
+const growth = (y) => 1.045 ** (y - 2025);
+const inflation = (y) => 1.022 ** (2025 - y);
+const population = (level, y) => PEOPLE[level] * 1.012 ** (y - 2025);
+
+/** Nominal yearly points plus the matching per-person, after-inflation points. */
+function yearly(level, key, label, base) {
+	const nominal = YEARS.map((y) => {
+		const covid = y === 2020 ? 1.22 : y === 2021 ? 1.09 : 1;
+		return [yearDate(level, y), round(base * growth(y) * covid * between(0.97, 1.03), 1e5)];
+	});
+	const real = nominal.map(([d, v], i) => [d, round((v * inflation(YEARS[i])) / population(level, YEARS[i]), 0.01)]);
+	return [{ key, label, points: nominal }, { key, label, points: real.map(([d, v]) => [d, Number(v.toFixed(2))]) }];
+}
+const both = (pairs, source, extra = {}) => ({
+	grain: 'year',
+	unit: 'cad',
+	nominal: pairs.map((p) => p[0]),
+	real_per_capita: pairs.map((p) => p[1]),
+	real_base_year: 2025,
+	events: [],
+	sources: Array.isArray(source) ? source : [source],
+	...extra
+});
+const months = (from, to) => {
+	const list = [];
+	for (let y = from; y <= to; y++) for (let m = 1; m <= 12; m++) list.push(`${y}-${pad(m)}-01`);
+	return list;
+};
+const stat = (key, label, value, unit, period_label, prior_value, prior_label, source) => ({ key, label, value, unit, period_label, prior_value, prior_label, source });
+const table = (rows, sources, total_rows = rows.length) => ({ rows, total_rows, sources });
+
+function monthlySpending(perMonth) {
+	return months(2011, 2026)
+		.filter((d) => d >= '2011-04-01' && d <= '2026-09-01')
+		.map((d) => {
+			const y = Number(d.slice(0, 4));
+			const covid = d >= '2020-04-01' && d <= '2020-12-01' ? 1.7 : d >= '2021-01-01' && d < '2021-09-01' ? 1.25 : 1;
+			const yearEnd = d.slice(5, 7) === '03' ? 1.35 : 1;
+			return [d, round(perMonth * growth(y) * covid * yearEnd * between(0.95, 1.05), 1e6)];
+		});
+}
+
+// --- overview ---------------------------------------------------------------
+const flowNodes = [
+	{ id: 'federal', label: 'Federal', level: 'federal', sector: null },
+	{ id: 'ontario', label: 'Ontario', level: 'ontario', sector: null },
+	{ id: 'toronto', label: 'Toronto', level: 'toronto', sector: null },
+	...SECTORS.slice(0, 8).map(([k, label]) => ({ id: k, label, level: null, sector: k }))
+];
+const flow = (source, target, value) => ({ source, target, value });
+write('overview', {
+	meta,
+	stats: [
+		stat('fed_12m', 'Federal spending', 541.2e9, 'cad', '12 months to Sep 2026', 520.4e9, 'a year earlier', SRC.fiscal),
+		stat('on_year', 'Ontario spending', 214.6e9, 'cad', '2025-26', 206.1e9, '2024-25', SRC.ontario),
+		stat('to_year', 'Toronto operating budget', 18.9e9, 'cad', '2026', 18.8e9, '2025', SRC.toronto),
+		stat('fed_pc', 'Federal spending per person', 12940, 'cad', '2025-26', 12610, '2024-25', SRC.fiscal)
+	],
+	federal_monthly: {
+		grain: 'month',
+		unit: 'cad',
+		nominal: [
+			{ key: 'expenses', label: 'Expenses', points: monthlySpending(42e9) },
+			{
+				key: 'revenue',
+				label: 'Revenue',
+				points: monthlySpending(39e9).map(([d, v]) => [d, d >= '2020-04-01' && d < '2021-09-01' ? round(v * 0.55, 1e6) : v])
+			}
+		],
+		real_per_capita: null,
+		real_base_year: null,
+		events: [],
+		sources: [SRC.fiscal]
+	},
+	spending_by_level: both(LEVELS.map((l) => yearly(l, l, NAME[l], TOTAL[l])), [SRC.function]),
+	money_flow: {
+		fiscal_year: '2024-25',
+		nodes: flowNodes,
+		links: [
+			flow('federal', 'ontario', 34e9),
+			flow('ontario', 'toronto', 4.6e9),
+			flow('federal', 'toronto', 0.6e9),
+			flow('federal', 'social_protection', 168e9),
+			flow('federal', 'general_public_services', 92e9),
+			flow('federal', 'defence', 38e9),
+			flow('federal', 'economic_affairs', 41e9),
+			flow('ontario', 'health', 84e9),
+			flow('ontario', 'education', 52e9),
+			flow('ontario', 'social_protection', 20e9),
+			flow('ontario', 'economic_affairs', 15e9),
+			flow('toronto', 'economic_affairs', 4e9),
+			flow('toronto', 'public_order_safety', 2.9e9),
+			flow('toronto', 'housing_community', 3.1e9)
+		],
+		sources: [SRC.infobase, SRC.ontario]
+	}
+});
+
+// --- federal, ontario, toronto ----------------------------------------------
+const BODY = { federal: 'Department', ontario: 'Ministry', toronto: 'Division' };
+for (const level of LEVELS) {
+	const used = SECTORS.map(([k, label], i) => [k, label, WEIGHTS[level][i]]).filter((s) => s[2] > 0);
+	const sectorSeries = used.map(([k, label, w]) => yearly(level, k, label, TOTAL[level] * w));
+	const fy = level === 'toronto' ? '2025' : '2024-25';
+	const bodies = used.map(([k, label, w], i) => ({
+		label: `Sample ${BODY[level]} ${String.fromCharCode(65 + i)} (${label})`,
+		sector: k,
+		actual: round(TOTAL[level] * w * 0.96, 1e5)
+	}));
+	const programs = bodies.flatMap((b) => {
+		let left = b.actual;
+		return Array.from({ length: 6 }, (_, i) => {
+			const actual = i === 5 ? left : round(left * between(0.25, 0.5), 1e5);
+			left -= actual;
+			const budget = i === 3 && rand() < 0.3 ? null : round(actual * between(0.88, 1.16), 1e5);
+			return { organization: b.label, program: `Sample program ${b.label.split(' ')[2]}${i + 1}`, sector: b.sector, fiscal_year: fy, budget, actual, variance: budget ? Number(((actual - budget) / budget).toFixed(4)) : null };
+		});
+	});
+	const timeline =
+		level === 'federal'
+			? { grain: 'month', points: monthlySpending(TOTAL.federal / 12) }
+			: level === 'ontario'
+				? { grain: 'quarter', points: monthlySpending(TOTAL.ontario / 4).filter(([d]) => ['01', '04', '07', '10'].includes(d.slice(5, 7))) }
+				: { grain: 'year', points: yearly('toronto', 'x', 'x', TOTAL.toronto)[0].points };
+	const sorted = [...bodies].sort((a, b) => b.actual - a.actual);
+	write(level, {
+		meta,
+		level,
+		stats: [
+			stat('total', 'Total spending', TOTAL[level], 'cad', fy, TOTAL[level] / 1.043, 'the year before', levelSrc[level]),
+			stat('per_person', 'Spending per person', Math.round(TOTAL[level] / PEOPLE[level]), 'cad', fy, Math.round(TOTAL[level] / PEOPLE[level] / 1.028), 'the year before', levelSrc[level]),
+			stat('unspent', 'Budget left unspent', 0.047, 'percent', fy, 0.061, 'the year before', levelSrc[level])
+		],
+		spending_timeline: { grain: timeline.grain, unit: 'cad', nominal: [{ key: level, label: 'Spending', points: timeline.points }], real_per_capita: null, real_base_year: null, events: [], sources: [level === 'federal' ? SRC.fiscal : levelSrc[level]] },
+		sector_spending: both(sectorSeries.slice(0, 8), [SRC.function]),
+		sector_share: { grain: 'year', series: sectorSeries.map((s) => s[0]), sources: [SRC.function] },
+		budget_vs_actual: {
+			fiscal_year: fy,
+			rows: sorted.map((b) => ({ label: b.label, actual: b.actual, budget: round(b.actual * between(0.9, 1.14), 1e5) })).sort((a, b) => b.budget - a.budget),
+			sources: [levelSrc[level]]
+		},
+		organizations: {
+			fiscal_year: fy,
+			nodes: sorted.map((b) => ({
+				label: b.label,
+				value: b.actual,
+				sector: b.sector,
+				children: programs.filter((p) => p.organization === b.label).map((p) => ({ label: p.program, value: p.actual, sector: null, children: [] }))
+			})),
+			sources: [levelSrc[level]]
+		},
+		programs: table(programs.sort((a, b) => b.actual - a.actual), [levelSrc[level]])
+	});
+}
+
+// --- sectors ----------------------------------------------------------------
+write('sectors', {
+	meta,
+	period_label: '2024-25 (Toronto: 2024)',
+	comparisons: SECTORS.map(([sector, label], i) => ({
+		sector,
+		label,
+		series: both(LEVELS.filter((l) => WEIGHTS[l][i] > 0).map((l) => yearly(l, l, NAME[l], TOTAL[l] * WEIGHTS[l][i])), [SRC.function])
+	})),
+	table: table(
+		SECTORS.map(([sector, label], i) => {
+			const row = { sector, label };
+			for (const l of LEVELS) {
+				const v = WEIGHTS[l][i] ? round(TOTAL[l] * WEIGHTS[l][i], 1e5) : null;
+				row[l] = v;
+				row[`${l}_per_capita`] = v === null ? null : Math.round(v / PEOPLE[l]);
+			}
+			return row;
+		}),
+		[SRC.function]
+	)
+});
+
+// --- contracts --------------------------------------------------------------
+const vendors = Array.from({ length: 24 }, (_, i) => `Sample Vendor ${i + 1} Inc.`);
+const purposes = ['Software licences', 'Road resurfacing', 'Building maintenance', 'Temporary staff', 'Management consulting', 'Medical supplies', 'Fleet vehicles', 'Legal services'];
+const day = (from, to) => `${Math.floor(between(from, to + 1))}-${pad(1 + Math.floor(rand() * 12))}-${pad(1 + Math.floor(rand() * 28))}`;
+const contracts = Array.from({ length: 180 }, (_, i) => {
+	const level = pick(['federal', 'federal', 'ontario', 'toronto']);
+	const original = round(10 ** between(4.1, 7.8), 100);
+	const method = pick(['competitive', 'competitive', 'non_competitive', 'unknown']);
+	return {
+		level,
+		contract_id: `SAMPLE-C-${pad(i + 1)}`,
+		organization: `Sample ${BODY[level]} ${pick(['A', 'B', 'C', 'D'])}`,
+		vendor: pick(vendors),
+		description: pick(purposes),
+		contract_date: day(2023, 2026),
+		value: rand() < 0.3 ? round(original * between(1.1, 2.6), 100) : original,
+		original_value: original,
+		procurement_method: method,
+		number_of_bids: method === 'competitive' ? Math.ceil(rand() * 7) : method === 'non_competitive' ? 1 : null
+	};
+}).sort((a, b) => b.value - a.value);
+const grants = Array.from({ length: 90 }, (_, i) => {
+	const level = pick(['federal', 'federal', 'toronto']);
+	return {
+		level,
+		grant_id: `SAMPLE-G-${pad(i + 1)}`,
+		organization: `Sample ${BODY[level]} ${pick(['A', 'B', 'C'])}`,
+		program: `Sample ${pick(['housing', 'research', 'arts', 'community'])} fund`,
+		recipient: `Sample Recipient ${Math.ceil(rand() * 30)}`,
+		recipient_province: level === 'toronto' ? 'ON' : pick(['ON', 'QC', 'BC', 'AB', 'NS']),
+		agreement_date: day(2023, 2026),
+		value: round(10 ** between(4, 7.5), 100)
+	};
+}).sort((a, b) => b.value - a.value);
+const sumBy = (rows, key) => {
+	const m = new Map();
+	for (const r of rows) m.set(r[key], { v: (m.get(r[key])?.v ?? 0) + r.value, n: (m.get(r[key])?.n ?? 0) + 1 });
+	return [...m].sort((a, b) => b[1].v - a[1].v).slice(0, 10);
+};
+const ranked = (rows, key, noun) => sumBy(rows, key).map(([label, { v, n }]) => ({ label, value: v, level: null, note: `${n} ${noun}${n === 1 ? '' : 's'}` }));
+const methodSeries = (key, label, base) => ({ key, label, points: YEARS.slice(5).map((y) => [`${y}-04-01`, round(base * growth(y) * between(0.85, 1.15), 1e6)]) });
+write('contracts', {
+	meta,
+	stats: [
+		stat('value', 'Contract value', 29.4e9, 'cad', '2025-26', 27.8e9, '2024-25', SRC.contracts),
+		stat('noncomp', 'Awarded without competition', 0.273, 'percent', '2025-26', 0.291, '2024-25', SRC.contracts),
+		stat('grants', 'Grant value', 61.2e9, 'cad', '2025-26', 57.9e9, '2024-25', SRC.grants)
+	],
+	non_competitive_share: {
+		grain: 'year',
+		unit: 'percent',
+		nominal: LEVELS.map((l, i) => ({ key: l, label: NAME[l], points: YEARS.slice(5).map((y) => [yearDate(l, y), l === 'ontario' && y < 2019 ? null : Number((0.28 - i * 0.07 + between(-0.03, 0.03)).toFixed(4))]) })),
+		real_per_capita: null,
+		real_base_year: null,
+		events: [],
+		sources: [SRC.contracts]
+	},
+	value_by_method: {
+		grain: 'year',
+		series: [methodSeries('competitive', 'Competitive', 18e9), methodSeries('non_competitive', 'Non-competitive', 7e9), methodSeries('unknown', 'Not stated', 3e9)],
+		sources: [SRC.contracts]
+	},
+	top_vendors: { unit: 'cad', period_label: 'Jan 2023 to Dec 2026', rows: ranked(contracts, 'vendor', 'contract'), sources: [SRC.contracts] },
+	top_recipients: { unit: 'cad', period_label: 'Jan 2023 to Dec 2026', rows: ranked(grants, 'recipient', 'grant'), sources: [SRC.grants] },
+	contracts: table(contracts, [SRC.contracts], 1340000),
+	grants: table(grants, [SRC.grants], 1380000)
+});
+
+// --- politicians ------------------------------------------------------------
+const people = Array.from({ length: 60 }, (_, i) => {
+	const level = i < 30 ? 'federal' : i < 45 ? 'ontario' : 'toronto';
+	const e = {
+		staff_salaries: round(between(180e3, 420e3), 0.01),
+		travel: round(between(2e3, 160e3), 0.01),
+		hospitality: round(between(0, 12e3), 0.01),
+		contracts: round(between(10e3, 90e3), 0.01),
+		office_other: level === 'federal' ? null : round(between(4e3, 60e3), 0.01)
+	};
+	for (const k in e) if (e[k] !== null) e[k] = Number(e[k].toFixed(2));
+	return {
+		level,
+		name: `Sample Member ${i + 1}`,
+		role: level === 'federal' ? 'mp' : level === 'ontario' ? 'mpp' : i === 45 ? 'mayor' : 'councillor',
+		party: level === 'toronto' ? null : `Sample Party ${pick(['A', 'B', 'C'])}`,
+		district: level === 'toronto' ? (i === 45 ? null : `Ward ${i - 45}`) : `Sample Riding ${i + 1}`,
+		period_label: level === 'toronto' ? '2025' : '2025-26',
+		pay: level === 'ontario' ? null : level === 'federal' ? 200000 : 170000,
+		...e,
+		total_expenses: Number(Object.values(e).reduce((a, v) => a + (v ?? 0), 0).toFixed(2))
+	};
+}).sort((a, b) => b.total_expenses - a.total_expenses);
+const quarters = months(2021, 2026).filter((d) => ['01', '04', '07', '10'].includes(d.slice(5, 7)) && d >= '2021-04-01' && d <= '2026-07-01');
+const cat = (key, label, base) => ({ key, label, points: quarters.map((d) => [d, round(base * between(0.85, 1.15), 1000)]) });
+write('politicians', {
+	meta,
+	stats: [
+		stat('mp_pay', 'Base pay of an MP', 200000, 'cad', '2026', 196000, '2025', SRC.commons),
+		stat('mp_exp', 'Average MP office expenses', 498000, 'cad', '2025-26', 481000, '2024-25', SRC.commons),
+		stat('votes', 'Recorded votes on spending', 64, 'count', '2025-26', 71, '2024-25', SRC.commons)
+	],
+	expenses_over_time: {
+		grain: 'quarter',
+		series: [cat('staff_salaries', 'Staff salaries', 27e6), cat('travel', 'Travel', 6e6), cat('hospitality', 'Hospitality', 0.5e6), cat('contracts', 'Contracts', 5e6), cat('other', 'Other', 2e6)],
+		sources: [SRC.commons]
+	},
+	people: table(people, [SRC.commons]),
+	votes: table(
+		Array.from({ length: 40 }, (_, i) => {
+			const level = pick(['federal', 'federal', 'toronto']);
+			const seats = level === 'federal' ? 330 : 25;
+			const yeas = Math.round(seats * between(0.35, 0.8));
+			const spending = rand() < 0.4;
+			return {
+				level,
+				vote_id: `sample-${i + 1}`,
+				vote_date: day(2025, 2026),
+				body: level === 'federal' ? 'House of Commons' : 'City Council',
+				subject: spending ? `Sample budget measure ${i + 1}` : `Sample motion ${i + 1}`,
+				bill_number: level === 'federal' ? `C-${100 + i}` : null,
+				result: yeas > seats / 2 ? 'Agreed to' : 'Negatived',
+				yeas,
+				nays: seats - yeas,
+				is_spending: spending,
+				url: level === 'federal' ? 'https://www.ourcommons.ca/members/en/votes' : null
+			};
+		}).sort((a, b) => (a.vote_date < b.vote_date ? 1 : -1)),
+		[SRC.commons]
+	),
+	scorecards: table(
+		people.map((p) => ({
+			level: p.level,
+			name: p.name,
+			party: p.party,
+			eligible_votes: 160,
+			participation: Number(between(0.7, 1).toFixed(3)),
+			party_agreement: p.party ? Number(between(0.94, 1).toFixed(3)) : null,
+			spending_yes: Math.round(between(10, 50)),
+			spending_no: Math.round(between(2, 14))
+		})),
+		[SRC.commons]
+	)
+});
+
+// --- flags ------------------------------------------------------------------
+const FLAGS = [
+	['lapsed_budget', 0.31, 'percent', 0.25, 'Actual spending was 31% below budget.'],
+	['overspent_budget', 0.18, 'percent', 0.1, 'Actual spending was 18% above budget.'],
+	['capital_delay', 0.42, 'percent', 0.6, '42% of announced capital money was spent by year-end.'],
+	['sole_source', 0.64, 'percent', 0.5, '64% of contract value was awarded without competition.'],
+	['contract_growth', 1.4, 'percent', 1, 'The contract value rose 140% after award.'],
+	['vendor_concentration', 0.71, 'percent', 0.6, 'Three vendors received 71% of contract value.'],
+	['consultant_reliance', 0.22, 'percent', 0.15, 'Consulting was 22% of operating spending.'],
+	['year_end_spike', 0.29, 'percent', 0.2, 'March held 29% of the year’s contract value.'],
+	['missed_target', 0.45, 'percent', 0.5, '45% of published targets were met.'],
+	['audit_finding', null, 'count', null, 'An auditor reported gaps in project tracking.']
+];
+const flagRows = Array.from({ length: 48 }, (_, i) => {
+	const [kind, metric_value, metric_unit, threshold, explanation] = FLAGS[i % FLAGS.length];
+	const level = pick(LEVELS);
+	return {
+		flag_id: `sample-${i + 1}`,
+		kind,
+		level,
+		organization: `Sample ${BODY[level]} ${pick(['A', 'B', 'C', 'D', 'E'])}`,
+		subject: rand() < 0.8 ? pick([`Sample program ${1 + (i % 7)}`, pick(vendors)]) : null,
+		period_label: '2024-25',
+		metric_value,
+		metric_unit,
+		threshold,
+		amount: rand() < 0.9 ? round(10 ** between(5.5, 8.6), 1000) : null,
+		explanation,
+		url: null
+	};
+}).sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
+const labels = { lapsed_budget: 'Underspent budget', overspent_budget: 'Over budget', capital_delay: 'Capital behind plan', sole_source: 'High sole-source share', contract_growth: 'Contract grew after award', vendor_concentration: 'Few vendors', consultant_reliance: 'Heavy consultant use', year_end_spike: 'Year-end spike', missed_target: 'Missed target', audit_finding: 'Audit finding' };
+write('flags', {
+	meta,
+	counts_by_kind: {
+		unit: 'count',
+		period_label: '2024-25',
+		rows: FLAGS.map(([k]) => ({ label: labels[k], value: flagRows.filter((f) => f.kind === k).length, level: null, note: null })).sort((a, b) => b.value - a.value),
+		sources: [SRC.contracts]
+	},
+	sole_source_by_organization: {
+		unit: 'percent',
+		period_label: '2024-25',
+		rows: Array.from({ length: 10 }, (_, i) => {
+			const level = LEVELS[i % 3];
+			return { label: `Sample ${BODY[level]} ${String.fromCharCode(65 + i)}`, value: Number((0.72 - i * 0.058).toFixed(3)), level, note: `${Math.round(between(20, 400))} contracts` };
+		}),
+		sources: [SRC.contracts]
+	},
+	monthly_contract_value: {
+		grain: 'month',
+		unit: 'cad',
+		nominal: LEVELS.map((l) => ({
+			key: l,
+			label: NAME[l],
+			points: months(2022, 2025).map((d) => [d, round({ federal: 1.9e9, ontario: 0.9e9, toronto: 0.3e9 }[l] * between(0.8, 1.2) * (d.slice(5, 7) === (l === 'toronto' ? '12' : '03') ? 2.3 : 1), 1e5)])
+		})),
+		real_per_capita: null,
+		real_base_year: null,
+		events: [],
+		sources: [SRC.contracts]
+	},
+	flags: table(flagRows, [SRC.contracts, SRC.infobase])
+});
+
+// --- infrastructure ---------------------------------------------------------
+const PLACES = [['Toronto', 43.7, -79.4], ['Ottawa', 45.4, -75.7], ['Hamilton', 43.25, -79.87], ['London', 42.98, -81.25], ['Sudbury', 46.49, -81.0], ['Thunder Bay', 48.38, -89.25], ['Windsor', 42.3, -83.0], ['Kingston', 44.23, -76.5]];
+const FAR = [['Vancouver', 49.25, -123.1], ['Calgary', 51.05, -114.07], ['Winnipeg', 49.9, -97.14], ['Halifax', 44.65, -63.6], ['Québec', 46.81, -71.21]];
+const projects = Array.from({ length: 120 }, (_, i) => {
+	const level = pick(LEVELS);
+	const [municipality, lat, lng] = level === 'toronto' ? PLACES[0] : pick(level === 'federal' ? [...PLACES, ...FAR] : PLACES);
+	const near = municipality === 'Toronto' ? 0.07 : 0.05;
+	const located = rand() > 0.08;
+	const total = round(10 ** between(5.7, 9.1), 1000);
+	return {
+		level,
+		project_id: `SAMPLE-P-${i + 1}`,
+		title: `Sample ${pick(['transit line', 'hospital wing', 'bridge repair', 'water main', 'school addition', 'community centre'])} ${i + 1}`,
+		category: pick(['Transit', 'Health care', 'Roads and bridges', 'Water', 'Education', 'Communities']),
+		municipality,
+		latitude: located ? Number((lat + between(-near * 0.5, near)).toFixed(4)) : null,
+		longitude: located ? Number((lng + between(-near * 2, near * 2)).toFixed(4)) : null,
+		status: pick(['Planning', 'Under construction', 'Complete']),
+		start_date: day(2019, 2025),
+		end_date: day(2026, 2031),
+		total_cost: total,
+		government_contribution: round(total * between(0.2, 0.9), 1000)
+	};
+}).sort((a, b) => b.total_cost - a.total_cost);
+write('infrastructure', {
+	meta,
+	stats: [
+		stat('projects', 'Projects listed', 120, 'count', 'Dec 2026', null, null, SRC.infra),
+		stat('cost', 'Combined cost', projects.reduce((a, p) => a + p.total_cost, 0), 'cad', 'All listed projects', null, null, SRC.infra),
+		stat('ward', 'Toronto capital plan', 59.6e9, 'cad', '2026-2035', 57.1e9, '2025-2034', SRC.toronto)
+	],
+	projects: table(projects, [SRC.infra]),
+	ward_capital: {
+		geography: 'toronto_wards',
+		unit: 'cad',
+		period_label: '2026-2035 capital plan',
+		areas: Array.from({ length: 25 }, (_, i) => ({ code: pad(i + 1), name: `Ward ${i + 1}`, value: i === 18 ? null : round(10 ** between(7.8, 9.4), 1e5) })),
+		sources: [SRC.toronto]
+	}
+});
+
+// --- about ------------------------------------------------------------------
+write('about', {
+	meta,
+	sources: [
+		['statcan', null, SRC.fiscal, 'spending', 'Monthly'],
+		['gc_infobase', 'federal', SRC.infobase, 'spending', 'Yearly'],
+		['federal_contracts', 'federal', SRC.contracts, 'contracts', 'Per contract'],
+		['federal_grants', 'federal', SRC.grants, 'grants', 'Per award'],
+		['commons_expenses', 'federal', SRC.commons, 'expenses', 'Quarterly'],
+		['ontario_accounts', 'ontario', SRC.ontario, 'spending', 'Yearly'],
+		['toronto_budget', 'toronto', SRC.toronto, 'spending', 'Yearly']
+	].map(([source, level, s, core_table, granularity]) => ({
+		source,
+		name: s.name,
+		level,
+		core_table,
+		granularity,
+		licence: 'Open Government Licence',
+		row_count: Math.round(between(500, 90000)),
+		data_through: '2026-09-30',
+		loaded_at: '2026-12-23',
+		caveat: s.caveat,
+		url: s.url
+	}))
+});
+
+function write(page, data) {
+	writeFileSync(new URL(`${page}.json`, out), JSON.stringify(data, null, '\t') + '\n');
+}

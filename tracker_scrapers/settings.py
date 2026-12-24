@@ -7,24 +7,40 @@ NEWSPIDER_MODULE = "tracker_scrapers.spiders"
 # Be a polite, identifiable-as-a-bot client. No personal contact details here.
 USER_AGENT = "politics-tracker (public-data research bot)"
 ROBOTSTXT_OBEY = True
-DOWNLOAD_DELAY = 1.0  # ontario.ca robots.txt asks for Crawl-delay: 1
+DOWNLOAD_DELAY = 1.0
 CONCURRENT_REQUESTS_PER_DOMAIN = 2
-AUTOTHROTTLE_ENABLED = True
 RETRY_TIMES = 3
 
-# Source files are large (the Sunshine List CSV is ~50 MB, the JSON larger).
-DOWNLOAD_TIMEOUT = 600
-DOWNLOAD_WARNSIZE = 512 * 1024 * 1024
-DOWNLOAD_MAXSIZE = 2 * 1024 * 1024 * 1024
+# Delays each site asks for in its robots.txt (Scrapy does not read
+# Crawl-delay by itself).
+DOWNLOAD_SLOTS = {
+    "open.canada.ca": {"delay": 20, "concurrency": 1},
+    "data.ontario.ca": {"delay": 10, "concurrency": 1},
+    "www.cihi.ca": {"delay": 10, "concurrency": 1},
+    "www150.statcan.gc.ca": {"delay": 2, "concurrency": 1},
+}
 
-# Raw files are stored unchanged under data/raw/<source>/...
-ITEM_PIPELINES = {"tracker_scrapers.pipelines.RawFilesPipeline": 100}
+# Source files are large. Anything of 200 MB or more is streamed to disk by
+# StreamFilesPipeline; below that Scrapy holds the file in memory.
+DOWNLOAD_TIMEOUT = 900
+DOWNLOAD_WARNSIZE = 300 * 1024 * 1024
+DOWNLOAD_MAXSIZE = 1024 * 1024 * 1024
+
+# Raw files are stored unchanged under data/raw/<spider>/<name>/.
+ITEM_PIPELINES = {
+    "tracker_scrapers.pipelines.RawFilesPipeline": 100,
+    "tracker_scrapers.pipelines.StreamFilesPipeline": 200,
+    "tracker_scrapers.pipelines.PullReportPipeline": 900,
+}
 FILES_STORE = "data/raw"
-# A file already on disk is not fetched again within this many days. Published
-# files carry their release date in the name, so a revised file is a new name.
-FILES_EXPIRES = 365
+# Some file links redirect (House of Commons vote lists do).
+MEDIA_ALLOW_REDIRECTS = True
+# Files are fetched again only when the publisher changes them (see FileState in
+# pipelines.py). For a file whose publisher gives no way to tell, it is fetched
+# again once the copy on disk is this many days old.
+FILES_EXPIRES = 20
 
-# One line per downloaded file: source URL, saved path, checksum.
+# One line per file: source URL, saved path, checksum.
 FEEDS = {
     "data/raw/_pulls/%(name)s-%(time)s.jsonl": {"format": "jsonlines"},
 }

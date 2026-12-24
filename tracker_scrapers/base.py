@@ -1,0 +1,61 @@
+"""Shared pieces for every spider: the source list and the item shape."""
+
+from pathlib import Path
+
+import scrapy
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Files at or above this size are streamed to disk instead of being held in
+# memory by Scrapy (the federal grants file alone is about 2.5 GB).
+STREAM_THRESHOLD_BYTES = 200 * 1024 * 1024
+
+
+def load_sources():
+    with open(ROOT / "sources.yaml", encoding="utf-8") as handle:
+        return yaml.safe_load(handle)
+
+
+def split_arg(value):
+    return [part.strip() for part in str(value).split(",") if part.strip()]
+
+
+class TrackerSpider(scrapy.Spider):
+    """Base spider. Adds two arguments common to all spiders.
+
+    only:    comma-separated names from sources.yaml to restrict the run to
+    dry_run: any non-empty value lists what would be downloaded, without
+             downloading it
+    """
+
+    def __init__(self, only="", dry_run="", **kwargs):
+        super().__init__(**kwargs)
+        self.only = split_arg(only)
+        self.dry_run = bool(dry_run)
+        self.config = load_sources().get(self.name, {})
+
+    def wanted(self, name):
+        return not self.only or name in self.only
+
+    def file_item(self, subdir, url, filename=None, size=None, **meta):
+        """Describe one file to download into data/raw/<spider>/<subdir>/.
+
+        Two optional extras decide when a file already on disk is fetched again:
+        last_modified: when the publisher last changed it (ISO date or time);
+                       it is fetched again only when this differs
+        immutable:     True for a file that never changes once published; it
+                       is never fetched again
+        """
+        item = {"source": self.name, "subdir": str(subdir), "url": url, **meta}
+        if filename:
+            item["filename"] = filename
+        if size:
+            item["size"] = size
+        if self.dry_run:
+            item["dry_run"] = True
+        elif size and int(size) >= STREAM_THRESHOLD_BYTES:
+            item["stream_url"] = url
+        else:
+            item["file_urls"] = [url]
+        return item

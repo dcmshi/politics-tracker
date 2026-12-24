@@ -1,0 +1,100 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"sources": [
+		{
+			"source": "statcan",
+			"name": "SAMPLE of Statistics Canada, table 10-10-0133",
+			"level": null,
+			"core_table": "spending",
+			"granularity": "Monthly",
+			"licence": "Open Government Licence",
+			"row_count": 85553,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+			"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301"
+		},
+		{
+			"source": "gc_infobase",
+			"name": "SAMPLE of GC InfoBase",
+			"level": "federal",
+			"core_table": "spending",
+			"granularity": "Yearly",
+			"licence": "Open Government Licence",
+			"row_count": 70827,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only.",
+			"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f"
+		},
+		{
+			"source": "federal_contracts",
+			"name": "SAMPLE of Proactive Publication, Contracts",
+			"level": "federal",
+			"core_table": "contracts",
+			"granularity": "Per contract",
+			"licence": "Open Government Licence",
+			"row_count": 60451,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only.",
+			"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b"
+		},
+		{
+			"source": "federal_grants",
+			"name": "SAMPLE of Proactive Disclosure, Grants and Contributions",
+			"level": "federal",
+			"core_table": "grants",
+			"granularity": "Per award",
+			"licence": "Open Government Licence",
+			"row_count": 79427,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only.",
+			"url": "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013"
+		},
+		{
+			"source": "commons_expenses",
+			"name": "SAMPLE of House of Commons, Members’ expenditures",
+			"level": "federal",
+			"core_table": "expenses",
+			"granularity": "Quarterly",
+			"licence": "Open Government Licence",
+			"row_count": 86518,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only.",
+			"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members"
+		},
+		{
+			"source": "ontario_accounts",
+			"name": "SAMPLE of Public Accounts of Ontario",
+			"level": "ontario",
+			"core_table": "spending",
+			"granularity": "Yearly",
+			"licence": "Open Government Licence",
+			"row_count": 67702,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only.",
+			"url": "https://data.ontario.ca/"
+		},
+		{
+			"source": "toronto_budget",
+			"name": "SAMPLE of City of Toronto open data",
+			"level": "toronto",
+			"core_table": "spending",
+			"granularity": "Yearly",
+			"licence": "Open Government Licence",
+			"row_count": 89281,
+			"data_through": "2026-09-30",
+			"loaded_at": "2026-12-23",
+			"caveat": "Made-up figures for layout only.",
+			"url": "https://open.toronto.ca/"
+		}
+	]
+}

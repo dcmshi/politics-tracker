@@ -1,0 +1,185 @@
+"""Open-data portals for Canada, Ontario and Toronto.
+
+All three run the CKAN catalogue software. The list of datasets to pull for
+each portal is in sources.yaml under the spider's name.
+
+Usage:
+    uv run scrapy crawl toronto_open_data
+    uv run scrapy crawl canada_open_data -a only=gc_infobase,travel_expenses
+    uv run scrapy crawl ontario_open_data -a dry_run=1
+"""
+
+import re
+from collections import Counter
+from pathlib import PurePosixPath
+from urllib.parse import unquote, urlparse
+
+import scrapy
+
+from tracker_scrapers.base import TrackerSpider
+
+DEFAULT_FORMATS = ["CSV", "XLSX", "XLS", "ZIP"]
+# File names like "ontbuilds-all-fr-20260914.csv" or "fr-2005-pssd.csv".
+FRENCH_FILE = re.compile(r"(^|[-_.])fr([-_.]|$)", re.IGNORECASE)
+RESOURCE_PAGE = re.compile(r"/dataset/[^/]+/resource/[0-9a-f-]{36}$")
+
+
+def _is_french_only(resource):
+    language = resource.get("language")
+    if isinstance(language, str):
+        return language.lower().startswith("fr")
+    if isinstance(language, list):
+        return bool(language) and all(str(code).lower().startswith("fr") for code in language)
+    return False
+
+
+def _file_name(url):
+    return PurePosixPath(unquote(urlparse(url).path)).name
+
+
+def _in_datastore(resource):
+    """Whether the portal holds the table itself (Toronto writes some flags as text)."""
+    return str(resource.get("datastore_active")).lower() == "true"
+
+
+def _unique_names(resources):
+    """File name per resource id, for resources that share a name with another.
+
+    Two files with one name would overwrite each other, so each of them gets
+    part of its own id added. Ids do not change, so neither do the names.
+    Upper and lower case count as the same because Windows treats them so.
+    """
+    names = {r["id"]: PurePosixPath(_file_name(r.get("url") or "")) for r in resources}
+    counts = Counter(str(name).lower() for name in names.values())
+    return {
+        key: f"{name.stem}-{key[:8]}{name.suffix}"
+        for key, name in names.items()
+        if counts[str(name).lower()] > 1
+    }
+
+
+class CkanSpider(TrackerSpider):
+    """Shared logic; the three portal spiders below only set a name."""
+
+    async def start(self):
+        base = self.config["base"]
+        for dataset in self.config["datasets"]:
+            if not self.wanted(dataset["name"]):
+                continue
+            # Dataset id -> folder. A dataset published once per year gets a
+            # folder per year, so the years' files cannot overwrite each other.
+            folders = {dataset["id"]: dataset["name"]}
+            if "years" in dataset:
+                first, last = dataset["years"]
+                folders = {dataset["id"].format(year=year): f"{dataset['name']}/{year}"
+                           for year in range(first, last + 1)}
+            for dataset_id, folder in folders.items():
+                if self.config.get("html"):
+                    url = f"{base}/dataset/{dataset_id}"
+                    callback = self.parse_dataset_page
+                else:
+                    url = f"{base}/api/3/action/package_show?id={dataset_id}"
+                    callback = self.parse_package
+                yield scrapy.Request(url, callback=callback,
+                                     cb_kwargs={"dataset": dataset, "folder": folder})
+
+    def _accept(self, dataset, name, url, fmt):
+        formats = [f.upper() for f in dataset.get("formats", DEFAULT_FORMATS)]
+        if fmt.upper() not in formats:
+            return False
+        pattern = dataset.get("match")
+        if pattern and not (re.search(pattern, name or "") or re.search(pattern, url)):
+            return False
+        return True
+
+    def parse_package(self, response, dataset, folder):
+        """Read a dataset's file list from the portal API."""
+        resources = response.json()["result"]["resources"]
+
+        # Toronto keeps each table in a queryable store and also publishes
+        # CSV/JSON/XML copies named "<table>.csv" etc. The store's own export
+        # is the one its robots.txt allows, so use it and skip the copies.
+        stored = {r["name"] for r in resources if _in_datastore(r)}
+        dump_based = any("/datastore/dump/" in (r.get("url") or "") for r in resources)
+        # The copies are remade when the table changes; the table itself carries
+        # no such date. So a copy's date tells whether the table has changed.
+        copied_at = {r.get("name"): r.get("last_modified") for r in resources}
+        unique_names = _unique_names([r for r in resources if not _is_french_only(r)])
+
+        for resource in resources:
+            name = resource.get("name") or ""
+            if not isinstance(name, str):
+                name = str(name)
+            url = resource.get("url") or ""
+            fmt = resource.get("format") or ""
+            filename = unique_names.get(resource["id"])
+            # The portal's date can only be trusted for files it hosts itself.
+            stamp = None
+            if resource.get("url_type") == "upload":
+                stamp = resource.get("last_modified") or resource.get("created")
+
+            if dump_based and "/datastore/dump/" in url:
+                fmt, filename = "CSV", f"{name}.csv"
+                stamp = copied_at.get(filename)
+            elif dump_based and PurePosixPath(name).stem in stored:
+                continue
+            if not self._accept(dataset, name, url, fmt):
+                continue
+            if not url.startswith(("http://", "https://")):
+                self.logger.warning("Skipped %s/%s: it has no usable URL", folder, name)
+                continue
+            if _is_french_only(resource):
+                self.logger.info("Skipped %s/%s: French-only copy", folder, name)
+                continue
+            yield self.file_item(
+                folder,
+                url,
+                filename=filename,
+                size=resource.get("size"),
+                resource_name=name,
+                last_modified=stamp,
+            )
+
+    def parse_dataset_page(self, response, dataset, folder):
+        """Find a dataset's files from its web pages (no API).
+
+        The dataset page lists one page per file; the download link itself is
+        only on that file's page, so each one is visited.
+        """
+        pages = {
+            response.urljoin(href)
+            for href in response.css('a[href*="/resource/"]::attr(href)').getall()
+            if RESOURCE_PAGE.search(href)
+        }
+        if not pages:
+            self.logger.warning("No file pages found on %s", response.url)
+        for url in sorted(pages):
+            yield scrapy.Request(url, callback=self.parse_resource_page,
+                                 cb_kwargs={"dataset": dataset, "folder": folder})
+
+    def parse_resource_page(self, response, dataset, folder):
+        href = response.css('a[href*="/download/"]::attr(href)').get()
+        if not href:
+            self.logger.warning("Skipped %s: no download link on %s", folder, response.url)
+            return
+        url = response.urljoin(href)
+        name = _file_name(url)
+        fmt = PurePosixPath(name).suffix.lstrip(".")
+        if not self._accept(dataset, name, url, fmt):
+            return
+        if FRENCH_FILE.search(name):
+            self.logger.info("Skipped %s/%s: French copy", folder, name)
+            return
+        yield self.file_item(folder, url, resource_name=name)
+
+
+class CanadaOpenDataSpider(CkanSpider):
+    name = "canada_open_data"
+
+
+class OntarioOpenDataSpider(CkanSpider):
+    name = "ontario_open_data"
+
+
+class TorontoOpenDataSpider(CkanSpider):
+    name = "toronto_open_data"

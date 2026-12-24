@@ -1,0 +1,459 @@
+level,organization_pattern,program_pattern,sector,note
+ontario,%Ministry of Health%,,Health,Includes the former Ministry of Health and Long-Term Care
+ontario,%Long-Term Care%,,Health,
+ontario,%Ministry of Education%,,Education,
+ontario,%Ministry of Education%,%Child Care%,Social services and housing,Child care is split out of the education ministry to match the government-function classification
+ontario,%Ministry of Education%,%Childcare%,Social services and housing,
+ontario,%Ministry of Education%,%Early Learning%,Social services and housing,
+ontario,%Colleges%Universities%,,Education,"Covers every merged name, incl. Research Excellence and Security"
+ontario,"%Training, Colleges%",,Education,Ministry until 2019; job training was a smaller part
+ontario,%Colleges%Universities%,Employment and Training,Economy and jobs,
+ontario,%Colleges%Universities%,Labour Market and Training,Economy and jobs,
+ontario,%Advanced Education and Skills%,,Education,Ministry name 2016-2018
+ontario,%Advanced Education and Skills%,Employment and Training,Economy and jobs,
+ontario,%Children%Social Services%,,Social services and housing,Also covers the older Children and Youth Services / Community and Social Services merger
+ontario,%Children%Social Services%,%Youth Justice%,Public safety and justice,
+ontario,%Children%Social Services%,%Ontario Drug Benefit%,Health,Drug coverage for people on social assistance
+ontario,%Children and Youth Services%,,Social services and housing,
+ontario,%Community and Social Services%,,Social services and housing,
+ontario,%Seniors%,,Social services and housing,
+ontario,%Women%,,Social services and housing,
+ontario,%Municipal Affairs%,,Social services and housing,Mostly housing and homelessness programs; municipal operating grants are mapped by program
+ontario,%Municipal Affairs%,%Safe Restart%,General government,General-purpose transfer to municipalities
+ontario,%Municipal Affairs%,%Municipal Tax Assistance%,General government,
+ontario,%Municipal Affairs%,%Recovery Funding for Municipalities%,General government,
+ontario,%Municipal Affairs%,%Priority Projects for Municipalities%,General government,
+ontario,%Municipal Affairs%,%Ice Storm%,Public safety and justice,
+ontario,%Municipal Affairs%,%Disaster%,Public safety and justice,
+ontario,%Ministry of Housing%,,Social services and housing,
+ontario,%Indigenous Affairs%,,Social services and housing,"Mostly land-claim and other negotiated settlements, which are large and irregular"
+ontario,%Indigenous Relations%,,Social services and housing,Earlier name of the Indigenous affairs ministry
+ontario,%Aboriginal Affairs%,,Social services and housing,Earlier name of the Indigenous affairs ministry
+ontario,%Ministry of Transportation%,,Transportation and infrastructure,
+ontario,%Ministry of Infrastructure%,,Transportation and infrastructure,"Includes grants for water, broadband and community buildings"
+ontario,%Attorney General%,,Public safety and justice,
+ontario,%Solicitor General%,,Public safety and justice,"Police, prisons and emergency services"
+ontario,%Community Safety and Correctional%,,Public safety and justice,Name of the Solicitor General ministry until 2019
+ontario,%Emergency Preparedness%,,Public safety and justice,
+ontario,%Environment%,,Environment,"All names: Environment; Environment and Climate Change; Environment, Conservation and Parks"
+ontario,%Natural Resources%,,Economy and jobs,"Forestry, fish and wildlife, aggregates; also flood and wildfire management, which cannot be separated"
+ontario,%Natural Resources%,%Conservation Authorit%,Environment,
+ontario,%Natural Resources%,%Stewardship%,Environment,
+ontario,%Natural Resources%,%Invasive Species%,Environment,
+ontario,%Energy%,,Economy and jobs,"Mostly electricity bill subsidies, which the function classification puts under economic affairs"
+ontario,%Mines%,,Economy and jobs,
+ontario,%Northern%,,Economy and jobs,Northern Development under all its names
+ontario,%Northern%,Winter Roads,Transportation and infrastructure,
+ontario,%Northern%,%Northern%Highway%,Transportation and infrastructure,
+ontario,%Northern%,%Railway%,Transportation and infrastructure,
+ontario,%Northern%,%Health%,Health,
+ontario,%Agriculture%,,Economy and jobs,
+ontario,%Agrigulture%,,Economy and jobs,Spelling mistake in the published FAO file
+ontario,%Rural Affairs%,,Economy and jobs,
+ontario,%Labour%,,Economy and jobs,Includes job training since 2019
+ontario,%Labour%,%Settlement and Integration%,Social services and housing,Newcomer settlement
+ontario,%Labour%,%COVID-19 Worker Income Protection%,Social services and housing,
+ontario,%Economic Development%,,Economy and jobs,"Covers Growth, Employment, Research, Innovation, Trade and Job Creation variants"
+ontario,%Research%Innovation%,,Economy and jobs,
+ontario,%Small Business%,,Economy and jobs,
+ontario,%Red Tape%,,General government,
+ontario,%Sport%,,Culture and recreation,
+ontario,%Tourism%,,Culture and recreation,Includes film and television tax credits
+ontario,%Citizenship%,,Culture and recreation,"Heritage, multiculturalism and inclusion grants; anti-racism programs mapped separately"
+ontario,%Citizenship%,%Anti-Racism%,Social services and housing,
+ontario,%Citizenship%,%Youth Action%,Social services and housing,
+ontario,%Citizenship%,%Settlement%,Social services and housing,
+ontario,%Citizenship and Immigration%,,Social services and housing,Ministry until 2018; mostly newcomer settlement
+ontario,%Francophone%,,Culture and recreation,
+ontario,%Ministry of Finance%,,General government,"Tax administration and general transfers; benefits, relief programs and interest mapped by program"
+ontario,%Ministry of Finance%,%Interest on%Debt%,Debt charges,
+ontario,%Ministry of Finance%,%Debt Servicing%,Debt charges,
+ontario,%Ministry of Finance%,%Guaranteed Annual Income%,Social services and housing,Top-up for low-income seniors
+ontario,%Ministry of Finance%,%Child Care Supplement%,Social services and housing,
+ontario,%Ministry of Finance%,%Rent Assistance for Small Business%,Economy and jobs,
+ontario,%Ministry of Finance%,%Business Property Tax Rebate%,Economy and jobs,
+ontario,%Ministry of Finance%,%Building Ontario Fund%,Transportation and infrastructure,
+ontario,%Interest on%Debt%,,Debt charges,
+ontario,%Interest and Other Debt%,,Debt charges,
+ontario,%Debt Servicing%,,Debt charges,
+ontario,%Treasury Board%,,General government,Largely pension and benefit costs for all provincial staff
+ontario,%Contingency%,,Other,Set aside in the plan; spent through other ministries
+ontario,%Unallocated%,,Other,
+ontario,%Government Services%,,General government,
+ontario,%Government and Consumer Services%,,General government,
+ontario,%Business Service Delivery%,,General government,"ServiceOntario, procurement and digital services"
+ontario,%Digital Government%,,General government,
+ontario,%Intergovernmental Affairs%,,General government,
+ontario,%Cabinet Office%,,General government,
+ontario,%Premier%,,General government,
+ontario,%Lieutenant Governor%,,General government,
+ontario,%Board of Internal Economy%,,General government,Legislative Assembly budget
+ontario,%Legislative%,,General government,
+ontario,%Office of the Assembly%,,General government,
+ontario,%Auditor General%,,General government,
+ontario,%Ombudsman%,,General government,
+ontario,%Chief Electoral%,,General government,
+federal,%Finance Canada%,,General government,"Almost all of this department's spending is transfers and interest, mapped by program"
+federal,Department of Finance%,,General government,See Finance Canada
+federal,Finance,,General government,See Finance Canada
+federal,%Finance%,%Canada Health Transfer%,Health,"Paid to provinces, which report spending it again"
+federal,%Finance%,%Health%,Health,Bilateral and top-up health transfers
+federal,%Finance%,%Home Care%,Health,
+federal,%Finance%,%Canada Social Transfer%,Social services and housing,Also supports post-secondary education; the split is not published
+federal,%Finance%,%Child Care%,Social services and housing,
+federal,%Finance%,%Interest on Unmatured Debt%,Debt charges,
+federal,%Finance%,%Interest%Debt%,Debt charges,
+federal,%Finance%,%Other Interest Cost%,Debt charges,
+federal,%Finance%,%Debt%,Debt charges,
+federal,%Finance%,%Equalization%,General government,General-purpose transfer to provinces
+federal,%Finance%,%Territorial%Financing%,General government,General-purpose transfer to territories
+federal,%Finance%,%Carbon Rebate%,Environment,
+federal,%Finance%,%Fuel Charge%,Environment,
+federal,%Finance%,%Transit%,Transportation and infrastructure,
+federal,%Finance%,%Infrastructure%,Transportation and infrastructure,
+federal,%Finance%,%Trans Mountain%,Economy and jobs,
+federal,%Employment and Social Development%,,Social services and housing,Mostly old age security; job and student programs mapped separately
+federal,%Human Resources and Skills Development%,,Social services and housing,Earlier name of Employment and Social Development
+federal,%Employment and Social Development%,%Student%,Education,"Student loans, grants and work placements"
+federal,%Employment and Social Development%,%Education Savings%,Education,
+federal,%Employment and Social Development%,%Learning Bond%,Education,
+federal,%Employment and Social Development%,%Apprentice%,Economy and jobs,
+federal,%Employment and Social Development%,%Labour%,Economy and jobs,
+federal,%Employment and Social Development%,%Skills%,Economy and jobs,
+federal,%Employment and Social Development%,%Youth%Employment%,Economy and jobs,
+federal,%Employment and Social Development%,%Summer Jobs%,Economy and jobs,
+federal,%Employment and Social Development%,%Workforce%,Economy and jobs,
+federal,%Employment and Social Development%,%Workplace%,Economy and jobs,
+federal,%Employment and Social Development%,%Foreign Worker%,Economy and jobs,
+federal,%Employment and Social Development%,%Work-Integrated%,Economy and jobs,
+federal,%Employment and Social Development%,%Job Bank%,Economy and jobs,
+federal,%Employment and Social Development%,%Passport%,General government,
+federal,%Canada Mortgage and Housing%,,Social services and housing,
+federal,"%Housing, Infrastructure and Communities%",,Transportation and infrastructure,"Transit, roads, water and community buildings; homelessness and housing mapped by program"
+federal,"%Housing, Infrastructure and Communities%",%Homeless%,Social services and housing,
+federal,"%Housing, Infrastructure and Communities%",%Reaching Home%,Social services and housing,
+federal,"%Housing, Infrastructure and Communities%",%Housing%,Social services and housing,
+federal,"%Housing, Infrastructure and Communities%",%Housing Infrastructure%,Transportation and infrastructure,"Water, sewer and other works that make housing possible"
+federal,"%Housing, Infrastructure and Communities%",%Disaster Mitigation%,Public safety and justice,
+federal,%Infrastructure Canada%,,Transportation and infrastructure,"Earlier name of Housing, Infrastructure and Communities"
+federal,%Office of Infrastructure%,,Transportation and infrastructure,
+federal,%Infrastructure Canada%,%Homeless%,Social services and housing,
+federal,%Infrastructure Canada%,%Reaching Home%,Social services and housing,
+federal,%Office of Infrastructure%,%Homeless%,Social services and housing,
+federal,%Office of Infrastructure%,%Reaching Home%,Social services and housing,
+federal,%Indigenous Services%,,Social services and housing,Covers many sectors; health and education mapped by program
+federal,%Indigenous Services%,%Health%,Health,
+federal,%Indigenous Services%,%Primary Care%,Health,
+federal,%Indigenous Services%,%Home and Long-Term Care%,Health,
+federal,%Indigenous Services%,%Mental Wellness%,Health,
+federal,%Indigenous Services%,%Communicable Disease%,Health,
+federal,%Indigenous Services%,%Jordan%Principle%,Health,"Health, social and education services for First Nations children"
+federal,%Indigenous Services%,%Education%,Education,
+federal,%Indigenous Services%,%Emergency Management%,Public safety and justice,
+federal,%Indigenous Services%,%Economic%,Economy and jobs,
+federal,%Indigenous Services%,%Business%,Economy and jobs,
+federal,%Crown-Indigenous Relations%,,Social services and housing,"Mostly claims settlements, which are large and irregular"
+federal,%Indigenous and Northern Affairs%,,Social services and housing,Before 2019; health is not included
+federal,%Indian Affairs and Northern Development%,,Social services and housing,
+federal,%Aboriginal Affairs and Northern Development%,,Social services and housing,
+federal,%Northern Affairs%,%Education%,Education,
+federal,%Northern Affairs%,%Contaminated Sites%,Environment,
+federal,%Indian Residential Schools%,,Social services and housing,Truth and Reconciliation bodies
+federal,%Truth and Reconciliation%,,Social services and housing,
+federal,%Aboriginal Affairs and Northern Development%,%Education%,Education,
+federal,%Indian Affairs and Northern Development%,%Education%,Education,
+federal,%Veterans%,,Social services and housing,"Pensions, disability benefits and health care for veterans, classed as social protection"
+federal,%Citizenship and Immigration%,,Social services and housing,"Settlement, resettlement and asylum housing are the largest part; visa processing cannot be separated by organization"
+federal,"%Immigration, Refugees and Citizenship%",,Social services and housing,"Settlement, resettlement and asylum housing are the largest part"
+federal,"%Immigration, Refugees and Citizenship%",%Passport%,General government,
+federal,%Status of Women%,,Social services and housing,
+federal,%Women and Gender Equality%,,Social services and housing,
+federal,%Accessib%,,Social services and housing,
+federal,%Human Rights%,,Public safety and justice,Commission and tribunal; the museum is mapped to culture
+federal,%Health Canada%,,Health,
+federal,Department of Health,,Health,
+federal,Health,,Health,
+federal,%Public Health Agency%,,Health,
+federal,%Institutes of Health Research%,,Health,
+federal,%Patented Medicine%,,Health,
+federal,%Assisted Human Reproduction%,,Health,
+federal,%Food Inspection%,,Economy and jobs,Food safety; its parent function in the by-function data is agriculture
+federal,%Public Safety%,,Public safety and justice,
+federal,%Emergency Preparedness%,,Public safety and justice,Legal name of Public Safety Canada
+federal,%Mounted Police%,,Public safety and justice,
+federal,%RCMP%,,Public safety and justice,
+federal,%Correctional%,,Public safety and justice,
+federal,%Parole%,,Public safety and justice,
+federal,%Justice%,,Public safety and justice,
+federal,%Judicial Affairs%,,Public safety and justice,
+federal,%Court%,,Public safety and justice,
+federal,%Prosecut%,,Public safety and justice,
+federal,%Border Services%,,Public safety and justice,
+federal,%Security Intelligence%,,Public safety and justice,
+federal,%National Security%,,Public safety and justice,
+federal,%Intelligence Commissioner%,,Public safety and justice,
+federal,%Law Commission%,,Public safety and justice,
+federal,%Tribunals Support%,,Public safety and justice,
+federal,%Tribunal%,,Public safety and justice,
+federal,%Immigration and Refugee Board%,,Public safety and justice,
+federal,%Financial Transactions and Reports%,,Public safety and justice,
+federal,%National Defence%,,Defence,
+federal,%Communications Security%,,Defence,
+federal,%Military%,,Defence,
+federal,%Transport%,,Transportation and infrastructure,"Transport Canada, the Transportation Agency and the Transportation Safety Board"
+federal,%Via Rail%,,Transportation and infrastructure,
+federal,%Air Transport Security%,,Transportation and infrastructure,
+federal,%Marine Atlantic%,,Transportation and infrastructure,
+federal,%Bridge%,,Transportation and infrastructure,
+federal,%High Speed Rail%,,Transportation and infrastructure,
+federal,%Alto%,,Transportation and infrastructure,High-speed rail Crown corporation
+federal,%Seaway%,,Transportation and infrastructure,
+federal,%Canada Post%,,Transportation and infrastructure,
+federal,%Transport%,%Zero%mission%,Environment,Electric-vehicle incentives
+federal,%Environment%,,Environment,"Includes weather forecasting, and fuel-charge proceeds returned to provinces"
+federal,%Impact Assessment%,,Environment,
+federal,%Environmental Assessment%,,Environment,
+federal,%Parks Canada%,,Environment,National parks and conservation; also runs historic sites
+federal,%Water Agency%,,Environment,
+federal,%International Joint Commission%,,Environment,
+federal,%Sustainable Development Technology%,,Environment,
+federal,"%Innovation, Science and Economic Development%",,Economy and jobs,
+federal,Department of Industry,,Economy and jobs,"Legal name of Innovation, Science and Economic Development"
+federal,%Industry Canada%,,Economy and jobs,
+federal,%Economic Development%,,Economy and jobs,Regional agencies
+federal,%Economic Diversification%,,Economy and jobs,
+federal,%Opportunities Agency%,,Economy and jobs,
+federal,%Enterprise Cape Breton%,,Economy and jobs,
+federal,%Development Investment%,,Economy and jobs,
+federal,%Development Bank%,,Economy and jobs,
+federal,%Infrastructure Bank%,,Transportation and infrastructure,
+federal,%Agriculture and Agri-Food%,,Economy and jobs,
+federal,%Dairy%,,Economy and jobs,
+federal,%Grain%,,Economy and jobs,
+federal,%Farm%,,Economy and jobs,
+federal,%Fisheries and Oceans%,,Economy and jobs,Includes the Coast Guard until its 2025 move to National Defence
+federal,%Fisheries and Oceans%,%Coast Guard%,Public safety and justice,
+federal,%Fisheries and Oceans%,%Search and Rescue%,Public safety and justice,
+federal,%Fisheries and Oceans%,%Habitat%,Environment,
+federal,%Fisheries and Oceans%,%Species at Risk%,Environment,
+federal,%Fisheries and Oceans%,%Conservation%,Environment,
+federal,%Freshwater Fish%,,Economy and jobs,
+federal,%Natural Resources%,,Economy and jobs,"Energy, mining and forestry; climate programs mapped by name where possible"
+federal,%Natural Resources%,%Energy Efficien%,Environment,
+federal,%Natural Resources%,%Greener Homes%,Environment,
+federal,%Natural Resources%,%Home Retrofit%,Environment,
+federal,%Natural Resources%,%2 Billion Trees%,Environment,
+federal,%Natural Resources%,%Clean Fuels%,Environment,
+federal,%Natural Resources%,%Renewable%,Environment,
+federal,%Natural Resources%,%Climate Change%,Environment,
+federal,%Atomic Energy%,,Economy and jobs,Includes nuclear waste cleanup
+federal,%Nuclear Safety%,,Economy and jobs,
+federal,%Energy%,,Economy and jobs,Energy regulators
+federal,%Northern Pipeline%,,Economy and jobs,
+federal,%Research Council%,,Economy and jobs,National Research Council
+federal,%Natural Sciences and Engineering%,,Economy and jobs,University research grants; could also be counted as education
+federal,%Social Sciences and Humanities%,,Economy and jobs,University research grants; could also be counted as education
+federal,%Space Agency%,,Economy and jobs,
+federal,%Polar Knowledge%,,Economy and jobs,
+federal,%High Arctic%,,Economy and jobs,
+federal,%Standards Council%,,Economy and jobs,
+federal,%Copyright Board%,,Economy and jobs,
+federal,%Competition%,,Economy and jobs,
+federal,%Invest in Canada%,,Economy and jobs,
+federal,%Occupational Health%,,Economy and jobs,
+federal,%Labour Relations%,,Economy and jobs,
+federal,%Industrial Relations%,,Economy and jobs,
+federal,%Hazardous Materials%,,Economy and jobs,
+federal,%Superintendent of Financial%,,Economy and jobs,
+federal,%Financial Consumer%,,Economy and jobs,
+federal,%Tourism%,,Culture and recreation,
+federal,%Destination Canada%,,Culture and recreation,
+federal,%Canadian Heritage%,,Culture and recreation,
+federal,%Broadcasting%,,Culture and recreation,CBC/Radio-Canada
+federal,%CBC%,,Culture and recreation,
+federal,%Radio-television%,,Culture and recreation,Broadcasting and telecom regulator
+federal,%Film%,,Culture and recreation,
+federal,%Museum%,,Culture and recreation,
+federal,%Gallery%,,Culture and recreation,
+federal,%Council for the Arts%,,Culture and recreation,
+federal,%Canada Council%,,Culture and recreation,
+federal,%Arts Centre%,,Culture and recreation,
+federal,%Library and Archives%,,Culture and recreation,
+federal,%Battlefields%,,Culture and recreation,
+federal,%Capital Commission%,,Culture and recreation,National Capital Commission: parks and official buildings in Ottawa
+federal,%Race Relations%,,Culture and recreation,
+federal,%Foreign Affairs%,,General government,Earlier name of Global Affairs Canada
+federal,%Global Affairs%,,General government,Diplomacy and foreign aid
+federal,%International Development%,,General government,Foreign aid
+federal,%Commercial Corporation%,,Economy and jobs,
+federal,%Export Development%,,Economy and jobs,
+federal,%Revenue Agency%,,General government,Tax administration; benefits and rebates it pays out mapped by program
+federal,%Revenue Agency%,%Carbon Rebate%,Environment,Rebate of the federal fuel charge
+federal,%Revenue Agency%,%Climate Action%,Environment,Rebate of the federal fuel charge
+federal,%Revenue Agency%,%Fuel Charge%,Environment,
+federal,%Revenue Agency%,%Child%,Social services and housing,
+federal,%Revenue Agency%,%Benefit%,Social services and housing,Benefit administration and payments
+federal,%Revenue Agency%,%Wage Subsidy%,Economy and jobs,Pandemic support to employers
+federal,%Revenue Agency%,%Rent Subsidy%,Economy and jobs,Pandemic support to employers
+federal,%Revenue Agency%,%Softwood%,Economy and jobs,
+federal,%Treasury Board%,,General government,Includes contingency votes and employee insurance for the whole public service
+federal,%Treasury Board%,%Contingenc%,Other,
+federal,%Public Services and Procurement%,,General government,"Buildings, purchasing and payroll for all departments"
+federal,%Public Works and Government Services%,,General government,Earlier name of Public Services and Procurement
+federal,%Shared Services%,,General government,
+federal,%Canadian Digital Service%,,General government,
+federal,%Privy Council%,,General government,
+federal,%Intergovernmental%,,General government,
+federal,%Statistics Canada%,,General government,
+federal,%Elections%,,General government,
+federal,%Electoral%,,General government,
+federal,%Auditor General%,,General government,
+federal,%School of Public Service%,,General government,
+federal,%Public Service Commission%,,General government,
+federal,%Governor General%,,General government,
+federal,%Integrity Commissioner%,,General government,
+federal,%Information Commissioner%,,General government,
+federal,%Privacy Commissioner%,,General government,
+federal,%Commissioner%Lobbying%,,General government,
+federal,%Commissioner%Official Languages%,,General government,
+federal,%Ethics Commissioner%,,General government,
+federal,%Ethics Officer%,,General government,
+federal,%Taxpayers%,,General government,
+federal,%House of Commons%,,General government,
+federal,%Senate%,,General government,
+federal,%Library of Parliament%,,General government,
+federal,%Parliamentary%,,General government,Budget Officer and Protective Service
+toronto,%Public Health%,,Health,
+toronto,%Paramedic%,,Health,Ambulance; the function classification puts ambulances under health
+toronto,%Emergency Medical%,,Health,Name of Paramedic Services until 2013
+toronto,%Long%Term Care%,,Health,"City-run homes, matching how Ontario's long-term care is treated"
+toronto,%Homes for the Aged%,,Health,
+toronto,%Children%Services%,,Social services and housing,Child care
+toronto,%Employment%Social Services%,,Social services and housing,Ontario Works
+toronto,Social Services,,Social services and housing,
+toronto,%Shelter%,,Social services and housing,
+toronto,%Housing%,,Social services and housing,"Housing Secretariat, Affordable Housing Office, Toronto Community Housing"
+toronto,%Social Development%,,Social services and housing,
+toronto,%Community Centre%,,Social services and housing,Association of Community Centres
+toronto,%Community Partnership%,,Social services and housing,Grants to community groups
+toronto,%Police%,,Public safety and justice,
+toronto,%Fire Services%,,Public safety and justice,
+toronto,%Emergency Management%,,Public safety and justice,
+toronto,%Emergency Mgt%,,Public safety and justice,
+toronto,%Court Services%,,Public safety and justice,
+toronto,%Licensing%,,Public safety and justice,Bylaw enforcement
+toronto,%Transportation%,,Transportation and infrastructure,
+toronto,%Tranportation%,,Transportation and infrastructure,Spelling mistake in the published purchasing-card file
+toronto,%Transit%,,Transportation and infrastructure,TTC and Transit Expansion
+toronto,TTC%,,Transportation and infrastructure,
+toronto,%Wheel%Trans%,,Transportation and infrastructure,
+toronto,%Parking%,,Transportation and infrastructure,
+toronto,%Engineering%Construction%,,Transportation and infrastructure,"Delivers projects for other divisions, incl. water"
+toronto,%Technical Services%,,Transportation and infrastructure,Earlier name of Engineering & Construction Services
+toronto,%Major Capital Infrastructure%,,Transportation and infrastructure,
+toronto,%Waterfront%,,Transportation and infrastructure,
+toronto,%Toronto Water%,,Environment,"Drinking water and sewage; paid by water rates, not property tax"
+toronto,%Solid Waste%,,Environment,Garbage and recycling; paid mostly by user fees
+toronto,%Environment%,,Environment,
+toronto,%Atmospheric Fund%,,Environment,
+toronto,%Conservation%,,Environment,Toronto and Region Conservation Authority
+toronto,%Energy%,,Environment,
+toronto,%Parks%Recreation%,,Culture and recreation,"Includes urban forestry until its move to Environment, Climate & Forestry"
+toronto,%Economic Development%,,Culture and recreation,"Economic Development & Culture: mostly arts, museums and events; business support cannot be separated"
+toronto,%Public Library%,,Culture and recreation,
+toronto,%Arena%,,Culture and recreation,
+toronto,%Theatre%,,Culture and recreation,
+toronto,%TO Live%,,Culture and recreation,
+toronto,%Centre for the Arts%,,Culture and recreation,
+toronto,%Sony Centre%,,Culture and recreation,
+toronto,%Zoo%,,Culture and recreation,
+toronto,%Heritage%,,Culture and recreation,
+toronto,%Exhibition Place%,,Culture and recreation,
+toronto,%Dundas Square%,,Culture and recreation,
+toronto,%Sankofa Square%,,Culture and recreation,
+toronto,%Tourism%,,Culture and recreation,
+toronto,%FIFA%,,Culture and recreation,World Cup 2026
+toronto,%Arts Council%,,Culture and recreation,
+toronto,%City Planning%,,General government,
+toronto,%Development Review%,,General government,
+toronto,%Toronto Building%,,General government,Building permits and inspections
+toronto,%Facilities%,,General government,
+toronto,%Real Estate%,,General government,
+toronto,%CreateTO%,,General government,
+toronto,%Fleet%,,General government,Vehicles used by all divisions
+toronto,%311%,,General government,
+toronto,%Information%Technology%,,General government,
+toronto,%Technology Services%,,General government,
+toronto,%Information Security%,,General government,
+toronto,%Corporate Security%,,General government,
+toronto,%Clerk%,,General government,
+toronto,%City Manager%,,General government,
+toronto,%City Council%,,General government,
+toronto,%Council Services%,,General government,
+toronto,%Mayor%,,General government,
+toronto,%Legal Services%,,General government,
+toronto,%Auditor General%,,General government,
+toronto,%Internal Audit%,,General government,
+toronto,%Ombudsman%,,General government,
+toronto,%Integrity Commissioner%,,General government,
+toronto,%Lobbyist%,,General government,
+toronto,%Accountability%,,General government,
+toronto,%Accounting%,,General government,
+toronto,%Revenue Services%,,General government,
+toronto,%Pension%,,General government,
+toronto,%Purchasing%,,General government,
+toronto,%Financ%,,General government,"All finance offices, incl. Chief Financial Officer and Treasury"
+toronto,%Treasur%,,General government,
+toronto,%Human Resources%,,General government,
+toronto,%People%Equity%,,General government,
+toronto,%Communications%,,General government,
+toronto,%Public & Employee Communicati%,,General government,
+toronto,%Strategic%,,General government,
+toronto,%Executive Management%,,General government,
+toronto,%Corporate Contracts%,,General government,
+toronto,%DCM%,,General government,Deputy city managers' offices
+toronto,%Corporate Officer%,,General government,
+toronto,%Finance and Admin%,,General government,
+toronto,%Debt%,,Debt charges,
+toronto,%Capital%Corporate Financing%,,Debt charges,Debt payments plus capital paid directly from the operating budget
+toronto,%Non-Program%,,Other,City-wide items such as tax write-offs and reserve transfers; may hold some debt cost
+toronto,%Non-Program%,%Debt%,Debt charges,
+toronto,%Non Program%,,Other,
+ontario,%Infrastructure Renewal%,,Transportation and infrastructure,"Public Infrastructure Renewal, until 2008"
+ontario,%Consumer Services%,,General government,
+ontario,%Accessibility Directorate%,,Social services and housing,
+ontario,%Ministry of Revenue%,,General government,
+ontario,%International Trade%,,Economy and jobs,
+ontario,%Management Board%,,General government,
+federal,%Museum for Human Rights%,,Culture and recreation,
+federal,%Passport Canada%,,General government,
+federal,%Pilotage%,,Transportation and infrastructure,
+federal,%PPP Canada%,,Transportation and infrastructure,
+federal,%Build Canada Homes%,,Social services and housing,
+federal,%Defence Investment%,,Defence,
+federal,%Indigenous Languages%,,Culture and recreation,
+federal,%Debates Commission%,,General government,
+federal,%Royal Canadian Mint%,,General government,
+federal,%Employment and Social Development%,%Student Financial Assistance%,Education,"Listed with apprentice loans, which are far smaller"
+toronto,%Council Office%,,General government,
+toronto,%Customer Experience%,,General government,Runs 311 Toronto
+toronto,%Deputy City M%,,General government,
+toronto,%Innovation Office%,,General government,
+toronto,%Transformation Office%,,General government,
+toronto,%Controller%,,General government,
+toronto,%Cyber Security%,,General government,
+toronto,%Insurance%,,General government,
+toronto,%Executive Mgt%,,General government,
+toronto,%Urban Planning%,,General government,
+toronto,%Growth Services%,,General government,Development & Growth Services
+toronto,%Diversity%Human Rights%,,General government,
+toronto,%Indigenous Affairs%,,Social services and housing,
+toronto,%Office of Partnerships%,,General government,
+toronto,Property Tax,,General government,Revenue line in the operating budget rather than a program
+toronto,%Subway Extension%,,Transportation and infrastructure,Spadina and Scarborough subway extensions
+toronto,Union Station,,Transportation and infrastructure,Union Station revitalization
+toronto,Corporate Initiatives,,General government,
+toronto,Radio Replacement Project,,Public safety and justice,Emergency services radio system
+toronto,Pan Am Games,,Culture and recreation,2015 Pan Am and Parapan Am Games
+toronto,Toronto Port Authority,,Transportation and infrastructure,
+toronto,IT Related Projects,,General government,

@@ -1,0 +1,43 @@
+"""Parliamentary Budget Officer publications (PDF).
+
+The publications page is filled in by the browser from a public JSON service,
+whose address the page itself gives. The spider reads that service page by
+page. File addresses are random codes, so files are named by the PBO's own
+publication number instead.
+
+Usage:
+    uv run scrapy crawl pbo
+    uv run scrapy crawl pbo -a dry_run=1
+"""
+
+import scrapy
+
+from tracker_scrapers.base import TrackerSpider
+
+
+class PboSpider(TrackerSpider):
+    name = "pbo"
+
+    async def start(self):
+        if self.wanted("publications"):
+            yield self.list_request(1)
+
+    def list_request(self, page):
+        return scrapy.Request(self.config["publications_url"].format(page=page),
+                              callback=self.parse_list, cb_kwargs={"page": page})
+
+    def parse_list(self, response, page):
+        data = response.json()
+        for entry in data["data"]:
+            english = ((entry.get("artifacts") or {}).get("main") or {}).get("en") or {}
+            if not english.get("public"):
+                self.logger.warning("No English file for %s", entry["id"])
+                continue
+            yield self.file_item(
+                "publications", english["public"], filename=f"{entry['id']}.pdf",
+                title=entry["title_en"], date=(entry.get("release_date") or "")[:10],
+                last_modified=entry.get("updated_at"), report_type=entry.get("type"),
+                abstract=(entry.get("metadata") or {}).get("abstract_en"),
+                found_on=entry["permalinks"]["en"]["website"])
+        if page < data["meta"]["last_page"]:
+            yield self.list_request(page + 1)

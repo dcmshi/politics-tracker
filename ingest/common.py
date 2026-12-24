@@ -1,0 +1,61 @@
+"""Helpers shared by every loader.
+
+A loader is a function ``load(con)`` that reads files under data/raw/ and
+writes rows into one or more ``core`` tables with :func:`replace_source`.
+Loaders must be safe to run again: each run replaces that loader's rows.
+"""
+
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT / "data" / "raw"
+DEFAULT_DB = ROOT / "data" / "tracker.duckdb"
+SCHEMA_SQL = Path(__file__).with_name("schema.sql")
+
+
+def connect(db_path=None):
+    """Open the database and make sure the standard tables exist."""
+    path = Path(db_path) if db_path else DEFAULT_DB
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(path))
+    con.execute(SCHEMA_SQL.read_text(encoding="utf-8"))
+    return con
+
+
+def raw_files(spider, name, pattern="*"):
+    """Sorted files under data/raw/<spider>/<name>/ matching a glob pattern."""
+    folder = RAW_DIR / spider / name
+    return sorted(p for p in folder.glob(pattern) if p.is_file() and not p.name.endswith(".meta.json"))
+
+
+def sql_path(path):
+    """A file path as a SQL string literal (forward slashes, quotes escaped)."""
+    return "'" + Path(path).as_posix().replace("'", "''") + "'"
+
+
+def replace_source(con, table, source, select_sql, params=None):
+    """Replace all rows a loader previously wrote to a core table.
+
+    ``select_sql`` must return columns named like the target table's columns
+    (any order, missing ones become NULL). ``level`` must be in the select;
+    ``source`` is added here.
+    """
+    con.execute("BEGIN")
+    try:
+        con.execute(f"DELETE FROM {table} WHERE source = ?", [source])
+        con.execute(
+            f"INSERT INTO {table} BY NAME SELECT ? AS source, q.* FROM ({select_sql}) AS q",
+            [source, *(params or [])],
+        )
+        count = con.execute(f"SELECT count(*) FROM {table} WHERE source = ?", [source]).fetchone()[0]
+        con.execute(
+            "INSERT INTO core.load_log (source, core_table, row_count) VALUES (?, ?, ?)",
+            [source, table, count],
+        )
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    return count

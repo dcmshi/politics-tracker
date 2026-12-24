@@ -1,0 +1,392 @@
+"""Government of Ontario loaders: salaries, payments, spending, projects."""
+
+import csv
+import io
+import re
+import tempfile
+import zipfile
+from datetime import date
+from pathlib import Path
+
+import openpyxl
+
+from ingest.common import RAW_DIR, raw_files, replace_source, sql_path
+
+# --- Helpers ------------------------------------------------------------------
+
+
+def read_csv_rows(path):
+    """All rows of a CSV as lists of strings.
+
+    Older Ontario files are Windows-1252 and newer ones UTF-8 with a byte-order
+    mark; nothing in the file says which, so UTF-8 is tried first (it fails
+    cleanly on Windows-1252 accents).
+    """
+    data = Path(path).read_bytes()
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("cp1252", errors="replace")
+    return list(csv.reader(io.StringIO(text, newline="")))
+
+
+def create_table(con, table, columns, rows):
+    """CREATE OR REPLACE a table from an iterable of rows.
+
+    ``columns`` maps column name -> SQL type. Rows go through a temporary CSV
+    because DuckDB bulk-loads that far faster than row inserts. Empty strings
+    become NULL.
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "rows.csv"
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerows(rows)
+        types = ", ".join(f"'{name}': '{kind}'" for name, kind in columns.items())
+        con.execute(
+            f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM read_csv({sql_path(path)}, "
+            f"columns={{{types}}}, header=false, delim=',', quote='\"', escape='\"', "
+            "auto_detect=false, max_line_size=10000000)"
+        )
+
+
+def money(text):
+    """'$1,234.50', '(1,234)' or '1234.5' as a float; blank or a dash as None."""
+    if text is None or isinstance(text, (int, float)):
+        return text
+    cleaned = re.sub(r"[$,\s\u00a0]", "", text)
+    negative = cleaned.startswith("(") and cleaned.endswith(")")
+    cleaned = cleaned.strip("()")
+    if cleaned in ("", "-", "\u2013", "\u2014"):
+        return None
+    return -float(cleaned) if negative else float(cleaned)
+
+
+def clean(text):
+    """Trim and collapse whitespace (headers and names contain line breaks)."""
+    return re.sub(r"\s+", " ", str(text)).strip() if text is not None else ""
+
+
+def fiscal_label(start_year):
+    return f"{start_year}-{(start_year + 1) % 100:02d}"
+
+
+# --- Sunshine List ------------------------------------------------------------
+
+SALARY_COLUMNS = {
+    "year": "INTEGER", "sector_published": "VARCHAR", "employer": "VARCHAR",
+    "last_name": "VARCHAR", "first_name": "VARCHAR", "job_title": "VARCHAR",
+    "salary": "DOUBLE", "benefits": "DOUBLE", "source_file": "VARCHAR",
+}
+
+
+def salary_field(header):
+    """Which field a published column holds; names changed over the years."""
+    name = re.sub(r"[^a-z]", "", header.lower())
+    for field, words in {
+        "sector": ("sector",), "last_name": ("surname", "lastname"),
+        "first_name": ("givenname", "firstname"), "salary": ("salary",),
+        "benefits": ("benefits",), "employer": ("employer", "organization"),
+        "job_title": ("position", "jobtitle", "title"), "year": ("year",),
+    }.items():
+        if any(word in name for word in words):
+            return field
+    return None
+
+
+def salary_files():
+    """(year, path) of every salary list, one source per year.
+
+    Left out: "no salaries" files (organizations with nothing to disclose) and
+    addenda. Addenda were checked against the main list of their year: the list
+    is re-issued with the additions, changes and deletions already applied, so
+    applying them again would duplicate people.
+    """
+    found = {}
+    for spider, name in (("ontario_open_data", "sunshine_list"), ("ontario_sunshine", "")):
+        for path in raw_files(spider, name, "**/*.csv"):
+            relative = path.relative_to(RAW_DIR / spider).as_posix().lower()
+            if re.search(r"no-?salar|addend|dictionary", relative):
+                continue
+            years = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", relative)
+            if years:
+                found.setdefault((int(years[0]), spider), []).append(path)
+    # Where both portals have a year, ontario.ca is the maintained copy.
+    by_year = {year: paths for (year, _), paths in sorted(found.items())}
+    return [(year, path) for year, paths in by_year.items() for path in paths]
+
+
+def salary_rows(files):
+    for year, path in files:
+        rows = iter(read_csv_rows(path))
+        fields = [salary_field(cell) for cell in next(rows)]
+        for row in rows:
+            if not any(cell.strip() for cell in row):
+                continue
+            record = dict(zip(fields, map(clean, row)))
+            yield [
+                year, record.get("sector"), record.get("employer"),
+                record.get("last_name"), record.get("first_name"), record.get("job_title"),
+                money(record["salary"]), money(record.get("benefits")), path.name,
+            ]
+
+
+# One label per sector across years; wording, punctuation and case drifted.
+# - Until 2002 ministries, judiciary and legislature were one "Ontario Public
+#   Service" sector; it is counted with the ministries.
+# - Hydro One was listed together with Ontario Power Generation and later left
+#   the disclosure, so the two labels stay separate rather than imply a drop.
+# - People seconded to a ministry are listed under "Seconded (<ministry>)*"
+#   while their home employer pays them.
+SALARY_SECTOR_SQL = """
+    CASE
+        WHEN sector_published ILIKE 'Seconded%' THEN 'Seconded to Ministries'
+        WHEN sector_published ILIKE '%Judiciary%' THEN 'Government of Ontario - Judiciary'
+        WHEN sector_published ILIKE '%Legislative%'
+            THEN 'Government of Ontario - Legislative Assembly and Offices'
+        WHEN sector_published ILIKE 'Government of Ontario%' OR sector_published ILIKE 'Ontario Public Service%'
+            THEN 'Government of Ontario - Ministries'
+        WHEN sector_published ILIKE '%Hydro One%' THEN 'Hydro One and Ontario Power Generation'
+        WHEN sector_published ILIKE 'Ontario Power Generation%' THEN 'Ontario Power Generation'
+        WHEN sector_published ILIKE 'Hospitals%' THEN 'Hospitals & Boards of Public Health'
+        WHEN sector_published ILIKE 'Municipalities%' THEN 'Municipalities & Services'
+        WHEN sector_published ILIKE 'Crown Agencies%' THEN 'Crown Agencies'
+        WHEN sector_published ILIKE 'School Boards%' THEN 'School Boards'
+        WHEN sector_published ILIKE 'Universities%' THEN 'Universities'
+        WHEN sector_published ILIKE 'Colleges%' THEN 'Colleges'
+        WHEN sector_published ILIKE 'Other Public Sector%' THEN 'Other Public Sector Employers'
+        ELSE sector_published
+    END
+"""
+
+
+def load_public_salaries(con):
+    """Public sector salary disclosure ("Sunshine List"), 1996 onward.
+
+    One row per person, employer and calendar year paid $100,000 or more. The
+    threshold has never been indexed to inflation. A person with two employers
+    appears twice, and identical rows are kept: they are common names on the
+    same salary grid (e.g. two teachers), not repeated records.
+    """
+    files = salary_files()
+    if not files:
+        print("note    ontario.public_salaries: no files, skipped")
+        return
+    create_table(con, "raw.ontario_public_salaries", SALARY_COLUMNS, salary_rows(files))
+    replace_source(con, "core.public_salaries", "ontario.public_salaries", f"""
+        SELECT 'ontario' AS level, year, {SALARY_SECTOR_SQL} AS sector, employer,
+               last_name, first_name, job_title, salary, benefits, source_file
+        FROM raw.ontario_public_salaries
+    """)
+
+
+# --- Financial Accountability Office: quarterly spending ----------------------
+
+FAO_COLUMNS = {
+    "fiscal_year": "VARCHAR", "as_of_quarter": "INTEGER", "fao_sector": "VARCHAR",
+    "organization": "VARCHAR", "program": "VARCHAR", "is_ministry_total": "BOOLEAN",
+    "plan": "DOUBLE", "revised_plan": "DOUBLE", "q1": "DOUBLE", "q2": "DOUBLE",
+    "q3": "DOUBLE", "q4": "DOUBLE", "spending_to_date": "DOUBLE", "source_file": "VARCHAR",
+}
+
+
+def fao_layout(header):
+    """Column positions in an FAO table; every edition orders them differently."""
+    layout = {}
+    for index, cell in enumerate(header):
+        name = clean(cell).lower()
+        quarter = re.match(r"q([1-4]) spending$", name)
+        if quarter:
+            layout[f"q{quarter[1]}"] = index
+        elif name == "sector":
+            layout["sector"] = index
+        elif "program" in name:
+            layout["program"] = index
+        elif "share" in name or " vs " in name or "adjustment" in name or "change" in name:
+            continue
+        elif name.startswith("revised"):
+            layout["revised_plan"] = index
+        elif re.search(r"spending plan|budget$", name):
+            layout["plan"] = index
+        elif "actual" in name or "unaudited" in name:
+            layout["spending_to_date"] = index
+    return layout
+
+
+def fao_rows(path):
+    """Program and ministry-total rows of one FAO workbook."""
+    sheet = openpyxl.load_workbook(path, data_only=True).worksheets[0]
+    rows = list(sheet.iter_rows(values_only=True))
+    fiscal_year = re.search(r"20\d\d-\d\d", clean(rows[0][0]))[0]
+    header_at = next(i for i, row in enumerate(rows)
+                     if any(clean(cell) in ("Program", "Ministry/Program") for cell in row))
+    layout = fao_layout(rows[header_at])
+    quarters = [q for q in ("q1", "q2", "q3", "q4") if q in layout]
+    # The 2019-20 workbook gives the full year only.
+    as_of = len(quarters) or 4
+
+    organization = None
+    for row in rows[header_at + 1:]:
+        label = clean(row[layout["program"]])
+        value = {k: row[i] for k, i in layout.items() if k not in ("sector", "program")}
+        value = {k: v if isinstance(v, (int, float)) else None for k, v in value.items()}
+        if not label or label.startswith(("Note:", "Source:")):
+            continue
+        is_total = label == "Ministry Total"
+        if value["plan"] is None and all(value.get(k) is None for k in (*quarters, "spending_to_date")):
+            # A ministry heading. Drop the "(OMAFRA)" suffix some years add.
+            organization = re.sub(r"\s*\([A-Z]+\)$", "", label)
+            continue
+        yield [
+            fiscal_year, as_of, clean(row[layout["sector"]]) if "sector" in layout else None,
+            organization or label, label, is_total, value["plan"], value.get("revised_plan"),
+            *(value.get(q) for q in ("q1", "q2", "q3", "q4")), value.get("spending_to_date"), path.name,
+        ]
+        if is_total:
+            # Lines after a ministry's total (interest on debt, contingency
+            # fund) stand alone unless a new heading follows.
+            organization = None
+
+
+def load_fao_spending(con):
+    """FAO Expenditure Monitor: unaudited spending by ministry and program.
+
+    Each workbook has one row per program with separate columns for each
+    quarter's own spending (not cumulative) and the year's plan, in dollars.
+    Later editions repeat and may restate earlier quarters, so only the last
+    edition of each fiscal year goes to core; all editions are kept in
+    raw.ontario_fao_spending, along with the revised (in-year adjusted) plan
+    and the FAO's own sector labels.
+
+    Core rows: measure 'actual', grain 'quarter'; and measure 'budget', grain
+    'year', for the original spending plan (it is not split by quarter).
+    2019-20 has no quarterly figures and stays in the raw table.
+
+    Scope change: from 2024-25 the figures are consolidated, i.e. they include
+    hospitals, school boards, colleges, children's aid societies and agencies.
+    Earlier years are ministry spending only and are not comparable.
+    """
+    files = raw_files("page_links", "fao_expenditure_monitor", "*.xlsx")
+    if not files:
+        print("note    ontario.fao_spending: no files, skipped")
+        return
+    create_table(con, "raw.ontario_fao_spending", FAO_COLUMNS,
+                 (row for path in files for row in fao_rows(path)))
+    # Ministry totals repeat their programs, except for offices published as a
+    # total only (Premier, Lieutenant Governor).
+    con.execute("""
+        CREATE OR REPLACE TEMP TABLE fao_latest AS
+        SELECT *, left(fiscal_year, 4)::INT AS start_year
+        FROM raw.ontario_fao_spending AS r
+        WHERE as_of_quarter = (SELECT max(as_of_quarter) FROM raw.ontario_fao_spending
+                               WHERE fiscal_year = r.fiscal_year)
+          AND fiscal_year <> '2019-20'
+    """)
+    replace_source(con, "core.spending", "ontario.fao_spending", """
+        WITH detail AS (
+            SELECT * REPLACE (CASE WHEN is_ministry_total THEN NULL ELSE program END AS program)
+            FROM fao_latest AS f
+            WHERE NOT is_ministry_total OR NOT EXISTS (
+                SELECT 1 FROM fao_latest AS p
+                WHERE p.fiscal_year = f.fiscal_year AND p.organization = f.organization
+                  AND NOT p.is_ministry_total)
+        ), quarters AS (
+            UNPIVOT detail ON q1, q2, q3, q4 INTO NAME quarter VALUE amount
+        )
+        SELECT 'ontario' AS level, fiscal_year, 'quarter' AS grain, 'actual' AS measure,
+               make_date(start_year, 4, 1) + to_months(3 * (right(quarter, 1)::INT - 1)) AS period_start,
+               make_date(start_year, 4, 1) + to_months(3 * right(quarter, 1)::INT) - INTERVAL 1 DAY AS period_end,
+               organization, program, amount, source_file
+        FROM quarters WHERE amount <> 0
+        UNION ALL BY NAME
+        SELECT 'ontario' AS level, fiscal_year, 'year' AS grain, 'budget' AS measure,
+               make_date(start_year, 4, 1) AS period_start,
+               make_date(start_year + 1, 3, 31) AS period_end,
+               organization, program, plan AS amount, source_file
+        FROM detail WHERE plan <> 0
+    """)
+
+
+# --- Ontario Builds -----------------------------------------------------------
+
+BUILDS_COLUMNS = (
+    "category", "supporting_ministry", "community", "project", "status",
+    "target_completion_date", "description", "result", "area", "region", "address",
+    "postal_code", "highway_transit_line", "estimated_total_budget", "municipal_funding",
+    "provincial_funding", "federal_funding", "other_funding", "website", "latitude", "longitude",
+)
+
+
+def load_ontario_builds(con):
+    """Ontario Builds: provincially funded infrastructure projects.
+
+    One row per project, from the combined "all" file only (the per-category
+    files repeat the same projects). No project ID is published. The funding
+    columns are Yes flags, not amounts, so Ontario's own share is unknown.
+    """
+    files = [p for p in raw_files("ontario_open_data", "ontario_builds", "**/*.csv")
+             if re.search(r"(^|[-_])all([-_.]|$)", p.name.lower())]
+    if not files:
+        print("note    ontario.ontario_builds: combined file not found, skipped")
+        return
+    # File names end in the publication date, so the last one is the newest.
+    path = files[-1]
+    header, *rows = read_csv_rows(path)
+    names = [re.sub(r"[^a-z]+", "_", cell.lower()).strip("_") for cell in header]
+    records = (dict(zip(names, map(clean, row))) for row in rows if any(cell.strip() for cell in row))
+    create_table(con, "raw.ontario_builds", {name: "VARCHAR" for name in (*BUILDS_COLUMNS, "source_file")},
+                 ([*(record.get(name, "") for name in BUILDS_COLUMNS), path.name] for record in records))
+    # Completion dates are year-month ("19-Aug" is August 2019); the last day
+    # of that month is used.
+    replace_source(con, "core.infrastructure_projects", "ontario.ontario_builds", """
+        SELECT 'ontario' AS level, project AS title, category, supporting_ministry AS organization,
+               community AS municipality, status,
+               last_day(try_strptime(target_completion_date, '%y-%b')::DATE) AS end_date,
+               try_cast(latitude AS DOUBLE) AS latitude, try_cast(longitude AS DOUBLE) AS longitude,
+               try_cast(regexp_replace(estimated_total_budget, '[$, ]', '', 'g') AS DOUBLE) AS total_cost,
+               source_file
+        FROM raw.ontario_builds
+    """)
+
+
+# --- CIHI health spending -----------------------------------------------------
+
+CIHI_COLUMNS = {
+    "year": "INTEGER", "is_forecast": "BOOLEAN", "payer": "VARCHAR", "use_of_funds": "VARCHAR",
+    "is_total": "BOOLEAN", "current_dollars": "DOUBLE", "current_dollars_per_capita": "DOUBLE",
+    "constant_2010_dollars": "DOUBLE", "constant_2010_dollars_per_capita": "DOUBLE",
+    "source_file": "VARCHAR",
+}
+
+
+def load_cihi_health(con):
+    """CIHI National Health Expenditure Trends, open-data table O.1, Ontario.
+
+    One row per year, payer and use of funds (hospitals, physicians, drugs...),
+    1975 onward; the last two years are CIHI forecasts. Raw only: this is the
+    same money as the health ministry's spending, seen by function. Payer
+    'Public' already contains 'Provincial Government', and rows flagged
+    is_total ('Sub-Total', 'Total') contain the others.
+    """
+    archives = raw_files("page_links", "cihi_health_spending", "nhex-*-en.zip")
+    if not archives:
+        print("note    ontario.cihi_health: no files, skipped")
+        return
+    archive = archives[-1]
+    with zipfile.ZipFile(archive) as bundle:
+        name = next(n for n in bundle.namelist() if "open-data" in n)
+        book = openpyxl.load_workbook(io.BytesIO(bundle.read(name)), read_only=True)
+    rows = (
+        [row[0], row[1] == "f", row[3], row[4], row[4] in ("Sub-Total", "Total"),
+         # An em dash means no data.
+         *(v if isinstance(v, (int, float)) else None for v in row[5:9]), f"{archive.name}/{name}"]
+        for row in book["Table O.1"].iter_rows(values_only=True) if row[2] == "Ontario"
+    )
+    create_table(con, "raw.cihi_ontario_health_spending", CIHI_COLUMNS, rows)
+
+
+LOADERS = {
+    "public_salaries": load_public_salaries,
+    "fao_spending": load_fao_spending,
+    "ontario_builds": load_ontario_builds,
+    "cihi_health": load_cihi_health,
+}

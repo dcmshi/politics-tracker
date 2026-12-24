@@ -1,0 +1,222 @@
+# Every source the spiders pull. One section per spider.
+# Run a spider with:  uv run scrapy crawl <spider> [-a only=<name,name>] [-a dry_run=1]
+# Files land in data/raw/<spider>/<name>/.
+
+# --- Open-data portals (CKAN) -------------------------------------------------
+# Per dataset: id (portal id or slug), name (our folder name), and optionally
+#   formats: file types to take (default CSV, XLSX, XLS, ZIP)
+#   match:   regex a file's name or URL must match
+canada_open_data:
+  base: https://open.canada.ca/data
+  datasets:
+    - {name: contracts, id: d8f85d91-7dec-4fd1-8055-483b77225d8b, formats: [CSV]}
+    - {name: grants, id: 432527ab-7aac-45b5-81d6-7597107a7013, formats: [CSV]}
+    - {name: gc_infobase, id: a35cf382-690c-4221-a971-cf0fd189a46f, formats: [CSV]}
+    - {name: travel_expenses, id: 009f9a49-c2d9-4d29-a6d4-1a228da335ce, formats: [CSV]}
+    - {name: hospitality_expenses, id: b9f51ef4-4605-4ef2-8231-62a2edda1b54, formats: [CSV]}
+    - {name: canadabuys_award_notices, id: a1acb126-9ce8-40a9-b889-5da2b1dd20cb, formats: [CSV]}
+    - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV]}
+    - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV]}
+
+# data.ontario.ca asks crawlers not to use its API, so dataset pages are read
+# instead (html: true) and files are taken from the links on the page.
+ontario_open_data:
+  base: https://data.ontario.ca
+  html: true
+  datasets:
+    - {name: public_accounts_payments, id: public-accounts-detailed-schedule-of-payments, formats: [CSV]}
+    - {name: public_accounts_ministry_statements, id: public-accounts-ministry-statements-and-schedules, formats: [CSV]}
+    - {name: ontario_builds, id: ontario-builds-key-infrastructure-projects, formats: [CSV]}
+    - {name: municipal_fir, id: municipal-financial-information, formats: [XLSX]}
+    # Sunshine List 1996-2020: one dataset per year. 2021+ is the ontario_sunshine spider.
+    - {name: sunshine_list, id: "public-sector-salary-disclosure-{year}", years: [1996, 2020], formats: [CSV]}
+
+toronto_open_data:
+  base: https://ckan0.cf.opendata.inter.prod-toronto.ca
+  datasets:
+    - {name: operating_budget, id: budget-operating-budget-program-summary-by-expenditure-category}
+    - {name: capital_budget_by_ward, id: budget-capital-budget-plan-by-ward-10-yr-approved}
+    - {name: council_voting_record, id: members-of-toronto-city-council-voting-record}
+    - {name: councillor_office_expenses, id: councillors-constituency-services-office-expense-reporting}
+    - {name: council_travel_expenses, id: council-business-travel-expenses}
+    - {name: pcard_expenditures, id: pcard-expenditures}
+    - {name: bids_awarded_contracts, id: tobids-awarded-contracts}
+    - {name: bids_non_competitive_contracts, id: tobids-non-competitive-contracts}
+    - {name: consulting_services, id: consulting-services-expenditures}
+    - {name: police_budget, id: toronto-police-budget}
+    - {name: police_budget_by_command, id: toronto-police-budget-by-command}
+    - {name: community_grants, id: community-grants-allocations}
+
+# --- Statistics Canada full-table downloads ----------------------------------
+statcan:
+  tables:
+    - {name: federal_monthly_operations, id: 10100133}
+    - {name: spending_by_function_consolidated, id: 10100005}
+    - {name: spending_by_function_by_component, id: 10100024}
+    - {name: provincial_finance, id: 10100017}
+    - {name: municipal_finance, id: 10100020}
+    - {name: population_quarterly, id: 17100009}  # Canada and provinces
+    - {name: population_municipal, id: 17100155}  # every municipality, yearly (Toronto is 3520005)
+    - {name: cpi_monthly, id: 18100004}
+
+# --- Parliament of Canada ------------------------------------------------------
+parliament:
+  bills_url: "https://www.parl.ca/legisinfo/en/bills/json?parlsession={session}"
+  votes_url: "https://www.ourcommons.ca/members/en/votes/xml?s={session}"
+  ballots_url: "https://www.ourcommons.ca/members/en/votes/{parliament}/{session}/{number}/xml"
+  sessions: ["42-1", "43-1", "43-2", "44-1", "45-1"]
+
+# --- House of Commons members' expenses ---------------------------------------
+commons_expenses:
+  start_url: https://www.ourcommons.ca/proactivedisclosure/en/members/2026/1
+
+# --- Pages whose files are found by following links ----------------------------
+# start: first page. next: regex for pagination links. follow: regex for links
+# to visit one level down. files: regex for file links to download.
+page_links:
+  sites:
+    - name: fao_expenditure_monitor
+      start: "https://fao-on.org/en/reports/?series=expenditure-monitor"
+      next: '/en/reports/page/\d+/\?series=expenditure-monitor'
+      follow: '/en/report/[^/]*expenditure-monitor[^/]*/?$'
+      files: '(?<![-_]FR)\.xlsx$'  # English pages; skip a French copy if one is linked
+    - name: cihi_health_spending
+      start: https://www.cihi.ca/en/national-health-expenditure-trends
+      files: 'nhex[^/]*\.(zip|xlsx)$'
+    # Municipal finances after 2020. One CSV zip per year, all municipalities,
+    # all schedules; Toronto is municipality 20002.
+    - name: ontario_fir
+      start: https://efis.fma.csc.gov.on.ca/fir/MultiYearReport/MYCIndex.html
+      files: '(fir_data_\d{4}\.zip|Documentation.*\.pdf)$'
+    - name: ontario_fir_provincial_summary
+      start: https://efis.fma.csc.gov.on.ca/fir/index.php/en/provincial-summary/year-2009-and-on/
+      files: '/provincial-summaries/2009-on/.*\.zip$'
+    # Toronto's own return as filed, one workbook per year.
+    - name: ontario_fir_toronto
+      start: https://efis.fma.csc.gov.on.ca/fir/index.php/en/year-municipality/year-2024-2-2-2-2/
+      follow: '/year-municipality/year-20\d\d[0-9-]*/$'
+      files: '/by-year-and-municipality/.*Toronto%20C\.zip$'
+
+# --- Senate -------------------------------------------------------------------
+senate_expenses:
+  fragment_url: https://sencanada.ca/umbraco/surface/ProActiveAjax/GetProActiveData
+  pages:
+    summary: https://sencanada.ca/en/proactive/summary/
+    contracts: https://sencanada.ca/en/proactive/contract/
+    details: https://sencanada.ca/en/proactive/summary/details/
+
+# --- Parliamentary Budget Officer ---------------------------------------------
+pbo:
+  publications_url: "https://rest-393962616e6b.pbo-dpb.ca/publications?page={page}"
+
+# --- Reports and documents ----------------------------------------------------
+# Like page_links, but each file is logged with its title, date and source page.
+# The options are explained at the top of spiders/reports.py.
+reports:
+  sites:
+    # Federal
+    - name: auditor_general_canada
+      start: https://www.canada.ca/en/auditor-general/our-work/audit-reports.html
+      follow: '/our-work/audit-reports/[^/]+\.html$'
+      files: '/oag-bvg/.*\.pdf$'
+      skip: '/fr/|/content/canadasite/'
+      save_page: true
+    - name: fiscal_monitor
+      start: https://publications.gc.ca/site/eng/9.505070/publication.html
+      files: '/collections/.*\.pdf$'
+    - name: public_accounts_canada
+      start:
+        - https://www.canada.ca/en/public-services-procurement/services/payments-accounting/public-accounts/2026.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol1/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol2/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol3/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2024/vol1/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2024/vol2/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2024/vol3/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol1/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol2/intro-eng.html
+        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol3/intro-eng.html
+      follow: '/cpc-pac/\d{4}/vol\d/intro-eng\.html$'
+      files: '/cpc-pac/\d{4}/pdf/.*-eng\.pdf$'
+    # The salaries page fills its table from this public service (XML: every
+    # senator, MP and office-holder rate, by date).
+    - name: mp_salaries
+      documents:
+        - url: https://loppublicservices.parl.ca/ParlinfoWebApi/Role/SalaryDetails/true/true/true
+          title: Indemnities, Salaries and Allowances (Library of Parliament)
+          filename: salary-details.xml
+          found_on: https://lop.parl.ca/en/parlinfo/people/indemnities
+
+    # Ontario
+    - name: auditor_general_ontario
+      start:
+        - https://www.auditor.on.ca/en/content/annualreports/annualreports.html
+        - https://www.auditor.on.ca/en/content/specialreports/specialreports.html
+      follow: '/en/content/(annualreports/(arbyyear|audits)|specialreports/(specialreports\d{4}|specialaudits))'
+      depth: 2
+      files: '/en/content/.*\.pdf$'
+      skip: '/news/'
+    - name: ontario_quarterly_finances
+      start: https://www.ontario.ca/page/ontario-quarterly-finances
+      files: '/page/[^/]*-quarter-finances$'
+    # 404s in the log are years without that document.
+    - name: ontario_budget
+      start: [
+        "https://budget.ontario.ca/2026/contents.html", "https://budget.ontario.ca/2026/fallstatement/contents.html",
+        "https://budget.ontario.ca/2025/contents.html", "https://budget.ontario.ca/2025/fallstatement/contents.html",
+        "https://budget.ontario.ca/2024/contents.html", "https://budget.ontario.ca/2024/fallstatement/contents.html",
+        "https://budget.ontario.ca/2023/contents.html", "https://budget.ontario.ca/2023/fallstatement/contents.html",
+        "https://budget.ontario.ca/2022/contents.html", "https://budget.ontario.ca/2022/fallstatement/contents.html",
+        "https://budget.ontario.ca/2021/contents.html", "https://budget.ontario.ca/2021/fallstatement/contents.html",
+        "https://budget.ontario.ca/2020/contents.html", "https://budget.ontario.ca/2019/contents.html",
+        "https://budget.ontario.ca/2019/fallstatement/contents.html", "https://budget.ontario.ca/2018/contents.html",
+        "https://budget.ontario.ca/2018/fallstatement/contents.html", "https://budget.ontario.ca/2017/contents.html",
+        "https://budget.ontario.ca/2017/fallstatement/contents.html", "https://budget.ontario.ca/2016/contents.html"]
+      files: '\.pdf$'
+    # Ministry spending tables as web pages; no data files are offered.
+    - name: ontario_estimates
+      start: https://www.ontario.ca/page/expenditure-estimates
+      follow: '/(page|document)/([^/]*(table-contents|estimates-volume-1)[^/]*|[^/]*supplementary-estimates[^/]*)$'
+      depth: 2
+      files: '/(page/(?!.*(table-contents|volume-1|supplementary))|document/[^/]+/)[^/]*(estimates-|summary-table)[^/]*$'
+      save_page: true
+    - name: ola_member_expenses
+      start: https://www.ola.org/en/members/expense-disclosure/list
+      follow: '/en/members/expense-disclosure/(?!list|expense-rules|faq|members-expenses-faq|understanding)[a-z0-9-]+/?$'
+      files: '/expense-disclosure/[^/]*\.(csv|xlsx)$'
+      save_page: true
+    - name: ola_member_expenses_annual
+      start: https://www.ola.org/en/members/expense-disclosure
+      follow: '/expense-disclosure/(official-opposition|recognized-party)$'
+      files: 'members[^/]*(expenses|expenditures)[^/]*\.pdf$'
+      save_page: true
+    - name: ola_bills
+      start: https://www.ola.org/en/legislative-business/bills/all
+      follow: '/bills/parliament-4[34]/session-\d/?$'  # 2022 onward; widen for earlier
+      files: '/bills/parliament-\d+/session-\d/bill-[a-z0-9]+$'
+      name_parts: 3
+    # Recorded votes are printed in each sitting day's Votes and Proceedings.
+    # The session page links only the transcript, which sits beside it.
+    - name: ola_votes
+      start:
+        - https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1
+        - https://www.ola.org/en/legislative-business/house-documents/parliament-43/session-1/
+      rewrite: ['/hansard$', '/votes-proceedings']
+      files: '/\d{4}-\d\d-\d\d/votes-proceedings$'
+      name_parts: 2
+    # MPP pay is set by statute; no pay table is published as data.
+    - name: mpp_salary_statute
+      documents:
+        - {url: "https://www.ontario.ca/laws/statute/90l10", title: Legislative Assembly Act, filename: legislative-assembly-act.html}
+
+    # Toronto
+    - name: toronto_auditor_general
+      start: https://www.torontoauditor.ca/reports/
+      next: '/reports/page/\d+/$'
+      follow: 'torontoauditor\.ca/report/[^/]+/$'
+      files: '(toronto\.ca/legdocs|torontoauditor\.ca/wp-content)/.*\.pdf$'
+      save_page: true
+    - name: toronto_council_remuneration
+      start: https://www.toronto.ca/city-government/council/budgets-and-expense-reports/
+      files: '(legdocs/(mmis/)?\d{4}|Remuneration|Correction)[^?]*\.pdf$'
+      name_parts: 4

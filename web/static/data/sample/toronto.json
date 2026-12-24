@@ -1,0 +1,2608 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "toronto",
+	"stats": [
+		{
+			"key": "total",
+			"label": "Total spending",
+			"value": 17000000000,
+			"unit": "cad",
+			"period_label": "2025",
+			"prior_value": 16299137104.506233,
+			"prior_label": "the year before",
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "per_person",
+			"label": "Spending per person",
+			"value": 5484,
+			"unit": "cad",
+			"period_label": "2025",
+			"prior_value": 5335,
+			"prior_label": "the year before",
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		},
+		{
+			"key": "unspent",
+			"label": "Budget left unspent",
+			"value": 0.047,
+			"unit": "percent",
+			"period_label": "2025",
+			"prior_value": 0.061,
+			"prior_label": "the year before",
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		}
+	],
+	"spending_timeline": {
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "toronto",
+				"label": "Spending",
+				"points": [
+					[
+						"2011-01-01",
+						9285100000
+					],
+					[
+						"2012-01-01",
+						9851600000
+					],
+					[
+						"2013-01-01",
+						10236000000
+					],
+					[
+						"2014-01-01",
+						10600900000
+					],
+					[
+						"2015-01-01",
+						11217000000
+					],
+					[
+						"2016-01-01",
+						11680300000
+					],
+					[
+						"2017-01-01",
+						12052500000
+					],
+					[
+						"2018-01-01",
+						12121300000
+					],
+					[
+						"2019-01-01",
+						13003400000
+					],
+					[
+						"2020-01-01",
+						16614400000
+					],
+					[
+						"2021-01-01",
+						15685800000
+					],
+					[
+						"2022-01-01",
+						15239600000
+					],
+					[
+						"2023-01-01",
+						15320500000
+					],
+					[
+						"2024-01-01",
+						16620800000
+					],
+					[
+						"2025-01-01",
+						17279800000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"sector_spending": {
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "health",
+				"label": "Health",
+				"points": [
+					[
+						"2011-01-01",
+						462600000
+					],
+					[
+						"2012-01-01",
+						465700000
+					],
+					[
+						"2013-01-01",
+						512200000
+					],
+					[
+						"2014-01-01",
+						523700000
+					],
+					[
+						"2015-01-01",
+						561000000
+					],
+					[
+						"2016-01-01",
+						561900000
+					],
+					[
+						"2017-01-01",
+						587100000
+					],
+					[
+						"2018-01-01",
+						614100000
+					],
+					[
+						"2019-01-01",
+						657700000
+					],
+					[
+						"2020-01-01",
+						835900000
+					],
+					[
+						"2021-01-01",
+						783200000
+					],
+					[
+						"2022-01-01",
+						736200000
+					],
+					[
+						"2023-01-01",
+						788800000
+					],
+					[
+						"2024-01-01",
+						815300000
+					],
+					[
+						"2025-01-01",
+						873500000
+					]
+				]
+			},
+			{
+				"key": "social_protection",
+				"label": "Social protection",
+				"points": [
+					[
+						"2011-01-01",
+						1533200000
+					],
+					[
+						"2012-01-01",
+						1627200000
+					],
+					[
+						"2013-01-01",
+						1700400000
+					],
+					[
+						"2014-01-01",
+						1795700000
+					],
+					[
+						"2015-01-01",
+						1849700000
+					],
+					[
+						"2016-01-01",
+						1897500000
+					],
+					[
+						"2017-01-01",
+						2022500000
+					],
+					[
+						"2018-01-01",
+						2158700000
+					],
+					[
+						"2019-01-01",
+						2263800000
+					],
+					[
+						"2020-01-01",
+						2902900000
+					],
+					[
+						"2021-01-01",
+						2619700000
+					],
+					[
+						"2022-01-01",
+						2507100000
+					],
+					[
+						"2023-01-01",
+						2649800000
+					],
+					[
+						"2024-01-01",
+						2726600000
+					],
+					[
+						"2025-01-01",
+						2913400000
+					]
+				]
+			},
+			{
+				"key": "economic_affairs",
+				"label": "Economy and transport",
+				"points": [
+					[
+						"2011-01-01",
+						1971700000
+					],
+					[
+						"2012-01-01",
+						2134200000
+					],
+					[
+						"2013-01-01",
+						2244200000
+					],
+					[
+						"2014-01-01",
+						2367900000
+					],
+					[
+						"2015-01-01",
+						2379800000
+					],
+					[
+						"2016-01-01",
+						2495400000
+					],
+					[
+						"2017-01-01",
+						2640800000
+					],
+					[
+						"2018-01-01",
+						2709100000
+					],
+					[
+						"2019-01-01",
+						2926700000
+					],
+					[
+						"2020-01-01",
+						3620800000
+					],
+					[
+						"2021-01-01",
+						3442300000
+					],
+					[
+						"2022-01-01",
+						3186100000
+					],
+					[
+						"2023-01-01",
+						3427000000
+					],
+					[
+						"2024-01-01",
+						3625800000
+					],
+					[
+						"2025-01-01",
+						3785500000
+					]
+				]
+			},
+			{
+				"key": "general_public_services",
+				"label": "General government and debt interest",
+				"points": [
+					[
+						"2011-01-01",
+						1072000000
+					],
+					[
+						"2012-01-01",
+						1122100000
+					],
+					[
+						"2013-01-01",
+						1233900000
+					],
+					[
+						"2014-01-01",
+						1291700000
+					],
+					[
+						"2015-01-01",
+						1324600000
+					],
+					[
+						"2016-01-01",
+						1360600000
+					],
+					[
+						"2017-01-01",
+						1413400000
+					],
+					[
+						"2018-01-01",
+						1480900000
+					],
+					[
+						"2019-01-01",
+						1600700000
+					],
+					[
+						"2020-01-01",
+						1946400000
+					],
+					[
+						"2021-01-01",
+						1884100000
+					],
+					[
+						"2022-01-01",
+						1824300000
+					],
+					[
+						"2023-01-01",
+						1844200000
+					],
+					[
+						"2024-01-01",
+						1955500000
+					],
+					[
+						"2025-01-01",
+						2074000000
+					]
+				]
+			},
+			{
+				"key": "public_order_safety",
+				"label": "Public order and safety",
+				"points": [
+					[
+						"2011-01-01",
+						1402100000
+					],
+					[
+						"2012-01-01",
+						1410100000
+					],
+					[
+						"2013-01-01",
+						1506800000
+					],
+					[
+						"2014-01-01",
+						1567400000
+					],
+					[
+						"2015-01-01",
+						1645800000
+					],
+					[
+						"2016-01-01",
+						1691200000
+					],
+					[
+						"2017-01-01",
+						1816800000
+					],
+					[
+						"2018-01-01",
+						1829900000
+					],
+					[
+						"2019-01-01",
+						1980400000
+					],
+					[
+						"2020-01-01",
+						2512600000
+					],
+					[
+						"2021-01-01",
+						2269600000
+					],
+					[
+						"2022-01-01",
+						2213700000
+					],
+					[
+						"2023-01-01",
+						2359900000
+					],
+					[
+						"2024-01-01",
+						2505500000
+					],
+					[
+						"2025-01-01",
+						2487200000
+					]
+				]
+			},
+			{
+				"key": "housing_community",
+				"label": "Housing and community",
+				"points": [
+					[
+						"2011-01-01",
+						1285900000
+					],
+					[
+						"2012-01-01",
+						1378500000
+					],
+					[
+						"2013-01-01",
+						1414800000
+					],
+					[
+						"2014-01-01",
+						1448400000
+					],
+					[
+						"2015-01-01",
+						1532800000
+					],
+					[
+						"2016-01-01",
+						1617000000
+					],
+					[
+						"2017-01-01",
+						1648200000
+					],
+					[
+						"2018-01-01",
+						1757500000
+					],
+					[
+						"2019-01-01",
+						1845100000
+					],
+					[
+						"2020-01-01",
+						2386200000
+					],
+					[
+						"2021-01-01",
+						2135200000
+					],
+					[
+						"2022-01-01",
+						2130500000
+					],
+					[
+						"2023-01-01",
+						2209900000
+					],
+					[
+						"2024-01-01",
+						2263000000
+					],
+					[
+						"2025-01-01",
+						2315600000
+					]
+				]
+			},
+			{
+				"key": "environment",
+				"label": "Environment",
+				"points": [
+					[
+						"2011-01-01",
+						625200000
+					],
+					[
+						"2012-01-01",
+						660100000
+					],
+					[
+						"2013-01-01",
+						697100000
+					],
+					[
+						"2014-01-01",
+						731600000
+					],
+					[
+						"2015-01-01",
+						750500000
+					],
+					[
+						"2016-01-01",
+						802800000
+					],
+					[
+						"2017-01-01",
+						827800000
+					],
+					[
+						"2018-01-01",
+						888000000
+					],
+					[
+						"2019-01-01",
+						896000000
+					],
+					[
+						"2020-01-01",
+						1194100000
+					],
+					[
+						"2021-01-01",
+						1065700000
+					],
+					[
+						"2022-01-01",
+						1054600000
+					],
+					[
+						"2023-01-01",
+						1118500000
+					],
+					[
+						"2024-01-01",
+						1158600000
+					],
+					[
+						"2025-01-01",
+						1210300000
+					]
+				]
+			},
+			{
+				"key": "recreation_culture",
+				"label": "Recreation and culture",
+				"points": [
+					[
+						"2011-01-01",
+						751900000
+					],
+					[
+						"2012-01-01",
+						754900000
+					],
+					[
+						"2013-01-01",
+						790300000
+					],
+					[
+						"2014-01-01",
+						846000000
+					],
+					[
+						"2015-01-01",
+						852300000
+					],
+					[
+						"2016-01-01",
+						927300000
+					],
+					[
+						"2017-01-01",
+						978500000
+					],
+					[
+						"2018-01-01",
+						1010600000
+					],
+					[
+						"2019-01-01",
+						1060400000
+					],
+					[
+						"2020-01-01",
+						1340200000
+					],
+					[
+						"2021-01-01",
+						1260100000
+					],
+					[
+						"2022-01-01",
+						1161800000
+					],
+					[
+						"2023-01-01",
+						1253600000
+					],
+					[
+						"2024-01-01",
+						1338800000
+					],
+					[
+						"2025-01-01",
+						1365300000
+					]
+				]
+			}
+		],
+		"real_per_capita": [
+			{
+				"key": "health",
+				"label": "Health",
+				"points": [
+					[
+						"2011-01-01",
+						239.16
+					],
+					[
+						"2012-01-01",
+						232.78
+					],
+					[
+						"2013-01-01",
+						247.55
+					],
+					[
+						"2014-01-01",
+						244.72
+					],
+					[
+						"2015-01-01",
+						253.46
+					],
+					[
+						"2016-01-01",
+						245.46
+					],
+					[
+						"2017-01-01",
+						247.97
+					],
+					[
+						"2018-01-01",
+						250.78
+					],
+					[
+						"2019-01-01",
+						259.69
+					],
+					[
+						"2020-01-01",
+						319.12
+					],
+					[
+						"2021-01-01",
+						289.09
+					],
+					[
+						"2022-01-01",
+						262.74
+					],
+					[
+						"2023-01-01",
+						272.19
+					],
+					[
+						"2024-01-01",
+						272.01
+					],
+					[
+						"2025-01-01",
+						281.77
+					]
+				]
+			},
+			{
+				"key": "social_protection",
+				"label": "Social protection",
+				"points": [
+					[
+						"2011-01-01",
+						792.64
+					],
+					[
+						"2012-01-01",
+						813.37
+					],
+					[
+						"2013-01-01",
+						821.8
+					],
+					[
+						"2014-01-01",
+						839.11
+					],
+					[
+						"2015-01-01",
+						835.71
+					],
+					[
+						"2016-01-01",
+						828.9
+					],
+					[
+						"2017-01-01",
+						854.24
+					],
+					[
+						"2018-01-01",
+						881.56
+					],
+					[
+						"2019-01-01",
+						893.85
+					],
+					[
+						"2020-01-01",
+						1108.22
+					],
+					[
+						"2021-01-01",
+						966.98
+					],
+					[
+						"2022-01-01",
+						894.76
+					],
+					[
+						"2023-01-01",
+						914.35
+					],
+					[
+						"2024-01-01",
+						909.69
+					],
+					[
+						"2025-01-01",
+						939.81
+					]
+				]
+			},
+			{
+				"key": "economic_affairs",
+				"label": "Economy and transport",
+				"points": [
+					[
+						"2011-01-01",
+						1019.34
+					],
+					[
+						"2012-01-01",
+						1066.8
+					],
+					[
+						"2013-01-01",
+						1084.62
+					],
+					[
+						"2014-01-01",
+						1106.49
+					],
+					[
+						"2015-01-01",
+						1075.21
+					],
+					[
+						"2016-01-01",
+						1090.09
+					],
+					[
+						"2017-01-01",
+						1115.39
+					],
+					[
+						"2018-01-01",
+						1106.33
+					],
+					[
+						"2019-01-01",
+						1155.59
+					],
+					[
+						"2020-01-01",
+						1382.29
+					],
+					[
+						"2021-01-01",
+						1270.61
+					],
+					[
+						"2022-01-01",
+						1137.08
+					],
+					[
+						"2023-01-01",
+						1182.54
+					],
+					[
+						"2024-01-01",
+						1209.69
+					],
+					[
+						"2025-01-01",
+						1221.13
+					]
+				]
+			},
+			{
+				"key": "general_public_services",
+				"label": "General government and debt interest",
+				"points": [
+					[
+						"2011-01-01",
+						554.21
+					],
+					[
+						"2012-01-01",
+						560.89
+					],
+					[
+						"2013-01-01",
+						596.34
+					],
+					[
+						"2014-01-01",
+						603.59
+					],
+					[
+						"2015-01-01",
+						598.46
+					],
+					[
+						"2016-01-01",
+						594.36
+					],
+					[
+						"2017-01-01",
+						596.97
+					],
+					[
+						"2018-01-01",
+						604.76
+					],
+					[
+						"2019-01-01",
+						632.03
+					],
+					[
+						"2020-01-01",
+						743.07
+					],
+					[
+						"2021-01-01",
+						695.45
+					],
+					[
+						"2022-01-01",
+						651.07
+					],
+					[
+						"2023-01-01",
+						636.37
+					],
+					[
+						"2024-01-01",
+						652.42
+					],
+					[
+						"2025-01-01",
+						669.03
+					]
+				]
+			},
+			{
+				"key": "public_order_safety",
+				"label": "Public order and safety",
+				"points": [
+					[
+						"2011-01-01",
+						724.86
+					],
+					[
+						"2012-01-01",
+						704.85
+					],
+					[
+						"2013-01-01",
+						728.23
+					],
+					[
+						"2014-01-01",
+						732.43
+					],
+					[
+						"2015-01-01",
+						743.58
+					],
+					[
+						"2016-01-01",
+						738.78
+					],
+					[
+						"2017-01-01",
+						767.36
+					],
+					[
+						"2018-01-01",
+						747.28
+					],
+					[
+						"2019-01-01",
+						781.95
+					],
+					[
+						"2020-01-01",
+						959.22
+					],
+					[
+						"2021-01-01",
+						837.75
+					],
+					[
+						"2022-01-01",
+						790.04
+					],
+					[
+						"2023-01-01",
+						814.32
+					],
+					[
+						"2024-01-01",
+						835.92
+					],
+					[
+						"2025-01-01",
+						802.32
+					]
+				]
+			},
+			{
+				"key": "housing_community",
+				"label": "Housing and community",
+				"points": [
+					[
+						"2011-01-01",
+						664.79
+					],
+					[
+						"2012-01-01",
+						689.05
+					],
+					[
+						"2013-01-01",
+						683.77
+					],
+					[
+						"2014-01-01",
+						676.82
+					],
+					[
+						"2015-01-01",
+						692.53
+					],
+					[
+						"2016-01-01",
+						706.37
+					],
+					[
+						"2017-01-01",
+						696.14
+					],
+					[
+						"2018-01-01",
+						717.72
+					],
+					[
+						"2019-01-01",
+						728.53
+					],
+					[
+						"2020-01-01",
+						910.97
+					],
+					[
+						"2021-01-01",
+						788.14
+					],
+					[
+						"2022-01-01",
+						760.35
+					],
+					[
+						"2023-01-01",
+						762.56
+					],
+					[
+						"2024-01-01",
+						755.01
+					],
+					[
+						"2025-01-01",
+						746.97
+					]
+				]
+			},
+			{
+				"key": "environment",
+				"label": "Environment",
+				"points": [
+					[
+						"2011-01-01",
+						323.22
+					],
+					[
+						"2012-01-01",
+						329.96
+					],
+					[
+						"2013-01-01",
+						336.91
+					],
+					[
+						"2014-01-01",
+						341.87
+					],
+					[
+						"2015-01-01",
+						339.08
+					],
+					[
+						"2016-01-01",
+						350.69
+					],
+					[
+						"2017-01-01",
+						349.64
+					],
+					[
+						"2018-01-01",
+						362.64
+					],
+					[
+						"2019-01-01",
+						353.78
+					],
+					[
+						"2020-01-01",
+						455.86
+					],
+					[
+						"2021-01-01",
+						393.37
+					],
+					[
+						"2022-01-01",
+						376.37
+					],
+					[
+						"2023-01-01",
+						385.96
+					],
+					[
+						"2024-01-01",
+						386.55
+					],
+					[
+						"2025-01-01",
+						390.42
+					]
+				]
+			},
+			{
+				"key": "recreation_culture",
+				"label": "Recreation and culture",
+				"points": [
+					[
+						"2011-01-01",
+						388.72
+					],
+					[
+						"2012-01-01",
+						377.34
+					],
+					[
+						"2013-01-01",
+						381.95
+					],
+					[
+						"2014-01-01",
+						395.32
+					],
+					[
+						"2015-01-01",
+						385.07
+					],
+					[
+						"2016-01-01",
+						405.08
+					],
+					[
+						"2017-01-01",
+						413.29
+					],
+					[
+						"2018-01-01",
+						412.7
+					],
+					[
+						"2019-01-01",
+						418.69
+					],
+					[
+						"2020-01-01",
+						511.64
+					],
+					[
+						"2021-01-01",
+						465.12
+					],
+					[
+						"2022-01-01",
+						414.63
+					],
+					[
+						"2023-01-01",
+						432.57
+					],
+					[
+						"2024-01-01",
+						446.67
+					],
+					[
+						"2025-01-01",
+						440.42
+					]
+				]
+			}
+		],
+		"real_base_year": 2025,
+		"events": [],
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0024",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"sector_share": {
+		"grain": "year",
+		"series": [
+			{
+				"key": "health",
+				"label": "Health",
+				"points": [
+					[
+						"2011-01-01",
+						462600000
+					],
+					[
+						"2012-01-01",
+						465700000
+					],
+					[
+						"2013-01-01",
+						512200000
+					],
+					[
+						"2014-01-01",
+						523700000
+					],
+					[
+						"2015-01-01",
+						561000000
+					],
+					[
+						"2016-01-01",
+						561900000
+					],
+					[
+						"2017-01-01",
+						587100000
+					],
+					[
+						"2018-01-01",
+						614100000
+					],
+					[
+						"2019-01-01",
+						657700000
+					],
+					[
+						"2020-01-01",
+						835900000
+					],
+					[
+						"2021-01-01",
+						783200000
+					],
+					[
+						"2022-01-01",
+						736200000
+					],
+					[
+						"2023-01-01",
+						788800000
+					],
+					[
+						"2024-01-01",
+						815300000
+					],
+					[
+						"2025-01-01",
+						873500000
+					]
+				]
+			},
+			{
+				"key": "social_protection",
+				"label": "Social protection",
+				"points": [
+					[
+						"2011-01-01",
+						1533200000
+					],
+					[
+						"2012-01-01",
+						1627200000
+					],
+					[
+						"2013-01-01",
+						1700400000
+					],
+					[
+						"2014-01-01",
+						1795700000
+					],
+					[
+						"2015-01-01",
+						1849700000
+					],
+					[
+						"2016-01-01",
+						1897500000
+					],
+					[
+						"2017-01-01",
+						2022500000
+					],
+					[
+						"2018-01-01",
+						2158700000
+					],
+					[
+						"2019-01-01",
+						2263800000
+					],
+					[
+						"2020-01-01",
+						2902900000
+					],
+					[
+						"2021-01-01",
+						2619700000
+					],
+					[
+						"2022-01-01",
+						2507100000
+					],
+					[
+						"2023-01-01",
+						2649800000
+					],
+					[
+						"2024-01-01",
+						2726600000
+					],
+					[
+						"2025-01-01",
+						2913400000
+					]
+				]
+			},
+			{
+				"key": "economic_affairs",
+				"label": "Economy and transport",
+				"points": [
+					[
+						"2011-01-01",
+						1971700000
+					],
+					[
+						"2012-01-01",
+						2134200000
+					],
+					[
+						"2013-01-01",
+						2244200000
+					],
+					[
+						"2014-01-01",
+						2367900000
+					],
+					[
+						"2015-01-01",
+						2379800000
+					],
+					[
+						"2016-01-01",
+						2495400000
+					],
+					[
+						"2017-01-01",
+						2640800000
+					],
+					[
+						"2018-01-01",
+						2709100000
+					],
+					[
+						"2019-01-01",
+						2926700000
+					],
+					[
+						"2020-01-01",
+						3620800000
+					],
+					[
+						"2021-01-01",
+						3442300000
+					],
+					[
+						"2022-01-01",
+						3186100000
+					],
+					[
+						"2023-01-01",
+						3427000000
+					],
+					[
+						"2024-01-01",
+						3625800000
+					],
+					[
+						"2025-01-01",
+						3785500000
+					]
+				]
+			},
+			{
+				"key": "general_public_services",
+				"label": "General government and debt interest",
+				"points": [
+					[
+						"2011-01-01",
+						1072000000
+					],
+					[
+						"2012-01-01",
+						1122100000
+					],
+					[
+						"2013-01-01",
+						1233900000
+					],
+					[
+						"2014-01-01",
+						1291700000
+					],
+					[
+						"2015-01-01",
+						1324600000
+					],
+					[
+						"2016-01-01",
+						1360600000
+					],
+					[
+						"2017-01-01",
+						1413400000
+					],
+					[
+						"2018-01-01",
+						1480900000
+					],
+					[
+						"2019-01-01",
+						1600700000
+					],
+					[
+						"2020-01-01",
+						1946400000
+					],
+					[
+						"2021-01-01",
+						1884100000
+					],
+					[
+						"2022-01-01",
+						1824300000
+					],
+					[
+						"2023-01-01",
+						1844200000
+					],
+					[
+						"2024-01-01",
+						1955500000
+					],
+					[
+						"2025-01-01",
+						2074000000
+					]
+				]
+			},
+			{
+				"key": "public_order_safety",
+				"label": "Public order and safety",
+				"points": [
+					[
+						"2011-01-01",
+						1402100000
+					],
+					[
+						"2012-01-01",
+						1410100000
+					],
+					[
+						"2013-01-01",
+						1506800000
+					],
+					[
+						"2014-01-01",
+						1567400000
+					],
+					[
+						"2015-01-01",
+						1645800000
+					],
+					[
+						"2016-01-01",
+						1691200000
+					],
+					[
+						"2017-01-01",
+						1816800000
+					],
+					[
+						"2018-01-01",
+						1829900000
+					],
+					[
+						"2019-01-01",
+						1980400000
+					],
+					[
+						"2020-01-01",
+						2512600000
+					],
+					[
+						"2021-01-01",
+						2269600000
+					],
+					[
+						"2022-01-01",
+						2213700000
+					],
+					[
+						"2023-01-01",
+						2359900000
+					],
+					[
+						"2024-01-01",
+						2505500000
+					],
+					[
+						"2025-01-01",
+						2487200000
+					]
+				]
+			},
+			{
+				"key": "housing_community",
+				"label": "Housing and community",
+				"points": [
+					[
+						"2011-01-01",
+						1285900000
+					],
+					[
+						"2012-01-01",
+						1378500000
+					],
+					[
+						"2013-01-01",
+						1414800000
+					],
+					[
+						"2014-01-01",
+						1448400000
+					],
+					[
+						"2015-01-01",
+						1532800000
+					],
+					[
+						"2016-01-01",
+						1617000000
+					],
+					[
+						"2017-01-01",
+						1648200000
+					],
+					[
+						"2018-01-01",
+						1757500000
+					],
+					[
+						"2019-01-01",
+						1845100000
+					],
+					[
+						"2020-01-01",
+						2386200000
+					],
+					[
+						"2021-01-01",
+						2135200000
+					],
+					[
+						"2022-01-01",
+						2130500000
+					],
+					[
+						"2023-01-01",
+						2209900000
+					],
+					[
+						"2024-01-01",
+						2263000000
+					],
+					[
+						"2025-01-01",
+						2315600000
+					]
+				]
+			},
+			{
+				"key": "environment",
+				"label": "Environment",
+				"points": [
+					[
+						"2011-01-01",
+						625200000
+					],
+					[
+						"2012-01-01",
+						660100000
+					],
+					[
+						"2013-01-01",
+						697100000
+					],
+					[
+						"2014-01-01",
+						731600000
+					],
+					[
+						"2015-01-01",
+						750500000
+					],
+					[
+						"2016-01-01",
+						802800000
+					],
+					[
+						"2017-01-01",
+						827800000
+					],
+					[
+						"2018-01-01",
+						888000000
+					],
+					[
+						"2019-01-01",
+						896000000
+					],
+					[
+						"2020-01-01",
+						1194100000
+					],
+					[
+						"2021-01-01",
+						1065700000
+					],
+					[
+						"2022-01-01",
+						1054600000
+					],
+					[
+						"2023-01-01",
+						1118500000
+					],
+					[
+						"2024-01-01",
+						1158600000
+					],
+					[
+						"2025-01-01",
+						1210300000
+					]
+				]
+			},
+			{
+				"key": "recreation_culture",
+				"label": "Recreation and culture",
+				"points": [
+					[
+						"2011-01-01",
+						751900000
+					],
+					[
+						"2012-01-01",
+						754900000
+					],
+					[
+						"2013-01-01",
+						790300000
+					],
+					[
+						"2014-01-01",
+						846000000
+					],
+					[
+						"2015-01-01",
+						852300000
+					],
+					[
+						"2016-01-01",
+						927300000
+					],
+					[
+						"2017-01-01",
+						978500000
+					],
+					[
+						"2018-01-01",
+						1010600000
+					],
+					[
+						"2019-01-01",
+						1060400000
+					],
+					[
+						"2020-01-01",
+						1340200000
+					],
+					[
+						"2021-01-01",
+						1260100000
+					],
+					[
+						"2022-01-01",
+						1161800000
+					],
+					[
+						"2023-01-01",
+						1253600000
+					],
+					[
+						"2024-01-01",
+						1338800000
+					],
+					[
+						"2025-01-01",
+						1365300000
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0024",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"budget_vs_actual": {
+		"fiscal_year": "2025",
+		"rows": [
+			{
+				"label": "Sample Division C (Economy and transport)",
+				"actual": 3590400000,
+				"budget": 3262100000
+			},
+			{
+				"label": "Sample Division B (Social protection)",
+				"actual": 2774400000,
+				"budget": 3071100000
+			},
+			{
+				"label": "Sample Division E (Public order and safety)",
+				"actual": 2448000000,
+				"budget": 2770400000
+			},
+			{
+				"label": "Sample Division F (Housing and community)",
+				"actual": 2284800000,
+				"budget": 2512000000
+			},
+			{
+				"label": "Sample Division D (General government and debt interest)",
+				"actual": 1958400000,
+				"budget": 2054400000
+			},
+			{
+				"label": "Sample Division H (Recreation and culture)",
+				"actual": 1305600000,
+				"budget": 1238600000
+			},
+			{
+				"label": "Sample Division G (Environment)",
+				"actual": 1142400000,
+				"budget": 1134600000
+			},
+			{
+				"label": "Sample Division A (Health)",
+				"actual": 816000000,
+				"budget": 848800000
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"organizations": {
+		"fiscal_year": "2025",
+		"nodes": [
+			{
+				"label": "Sample Division C (Economy and transport)",
+				"value": 3590400000,
+				"sector": "economic_affairs",
+				"children": [
+					{
+						"label": "Sample program C1",
+						"value": 1059300000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program C2",
+						"value": 1256500000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program C3",
+						"value": 533000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program C4",
+						"value": 201700000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program C5",
+						"value": 184400000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program C6",
+						"value": 355500000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division B (Social protection)",
+				"value": 2774400000,
+				"sector": "social_protection",
+				"children": [
+					{
+						"label": "Sample program B1",
+						"value": 930500000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program B2",
+						"value": 907400000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program B3",
+						"value": 415900000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program B4",
+						"value": 227000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program B5",
+						"value": 105200000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program B6",
+						"value": 188400000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division E (Public order and safety)",
+				"value": 2448000000,
+				"sector": "public_order_safety",
+				"children": [
+					{
+						"label": "Sample program E1",
+						"value": 995000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program E2",
+						"value": 606600000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program E3",
+						"value": 398200000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program E4",
+						"value": 144000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program E5",
+						"value": 90900000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program E6",
+						"value": 213300000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division F (Housing and community)",
+				"value": 2284800000,
+				"sector": "housing_community",
+				"children": [
+					{
+						"label": "Sample program F1",
+						"value": 675300000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program F2",
+						"value": 509600000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program F3",
+						"value": 444300000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program F4",
+						"value": 322800000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program F5",
+						"value": 96800000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program F6",
+						"value": 236000000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division D (General government and debt interest)",
+				"value": 1958400000,
+				"sector": "general_public_services",
+				"children": [
+					{
+						"label": "Sample program D1",
+						"value": 907300000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program D2",
+						"value": 343800000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program D3",
+						"value": 274100000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program D4",
+						"value": 211500000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program D5",
+						"value": 73900000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program D6",
+						"value": 147800000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division H (Recreation and culture)",
+				"value": 1305600000,
+				"sector": "recreation_culture",
+				"children": [
+					{
+						"label": "Sample program H1",
+						"value": 612800000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program H2",
+						"value": 242600000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program H3",
+						"value": 189500000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program H4",
+						"value": 101900000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program H5",
+						"value": 63900000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program H6",
+						"value": 94900000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division G (Environment)",
+				"value": 1142400000,
+				"sector": "environment",
+				"children": [
+					{
+						"label": "Sample program G1",
+						"value": 347500000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program G2",
+						"value": 228000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program G3",
+						"value": 181200000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program G4",
+						"value": 119000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program G5",
+						"value": 97100000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program G6",
+						"value": 169600000,
+						"sector": null,
+						"children": []
+					}
+				]
+			},
+			{
+				"label": "Sample Division A (Health)",
+				"value": 816000000,
+				"sector": "health",
+				"children": [
+					{
+						"label": "Sample program A1",
+						"value": 301000000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program A2",
+						"value": 158200000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program A3",
+						"value": 158900000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program A4",
+						"value": 58800000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program A5",
+						"value": 49500000,
+						"sector": null,
+						"children": []
+					},
+					{
+						"label": "Sample program A6",
+						"value": 89600000,
+						"sector": null,
+						"children": []
+					}
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	},
+	"programs": {
+		"rows": [
+			{
+				"organization": "Sample Division C (Economy and transport)",
+				"program": "Sample program C2",
+				"sector": "economic_affairs",
+				"fiscal_year": "2025",
+				"budget": 1246800000,
+				"actual": 1256500000,
+				"variance": 0.0078
+			},
+			{
+				"organization": "Sample Division C (Economy and transport)",
+				"program": "Sample program C1",
+				"sector": "economic_affairs",
+				"fiscal_year": "2025",
+				"budget": 984100000,
+				"actual": 1059300000,
+				"variance": 0.0764
+			},
+			{
+				"organization": "Sample Division E (Public order and safety)",
+				"program": "Sample program E1",
+				"sector": "public_order_safety",
+				"fiscal_year": "2025",
+				"budget": 894600000,
+				"actual": 995000000,
+				"variance": 0.1122
+			},
+			{
+				"organization": "Sample Division B (Social protection)",
+				"program": "Sample program B1",
+				"sector": "social_protection",
+				"fiscal_year": "2025",
+				"budget": 1067400000,
+				"actual": 930500000,
+				"variance": -0.1283
+			},
+			{
+				"organization": "Sample Division B (Social protection)",
+				"program": "Sample program B2",
+				"sector": "social_protection",
+				"fiscal_year": "2025",
+				"budget": 965700000,
+				"actual": 907400000,
+				"variance": -0.0604
+			},
+			{
+				"organization": "Sample Division D (General government and debt interest)",
+				"program": "Sample program D1",
+				"sector": "general_public_services",
+				"fiscal_year": "2025",
+				"budget": 957700000,
+				"actual": 907300000,
+				"variance": -0.0526
+			},
+			{
+				"organization": "Sample Division F (Housing and community)",
+				"program": "Sample program F1",
+				"sector": "housing_community",
+				"fiscal_year": "2025",
+				"budget": 775400000,
+				"actual": 675300000,
+				"variance": -0.1291
+			},
+			{
+				"organization": "Sample Division H (Recreation and culture)",
+				"program": "Sample program H1",
+				"sector": "recreation_culture",
+				"fiscal_year": "2025",
+				"budget": 603600000,
+				"actual": 612800000,
+				"variance": 0.0152
+			},
+			{
+				"organization": "Sample Division E (Public order and safety)",
+				"program": "Sample program E2",
+				"sector": "public_order_safety",
+				"fiscal_year": "2025",
+				"budget": 637200000,
+				"actual": 606600000,
+				"variance": -0.048
+			},
+			{
+				"organization": "Sample Division C (Economy and transport)",
+				"program": "Sample program C3",
+				"sector": "economic_affairs",
+				"fiscal_year": "2025",
+				"budget": 613100000,
+				"actual": 533000000,
+				"variance": -0.1306
+			},
+			{
+				"organization": "Sample Division F (Housing and community)",
+				"program": "Sample program F2",
+				"sector": "housing_community",
+				"fiscal_year": "2025",
+				"budget": 484600000,
+				"actual": 509600000,
+				"variance": 0.0516
+			},
+			{
+				"organization": "Sample Division F (Housing and community)",
+				"program": "Sample program F3",
+				"sector": "housing_community",
+				"fiscal_year": "2025",
+				"budget": 473100000,
+				"actual": 444300000,
+				"variance": -0.0609
+			},
+			{
+				"organization": "Sample Division B (Social protection)",
+				"program": "Sample program B3",
+				"sector": "social_protection",
+				"fiscal_year": "2025",
+				"budget": 393800000,
+				"actual": 415900000,
+				"variance": 0.0561
+			},
+			{
+				"organization": "Sample Division E (Public order and safety)",
+				"program": "Sample program E3",
+				"sector": "public_order_safety",
+				"fiscal_year": "2025",
+				"budget": 394800000,
+				"actual": 398200000,
+				"variance": 0.0086
+			},
+			{
+				"organization": "Sample Division C (Economy and transport)",
+				"program": "Sample program C6",
+				"sector": "economic_affairs",
+				"fiscal_year": "2025",
+				"budget": 337000000,
+				"actual": 355500000,
+				"variance": 0.0549
+			},
+			{
+				"organization": "Sample Division G (Environment)",
+				"program": "Sample program G1",
+				"sector": "environment",
+				"fiscal_year": "2025",
+				"budget": 390400000,
+				"actual": 347500000,
+				"variance": -0.1099
+			},
+			{
+				"organization": "Sample Division D (General government and debt interest)",
+				"program": "Sample program D2",
+				"sector": "general_public_services",
+				"fiscal_year": "2025",
+				"budget": 393200000,
+				"actual": 343800000,
+				"variance": -0.1256
+			},
+			{
+				"organization": "Sample Division F (Housing and community)",
+				"program": "Sample program F4",
+				"sector": "housing_community",
+				"fiscal_year": "2025",
+				"budget": 321600000,
+				"actual": 322800000,
+				"variance": 0.0037
+			},
+			{
+				"organization": "Sample Division A (Health)",
+				"program": "Sample program A1",
+				"sector": "health",
+				"fiscal_year": "2025",
+				"budget": 275100000,
+				"actual": 301000000,
+				"variance": 0.0941
+			},
+			{
+				"organization": "Sample Division D (General government and debt interest)",
+				"program": "Sample program D3",
+				"sector": "general_public_services",
+				"fiscal_year": "2025",
+				"budget": 310300000,
+				"actual": 274100000,
+				"variance": -0.1167
+			},
+			{
+				"organization": "Sample Division H (Recreation and culture)",
+				"program": "Sample program H2",
+				"sector": "recreation_culture",
+				"fiscal_year": "2025",
+				"budget": 248800000,
+				"actual": 242600000,
+				"variance": -0.0249
+			},
+			{
+				"organization": "Sample Division F (Housing and community)",
+				"program": "Sample program F6",
+				"sector": "housing_community",
+				"fiscal_year": "2025",
+				"budget": 266200000,
+				"actual": 236000000,
+				"variance": -0.1134
+			},
+			{
+				"organization": "Sample Division G (Environment)",
+				"program": "Sample program G2",
+				"sector": "environment",
+				"fiscal_year": "2025",
+				"budget": 255000000,
+				"actual": 228000000,
+				"variance": -0.1059
+			},
+			{
+				"organization": "Sample Division B (Social protection)",
+				"program": "Sample program B4",
+				"sector": "social_protection",
+				"fiscal_year": "2025",
+				"budget": null,
+				"actual": 227000000,
+				"variance": null
+			},
+			{
+				"organization": "Sample Division E (Public order and safety)",
+				"program": "Sample program E6",
+				"sector": "public_order_safety",
+				"fiscal_year": "2025",
+				"budget": 207300000,
+				"actual": 213300000,
+				"variance": 0.0289
+			},
+			{
+				"organization": "Sample Division D (General government and debt interest)",
+				"program": "Sample program D4",
+				"sector": "general_public_services",
+				"fiscal_year": "2025",
+				"budget": 197500000,
+				"actual": 211500000,
+				"variance": 0.0709
+			},
+			{
+				"organization": "Sample Division C (Economy and transport)",
+				"program": "Sample program C4",
+				"sector": "economic_affairs",
+				"fiscal_year": "2025",
+				"budget": 205200000,
+				"actual": 201700000,
+				"variance": -0.0171
+			},
+			{
+				"organization": "Sample Division H (Recreation and culture)",
+				"program": "Sample program H3",
+				"sector": "recreation_culture",
+				"fiscal_year": "2025",
+				"budget": 219500000,
+				"actual": 189500000,
+				"variance": -0.1367
+			},
+			{
+				"organization": "Sample Division B (Social protection)",
+				"program": "Sample program B6",
+				"sector": "social_protection",
+				"fiscal_year": "2025",
+				"budget": 196600000,
+				"actual": 188400000,
+				"variance": -0.0417
+			},
+			{
+				"organization": "Sample Division C (Economy and transport)",
+				"program": "Sample program C5",
+				"sector": "economic_affairs",
+				"fiscal_year": "2025",
+				"budget": 177900000,
+				"actual": 184400000,
+				"variance": 0.0365
+			},
+			{
+				"organization": "Sample Division G (Environment)",
+				"program": "Sample program G3",
+				"sector": "environment",
+				"fiscal_year": "2025",
+				"budget": 191400000,
+				"actual": 181200000,
+				"variance": -0.0533
+			},
+			{
+				"organization": "Sample Division G (Environment)",
+				"program": "Sample program G6",
+				"sector": "environment",
+				"fiscal_year": "2025",
+				"budget": 150900000,
+				"actual": 169600000,
+				"variance": 0.1239
+			},
+			{
+				"organization": "Sample Division A (Health)",
+				"program": "Sample program A3",
+				"sector": "health",
+				"fiscal_year": "2025",
+				"budget": 152800000,
+				"actual": 158900000,
+				"variance": 0.0399
+			},
+			{
+				"organization": "Sample Division A (Health)",
+				"program": "Sample program A2",
+				"sector": "health",
+				"fiscal_year": "2025",
+				"budget": 166300000,
+				"actual": 158200000,
+				"variance": -0.0487
+			},
+			{
+				"organization": "Sample Division D (General government and debt interest)",
+				"program": "Sample program D6",
+				"sector": "general_public_services",
+				"fiscal_year": "2025",
+				"budget": 168300000,
+				"actual": 147800000,
+				"variance": -0.1218
+			},
+			{
+				"organization": "Sample Division E (Public order and safety)",
+				"program": "Sample program E4",
+				"sector": "public_order_safety",
+				"fiscal_year": "2025",
+				"budget": null,
+				"actual": 144000000,
+				"variance": null
+			},
+			{
+				"organization": "Sample Division G (Environment)",
+				"program": "Sample program G4",
+				"sector": "environment",
+				"fiscal_year": "2025",
+				"budget": 106500000,
+				"actual": 119000000,
+				"variance": 0.1174
+			},
+			{
+				"organization": "Sample Division B (Social protection)",
+				"program": "Sample program B5",
+				"sector": "social_protection",
+				"fiscal_year": "2025",
+				"budget": 111700000,
+				"actual": 105200000,
+				"variance": -0.0582
+			},
+			{
+				"organization": "Sample Division H (Recreation and culture)",
+				"program": "Sample program H4",
+				"sector": "recreation_culture",
+				"fiscal_year": "2025",
+				"budget": 114400000,
+				"actual": 101900000,
+				"variance": -0.1093
+			},
+			{
+				"organization": "Sample Division G (Environment)",
+				"program": "Sample program G5",
+				"sector": "environment",
+				"fiscal_year": "2025",
+				"budget": 87400000,
+				"actual": 97100000,
+				"variance": 0.111
+			},
+			{
+				"organization": "Sample Division F (Housing and community)",
+				"program": "Sample program F5",
+				"sector": "housing_community",
+				"fiscal_year": "2025",
+				"budget": 107400000,
+				"actual": 96800000,
+				"variance": -0.0987
+			},
+			{
+				"organization": "Sample Division H (Recreation and culture)",
+				"program": "Sample program H6",
+				"sector": "recreation_culture",
+				"fiscal_year": "2025",
+				"budget": 109700000,
+				"actual": 94900000,
+				"variance": -0.1349
+			},
+			{
+				"organization": "Sample Division E (Public order and safety)",
+				"program": "Sample program E5",
+				"sector": "public_order_safety",
+				"fiscal_year": "2025",
+				"budget": 95500000,
+				"actual": 90900000,
+				"variance": -0.0482
+			},
+			{
+				"organization": "Sample Division A (Health)",
+				"program": "Sample program A6",
+				"sector": "health",
+				"fiscal_year": "2025",
+				"budget": 95900000,
+				"actual": 89600000,
+				"variance": -0.0657
+			},
+			{
+				"organization": "Sample Division D (General government and debt interest)",
+				"program": "Sample program D5",
+				"sector": "general_public_services",
+				"fiscal_year": "2025",
+				"budget": 67200000,
+				"actual": 73900000,
+				"variance": 0.0997
+			},
+			{
+				"organization": "Sample Division H (Recreation and culture)",
+				"program": "Sample program H5",
+				"sector": "recreation_culture",
+				"fiscal_year": "2025",
+				"budget": 72700000,
+				"actual": 63900000,
+				"variance": -0.121
+			},
+			{
+				"organization": "Sample Division A (Health)",
+				"program": "Sample program A4",
+				"sector": "health",
+				"fiscal_year": "2025",
+				"budget": null,
+				"actual": 58800000,
+				"variance": null
+			},
+			{
+				"organization": "Sample Division A (Health)",
+				"program": "Sample program A5",
+				"sector": "health",
+				"fiscal_year": "2025",
+				"budget": 44300000,
+				"actual": 49500000,
+				"variance": 0.1174
+			}
+		],
+		"total_rows": 48,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"caveat": "Made-up figures for layout only."
+			}
+		]
+	}
+}

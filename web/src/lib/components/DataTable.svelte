@@ -1,0 +1,362 @@
+<script module lang="ts">
+	import type { Unit } from '#lib/data/types.ts';
+
+	export interface Column<Row> {
+		key: keyof Row & string;
+		label: string;
+		/** Default 'text'. 'link' shows `label` text pointing at the row's URL. */
+		format?: Unit | 'cad_compact' | 'text' | 'date' | 'level' | 'link' | 'yes_no';
+		/** Sort by another field, e.g. a date behind a period label. */
+		sortKey?: keyof Row & string;
+		/** Drawn by the table's `cell` snippet. CSV and search still use the raw value. */
+		custom?: boolean;
+		/** Let long text use more width. */
+		wide?: boolean;
+		/** Turn a stored code into words, for display, search and CSV. */
+		map?: Record<string, string>;
+	}
+</script>
+
+<script lang="ts" generics="Row extends object">
+	import {
+		columnFilteringFeature,
+		createFilteredRowModel,
+		createPaginatedRowModel,
+		createSortedRowModel,
+		createTable,
+		globalFilteringFeature,
+		rowPaginationFeature,
+		rowSortingFeature,
+		tableFeatures,
+		type ColumnDef
+	} from '@tanstack/svelte-table';
+	import { untrack, type Snippet } from 'svelte';
+	import { downloadCsv, slug, type CsvValue } from '#lib/data/csv.ts';
+	import type { Level, SourceRef } from '#lib/data/types.ts';
+	import * as fmt from '#lib/design/format.ts';
+	import EmptyState from './EmptyState.svelte';
+	import LevelTag from './LevelTag.svelte';
+	import SourceFooter from './SourceFooter.svelte';
+
+	interface Props {
+		columns: Column<Row>[];
+		/** Null means the data is not loaded yet. */
+		rows: Row[] | null | undefined;
+		/** Names the table and the CSV file. */
+		caption: string;
+		/** Rows in the database, when `rows` was cut short. */
+		totalRows?: number;
+		sources?: SourceRef[];
+		pageSize?: number;
+		/** Search box hint. */
+		searchLabel?: string;
+		cell?: Snippet<[Row, Column<Row>]>;
+	}
+	let {
+		columns,
+		rows,
+		caption,
+		totalRows,
+		sources,
+		pageSize = 25,
+		searchLabel = 'Search this table',
+		cell
+	}: Props = $props();
+
+	const NUMERIC = new Set(['cad', 'cad_compact', 'percent', 'count']);
+	const isNumeric = (c: Column<Row>) => NUMERIC.has(c.format ?? 'text');
+
+	/** What a reader sees in the cell, as text. */
+	function text(row: Row, c: Column<Row>): string {
+		const v = row[c.key];
+		if (v === null || v === undefined || v === '') return fmt.NO_VALUE;
+		switch (c.format) {
+			case 'cad':
+				return fmt.cadFull(v as number);
+			case 'cad_compact':
+				return fmt.cadCompact(v as number);
+			case 'percent':
+				return fmt.percent(v as number);
+			case 'count':
+				return fmt.number(v as number);
+			case 'date':
+				return fmt.date(v as string);
+			case 'level':
+				return fmt.LEVEL_LABEL[v as Level] ?? String(v);
+			case 'yes_no':
+				return v ? 'Yes' : 'No';
+			default:
+				return c.map?.[String(v)] ?? String(v);
+		}
+	}
+
+	const features = tableFeatures({
+		columnFilteringFeature,
+		globalFilteringFeature,
+		rowSortingFeature,
+		rowPaginationFeature,
+		filteredRowModel: createFilteredRowModel(),
+		sortedRowModel: createSortedRowModel(),
+		paginatedRowModel: createPaginatedRowModel()
+	});
+	type Def = ColumnDef<typeof features, Row>;
+
+	const collator = new Intl.Collator('en-CA', { numeric: true, sensitivity: 'base' });
+	const defs: Def[] = $derived(
+		columns.map((c) => ({
+			id: c.key,
+			// undefined, unlike null, always sorts last.
+			accessorFn: (row: Row) => row[c.sortKey ?? c.key] ?? undefined,
+			header: c.label,
+			sortUndefined: 'last' as const,
+			sortDescFirst: isNumeric(c) || c.format === 'date',
+			sortFn: (a: { getValue: (id: string) => unknown }, b: { getValue: (id: string) => unknown }, id: string) => {
+				const x = a.getValue(id);
+				const y = b.getValue(id);
+				return typeof x === 'number' && typeof y === 'number' ? x - y : collator.compare(String(x), String(y));
+			}
+		}))
+	);
+	const byKey = $derived(new Map(columns.map((c) => [c.key as string, c])));
+
+	const table = createTable({
+		features,
+		get columns() {
+			return defs;
+		},
+		get data() {
+			return rows ?? [];
+		},
+		initialState: { pagination: { pageIndex: 0, pageSize: untrack(() => pageSize) } },
+		getColumnCanGlobalFilter: () => true,
+		// Match what is shown on screen, so "$1,200" and "Ontario" both work.
+		globalFilterFn: (row, id, query: string) => {
+			const c = byKey.get(id);
+			return !!c && c.format !== 'link' && text(row.original, c).toLowerCase().includes(query);
+		}
+	});
+
+	let search = $state('');
+	$effect(() => {
+		const q = search.trim().toLowerCase();
+		untrack(() => {
+			table.setGlobalFilter(q || undefined);
+			table.setPageIndex(0);
+		});
+	});
+
+	const matching = $derived(table.getSortedRowModel().rows);
+	const pageRows = $derived(table.getRowModel().rows);
+	const paging = $derived(table.atoms.pagination.get());
+	const sorting = $derived(table.atoms.sorting.get());
+	const from = $derived(matching.length ? paging.pageIndex * paging.pageSize + 1 : 0);
+	const to = $derived(Math.min(matching.length, (paging.pageIndex + 1) * paging.pageSize));
+	const count = (n: number) => n.toLocaleString('en-CA');
+
+	const direction = (key: string) => {
+		const s = sorting.find((x) => x.id === key);
+		return s ? (s.desc ? 'descending' : 'ascending') : 'none';
+	};
+
+	/** Every row matching the search, in the current order, across all pages. */
+	function exportCsv() {
+		downloadCsv(
+			slug(caption),
+			columns.map((c) => c.label),
+			matching.map((r) =>
+				columns.map((c) => {
+					const v = r.original[c.key] as CsvValue;
+					return c.map && typeof v === 'string' ? (c.map[v] ?? v) : v;
+				})
+			)
+		);
+	}
+	const safe = (url: unknown) => typeof url === 'string' && /^https?:\/\//.test(url);
+</script>
+
+{#if !rows}
+	<div class="card"><EmptyState kind="missing" /></div>
+{:else}
+	<div class={["card", { framed: !!sources }]}>
+		<div class="tools">
+			<label>
+				<span class="visually-hidden">{searchLabel}</span>
+				<input type="search" placeholder={searchLabel} bind:value={search} />
+			</label>
+			<button class="btn" onclick={exportCsv} disabled={!matching.length}>
+				Download CSV ({count(matching.length)} {matching.length === 1 ? 'row' : 'rows'})
+			</button>
+		</div>
+
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex (lets keyboard users scroll a wide table) -->
+		<div class="scroll" tabindex="0" role="region" aria-label={caption}>
+			<table>
+				<caption class="visually-hidden">{caption}</caption>
+				<thead>
+					<tr>
+						{#each columns as c (c.key)}
+							{const dir = $derived(direction(c.key))}
+							<th scope="col" class={{ num: isNumeric(c) }} aria-sort={dir}>
+								{#if c.format === 'link'}
+									{c.label}
+								{:else}
+									<button onclick={() => table.getColumn(c.key)?.toggleSorting()}>
+										{c.label}<span class={["arrow", { active: dir !== 'none' }]} aria-hidden="true">{dir === 'ascending' ? '▲' : '▼'}</span>
+									</button>
+								{/if}
+							</th>
+						{/each}
+					</tr>
+				</thead>
+				<tbody>
+					{#each pageRows as r (r.id)}
+						<tr>
+							{#each columns as c (c.key)}
+								{const v = $derived(r.original[c.key])}
+								<td class={{ num: isNumeric(c), wide: c.wide, date: c.format === 'date' }} title={c.format === 'cad_compact' ? fmt.cadFull(v as number) : undefined}>
+									{#if c.custom && cell}
+										{@render cell(r.original, c)}
+									{:else if c.format === 'level' && v}
+										<LevelTag level={v as Level} />
+									{:else if c.format === 'link'}
+										{#if safe(v)}<a href={v as string} rel="external noopener">View record</a>{:else}{fmt.NO_VALUE}{/if}
+									{:else}
+										{text(r.original, c)}
+									{/if}
+								</td>
+							{/each}
+						</tr>
+					{:else}
+						<tr><td class="none" colspan={columns.length}>{search ? `No rows match “${search}”.` : 'No rows to show.'}</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<div class="foot">
+			<span aria-live="polite">
+				{matching.length ? `Rows ${count(from)} to ${count(to)} of ${count(matching.length)}` : 'No rows'}{#if totalRows && totalRows > rows.length}. This site holds the top {count(rows.length)} of {count(totalRows)} records.{/if}
+			</span>
+			{#if table.getPageCount() > 1}
+				<span class="pager">
+					<button class="btn" onclick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>Previous</button>
+					<span>Page {paging.pageIndex + 1} of {table.getPageCount()}</span>
+					<button class="btn" onclick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next</button>
+				</span>
+			{/if}
+		</div>
+		{#if sources?.length}<SourceFooter {sources} />{/if}
+	</div>
+{/if}
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--s3);
+		min-width: 0;
+	}
+	.framed {
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius);
+		padding: var(--s5);
+	}
+	.tools,
+	.foot,
+	.pager {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s3);
+		align-items: center;
+	}
+	.tools,
+	.foot {
+		justify-content: space-between;
+	}
+	.foot {
+		font-size: var(--text-xs);
+		color: var(--ink-2);
+	}
+	.tools label {
+		flex: 0 1 22rem;
+	}
+	input {
+		width: 100%;
+		border: 1px solid var(--axis);
+		border-radius: var(--radius);
+		background: var(--surface);
+		padding: 0.35rem 0.7rem;
+		font-size: var(--text-sm);
+	}
+	input::placeholder {
+		color: var(--ink-2);
+		opacity: 1;
+	}
+	.scroll {
+		overflow-x: auto;
+	}
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--text-sm);
+		line-height: 1.4;
+	}
+	th {
+		text-align: left;
+		vertical-align: bottom;
+		border-bottom: 1px solid var(--axis);
+		padding: var(--s2) var(--s3);
+		font-weight: 600;
+	}
+	th button {
+		all: unset;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	th button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.arrow {
+		font-size: 0.6rem;
+		margin-left: 0.3rem;
+		opacity: 0;
+	}
+	th button:hover .arrow {
+		opacity: 0.45;
+	}
+	.arrow.active {
+		opacity: 1 !important;
+	}
+	td {
+		border-bottom: 1px solid var(--rule);
+		padding: var(--s2) var(--s3);
+		vertical-align: top;
+		min-width: 7rem;
+	}
+	td.wide {
+		min-width: 14rem;
+	}
+	.date {
+		white-space: nowrap;
+	}
+	.num {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	tbody tr:hover {
+		background: var(--surface-2);
+	}
+	.none {
+		text-align: center;
+		color: var(--ink-2);
+		padding: var(--s6);
+	}
+	@media (max-width: 40rem) {
+		.framed {
+			padding: var(--s4);
+		}
+	}
+</style>
