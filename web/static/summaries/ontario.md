@@ -2,7 +2,7 @@
 
 > Provincial spending by quarter, sector and ministry, plans, suppliers and the public salary list.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/ontario/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ontario.json

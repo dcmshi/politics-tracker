@@ -2,7 +2,7 @@
 
 > Federal grants by the riding their recipient is based in, and how many can be tied to one.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/ridings/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ridings.json

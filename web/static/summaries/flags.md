@@ -2,7 +2,7 @@
 
 > Programs, organizations and contracts that match a fixed rule. Prompts for a closer look, not proof of waste.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/flags/
 - Data (JSON): https://public-money-tracker.onrender.com/data/flags.json

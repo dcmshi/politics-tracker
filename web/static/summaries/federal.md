@@ -2,7 +2,7 @@
 
 > Federal spending by month, sector, department and type, budgets, results and payees.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/federal/
 - Data (JSON): https://public-money-tracker.onrender.com/data/federal.json

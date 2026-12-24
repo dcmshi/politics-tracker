@@ -2,7 +2,7 @@
 
 > Budget, supply and tax votes, by party. Voting for money is not the same as being responsible for it.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/votes/
 - Data (JSON): https://public-money-tracker.onrender.com/data/votes.json

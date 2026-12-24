@@ -13,7 +13,7 @@ from export.sources import SOURCES, licence_rows
 from export.summaries import data_through, licence, licence_line, link, refs_in, source_key, summary
 
 # llms-full.txt is every summary in one file. It names fewer items to stay under this, and is left out if that is not enough.
-FULL_LIMIT = 300_000
+FULL_LIMIT = 600_000
 
 
 def publish(static, write):

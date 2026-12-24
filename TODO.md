@@ -19,7 +19,7 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 - [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
 - [ ] **Flag of Toronto**: the City's terms conflict (`web/src/lib/assets/flags/README.md`). Ask protocol@toronto.ca, or decide to show it under the City's public page, which asks for permission only for commercial uses.
-- [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Decide whether to keep showing them as they are, and whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
+- [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Owner decided on 2026-12-24 to keep showing them as they are and that the site is and stays non-commercial (no ads, no paid use), which several of those terms require. Still open: whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
 - [ ] **Which new sources to add** (see the last section).
 
 ## Blocked at source

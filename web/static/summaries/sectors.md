@@ -2,7 +2,7 @@
 
 > The same twelve sectors for each government, per resident and over time.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/sectors/
 - Data (JSON): https://public-money-tracker.onrender.com/data/sectors.json

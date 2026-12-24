@@ -2,7 +2,7 @@
 
 > From a whole government down to a sector, organization, program, type of spending and single records, for any year.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/explore/
 - Data (JSON): https://public-money-tracker.onrender.com/data/explore.json

@@ -2,7 +2,7 @@
 
 > Where each $100 goes, the federal balance, and spending by the three governments side by side.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/
 - Data (JSON): https://public-money-tracker.onrender.com/data/overview.json

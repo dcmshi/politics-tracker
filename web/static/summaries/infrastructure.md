@@ -2,7 +2,7 @@
 
 > Projects each government pays for: how many, how far along, and the costliest.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/infrastructure/
 - Data (JSON): https://public-money-tracker.onrender.com/data/infrastructure.json

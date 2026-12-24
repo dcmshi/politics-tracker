@@ -2,7 +2,7 @@
 
 > Every way of counting side by side, and every source with its years, licence and limits.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/about/
 - Data (JSON): https://public-money-tracker.onrender.com/data/about.json

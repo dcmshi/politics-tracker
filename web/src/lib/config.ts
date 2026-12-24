@@ -4,7 +4,7 @@ export const SITE_PLACES = 'Canada · Ontario · Toronto';
 export const SITE_ABOUT = 'Public money in Canada: the federal government, Ontario and the City of Toronto.';
 /** Shown in the footer of every page and at the top of the About page. */
 export const SITE_INDEPENDENCE =
-	'This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.';
+	'This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.';
 
 /** Where the code and data pipeline are published. The one place the address is written. */
 export const REPOSITORY = 'https://github.com/dcmshi/politics-tracker';

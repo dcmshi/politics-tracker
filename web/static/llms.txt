@@ -1,6 +1,6 @@
 # Canada Public Money Tracker
 
-> Public money in Canada: the federal government, Ontario and the City of Toronto. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+> Public money in Canada: the federal government, Ontario and the City of Toronto. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 Every page of the site has a Markdown summary and a JSON data file, made together from the same database. Read a summary first; take the JSON when you need every row. If you quote a figure:
 

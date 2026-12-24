@@ -2,7 +2,7 @@
 
 > Contracts by size, year and award method, the largest vendors, growth after award, and grants.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Data (JSON): https://public-money-tracker.onrender.com/data/contracts.json

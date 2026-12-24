@@ -2,7 +2,7 @@
 
 > What the City spends, the budgets it approves and where its money comes from.
 
-Canada Public Money Tracker. This is an independent project, not affiliated with or endorsed by any government. Its figures come from published open data.
+Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/toronto/
 - Data (JSON): https://public-money-tracker.onrender.com/data/toronto.json
