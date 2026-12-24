@@ -1,0 +1,47 @@
+# Visualization build spec
+
+Status: approved for build (all ten ranked changes plus the page fixes), 2026-12-24. Being implemented; this file is the requirements document.
+
+Source: a design review of the site against the loaded data and published chart guidance (UK Government Analysis Function, FT Visual Vocabulary, Datawrapper, Urban Institute, graphical-perception research), plus a survey of JavaScript charting libraries. Figures quoted here were computed from the database on 2026-12-24 and are illustrations; the site must compute every number in the export step, never hard-code one.
+
+## Library decision
+
+Keep ECharts (Sankey, treemap, time series, bars), MapLibre (maps) and TanStack Table. For the new editorial chart forms (small multiples, dumbbell, dot strip, annotated lines, histogram with threshold lines, agreement grid) use LayerChart if it prerenders with adapter-static, works with our CSS-variable theming and adds a reasonable bundle cost; otherwise build them as small Svelte SVG components on d3 modules. Load ECharts lazily and tree-shaken. Highcharts is ruled out by its licence (free use excludes organizational contexts); React chart libraries would ship a second framework.
+
+## What the data says
+
+Facts from the data: 97 of ~349,000 federal contracts ($100M+, 2021-22 to 2025-26) hold 51% of value; <$25k contracts are 48% of count, 2% of value. Federal non-competitive share swings 10-39% by value but moves gently by count (27% in 2017-18 to 33% in 2025-26). March holds 24.7% of federal contract value but 9.7% of contracts (even month 8.3%). Party agreement is ~100% for nearly all MPs (81 of 81,682 ballots against party majority in the current Parliament).
+
+Never sum: the three governments; Toronto operating + capital; contract/grant commitments + spending; Fiscal Monitor + InfoBase; Ontario quarterly + Public Accounts.
+
+## Ranked changes
+1. Headline captions: add `headline: string | null` to each chart block, generated in export/pages/* from the data; ChartFrame shows it as title and demotes the topic title to subtitle. Pattern "{Subject} {verb} {number} {since/in period}"; fall back to topic title.
+2. "Where each $100 goes": latest sector_share values; one panel per government, same 0-50 axis, sorted, sector colours, value at bar end; phone: government switch. Lead chart of Overview. Say "per $100 spent" (not "of your taxes"). Note Toronto sector data excludes public housing.
+3. Contract size bands: new query — count, value, non-competitive value by band (<$25k, $25-100k, $100k-1M, $1-10M, $10-100M, $100M+), five complete years. Two bars per band: share of contracts vs share of dollars. Caption "97 contracts account for half the money." Footnote possible double count of jointly held deals. Lead chart of Contracts.
+4. Break-aware lines: extend EventMarker.kind with `break`, plus incomplete_before / partial_after dates; TimeSeriesChart stops the line at a break, starts a new segment, shades incomplete spans with a text label. Apply to Ontario quarterly 2024-25 (FAO scope change), Toronto operating budget 2022 (Toronto Water), grants before 2018, public housing 2013.
+5. Year-end chart: from existing month_profile; three small-multiple column charts (federal contracts, Toronto contracts, Toronto cards) by COUNT (cards exist by value only — label it), year-end month highlighted, 8.3% reference line. Replaces the flags bar chart of flag counts and the monthly value line.
+6. Non-competitive share by count: add count share; two stacked panels (count, value), both from 0%, starting 2017-18, ACAN footnote. No dual axis.
+7. MP spending strip: existing people rows; one dot per MP, jittered; switch total/travel/staff; median line and middle-80% band; search highlights one MP in words; party colour off by default; separate panels for senators and MPPs, never a shared axis; note remote ridings cost more.
+8. Sunshine List histogram: new query — 2025 headcount in $10k bins, top-coded $300k+; lines at $100,000 and the inflation-adjusted threshold ($187,814); no names. Signature version: year slider 1996-2025 moving the adjusted line, counter 404,922 -> 28,133; respect reduced motion; final frame as default.
+9. Party agreement grid + dissent list: for each party pair, share of votes where majorities matched, by Parliament; % printed in cells; list votes with most dissent; exclude Independents; Toronto grouped by council term. (Ontario ballots now DO have party — include Ontario.)
+10. Results targets by year: raw.infobase_results status by year and department; 100% stacked bars (met / not met / not available / to be achieved), then department dot plot of % met with target counts, hide departments under ~10 targets.
+Then: collapse long tables behind "Browse records"; in-page links.
+
+## Page fixes
+- Colour meaning: reserve teal/orange/purple for Federal/Ontario/Toronto only; neutral pair for spending/revenue; one accent + grey elsewhere (palette.ts).
+- Alt text must state the finding, not repeat the title (Chart.svelte).
+- Phones: pages are 21-24k px tall; first chart starts 852-4,096 px down (Flags worst). First screen = one-sentence answer, 3 numbers, lead chart. Shrink "Read this first" to one expandable line; put each caveat beside the chart it affects.
+- Overview: lead with per-$100 bars, not the monthly series. Deficit as annual columns of revenue minus spending around zero.
+- Federal (LevelPage.svelte): "Budget" means year-end authority in bars but department plan in table — rename "Approved by year-end" / "Planned at start". Finance treemap box coloured Health though half is debt and transfers — colour by program.
+- Ontario: split quarterly line at 2024-25; move 382-row table below sector charts.
+- Toronto: retitle "Police: budget and actual"; mark the 2022 break.
+- PublicSalaries.svelte: delete stale sentence "Gaps are years not loaded yet" (all 30 years present); add histogram.
+- Sectors: up to 12 charts with own y-axes — one dot plot first; shared-scale option; small multiples with shared y, one sector highlighted.
+- Contracts: "per person" puts Toronto above Ottawa — default to total dollars, never per person across governments; bids as ordered bars (1, 2, 3, 4+) with "not stated" (58%) set apart; growth after award as dumbbell top 20.
+- Politicians: MP dot strip and party grid instead of a wall of tables; no top-10 "spenders" list; never mix MPs, senators, MPPs on one axis.
+- Flags: say "worth a closer look"; show threshold, measure and ordinary reason; no red, no "worst" rankings, no league table by flag count.
+- Infrastructure (MapView.svelte): Federal and Toronto filters return nothing — remove; radius 5+17*sqrt over-sizes small projects; Eglinton Crosstown (2nd costliest) has no coordinates and is missing from map — add top-20 cost bars beside the map; replace ward choropleth (13% of plan) with bars led by "87% is not tied to a ward".
+
+## Rules
+Captions: finding first, then what/where/when/unit; no cause unless a source states it. Units: real per person for spending trends; per $100 for mix; nominal for budgets, contracts, grants; counts beside contract dollars. Label lines directly. Missing data: leave the gap AND label it. Partial years: hollow marker or lighter bar "to September", never in a change figure. Phones: up to 4 stacked small multiples, else selector; tooltips never hold essential facts. Accessibility: keep table view; never colour alone; keyboard access to chart selection.
+Avoid: pie (9-11 sectors), dual axes, NOMINATE-style scatter (reads as ideology; in Canada first dimension is government vs opposition), log scales for lay readers (prefer labelled bands), treemap for "how much bigger", stacking the three governments.

@@ -168,6 +168,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the
 |---|---|
 | `DESIGN.md` | goals, constraints, source survey, planned outputs |
 | `ACCESS_LOG.md` | blocked or partial sources; data-quality questions |
+| `VIZ_SPEC.md` | which chart answers which question, page fixes, and the rules the site follows |
 | `TODO.md` | manual checks and build phases |
 | `sources.yaml` | every dataset the spiders pull |
 | `tracker_scrapers/` | Scrapy project |
