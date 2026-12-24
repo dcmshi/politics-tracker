@@ -1,0 +1,11 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded and derived data (large, reproducible from the pull script)
+data/
+
+# Local settings
+.claude/
+.env

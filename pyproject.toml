@@ -1,0 +1,11 @@
+[project]
+name = "politics-tracker"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "openpyxl>=3.1.5",
+    "polars>=2.2.0",
+    "pyyaml>=6.0.5",
+    "requests>=2.34.2",
+]
