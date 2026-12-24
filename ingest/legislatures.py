@@ -1,0 +1,799 @@
+"""Ontario Legislative Assembly, Senate of Canada, politicians' pay rules and
+Toronto's audited yearly finances (Financial Information Return)."""
+
+import csv
+import io
+import re
+import xml.etree.ElementTree as ET
+import zipfile
+from collections import defaultdict
+from contextlib import contextmanager
+from datetime import date, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import lxml.html
+import polars as pl
+
+from ingest.common import ROOT, raw_files, replace_source, sql_path
+
+# --- Helpers ------------------------------------------------------------------
+
+
+def _relative(path):
+    """Path as stored in source_file: relative to the project, forward slashes."""
+    return path.relative_to(ROOT).as_posix()
+
+
+@contextmanager
+def _as_parquet(rows):
+    """Write dicts to a temporary Parquet file and yield its path as SQL."""
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "rows.parquet"
+        pl.DataFrame(rows, infer_schema_length=None).write_parquet(path)
+        yield f"read_parquet({sql_path(path)})"
+
+
+def _save_raw(con, table, rows):
+    """Replace a raw.* table with a list of dicts."""
+    with _as_parquet(rows) as parquet:
+        con.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT * FROM {parquet}")
+
+
+def _html(path):
+    """Parse a saved page. Every page is UTF-8, though not all of them say so."""
+    root = lxml.html.fromstring(path.read_bytes(), parser=lxml.html.HTMLParser(encoding="utf-8"))
+    # Scripts would otherwise show up in text_content().
+    for element in root.xpath("//script|//style"):
+        element.drop_tree()
+    return root
+
+
+def _text(element):
+    return " ".join(element.text_content().split())
+
+
+def _table_rows(table):
+    return [[_text(cell) for cell in row.xpath("./th|./td")] for row in table.xpath(".//tr")]
+
+
+def _money(text):
+    """'-$1,821.90' -> -1821.9. Blank, '*' and 'N/A' cells -> None."""
+    cleaned = re.sub(r"[$,\s]", "", text or "")
+    return float(cleaned) if re.fullmatch(r"-?\d+(\.\d+)?", cleaned) else None
+
+
+def _long_date(text):
+    """'November 28, 2022' -> date, or None."""
+    try:
+        return datetime.strptime(text, "%B %d, %Y").date()
+    except ValueError:
+        return None
+
+
+def _iso_date(text):
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def _first_last(name):
+    """'Clark, Hon. Steve' -> 'Steve Clark', the form used by the vote tables."""
+    last, _, first = name.partition(", ")
+    return f"{re.sub(r'^Hon. ', '', first)} {last}".strip()
+
+
+# --- Ontario bills ------------------------------------------------------------
+
+BILL_FILE = re.compile(r"parliament-(\d+)--session-(\d+)--bill-(\w+)\.html")
+
+
+def _bill_type(number, sponsor_office):
+    """The page does not state a type. Private bills are numbered Pr1, Pr2, ...
+    and only government bills show the sponsor's office, e.g. (Minister of Health)."""
+    if number.startswith("Pr"):
+        return "Private Bill"
+    return "Government Bill" if sponsor_office else "Private Member's Public Bill"
+
+
+def _bill_record(path):
+    parliament, session, number = BILL_FILE.fullmatch(path.name).groups()
+    number = number.replace("pr", "Pr")
+    page = _html(path)
+    heading = _text(page.xpath('//h1[contains(@class, "bill-title")]')[0])
+    sponsors = [_text(p) for p in page.xpath('//div[contains(@class, "bill-sponsors")]//p')]
+    # "Clark, Steve (Minister of X)"; some first names have brackets of their
+    # own, "Stevens, Jennifer (Jennie)", so the office must be spelled out.
+    office = re.search(r"\(([^)]*(?:Minister|Premier|President|Leader|Attorney|Solicitor|Treasurer)[^)]*)\)",
+                       sponsors[0]) if sponsors else None
+    names = [_first_last(s.replace(office.group(0), "").strip() if office else s) for s in sponsors]
+    # Newest event first. The page lists every step of the bill.
+    events = [row for table in page.xpath('//div[contains(@class, "bill-status-tab")]//table')
+              for row in _table_rows(table) if len(row) == 5 and _long_date(row[0])]
+    dates = [_long_date(row[0]) for row in events]
+    first_reading = [_long_date(row[0]) for row in events if row[1] == "First Reading"]
+    status = None
+    # A few procedural notes have no stage ("-") and say nothing about status.
+    staged = [row for row in events if row[1] != "-"]
+    if staged:
+        _, stage, event, outcome, _ = staged[0]
+        status = event if stage == "Royal Assent" else f"{stage}: {event}"
+        status += f" - {outcome}" if outcome != "-" else ""
+    return {
+        "bill_id": f"{parliament}-{session}/{number}",
+        "session": f"{parliament}-{session}",
+        "number": number,
+        "title": re.sub(r"^Bill \w+, ", "", heading),
+        "bill_type": _bill_type(number, office),
+        "sponsor": names[0] if names else None,
+        "co_sponsors": "; ".join(names[1:]) or None,
+        "sponsor_office": office.group(1) if office else None,
+        "status": status,
+        "introduced_date": min(first_reading, default=None),
+        "latest_date": max(dates, default=None),
+        "source_file": _relative(path),
+    }
+
+
+def load_ola_bills(con):
+    """Bills before the Legislative Assembly of Ontario since August 2022.
+
+    One saved page per bill. raw.ola_bills also keeps co-sponsors and the
+    sponsoring minister's office, which core.bills has no column for.
+    """
+    files = raw_files("reports", "ola_bills", "*.html")
+    if not files:
+        print("note    legislatures.ola_bills: no bill pages found, skipped")
+        return
+    _save_raw(con, "ola_bills", [_bill_record(path) for path in files])
+    replace_source(con, "core.bills", "legislatures.ola_bills", """
+        SELECT 'ontario' AS level, * EXCLUDE (co_sponsors, sponsor_office) FROM raw.ola_bills
+    """)
+
+
+# --- Ontario recorded votes ---------------------------------------------------
+
+# The 43rd Parliament was dissolved on 28 January 2025; the 44th first sat in April.
+FORTY_FOURTH_PARLIAMENT = date(2025, 2, 1)
+
+DIVISION_COUNTS = re.compile(r"Ayes (\d+), Nays (\d+)")
+SUBJECT_START = re.compile(
+    r"^(First|Second|Third) Reading of|^Motion (for|that)|^Amendment|\bmoved\b|^On motion|^Bill \w+ ?,"
+    r"|^Private Members.{0,3} Notice|^Opposition Day|^The Order of the Day", re.I)
+PROCEDURE = re.compile(
+    r"^(The question was|Debate arose|Pursuant to|A debate|The House|During|Deferred Votes|Orders of the Day|And "
+    r"after|Vote deferred|\d+:\d\d|Resolved)", re.I)
+RESULT = re.compile(r"\b(carried|lost) o[nf] the following division", re.I)
+
+
+def _session_on(day):
+    return "44-1" if day >= FORTY_FOURTH_PARLIAMENT else "43-1"
+
+
+class _Members:
+    """Full names and ridings of MPPs, collected from the bill pages.
+
+    Divisions print last names only and expense files have no riding. Bill
+    pages link sponsors and voters to their member page (full name), and list
+    the debaters of each bill with their riding.
+    """
+
+    def __init__(self, bill_files):
+        self.by_slug = {}                   # 'doug-ford' -> 'Doug Ford'
+        self.serving = defaultdict(set)     # parliament -> full names
+        self.debaters = defaultdict(dict)   # parliament -> (first word, last name) -> riding
+        # The two Fords never spoke on a bill. Divisions print them with their
+        # riding; the votes tab of the same bills gives the full names.
+        self.debaters["43"].update({("Doug", "Ford"): "Etobicoke North", ("Michael", "Ford"): "York South—Weston"})
+        for path in bill_files:
+            parliament = BILL_FILE.fullmatch(path.name).group(1)
+            page = _html(path)
+            for link in page.xpath('//a[contains(@href, "/members/all/")]'):
+                if name := _text(link):
+                    name = _first_last(name) if ", " in name else name.removeprefix("Hon. ")
+                    self.by_slug[link.get("href").rsplit("/", 1)[1]] = name
+                    self.serving[parliament].add(name)
+            for item in page.xpath('//div[contains(@class, "bill-debates-tab")]//li'):
+                name = item.xpath('.//div[contains(@class, "full-name-by-last-name")]')
+                riding = item.xpath('.//div[contains(@class, "field-riding-name")]')
+                if name and riding and _text(riding[0]):
+                    last, _, first = _text(name[0]).partition(", ")
+                    first_word = first.removeprefix("Hon. ").split()[0]
+                    self.debaters[parliament][first_word, last] = _text(riding[0])
+
+    def riding(self, name, parliament):
+        """Riding, or None for an MPP who never spoke on a bill."""
+        # Riding boundaries were the same in both parliaments, so the other
+        # parliament is a fair second choice.
+        for candidate in (parliament, *(self.debaters.keys() - {parliament})):
+            for (first_word, last), riding in self.debaters[candidate].items():
+                # Middle initials differ between pages: Todd / Todd J. McCarthy.
+                if name.split()[0] == first_word and name.endswith(f" {last}"):
+                    return riding
+        return None
+
+    def identify(self, printed, parliament):
+        """Full name and riding for a name as printed in a division.
+
+        MPPs who share a last name are printed as 'Smith (Bay of Quinte)'. A
+        name that does not resolve to exactly one MPP is kept as printed.
+        """
+        match = re.fullmatch(r"(.+?) \((.+)\)", printed)
+        last, printed_riding = match.groups() if match else (printed, None)
+        # Kusendova was later printed as Kusendova-Bashta.
+        found = [n for n in self.serving[parliament] if n.endswith(f" {last}") or f" {last}-" in n]
+        if printed_riding:
+            found = [n for n in found if self.riding(n, parliament) in (printed_riding, None)]
+        if len(found) != 1:
+            return printed, printed_riding
+        return found[0], printed_riding or self.riding(found[0], parliament)
+
+
+def _division_names(table):
+    """Names in the table under an 'Ayes (74)' heading.
+
+    From 2024 each cell holds an English and a hidden French copy of the name.
+    """
+    cells = table.xpath('.//td//div[@lang="en"]') or table.xpath(".//td")
+    return [name for name in (_text(cell) for cell in cells) if name]
+
+
+def _english_blocks(element, skip):
+    """The page's English text in order, as (kind, text or heading element)."""
+    for child in element:
+        if not isinstance(child.tag, str) or child.get("lang") == "fr" or child in skip:
+            continue
+        if child.tag == "h5" and "divisionHeader" in (child.get("class") or ""):
+            yield "division", child
+        elif child.tag in ("table", "tbody", "thead", "tr") or (
+                child.tag in ("td", "div") and child.xpath(".//table|.//div|.//h5")):
+            yield from _english_blocks(child, skip)
+        elif text := " ".join(" ".join(child.itertext()).split()).replace(" ,", ","):
+            yield "text", text
+
+
+def _subject(lines):
+    """What was voted on, from the English lines printed before the result."""
+    start = next((i for i in reversed(range(len(lines))) if SUBJECT_START.search(lines[i])), None)
+    if start is None:
+        return None
+    # "Private Members' Notice of Motion No. 145:" or "Amendment to ..." stands
+    # on the line above "Jess Dixon moved,".
+    if start and re.search(r"\bmoved\b", lines[start]) and SUBJECT_START.search(lines[start - 1]) \
+            and not re.search(r"\bmoved\b", lines[start - 1]):
+        start -= 1
+    kept = [line for line in lines[start:] if not PROCEDURE.search(line) and not re.match("Carried|Lost", line)]
+    return re.sub(r", which motion was (carried|lost) .*", "", " ".join(kept)) or None
+
+
+def _divisions(path, members):
+    """Recorded votes of one sitting day, as (vote, ballots) pairs."""
+    day = date.fromisoformat(path.name[:10])
+    page = _html(path)
+    headers = page.xpath('//h5[contains(@class, "divisionHeader")]')
+    counts = {h: int(re.search(r"\((\d+)\)", _text(h)).group(1)) for h in headers}
+    # The names are in the next table on the page, in all three page layouts.
+    tables = {h: h.xpath("following::table[1]")[0] for h in headers if counts[h]}
+    skip = set(tables.values())
+
+    documents = page.xpath('//div[contains(@class, "votesProceedingsDoc")'
+                           ' and not(ancestor::div[contains(@class, "votesProceedingsDoc")])]')
+    lines, found = [], []
+    for kind, block in (b for document in documents for b in _english_blocks(document, skip)):
+        if kind == "division" and "Ayes" in _text(block):
+            found.append({"lines": lines, "yeas": counts[block], "nays": 0,
+                          "names": {"yes": tables.get(block), "no": None}})
+            lines = []
+        elif kind == "division":
+            found[-1]["nays"] = counts[block]
+            found[-1]["names"]["no"] = tables.get(block)
+        elif match := DIVISION_COUNTS.search(block):
+            # Votes to adjourn are printed as totals only, without names.
+            found.append({"lines": [*lines, block], "yeas": int(match[1]), "nays": int(match[2]), "names": {}})
+            # The debate it interrupted goes on, and may end in a vote itself.
+            lines = [line for line in lines if "moved adjournment" not in line]
+        else:
+            lines.append(block.removeprefix("The Bill passed. "))
+
+    session = _session_on(day)
+    for number, division in enumerate(found, 1):
+        vote_id = f"{session}/{day}/{number}"
+        printed_result = [match[1] for line in division["lines"] if (match := RESULT.search(line))]
+        subject = _subject(division["lines"])
+        bill = re.search(r"\bBill (Pr\d+|\d+)\b", subject or "")
+        vote = {
+            "vote_id": vote_id, "session": session, "vote_date": day, "subject": subject,
+            "bill_number": bill.group(1) if bill else None,
+            # One vote (first reading of Bill 28 in 2022) is printed without a result.
+            "result": printed_result[-1].capitalize() if printed_result
+                      else "Carried" if division["yeas"] > division["nays"] else "Lost",
+            "yeas": division["yeas"], "nays": division["nays"], "source_file": _relative(path),
+        }
+        ballots = []
+        for ballot, table in division["names"].items():
+            for printed in _division_names(table) if table is not None else []:
+                name, riding = members.identify(printed, session[:2])
+                ballots.append({"vote_id": vote_id, "person_name": name, "party": None, "district": riding,
+                                "ballot": ballot, "source_file": _relative(path)})
+        yield vote, ballots
+
+
+def load_ola_votes(con):
+    """Recorded votes in the Legislative Assembly of Ontario since August 2022.
+
+    One saved Votes and Proceedings page per sitting day; most days have none.
+    Voice votes are not recorded. Absent MPPs are not listed. Party is not
+    printed in any downloaded page, so it stays NULL.
+    """
+    files = raw_files("reports", "ola_votes", "*.html")
+    if not files:
+        print("note    legislatures.ola_votes: no sitting-day pages found, skipped")
+        return
+    members = _Members(raw_files("reports", "ola_bills", "*.html"))
+    pairs = [pair for path in files for pair in _divisions(path, members)]
+    with _as_parquet([vote for vote, _ in pairs]) as table:
+        replace_source(con, "core.votes", "legislatures.ola_votes", f"""
+            SELECT 'ontario' AS level, 'Legislative Assembly of Ontario' AS body, * FROM {table}
+        """)
+    with _as_parquet([ballot for _, ballots in pairs for ballot in ballots]) as table:
+        replace_source(con, "core.vote_ballots", "legislatures.ola_votes",
+                       f"SELECT 'ontario' AS level, * REPLACE (party::VARCHAR AS party) FROM {table}")
+
+
+# --- Ontario MPP expenses -----------------------------------------------------
+
+# Publisher's column -> core category.
+MPP_COLUMNS = {
+    "Travel ($)": "travel", "Accommodation ($)": "travel", "Meals ($)": "travel",
+    "Hospitality / Events ($)": "hospitality",
+}
+# Tables on the two party-leader pages: heading -> role.
+LEADER_TABLES = {
+    "Leaders of the Official Opposition": "mpp",
+    "Official Opposition Leaders' Staff": "staff",
+    "Leaders of a Recognized Party": "mpp",
+}
+
+
+def _member_expense_lines():
+    """Lines of every MPP's own expense file (a CSV per MPP)."""
+    for path in raw_files("reports", "ola_member_expenses", "*.csv"):
+        # adil-shamji--expenses-shamji-adil.csv: the name is only in the file name.
+        slug = path.name.split("--")[0]
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            for record in csv.DictReader(handle):
+                yield {"slug": slug, "person_name": None, "role": "mpp", "title": None,
+                       "start": _iso_date(record["Date Incurred From"]), "end": _iso_date(record["Date Incurred To"]),
+                       "record": record, "source_file": _relative(path)}
+
+
+def _leader_expense_lines():
+    """Expenses as party leader, which are not in the leader's own MPP file."""
+    for path in raw_files("reports", "ola_member_expenses_annual", "*.html"):
+        for table in _html(path).xpath("//table"):
+            heading = _text(table.xpath("preceding::h2[1]")[0])
+            header, *body = _table_rows(table)
+            for record in (dict(zip(header, row)) for row in body):
+                yield {"slug": None, "person_name": _first_last(record["Name"]), "role": LEADER_TABLES[heading],
+                       "title": record.get("Title") or heading.replace("Leaders", "Leader"),
+                       "start": _long_date(record["Date Incurred From"]),
+                       "end": _long_date(record["Date Incurred To"]),
+                       "record": record, "source_file": _relative(path)}
+
+
+def load_mpp_expenses(con):
+    """MPPs' travel, accommodation, meal and hospitality claims.
+
+    One row per claim line and non-zero amount column. The published lines are
+    kept whole in raw.mpp_expense_lines.
+    """
+    lines = [*_member_expense_lines(), *_leader_expense_lines()]
+    if not lines:
+        print("note    legislatures.mpp_expenses: no expense files found, skipped")
+        return
+    members = _Members(raw_files("reports", "ola_bills", "*.html"))
+    raw_rows, core_rows = [], []
+    for number, line in enumerate(lines, 1):
+        record = line["record"]
+        name = line["person_name"] or members.by_slug.get(line["slug"]) or line["slug"].replace("-", " ").title()
+        # A few dates are missing ("EMPTY_DATE") or mistyped (2005, years before
+        # this disclosure existed); use the claim's other date.
+        start, end = ((d if d and d.year >= 2018 else None) for d in (line["start"], line["end"]))
+        start, end = start or end, end or start
+        raw_rows.append({"line": number, "person_name": name, "role": line["role"], "title": line["title"],
+                         **record, "source_file": line["source_file"]})
+        riding = members.riding(name, _session_on(end)[:2]) if line["role"] == "mpp" else None
+        for column, category in MPP_COLUMNS.items():
+            amount = _money(record[column])
+            if amount:
+                core_rows.append({
+                    "person_name": name, "role": line["role"], "title": line["title"],
+                    "district": riding,
+                    "period_start": start, "period_end": end, "category": category,
+                    "description": f"{column.removesuffix(' ($)')}: {record['Purpose of Expense'].strip()}"
+                                   f" ({record['Location'].strip()})",
+                    "amount": amount, "source_file": line["source_file"],
+                })
+    _save_raw(con, "mpp_expense_lines", raw_rows)
+    with _as_parquet(core_rows) as table:
+        replace_source(con, "core.expenses", "legislatures.mpp_expenses", f"""
+            SELECT 'ontario' AS level, 'Legislative Assembly of Ontario' AS organization, * FROM {table}
+        """)
+
+
+# --- Senate -------------------------------------------------------------------
+
+# Publisher's column -> core category. "Living expenses" are a senator's
+# lodging and meals while in Ottawa.
+SENATE_COLUMNS = {
+    "Office Expenses": "office", "Living Expenses": "travel",
+    "Hospitality Expenses": "hospitality", "Travel Expenses": "travel",
+}
+# Heading of each summary table -> role of the people in it.
+SENATE_GROUPS = {
+    "Senators": "senator", "Senators Other": "senator", "Senate House Officers": "senator",
+    "Administration": "official", "Senior Officers": "official",
+}
+
+
+def _senate_heading(page):
+    """('Senators', first day, last day) from 'Senators from April 01, 2019 to June 30, 2019'."""
+    text = _text(page.xpath('//div[@class="proactive-quarter-description"]')[0])
+    label, start, end = re.fullmatch(r"(.+?) from (\w+ \d+, \d+) to (\w+ \d+, \d+)", text).groups()
+    return label.strip(), _long_date(start), _long_date(end)
+
+
+def load_senate_expenses(con):
+    """Senators' quarterly expenses, one row per person, quarter and category.
+
+    Amounts are for the quarter alone, not cumulative. A senator who holds a
+    House office is shown with '*' for office and hospitality in the senators'
+    table; those amounts are in the House officers' table, so the two add up.
+    Contracts awarded are listed without amounts and are not in these totals.
+    """
+    rows, seen = [], set()
+    for path in raw_files("senate_expenses", "summary", "*.html"):
+        page = _html(path)
+        group, start, end = _senate_heading(page)
+        # When a group had no page of its own the site returned the senators'
+        # table again, so each heading is read once per quarter.
+        tables = page.xpath("//table")
+        if not tables or (group, start) in seen:
+            continue
+        seen.add((group, start))
+        header, *body = _table_rows(tables[0])
+        for record in (dict(zip(header, row)) for row in body):
+            for column, category in SENATE_COLUMNS.items():
+                amount = _money(record.get(column))
+                if amount is None:
+                    continue
+                rows.append({
+                    "person_name": _first_last(record["Name"].removesuffix("*").strip()),
+                    "role": SENATE_GROUPS[group],
+                    "title": record.get("Title") or "Senator",
+                    "district": record.get("Province (designation)"),
+                    "party": record.get("Affiliation"),
+                    "period_start": start, "period_end": end, "category": category,
+                    "description": column if group != "Senators Other" else f"{column} (Senators Other)",
+                    "amount": amount, "source_file": _relative(path),
+                })
+    if not rows:
+        print("note    legislatures.senate_expenses: no summary pages found, skipped")
+        return
+    with _as_parquet(rows) as table:
+        replace_source(con, "core.expenses", "legislatures.senate_expenses", f"""
+            SELECT 'federal' AS level, 'Senate of Canada' AS organization, * FROM {table}
+        """)
+
+
+DETAIL_FILE = re.compile(r"(\d{4}-Q\d)-(Contract|Hospitality|Travel)-(\w+)-(\d+)\.html")
+# Published column -> raw table column, over the three kinds of page.
+DETAIL_COLUMNS = {
+    "Traveller": "traveller", "Start Date": "start_date", "End Date": "end_date", "Itinerary": "itinerary",
+    "Purpose": "purpose", "Air Bus Train": "transport_air_bus_train", "Other Ground Transp.": "transport_other",
+    "Per Diems": "per_diems", "Accom.": "accommodation", "Other": "other_costs",
+    "Total Amount (before tax)": "amount", "Amount (before tax)": "amount",
+    "Date": "start_date", "Municipality": "municipality", "Provider": "provider",
+    "Internal Guest": "internal_guests", "External Guest": "external_guests",
+    "Subject": "purpose", "Contract Period": "contract_period",
+    "Original Contract Value": "original_contract_value", "Current Contract Value": "current_contract_value",
+    "Comment": "comment",
+}
+DETAIL_MONEY = {"transport_air_bus_train", "transport_other", "per_diems", "accommodation", "other_costs",
+                "amount", "original_contract_value", "current_contract_value"}
+
+
+def load_senate_expense_details(con):
+    """Line items behind the Senate summary (2024 onward), in raw only.
+
+    The same money is already in core.expenses as quarterly totals. Contract
+    lines give contract values, not amounts paid in the quarter.
+    """
+    rows = []
+    for path in raw_files("senate_expenses", "details", "*.html"):
+        quarter, kind, group, person_id = DETAIL_FILE.fullmatch(path.name).groups()
+        page = _html(path)
+        profile = page.xpath('//div[contains(@class, "proactive-profile")]')[0]
+        subtitles = [_text(p) for p in profile.xpath('.//p[contains(@class, "subtitle")]')]
+        header, *body = _table_rows(page.xpath("//table")[0])
+        traveller = None
+        for cells in body:
+            if len(cells) != len(header):  # "Sub-total", "Grand Total"
+                continue
+            row = dict.fromkeys(DETAIL_COLUMNS.values())
+            for column, value in zip(header, cells):
+                name = DETAIL_COLUMNS[column]
+                row[name] = _money(value) if name in DETAIL_MONEY else value or None
+            # The traveller is printed on the first of their trips only.
+            traveller = row["traveller"] = row["traveller"] or traveller
+            rows.append({
+                "quarter": quarter, "kind": kind.lower(), "person_group": group, "person_id": person_id,
+                "person_name": _first_last(_text(profile.xpath(".//h2")[0])),
+                "affiliation_or_title": subtitles[0] if subtitles else None,
+                "province": subtitles[1] if len(subtitles) > 1 else None,
+                **row, "source_file": _relative(path),
+            })
+    if not rows:
+        print("note    legislatures.senate_expense_details: no detail pages found, skipped")
+        return
+    _save_raw(con, "senate_expense_details", rows)
+
+
+def load_senate_contracts(con):
+    """Contracts awarded by the Senate Administration each quarter, in raw only.
+
+    A contract is listed again in each quarter it is amended, so values must
+    not be added up across quarters.
+    """
+    rows = []
+    for path in raw_files("senate_expenses", "contracts", "*.html"):
+        page = _html(path)
+        _, start, end = _senate_heading(page)
+        for table in page.xpath("//table"):
+            header, *body = _table_rows(table)
+            for record in (dict(zip(header, row)) for row in body if len(row) == len(header)):
+                rows.append({
+                    "period_start": start, "period_end": end, "subject": record["Subject"],
+                    "vendor": record["Provider"], "contract_period": record["Contract Period"],
+                    "original_value": _money(record["Original Contract Value"]),
+                    # The column was renamed when the comment column was added.
+                    "current_value": _money(record.get("Current Contract Value")
+                                            or record.get("Total Amended Contract Value")),
+                    "comment": record.get("Comment"), "source_file": _relative(path),
+                })
+    if not rows:
+        print("note    legislatures.senate_contracts: no contract pages found, skipped")
+        return
+    _save_raw(con, "senate_contracts", rows)
+
+
+# --- Pay ----------------------------------------------------------------------
+
+# Entries that are not a yearly amount: a rate per mile or trip, or a deduction
+# per day of absence.
+NOT_ANNUAL = {"Deduction", "Mileage", "Travel Expense", "Moving or Transportation Expenses",
+              "Transportation, Travelling and Telecommunication"}
+# Offices that are filled from either chamber, or from neither.
+NO_CHAMBER = {"Prime Minister", "Minister", "Minister of State", "Secretary of State", "Governor General of Canada"}
+# The file does not say which chamber these belong to. Their recent rates follow
+# the Senate's scale, not the House's (2026: chair $14,600, House $14,700).
+CHAMBER_NOT_STATED = {"Chair of Committee", "Vice-Chair of Standing Committee", "Government Whip"}
+
+
+def _pay_chamber(role, ordinal):
+    """The file names no chamber. Its own ordering puts the Senate's offices at
+    338-390 (some, such as 'Opposition Whip (1)', do not say Senate)."""
+    if role in NO_CHAMBER | CHAMBER_NOT_STATED or "National Security and Intelligence" in role:
+        return None
+    return "Senate" if 338 <= ordinal <= 390 else "House of Commons"
+
+
+def load_politician_pay_history(con):
+    """Federal pay rates since 1867 (Library of Parliament), one row per rate.
+
+    kind is 'base' for the allowance every MP or senator gets and 'additional'
+    for everything paid on top of it (the Governor General's salary, also in
+    the file, is 'base'). annual_amount is NULL for entries that
+    are not a yearly amount; the published number is always in amount.
+    """
+    files = raw_files("reports", "mp_salaries", "*.xml")
+    if not files:
+        print("note    legislatures.politician_pay_history: file not found, skipped")
+        return
+    rows, seen = [], set()
+    for path in files:
+        for element in ET.parse(path).getroot():
+            record = {child.tag: (child.text or "").strip() or None for child in element}
+            role, pay_type = record["RoleNameEn"], record["SalaryTypeEn"]
+            note = re.sub(r"<[^>]+>", "", record.get("RoleSalaryNotesEn") or "").strip() or None
+            amount = float(record["Amount"])
+            # Early members were paid per day in a short session, a yearly sum
+            # in a longer one ("- 30 days" / "+ 30 days").
+            per_day = record.get("PeriodicLongEn") == "per diem" or re.match(r"- ?\d+ days", note or "", re.I)
+            annual = pay_type not in NOT_ANNUAL and not per_day and amount > 0
+            row = {
+                "role": role,
+                "effective_date": date.fromisoformat(record["StartDate"][:10]),
+                "end_date": date.fromisoformat(record["EndDate"][:10]) if record["EndDate"] else None,
+                "annual_amount": amount if annual else None,
+                "amount": amount,
+                "pay_type": pay_type,
+                "kind": "base" if pay_type == "Basic Sessional Indemnity"
+                        or (role == "Governor General of Canada" and pay_type == "Salary") else "additional",
+                "chamber": _pay_chamber(role, int(record["RoleOrdinal"])),
+                "note": note,
+                "source_file": _relative(path),
+            }
+            # One office is listed twice with identical rates.
+            if (key := (role, row["effective_date"], pay_type, amount, row["annual_amount"])) not in seen:
+                seen.add(key)
+                rows.append(row)
+    _save_raw(con, "politician_pay_history", rows)
+
+
+# Sections that set pay: act file -> (sections, what the percentage is of).
+PAY_SECTIONS = {
+    "legislative-assembly-act.html": ("Legislative Assembly Act", {"61", "62"}),
+    "executive-council-act.html": ("Executive Council Act", {"3"}),
+}
+PERCENT = re.compile(r"(\d+(?:\.\d+)?) per cent")
+POSITION = re.compile(
+    r"^\d+(?:\.\d+)?\. (?P<listed>.+?), [\d.]+ per cent"            # s. 62: "1. Speaker, 31.2 per cent."
+    r"|annual salary of every (?P<every>.+?) is "                    # Executive Council Act
+    r"|^\(\d+\) The (?P<named>.+?) shall receive"                    # the Premier
+    r"|^61 \(1\) Every (?P<member>member of the Assembly) shall")
+
+
+def load_ontario_pay_rules(con):
+    """MPP and minister pay as the two Ontario Acts state it: percentages only.
+
+    One row per clause that sets a percentage, with its exact text. No dollar
+    amounts are worked out, because the Acts state none.
+    """
+    rows = []
+    for path in raw_files("reports", "mpp_salary_statute", "*.html"):
+        act, sections = PAY_SECTIONS[path.name]
+        section = subsection = None
+        for paragraph in _html(path).xpath('//p[@class="section" or @class="subsection" or @class="paragraph"]'):
+            clause = _text(paragraph)
+            if paragraph.get("class") == "section" and (match := re.match(r"(\d+(?:\.\d+)?) (?:\(([\d.]+)\))?", clause)):
+                section, subsection = match.groups()
+            elif paragraph.get("class") == "subsection" and (match := re.match(r"\(([\d.]+)\)", clause)):
+                subsection = match.group(1)
+            percent, position = PERCENT.search(clause), POSITION.search(clause)
+            if section not in sections or not percent or not position:
+                continue
+            item = re.match(r"([\d.]+)\. ", clause) if paragraph.get("class") == "paragraph" else None
+            reference = f"s. {section}" + (f" ({subsection})" if subsection else "") + (f", para. {item[1]}" if item else "")
+            base = section == "61"
+            rows.append({
+                "act": act, "section": reference,
+                "position": next(filter(None, position.groupdict().values())),
+                "kind": "base" if base else "additional",
+                "percent": float(percent.group(1)),
+                "percent_of": "annual sessional allowance of a member of the House of Commons" if base
+                              else "annual salary of a member of the Assembly",
+                "clause_text": clause, "source_file": _relative(path),
+            })
+    if not rows:
+        print("note    legislatures.ontario_pay_rules: Acts not found, skipped")
+        return
+    _save_raw(con, "ontario_pay_rules", rows)
+
+
+# --- City of Toronto Financial Information Return -----------------------------
+
+
+def _toronto_fir_lines(path):
+    """Toronto's records from a year's file, which covers every municipality.
+
+    The files unpack to about 150 MB each, so lines are filtered as they are
+    read. 1999 is Toronto's assessment code.
+    """
+    year = re.search(r"(\d{4})\.zip$", path.name).group(1)
+    with zipfile.ZipFile(path) as archive, archive.open(archive.namelist()[0]) as handle:
+        header = handle.readline()
+        prefix = f'{year},"1999",'.encode()
+        wanted = b"".join([header, *(line for line in handle if line.startswith(prefix))])
+    for record in csv.DictReader(io.StringIO(wanted.decode("utf-8-sig", errors="replace"))):
+        yield {key.lower(): (value or "").strip() or None for key, value in record.items()} | {
+            "source_file": _relative(path)}
+
+
+def load_fir_toronto(con):
+    """City of Toronto actual expenses and revenue by function, 2009 onward.
+
+    Source: the province's Financial Information Return. Schedule 40 is the
+    consolidated statement of operations (expenses by function and type of
+    cost), Schedule 10 the revenue. "Consolidated" includes the city's
+    agencies: police, TTC, library, public health, community housing.
+
+    Expenses are the amounts before the adjustments that move overhead between
+    functions (they add to zero). Every schedule of Toronto's return since
+    2000 is kept in raw.fir_toronto. Years before 2009 are left out of core:
+    until then the return counted debt repayment and transfers to reserves as
+    spending and left out amortization, so the totals are not comparable.
+    """
+    records = [r for path in raw_files("page_links", "ontario_fir", "fir_data_*.zip")
+               for r in _toronto_fir_lines(path)]
+    if not records:
+        print("note    legislatures.fir_toronto: no yearly files found, skipped")
+        return
+    _save_raw(con, "fir_toronto", records)
+
+    # slc is schedule.line.column, e.g. slc.40X.L0420.C01.03
+    con.execute("""
+        CREATE OR REPLACE TEMP VIEW fir_lines AS
+        SELECT marsyear::INT AS year, regexp_extract(slc, '^slc\\.(\\w+)\\.', 1) AS schedule,
+               regexp_extract(slc, '\\.L(\\w+)\\.', 1) AS line,
+               regexp_extract(slc, '\\.C01\\.(\\w+)$', 1) AS col,
+               trim(schedule_line_desc) AS label, trim(schedule_column_desc) AS column_label,
+               amount::DOUBLE AS amount, value_text, source_file
+        FROM raw.fir_toronto
+        WHERE marsyear::INT >= 2009 AND regexp_matches(slc, '^slc\\.(10|40)X\\.')
+    """)
+    replace_source(con, "core.spending", "legislatures.fir_toronto", """
+        WITH groups AS (  -- line 0499 is the subtotal, and the name, of lines 04xx
+            SELECT year, left(line, 2) AS prefix, label AS group_name
+            FROM fir_lines WHERE schedule = '40X' AND line LIKE '__99' AND line <> '9999' AND label IS NOT NULL
+            GROUP BY ALL
+        ),
+        expenses AS (
+            SELECT l.year, 'actual' AS measure, l.amount, l.source_file,
+                   -- Line 1910 is outside every group and named only 'Other'.
+                   coalesce(group_name, 'Other') AS program,
+                   CASE WHEN l.label = 'Other' AND group_name IS NOT NULL
+                        THEN group_name || ' - Other' ELSE l.label END AS organization,
+                   column_label AS category
+            FROM fir_lines AS l
+            LEFT JOIN groups AS g ON g.year = l.year AND g.prefix = left(l.line, 2)
+            WHERE schedule = '40X' AND line NOT LIKE '__99' AND line <> '9910'
+              -- Types of cost: salaries, interest, materials, contracted
+              -- services, rents, external transfers, amortization. The other
+              -- columns are totals (07, 11) and internal adjustments (12, 13).
+              AND col IN ('01', '02', '03', '04', '05', '06', '16')
+        ),
+        revenue AS (
+            SELECT year, 'revenue' AS measure, amount, source_file,
+                   CASE WHEN line < '0600' THEN 'Property taxation'
+                        WHEN line < '0800' THEN 'Unconditional grants'
+                        WHEN line < '0900' THEN 'Conditional grants'
+                        WHEN line < '1100' THEN 'Revenue from other municipalities'
+                        WHEN line < '1300' THEN 'User fees and service charges'
+                        WHEN line < '1500' THEN 'Licences, permits, rents, etc.'
+                        WHEN line < '1700' THEN 'Fines and penalties'
+                        ELSE 'Other revenue' END AS program,
+                   -- Drop form references such as "(SLC 12 9910 01)"; name the
+                   -- free-text "Other" lines by what the city wrote in.
+                   CASE WHEN label = 'Other' THEN 'Other - ' || coalesce(
+                            (SELECT any_value(trim(t.value_text)) FROM fir_lines AS t
+                             WHERE t.schedule = '10X' AND t.year = r.year AND t.line = r.line AND t.col = '0A'),
+                            'not specified')
+                        ELSE trim(regexp_replace(label, '\\s*(\\(SL(C .*)?|For UT.*)$', '')) END AS organization,
+                   NULL AS category
+            FROM fir_lines AS r
+            -- 0299, 0499, 1099 and 1299 are single lines despite the 99 ending;
+            -- the rest of the 99s are subtotals. Lines from 1906 on are the
+            -- surplus calculation and memo items.
+            WHERE schedule = '10X' AND col = '01' AND line < '1906'
+              AND (line NOT LIKE '__99' OR line IN ('0299', '0499', '1099', '1299'))
+        )
+        SELECT 'toronto' AS level, year::VARCHAR AS fiscal_year, make_date(year, 1, 1) AS period_start,
+               make_date(year, 12, 31) AS period_end, 'year' AS grain, * EXCLUDE (year)
+        FROM (SELECT * FROM expenses UNION ALL BY NAME SELECT * FROM revenue)
+        WHERE amount <> 0
+    """)
+
+
+LOADERS = {
+    "ola_bills": load_ola_bills,
+    "ola_votes": load_ola_votes,
+    "mpp_expenses": load_mpp_expenses,
+    "senate_expenses": load_senate_expenses,
+    "senate_expense_details": load_senate_expense_details,
+    "senate_contracts": load_senate_contracts,
+    "politician_pay_history": load_politician_pay_history,
+    "ontario_pay_rules": load_ontario_pay_rules,
+    "fir_toronto": load_fir_toronto,
+}

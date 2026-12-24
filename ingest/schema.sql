@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS core.expenses (
     level         VARCHAR NOT NULL,
     source        VARCHAR NOT NULL,
     person_name   VARCHAR,
-    role          VARCHAR,          -- mp | minister | official | councillor | mayor | staff | other
+    role          VARCHAR,          -- mp | senator | mpp | minister | official | councillor | mayor | staff | other
     title         VARCHAR,          -- job title as published
     organization  VARCHAR,
     district      VARCHAR,          -- riding or ward

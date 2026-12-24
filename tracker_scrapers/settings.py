@@ -17,6 +17,7 @@ DOWNLOAD_SLOTS = {
     "open.canada.ca": {"delay": 20, "concurrency": 1},
     "data.ontario.ca": {"delay": 10, "concurrency": 1},
     "www.cihi.ca": {"delay": 10, "concurrency": 1},
+    "publications.gc.ca": {"delay": 20, "concurrency": 1},
     "www150.statcan.gc.ca": {"delay": 2, "concurrency": 1},
 }
 
@@ -33,7 +34,7 @@ ITEM_PIPELINES = {
     "tracker_scrapers.pipelines.PullReportPipeline": 900,
 }
 FILES_STORE = "data/raw"
-# Some file links redirect (House of Commons vote lists do).
+# The federal portal's file links redirect to the storage host that has the file.
 MEDIA_ALLOW_REDIRECTS = True
 # Files are fetched again only when the publisher changes them (see FileState in
 # pipelines.py). For a file whose publisher gives no way to tell, it is fetched

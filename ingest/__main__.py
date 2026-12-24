@@ -18,7 +18,7 @@ from pathlib import Path
 from ingest import common
 from ingest.common import RAW_DIR, connect
 
-LOADER_MODULES = ["reference", "federal", "parliament", "ontario", "toronto"]
+LOADER_MODULES = ["reference", "federal", "parliament", "ontario", "toronto", "legislatures"]
 
 
 def collect():

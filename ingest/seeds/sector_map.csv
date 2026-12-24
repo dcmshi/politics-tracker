@@ -462,3 +462,12 @@ ontario,Education,,Education,Ministry statements use short ministry names
 ontario,Infrastructure,,Transportation and infrastructure,Ministry statements use short ministry names
 ontario,Finance,,General government,Ministry statements use short ministry names; includes interest on debt and most provincial revenue
 ontario,"Assembly, Office of the",,General government,
+toronto,%,General government,General government,Financial Information Return function group
+toronto,%,Protection services,Public safety and justice,Financial Information Return function group
+toronto,%,Transportation services,Transportation and infrastructure,Financial Information Return function group; includes transit
+toronto,%,Environmental services,Environment,"Financial Information Return function group: water, wastewater and solid waste"
+toronto,%,Health services,Health,Financial Information Return function group; includes ambulance
+toronto,%,Social and family services,Social services and housing,Financial Information Return function group
+toronto,%,Social Housing,Social services and housing,Financial Information Return function group
+toronto,%,Recreation and cultural services,Culture and recreation,Financial Information Return function group; includes libraries
+toronto,%,Planning and development,Economy and jobs,Financial Information Return function group

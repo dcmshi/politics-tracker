@@ -50,7 +50,7 @@ def create_table(con, table, columns, rows):
 
 
 def money(text):
-    """'$1,234.50', '(1,234)' or '1234.5' as a float; blank or a dash as None."""
+    """'$1,234.50', '(1,234)' or '1234.5' as a float; blank, a dash or N/A as None."""
     if text is None or isinstance(text, (int, float)):
         return text
     # "$128,059,85" is a published typo for "$128,059.85".
@@ -58,7 +58,7 @@ def money(text):
     cleaned = re.sub(r"[$,\s\u00a0]", "", cleaned)
     negative = cleaned.startswith("(") and cleaned.endswith(")")
     cleaned = cleaned.strip("()")
-    if cleaned in ("", "-", "\u2013", "\u2014"):
+    if cleaned in ("", "-", "\u2013", "\u2014", "N/A"):
         return None
     return -float(cleaned) if negative else float(cleaned)
 
@@ -81,7 +81,7 @@ def salary_field(header):
     """Which field a published column holds; names changed over the years."""
     name = re.sub(r"[^a-z]", "", header.lower())
     for field, words in {
-        "sector": ("sector",), "last_name": ("surname", "lastname"),
+        "status": ("status",), "sector": ("sector",), "last_name": ("surname", "lastname"),
         "first_name": ("givenname", "firstname"), "salary": ("salary",),
         "benefits": ("benefits",), "employer": ("employer", "organization"),
         "job_title": ("position", "jobtitle", "title"), "year": ("year",),
@@ -92,47 +92,96 @@ def salary_field(header):
 
 
 def salary_files():
-    """(year, path) of every salary list, one source and one release per year.
+    """{year: (list files, addendum files)}, one source and release per year.
 
-    Left out: "no salaries" files (organizations with nothing to disclose) and
-    addenda. Addenda were checked against the main list of their year: the list
-    is re-issued with the additions, changes and deletions already applied, so
-    applying them again would duplicate people.
+    Left out: "no salaries" files (organizations with nothing to disclose).
 
-    A re-issued list differs from the old one only in the release date at the
-    end of its file name, or in "-with-addendum" (2015); both can be on disk,
-    and only the latest is loaded.
+    A re-issued file differs from the old one only in the release date at the
+    end of its name, or in "-with-addendum" (2015); both can be on disk, and
+    only the latest is used.
     """
     found = {}
     for spider, name in (("ontario_open_data", "sunshine_list"), ("ontario_sunshine", "")):
         for path in raw_files(spider, name, "**/*.csv"):
             relative = path.relative_to(RAW_DIR / spider).as_posix().lower()
-            if re.search(r"no-?salar|(?<!with-)addend|dictionary", relative):
-                continue
             years = re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", relative)
-            if years:
-                release = re.search(r"\d{4}-\d\d-\d\d$", path.stem)
-                dated = (release[0] if release else "", "with-addendum" in relative, path)
-                series = re.sub(r"-with-addendum|[-_]?\d{4}-\d\d-\d\d$", "", path.stem.lower())
-                releases = found.setdefault((int(years[0]), spider), {})
-                releases[series] = max(releases.get(series, dated), dated)
-    # Where both portals have a year, ontario.ca is the maintained copy.
-    by_year = {year: releases for (year, _), releases in sorted(found.items())}
-    return [(year, path) for year, releases in by_year.items() for *_, path in releases.values()]
+            if not years or re.search(r"no-?salar|dictionary", relative):
+                continue
+            is_addendum = bool(re.search(r"(?<!with-)addend", relative))
+            release = re.search(r"\d{4}-\d\d-\d\d$", path.stem)
+            dated = (release[0] if release else "", "with-addendum" in relative, path)
+            series = re.sub(r"-with-addendum|[-_]?\d{4}-\d\d-\d\d$", "", path.stem.lower())
+            kinds = found.setdefault((int(years[0]), spider), ({}, {}))
+            releases = kinds[is_addendum]
+            releases[series] = max(releases.get(series, dated), dated)
+    # Where both portals have a year, ontario.ca is the maintained copy. A year
+    # with only an addendum on disk is incomplete and left out.
+    return {
+        year: tuple([path for *_, path in releases.values()] for releases in kinds)
+        for (year, _), kinds in sorted(found.items()) if kinds[0]
+    }
+
+
+def salary_records(path):
+    header, *rows = read_csv_rows(path)
+    fields = [salary_field(cell) for cell in header]
+    for row in rows:
+        if any(cell.strip() for cell in row):
+            record = dict(zip(fields, map(clean, row)))
+            record["salary"] = money(record["salary"])
+            record["benefits"] = money(record.get("benefits"))
+            record["source_file"] = path.name
+            yield record
+
+
+def apply_addendum(records, corrections):
+    """Apply a year's published corrections, unless the list already has them.
+
+    Most main lists were re-issued with their addendum already applied, and
+    applying it again would duplicate people. 2012 and 2013 were not. The two
+    cases are told apart by whether the addendum's additions are in the list.
+    """
+    def person(record):
+        return record["last_name"].lower(), record["first_name"].lower()
+
+    def employer(record):
+        # Addenda add a French name after a slash.
+        return record["employer"].split(" / ")[0].lower()
+
+    listed = {(person(r), r["salary"]) for r in records}
+    # 1997's addendum has no status column; it only holds additions.
+    additions = [c for c in corrections if c.get("status", "added").lower().startswith("add")]
+    if sum((person(c), c["salary"]) in listed for c in additions) * 2 >= len(additions):
+        return records
+
+    by_person = {}
+    for record in records:
+        by_person.setdefault(person(record), []).append(record)
+    replaced = set()
+    for correction in corrections:
+        if correction in additions:
+            continue
+        namesakes = [r for r in by_person.get(person(correction), []) if id(r) not in replaced]
+        matches = [r for r in namesakes if employer(r) == employer(correction)] or [
+            r for r in namesakes if r["salary"] == correction["salary"]]
+        if matches:
+            # Someone seconded appears twice under one employer: prefer the
+            # row in the same sector.
+            replaced.add(id(min(matches, key=lambda r: r["sector"] != correction["sector"])))
+    kept = [r for r in records if id(r) not in replaced]
+    return kept + [c for c in corrections if not c["status"].lower().startswith("delet")]
 
 
 def salary_rows(files):
-    for year, path in files:
-        rows = iter(read_csv_rows(path))
-        fields = [salary_field(cell) for cell in next(rows)]
-        for row in rows:
-            if not any(cell.strip() for cell in row):
-                continue
-            record = dict(zip(fields, map(clean, row)))
+    for year, (lists, addenda) in files.items():
+        records = [record for path in lists for record in salary_records(path)]
+        for path in addenda:
+            records = apply_addendum(records, list(salary_records(path)))
+        for record in records:
             yield [
-                year, record.get("sector"), record.get("employer"),
-                record.get("last_name"), record.get("first_name"), record.get("job_title"),
-                money(record["salary"]), money(record.get("benefits")), path.name,
+                year, record.get("sector"), record["employer"], record["last_name"],
+                record["first_name"], record.get("job_title"), record["salary"],
+                record["benefits"], record["source_file"],
             ]
 
 
@@ -278,6 +327,10 @@ def load_ministry_statements(con):
                    CASE WHEN revenue_type IS NOT NULL THEN 'revenue' ELSE 'actual' END AS measure
             FROM raw.ontario_ministry_statements
             WHERE revenue_type IS NOT NULL OR expenditure_category ILIKE '%Expense'
+            -- If a year's schedule was re-issued under a new file name ("-v2"),
+            -- use one file only.
+            QUALIFY source_file = max(source_file) OVER (
+                PARTITION BY fiscal_year, revenue_type IS NOT NULL, lower(expenditure_category))
         )
         WHERE amount <> 0
     """)
@@ -373,6 +426,8 @@ def load_payments(con):
                amount, source_file
         FROM raw.ontario_payments
         WHERE category NOT ILIKE 'Note:%' AND amount IS NOT NULL
+        -- One file per year, in case a year is re-issued under a new name.
+        QUALIFY source_file = max(source_file) OVER (PARTITION BY fiscal_year)
     """)
 
 

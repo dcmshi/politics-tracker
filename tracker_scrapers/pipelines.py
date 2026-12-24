@@ -11,12 +11,14 @@ import re
 import time
 from collections import Counter
 from datetime import datetime, timezone
+from email.utils import formatdate
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urljoin, urlparse
 
 import requests
 from protego import Protego
 from scrapy.pipelines.files import FilesPipeline
+from scrapy.pipelines.media import FileException
 from scrapy.utils.defer import maybe_deferred_to_future
 from twisted.internet.threads import deferToThread
 
@@ -25,6 +27,9 @@ logger = logging.getLogger(__name__)
 # Characters Windows does not allow in a file name, and names it reserves.
 UNSAFE_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 RESERVED_NAMES = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\.|$)", re.IGNORECASE)
+
+# Reason given for a "PDF" that is really a web page, as firewalls send.
+NOT_A_PDF = "the site sent something other than a PDF"
 
 BLOCKED = "Forbidden by robots.txt"  # Scrapy's own wording
 
@@ -41,6 +46,11 @@ def target_path(item, url):
     """<source>/<subdir>/<file name>, using the item's filename if it set one."""
     name = item.get("filename") or PurePosixPath(unquote(urlparse(url).path)).name
     return f"{item['source']}/{item['subdir']}/{safe_name(name)}"
+
+
+def is_fake_pdf(relative, start):
+    """Whether a file named .pdf does not start like one."""
+    return relative.lower().endswith(".pdf") and b"%PDF" not in start[:1024]
 
 
 class FileState:
@@ -131,9 +141,12 @@ class FileState:
         if validators:
             return validators
 
-        # Nothing to compare with, so go by age.
-        age_days = (time.time() - path.stat().st_mtime) / 86400
-        return None if age_days < self.expires_days else {}
+        # Nothing to compare with, so go by age. Even then the site may be able
+        # to say that the file has not changed since it was saved.
+        saved_at = path.stat().st_mtime
+        if time.time() - saved_at < self.expires_days * 86400:
+            return None
+        return {"If-Modified-Since": formatdate(saved_at, usegmt=True)}
 
 
 class RawFilesPipeline(FilesPipeline):
@@ -160,6 +173,8 @@ class RawFilesPipeline(FilesPipeline):
         relative = self.file_path(request, info=info, item=item)
         if response.status == 304:
             return self._unchanged(request, relative)
+        if response.status == 200 and is_fake_pdf(relative, response.body):
+            raise FileException(NOT_A_PDF)
         result = await super().media_downloaded(response, request, info, item=item)
         headers = {name: response.headers[name].decode("latin-1")
                    for name in ("ETag", "Last-Modified") if name in response.headers}
@@ -279,6 +294,11 @@ class StreamFilesPipeline:
                     handle.write(chunk)
                     digest.update(chunk)
                     size += len(chunk)
+        with open(partial, "rb") as handle:
+            start = handle.read(1024)
+        if not start or is_fake_pdf(relative, start):
+            partial.unlink()
+            raise requests.RequestException(NOT_A_PDF if start else "the file is empty")
         partial.replace(path)
         self.state.save(relative, url, item.get("last_modified"), response.headers, size,
                         digest.hexdigest())

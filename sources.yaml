@@ -51,6 +51,8 @@ toronto_open_data:
     - {name: police_budget, id: toronto-police-budget}
     - {name: police_budget_by_command, id: toronto-police-budget-by-command}
     - {name: community_grants, id: community-grants-allocations}
+    - {name: economic_development_incentives, id: economic-development-and-growth-in-employment-incentive-program-recipients}
+    - {name: imit_incentives, id: imagination-manufacturing-innovation-and-technology-imit-program-recipients}
 
 # --- Statistics Canada full-table downloads ----------------------------------
 statcan:
