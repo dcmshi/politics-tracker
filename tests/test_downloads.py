@@ -1,16 +1,22 @@
 """Which files are fetched again (FileState), and the browser step. Nothing is downloaded."""
 
+import asyncio
 import json
 import os
 
 import pytest
 from playwright.sync_api import Error
+from scrapy import Request
+from scrapy.http import Response
+from scrapy.pipelines.media import FileException
 from scrapy.settings import Settings
+from scrapy.utils.test import get_crawler
 
 import pipeline
 from tracker_scrapers import browser_fetch
 from tracker_scrapers.base import browser_datasets, load_sources
-from tracker_scrapers.pipelines import NOT_A_PDF, FileState
+from tracker_scrapers.pipelines import FIREWALL_LIMIT, NOT_A_PDF, STOPPED, FileState, RawFilesPipeline
+from tracker_scrapers.spiders.page_links import PageLinksSpider
 
 URL = "https://example.org/download/budget.csv"
 PATH = "portal/budget/budget.csv"
@@ -102,6 +108,35 @@ def test_unusable_download_is_rejected_and_the_old_file_kept(state, relative, co
         save(state, content, relative)
     assert (state.store / relative).read_bytes() == b"%PDF old"
     assert not (state.store / f"{relative}.part").exists()
+
+
+# --- A site that stops us -----------------------------------------------------------
+
+
+def test_nothing_more_is_requested_from_a_host_whose_firewall_answers(tmp_path):
+    spider = PageLinksSpider()
+    crawler = get_crawler(PageLinksSpider, {"FILES_STORE": str(tmp_path)})
+    crawler.spider = spider
+    pipeline = RawFilesPipeline.from_crawler(crawler)
+    pipeline.open_spider()
+
+    def answer(body, url="https://example.org/a.pdf"):
+        request = Request(url)
+        pdf = {**item(url=url), "filename": "a.pdf"}
+        assert pipeline.media_to_download(request, pipeline.spiderinfo, item=pdf) is None
+        response = Response(url, body=body, request=request)
+        return asyncio.run(pipeline.media_downloaded(response, request, pipeline.spiderinfo, item=pdf))
+
+    for _ in range(FIREWALL_LIMIT - 1):
+        with pytest.raises(FileException, match=NOT_A_PDF):
+            answer(b"<html>Blocked")
+    answer(b"%PDF-1")  # a good file in between starts the count again
+    for _ in range(FIREWALL_LIMIT):
+        with pytest.raises(FileException, match=NOT_A_PDF):
+            answer(b"<html>Blocked")
+    with pytest.raises(FileException, match=STOPPED):
+        answer(b"%PDF-2")
+    answer(b"%PDF-2", "https://elsewhere.example.org/a.pdf")
 
 
 # --- Browser step -----------------------------------------------------------------

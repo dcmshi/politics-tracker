@@ -1183,6 +1183,84 @@ def load_development_incentives(con):
     )
 
 
+# The price ranges in the capital project list, in dollars.
+PIPELINE_RANGES = {
+    "Up to $5M": (0, 5_000_000),
+    "$5M to $50M": (5_000_000, 50_000_000),
+    "Over $50M": (50_000_000, None),
+}
+
+
+def load_capital_pipeline(con):
+    """Capital projects the City plans to put out to tender.
+
+    Kept in raw only: the list gives a price range instead of a cost, a year
+    instead of dates, and no ward or address, so it does not fit
+    core.infrastructure_projects.
+    """
+    files = csv_files("capital_project_pipeline")
+    if not files:
+        return
+    ranges = ", ".join(
+        f"('{label}', {low}, {high or 'NULL'})" for label, (low, high) in PIPELINE_RANGES.items()
+    )
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.toronto_capital_pipeline AS
+        SELECT trim("Name and Construction Contract Number") AS title, "Type of Work" AS work_type,
+               trim("Scope of Work: Detailed Description") AS description,
+               {division_name('"Delivery Division"')} AS delivery_division,
+               {division_name('"Project Owner (Division)"')} AS organization,
+               try_cast("Target Sourcing Year" AS INTEGER) AS sourcing_year,
+               try_cast("Target Award Year" AS INTEGER) AS award_year, "Sourcing Type" AS sourcing_type,
+               "Estimated Range" AS estimated_range, r.low::DECIMAL(18, 2) AS estimate_low,
+               r.high::DECIMAL(18, 2) AS estimate_high,
+               try_cast("Estimated Contract Term (Months)" AS INTEGER) AS months, {FILE_NAME}
+        FROM {read_csv(files)}
+        LEFT JOIN (VALUES {ranges}) AS r(label, low, high) ON trim("Estimated Range") = r.label
+    """)
+
+
+def load_open_solicitations(con):
+    """The City's list of calls for bids, the oldest from 2008. It gives no amounts, so raw only."""
+    files = csv_files("open_solicitations")
+    if not files:
+        return
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.toronto_open_solicitations AS
+        SELECT "Document Number" AS document_number, "RFx (Solicitation) Type" AS solicitation_type,
+               try_cast("Issue Date" AS DATE) AS issue_date,
+               try_cast("Submission Deadline" AS DATE) AS deadline, "High Level Category" AS category,
+               trim("Solicitation Document Description") AS description,
+               {division_name("Division")} AS division, Wards AS wards, {FILE_NAME}
+        FROM {read_csv(files)}
+    """)
+
+
+def load_police_statistics(con):
+    """The Toronto Police yearly statistics on money, 2014 on, kept in raw only.
+
+    raw.toronto_police_gross_budget holds the budget and its split in percent;
+    raw.toronto_police_divisions the final spending of each police division. Both
+    are parts of what police_budget and operating_budget already have in core.
+    """
+    budget_files = csv_files("police_operating_budget_by_feature")
+    division_files = csv_files("police_expenditures_by_division")
+    if budget_files:
+        con.execute(f"""
+            CREATE OR REPLACE TABLE raw.toronto_police_gross_budget AS
+            SELECT CAST(YEAR AS INTEGER) AS year, CATEGORY AS category, SUBTYPE AS line,
+                   {number("COUNT_")} AS value, {FILE_NAME}
+            FROM {read_csv(budget_files)}
+        """)
+    if division_files:
+        con.execute(f"""
+            CREATE OR REPLACE TABLE raw.toronto_police_divisions AS
+            SELECT CAST(YEAR AS INTEGER) AS year, DIVISION AS division, COMMAND AS command,
+                   {number("GROSS_EXPENDITURE__FINAL_")}::DECIMAL(18, 2) AS amount, {FILE_NAME}
+            FROM {read_csv(division_files)}
+        """)
+
+
 LOADERS = {
     "council_votes": load_council_votes,
     "office_expenses": load_office_expenses,
@@ -1196,4 +1274,7 @@ LOADERS = {
     "police_budget": load_police_budget,
     "community_grants": load_community_grants,
     "development_incentives": load_development_incentives,
+    "capital_pipeline": load_capital_pipeline,
+    "open_solicitations": load_open_solicitations,
+    "police_statistics": load_police_statistics,
 }

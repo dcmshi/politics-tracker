@@ -16,6 +16,7 @@
 			"metric_unit": "percent",
 			"metric_over": "highest",
 			"amount_label": "Sample dollars above plan",
+			"other_reading": null,
 			"order": "years",
 			"initiatives": 3,
 			"sources": [
@@ -23,7 +24,12 @@
 					"name": "SAMPLE of GC InfoBase",
 					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
 					"as_of": "2026-09-30",
-					"caveat": "Made-up figures for layout only."
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
 				}
 			]
 		},
@@ -38,6 +44,7 @@
 			"metric_unit": "percent",
 			"metric_over": "highest",
 			"amount_label": "Sample dollars added",
+			"other_reading": null,
 			"order": "amount",
 			"initiatives": 3,
 			"sources": [
@@ -45,7 +52,12 @@
 					"name": "SAMPLE of GC InfoBase",
 					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
 					"as_of": "2026-09-30",
-					"caveat": "Made-up figures for layout only."
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
 				}
 			]
 		},
@@ -60,6 +72,7 @@
 			"metric_unit": "percent",
 			"metric_over": "highest",
 			"amount_label": null,
+			"other_reading": null,
 			"order": "years",
 			"initiatives": 3,
 			"sources": [
@@ -67,12 +80,90 @@
 					"name": "SAMPLE of GC InfoBase",
 					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
 					"as_of": "2026-09-30",
-					"caveat": "Made-up figures for layout only."
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
 				}
 			]
 		}
 	],
 	"initiatives": [
+		{
+			"id": "federal/sample-b",
+			"level": "federal",
+			"organization_id": "sample-b",
+			"organization": "Sample Department B",
+			"program": null,
+			"program_id": null,
+			"sector": "education",
+			"signals": [
+				{
+					"signal": "contract_growth",
+					"metric": 0.4,
+					"amount": 363795000,
+					"other": null,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": 363795000,
+							"base_amount": 1091385000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [
+						{
+							"name": "Sample Vendor 1 Inc.",
+							"detail": "Sample contract",
+							"metric": 0.4,
+							"amount": 363795000,
+							"original_amount": 5000000,
+							"award_year": "2020-21",
+							"years": [
+								{
+									"fiscal_year": "2024-25",
+									"amount": 363795000
+								}
+							]
+						}
+					],
+					"cases_total": 1
+				}
+			]
+		},
+		{
+			"id": "toronto/sample-a/sample-program-1",
+			"level": "toronto",
+			"organization_id": "sample-a",
+			"organization": "Sample Division A",
+			"program": "Sample program 1",
+			"program_id": "sample-program-1",
+			"sector": "health",
+			"signals": [
+				{
+					"signal": "over_plan",
+					"metric": 0.4,
+					"amount": 315712000,
+					"other": null,
+					"years": [
+						{
+							"fiscal_year": "2024",
+							"metric": 0.4,
+							"amount": 315712000,
+							"base_amount": 947136000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		},
 		{
 			"id": "toronto/sample-b",
 			"level": "toronto",
@@ -85,13 +176,14 @@
 				{
 					"signal": "contract_growth",
 					"metric": 0.4,
-					"amount": 306220000,
+					"amount": 156041000,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024",
 							"metric": 0.4,
-							"amount": 306220000,
-							"base_amount": 918660000,
+							"amount": 156041000,
+							"base_amount": 468123000,
 							"count": null,
 							"base_count": null
 						}
@@ -101,13 +193,13 @@
 							"name": "Sample Vendor 1 Inc.",
 							"detail": "Sample contract",
 							"metric": 0.4,
-							"amount": 306220000,
+							"amount": 156041000,
 							"original_amount": 5000000,
 							"award_year": "2020",
 							"years": [
 								{
 									"fiscal_year": "2024",
-									"amount": 306220000
+									"amount": 156041000
 								}
 							]
 						}
@@ -128,13 +220,14 @@
 				{
 					"signal": "over_plan",
 					"metric": 0.4,
-					"amount": 299868000,
+					"amount": 145270000,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
 							"metric": 0.4,
-							"amount": 299868000,
-							"base_amount": 899604000,
+							"amount": 145270000,
+							"base_amount": 435810000,
 							"count": null,
 							"base_count": null
 						}
@@ -156,13 +249,14 @@
 				{
 					"signal": "contract_growth",
 					"metric": 0.4,
-					"amount": 264271000,
+					"amount": 136662000,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
 							"metric": 0.4,
-							"amount": 264271000,
-							"base_amount": 792813000,
+							"amount": 136662000,
+							"base_amount": 409986000,
 							"count": null,
 							"base_count": null
 						}
@@ -172,89 +266,18 @@
 							"name": "Sample Vendor 1 Inc.",
 							"detail": "Sample contract",
 							"metric": 0.4,
-							"amount": 264271000,
+							"amount": 136662000,
 							"original_amount": 5000000,
 							"award_year": "2020-21",
 							"years": [
 								{
 									"fiscal_year": "2024-25",
-									"amount": 264271000
+									"amount": 136662000
 								}
 							]
 						}
 					],
 					"cases_total": 1
-				}
-			]
-		},
-		{
-			"id": "federal/sample-b",
-			"level": "federal",
-			"organization_id": "sample-b",
-			"organization": "Sample Department B",
-			"program": null,
-			"program_id": null,
-			"sector": "education",
-			"signals": [
-				{
-					"signal": "contract_growth",
-					"metric": 0.4,
-					"amount": 259021000,
-					"years": [
-						{
-							"fiscal_year": "2024-25",
-							"metric": 0.4,
-							"amount": 259021000,
-							"base_amount": 777063000,
-							"count": null,
-							"base_count": null
-						}
-					],
-					"cases": [
-						{
-							"name": "Sample Vendor 1 Inc.",
-							"detail": "Sample contract",
-							"metric": 0.4,
-							"amount": 259021000,
-							"original_amount": 5000000,
-							"award_year": "2020-21",
-							"years": [
-								{
-									"fiscal_year": "2024-25",
-									"amount": 259021000
-								}
-							]
-						}
-					],
-					"cases_total": 1
-				}
-			]
-		},
-		{
-			"id": "toronto/sample-a/sample-program-1",
-			"level": "toronto",
-			"organization_id": "sample-a",
-			"organization": "Sample Division A",
-			"program": "Sample program 1",
-			"program_id": "sample-program-1",
-			"sector": "health",
-			"signals": [
-				{
-					"signal": "over_plan",
-					"metric": 0.4,
-					"amount": 248125000,
-					"years": [
-						{
-							"fiscal_year": "2024",
-							"metric": 0.4,
-							"amount": 248125000,
-							"base_amount": 744375000,
-							"count": null,
-							"base_count": null
-						}
-					],
-					"cases": [],
-					"cases_total": 0
 				}
 			]
 		},
@@ -270,13 +293,14 @@
 				{
 					"signal": "over_plan",
 					"metric": 0.4,
-					"amount": 180982000,
+					"amount": 58441000,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
 							"metric": 0.4,
-							"amount": 180982000,
-							"base_amount": 542946000,
+							"amount": 58441000,
+							"base_amount": 175323000,
 							"count": null,
 							"base_count": null
 						}
@@ -299,6 +323,7 @@
 					"signal": "missed_targets",
 					"metric": 0.4,
 					"amount": null,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
@@ -327,6 +352,7 @@
 					"signal": "missed_targets",
 					"metric": 0.4,
 					"amount": null,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
@@ -355,6 +381,7 @@
 					"signal": "missed_targets",
 					"metric": 0.4,
 					"amount": null,
+					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024",
@@ -444,7 +471,12 @@
 				"name": "SAMPLE of Proactive Publication, Contracts",
 				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -565,7 +597,12 @@
 				"name": "SAMPLE of Proactive Publication, Contracts",
 				"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -576,5 +613,6 @@
 			"about": null
 		}
 	],
-	"answer": null
+	"answer": null,
+	"answer_counted": null
 }

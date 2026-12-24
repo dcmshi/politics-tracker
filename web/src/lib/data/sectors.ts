@@ -23,18 +23,13 @@ export function sectorsOf(level: Level, comparisons: SectorComparison[], headlin
 	const pick = (c: SectorComparison, series: Series[] | null): Series[] =>
 		(series ?? []).filter((s) => s.key === level).map((s) => ({ ...s, key: c.sector, label: c.label }));
 	const real = found.flatMap((c) => pick(c, c.series.real_per_capita));
-	// One entry per publisher; where a sector needed a longer caution, keep that one.
-	const sources = new Map<string, SourceRef>();
-	for (const s of found.flatMap((c) => c.series.sources)) {
-		const known = sources.get(s.name);
-		if (!known || (s.caveat?.length ?? 0) > (known.caveat?.length ?? 0)) sources.set(s.name, s);
-	}
+	const sources = new Map<string, SourceRef>(found.flatMap((c) => c.series.sources).map((s) => [s.name, s]));
 	return {
 		...found[0].series,
 		headline,
 		nominal: found.flatMap((c) => pick(c, c.series.nominal)),
 		real_per_capita: real.length ? real : null,
-		events: [],
+		events: found.flatMap((c) => c.series.events.filter((e) => !e.series_key || e.series_key === level).map((e) => ({ ...e, series_key: c.sector }))),
 		sources: [...sources.values()]
 	};
 }

@@ -10,6 +10,7 @@ too little data for its rule; the site then falls back to the topic title. Rules
 
 from datetime import date
 
+from export.common import period_words
 from export.config import GOVERNMENTS, LEVEL_LABEL
 
 SMALL_CHANGE = 0.01  # less than 1% either way is "about the same"
@@ -48,13 +49,7 @@ def change(new, old):
 
 
 def period(day, grain):
-    """First day of a period -> 'September 2026', 'January to March 2026', '2025-26' or '2025'."""
-    start = date.fromisoformat(day)
-    if grain == "month":
-        return f"{start:%B} {start.year}"
-    if grain == "quarter":
-        return f"{start:%B} to {start.replace(month=start.month + 2):%B} {start.year}"
-    return str(start.year) if start.month == 1 else f"{start.year}-{(start.year + 1) % 100:02d}"
+    return period_words(date.fromisoformat(day), grain)
 
 
 def lower_first(text):
@@ -111,9 +106,9 @@ def long_run(block, key, real=True, years=LOOK_BACK):
 # --- Rules -------------------------------------------------------------------------
 
 
-def per_person_trend(block, key, subject):
+def per_person_trend(block, key, subject, years=LOOK_BACK):
     """'Federal spending per person rose 12% after inflation between 2015-16 and 2025-26, to $13,000'."""
-    found = block and long_run(block, key)
+    found = block and long_run(block, key, years=years)
     if not found:
         return None
     (start, before), (end, now) = found
@@ -227,6 +222,17 @@ def hundred(block):
         spender = GOVERNMENTS[panel["level"]].spender
         parts.append(f"in {spender} {goes}" if parts else f"Of every $100 {spender} spends, {goes}")
     return "; ".join(parts) or None
+
+
+def together(block, total):
+    """'All governments in Canada together spent $1.2 trillion in 2025-26, 25% of it on health'."""
+    if not block or not total:
+        return None
+    top = block["rows"][0]
+    return (
+        f"All governments in Canada together spent {money(total)} in {block['period_label']}, "
+        f"{pct(top['value'] / total)} of it on {lower_first(top['label'])}"
+    )
 
 
 def flow(block):
@@ -345,15 +351,19 @@ def size_bands(block):
     )
 
 
-def share_range(block, key, subject):
-    """A share over the years: newest value, and the lowest and highest before it."""
+def share_range(block, key, subject, beside=None):
+    """A share over the years: newest value, and the lowest and highest before it.
+
+    ``beside`` is (words, fraction) of the same whole, for a part that is close but counted apart.
+    """
     points = points_of(block, key) if block else []
     if len(points) < 3:
         return None
     values = [value for _, value in points]
     day, now = points[-1]
+    apart = f", with another {pct(beside[1])} {beside[0]}" if beside and beside[1] else ""
     return (
-        f"{subject} was {pct(now)} in {period(day, block['grain'])}; since {period(points[0][0], block['grain'])} "
+        f"{subject} was {pct(now)} in {period(day, block['grain'])}{apart}; since {period(points[0][0], block['grain'])} "
         f"it has ranged from {pct(min(values))} to {pct(max(values))}"
     )
 

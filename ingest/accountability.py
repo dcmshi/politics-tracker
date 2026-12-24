@@ -168,13 +168,15 @@ def name_key(name):
     """What two spellings of one organization share.
 
     'Ministry Of The Attorney General' and 'Attorney General' -> 'attorney general';
+    'Department of Health', 'Health Department' and 'HEALTH' -> 'health';
     'Office of the Premier' and 'Premier, Office of the' -> 'premier office of'.
     """
     # Apostrophes are published as ', a curly quote, "?" or not at all.
     text = re.sub(r"['\u2019?]", "", name).replace("&", " and ")
     text = " ".join(re.sub(r"[^a-z0-9]", " ", _plain(text)).split())
     text = " ".join(re.sub(r"\bthe\b", " ", text).split())
-    text = re.sub(r"\bministry (of |for )?", "", text)
+    text = re.sub(r"\b(ministry|department)\b( of\b| for\b)?", " ", text)
+    text = " ".join(text.split())
     return re.sub(r"^office of (.+)$", r"\1 office of", text)
 
 
@@ -460,13 +462,17 @@ def commons_members():
                         _day(role.get("EndDate")),
                     )
                 )
-        # A senator's division is listed as a constituency too, from the day of appointment.
-        senate = {start for _, _, start, _ in periods["Senator"]}
+        # A senator's division is listed as a constituency too, and can change during the term.
+        senate = [(start, end or date.max) for _, _, start, end in periods["Senator"]]
         members.append(
             {
                 "person_id": fields["PersonId"].text,
                 "name": f"{fields['UsedFirstName'].text} {fields['LastName'].text}",
-                "seats": [seat for seat in periods["Constituency Member"] if seat[2] not in senate],
+                "seats": [
+                    seat
+                    for seat in periods["Constituency Member"]
+                    if not any(start <= seat[2] < end for start, end in senate)
+                ],
                 "parties": [(party, start, end) for party, _, start, end in periods["Party Member"]],
             }
         )
@@ -496,11 +502,7 @@ def party_periods(seat_start, seat_end, parties):
 
 
 def ontario_pages():
-    return [
-        path
-        for site in ("ola_members_earlier", "ola_members")
-        for path in raw_files("reports", site, "*.html")
-    ]
+    return raw_files("reports", "ola_members", "*.html")
 
 
 @cache
@@ -518,7 +520,7 @@ def _ontario_page(path):
 
 
 def ontario_members():
-    """Every MPP since the 38th Parliament, one row per riding and party, dates inclusive."""
+    """Every MPP since 2003, one row per riding and party, dates inclusive."""
     rows = {}
     for path in ontario_pages():
         for row in _ontario_page(path)[1]:

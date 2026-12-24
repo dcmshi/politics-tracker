@@ -1,8 +1,14 @@
-"""What each loaded source is, in words for the reader: name, link, licence and limits.
+"""What each loaded source is, in words for the reader: name, link, licence, limits, and the way
+it counts money.
 
-Keys are the ``source`` values the loaders write. A source missing here still appears on
-the About page, under its loader name, so a new loader never breaks the export.
+Keys of SOURCES are the ``source`` values the loaders write. A source missing here still appears
+on the About page, under its loader name, so a new loader never breaks the export.
+
+Text in {braces} is filled in from the data by export/facts.py. Which years a source covers is
+never written here: the export reads that from the data too (Database.coverage).
 """
+
+from dataclasses import dataclass
 
 OPEN_CANADA = "https://open.canada.ca/data/en/dataset/"
 OPEN_TORONTO = "https://open.toronto.ca/dataset/"
@@ -19,8 +25,135 @@ STATCAN_LICENCE = "Statistics Canada Open Licence"
 DERIVED = {f"accountability.{part}" for part in ("all", "federal", "ontario", "toronto")}
 
 
-def _source(level, name, url, granularity, licence, caveat):
-    """``level`` is the government the source is about, or None for one that covers several."""
+@dataclass(frozen=True)
+class Basis:
+    """One way of counting money. Two figures can be compared only if they share one."""
+
+    label: str  # completes "Counted as ..."
+    definition: str  # one sentence or two, for a reader who asks why another figure differs
+    # The rows of core.spending that add up to it, for one that covers a government's spending.
+    source: str | None = None
+    measure: str = "actual"
+    leaves_out: tuple[str, ...] = ()  # categories
+
+
+BASES = {
+    # --- A whole government's spending ---
+    "federal_costs": Basis(
+        "all federal costs, monthly accounts",
+        "Every cost in the month it arises, including Employment Insurance, benefits paid through the tax system and all interest. "
+        "Unaudited.",
+        "federal.fiscal_monitor",
+    ),
+    "federal_departments": Basis(
+        "department spending approved by Parliament",
+        "What departments and agencies spent of the money Parliament approved. Leaves out Employment Insurance and benefits paid "
+        "through the tax system.",
+        "federal.infobase_org",
+    ),
+    "federal_programs": Basis(
+        "department spending by program",
+        "The same department spending, for programs that are published. The two security agencies publish none.",
+        "federal.infobase_program",
+    ),
+    "purpose": Basis(
+        "spending by purpose, Statistics Canada method",
+        "Spending sorted by what it is for, under the same international accounting rules for every government. Leaves out depreciation and the cost of new buildings and equipment.",
+        "reference.cofog_component",
+    ),
+    "ontario_accounts": Basis(
+        "ministry spending in the audited accounts",
+        "What ministries spent in the year, from the audited Public Accounts.",
+        "ontario.ministry_statements",
+    ),
+    "ontario_monitor": Basis(
+        "the Financial Accountability Office's early count",
+        "Spending by ministry and program as recorded during the year, before the audit, with the plan beside it.",
+        "ontario.fao_spending",
+    ),
+    "city_spending": Basis(
+        "actual city spending, without depreciation",
+        "What the City and its agencies spent, including the TTC, police and public housing. Leaves out depreciation and shows interest on "
+        "its own, as Statistics Canada does.",
+        "legislatures.fir_toronto",
+        leaves_out=("Amortization",),
+    ),
+    "city_accounts": Basis(
+        "actual city spending, with depreciation",
+        "The same spending as the City files it, with the yearly wear on its buildings and equipment counted as a cost.",
+        "legislatures.fir_toronto",
+    ),
+    "city_budget": Basis(
+        "the approved operating budget",
+        "What council approved for day-to-day services, not what was spent. Includes charges between divisions and money set aside "
+        "for building projects.",
+        "toronto.operating_budget",
+        "budget",
+    ),
+    # --- A part of it, or another measure ---
+    "city_capital": Basis(
+        "the approved capital plan",
+        "What council approved for building projects. The operating budget already contains money set aside for them.",
+    ),
+    "police_budget": Basis(
+        "the police budget by command", "The police service only, before its own revenue."
+    ),
+    "all_governments": Basis(
+        "all governments together, transfers counted once",
+        "Federal, provincial, territorial and local governments as if they were one, by purpose, under Statistics Canada's method. Money "
+        "one government sends another is counted only where it is finally spent.",
+    ),
+    "province_accounts": Basis(
+        "provincial income and spending, Statistics Canada method",
+        "The province's money in and out under international accounting rules. Leaves out depreciation.",
+    ),
+    "provincial_health": Basis(
+        "health spending by the province, health institute's method",
+        "What the provincial government pays for health, whichever ministry pays it, as counted by the Canadian Institute for "
+        "Health Information. Calendar years.",
+    ),
+    "contracts": Basis(
+        "the full value of contracts when signed",
+        "The whole value agreed, with later changes, in the year of signing. It can be paid out over decades, so it is not a year's spending.",
+    ),
+    "small_contracts": Basis(
+        "purchases of $10,000 or less",
+        "Yearly totals per department. No suppliers are named, and the contracts above $10,000 are not in it.",
+    ),
+    "awards": Basis(
+        "contract ceilings at award",
+        "The most a contract may cost, in the year it was awarded. The amount paid is not published.",
+    ),
+    "grants": Basis(
+        "the full value of agreements when signed",
+        "The whole value agreed, in the year the agreement starts. It can be paid out over years, so it is not a year's spending.",
+    ),
+    "payments": Basis(
+        "cash paid in the year",
+        "Payments to named payees in the year, however the cost is booked in the accounts.",
+    ),
+    "project_costs": Basis(
+        "published project cost", "The cost each project list gives for the whole life of a project."
+    ),
+    "public_pay": Basis(
+        "pay on the disclosure list", "Salary paid in the year to people on the list. Benefits are left out."
+    ),
+    "pay_rates": Basis(
+        "yearly rate of pay", "The rate in force, before tax. Extra pay for other duties is listed apart."
+    ),
+    "expenses": Basis(
+        "expenses as disclosed", "Costs published under each member's or official's name or office."
+    ),
+    "card_purchases": Basis("card purchases", "What staff bought on city purchasing cards."),
+}
+
+
+def _source(level, name, url, granularity, licence, caveat, basis=None, always=None):
+    """``level`` is the government the source is about, or None for one that covers several.
+
+    ``basis`` is a key of BASES, for a source of dollar amounts. ``always`` is a caution printed
+    even where a chart replaces the caveat with its own.
+    """
     return {
         "level": level,
         "name": name,
@@ -28,6 +161,8 @@ def _source(level, name, url, granularity, licence, caveat):
         "granularity": granularity,
         "licence": licence,
         "caveat": caveat,
+        "basis": basis,
+        "always": always,
     }
 
 
@@ -39,6 +174,7 @@ SOURCES = {
         "Monthly",
         STATCAN_LICENCE,
         "Monthly figures are unaudited and differ from the audited year-end accounts, which add adjustments made after March.",
+        basis="federal_costs",
     ),
     "federal.contracts": _source(
         "federal",
@@ -46,8 +182,17 @@ SOURCES = {
         OPEN_CANADA + "d8f85d91-7dec-4fd1-8055-483b77225d8b",
         "Per contract over $10,000",
         OGL_CANADA,
-        "Values are what was agreed, not what was paid. How a contract was awarded is unknown for 40–50% of contracts "
-        "in most years from 2010 to 2016.",
+        "{method_unknown}",
+        basis="contracts",
+    ),
+    "federal.small_contracts": _source(
+        "federal",
+        "Government of Canada, contracts of $10,000 and under",
+        OPEN_CANADA + "d8f85d91-7dec-4fd1-8055-483b77225d8b",
+        "Yearly, per department",
+        OGL_CANADA,
+        "Calendar years. Purchases on acquisition cards are included.",
+        basis="small_contracts",
     ),
     "federal.grants": _source(
         "federal",
@@ -55,7 +200,9 @@ SOURCES = {
         OPEN_CANADA + "432527ab-7aac-45b5-81d6-7597107a7013",
         "Per agreement",
         OGL_CANADA,
-        "Values are commitments that can run for many years. Publication before about 2018 is incomplete.",
+        "Publication before about 2018 is incomplete.",
+        basis="grants",
+        always="{duplicates}",
     ),
     "federal.infrastructure_projects": _source(
         "federal",
@@ -66,6 +213,7 @@ SOURCES = {
         "The cost is the part eligible for federal money, which can be less than the whole project's; the federal "
         "contribution is a share of it. No status is published: ours is read from which construction dates are filled in. "
         "No locations are published beyond the municipality. A project paid for by two programs has a row for each.",
+        basis="project_costs",
     ),
     "federal.infobase_org": _source(
         "federal",
@@ -73,8 +221,8 @@ SOURCES = {
         OPEN_CANADA + "a35cf382-690c-4221-a971-cf0fd189a46f",
         "Yearly, per department",
         OGL_CANADA,
-        "Covers money voted by or reported to Parliament through departments. Benefits delivered through the tax system and "
-        "Employment Insurance are outside it, so totals are lower than the monthly series.",
+        None,
+        basis="federal_departments",
     ),
     "federal.infobase_object": _source(
         "federal",
@@ -83,6 +231,7 @@ SOURCES = {
         "Yearly, per expense type",
         OGL_CANADA,
         "The same dollars as the department figures, sorted by type of expense.",
+        basis="federal_departments",
     ),
     "federal.infobase_program": _source(
         "federal",
@@ -90,7 +239,8 @@ SOURCES = {
         OPEN_CANADA + "a35cf382-690c-4221-a971-cf0fd189a46f",
         "Yearly, per program",
         OGL_CANADA,
-        "Security agencies publish no program detail.",
+        None,
+        basis="federal_programs",
     ),
     "parliament.bills": _source(
         "federal",
@@ -123,6 +273,7 @@ SOURCES = {
         "Quarterly, per member",
         None,
         "“Salaries” in this source pays each member's employees, not the member.",
+        basis="expenses",
     ),
     "parliament.travel_expenses": _source(
         "federal",
@@ -132,6 +283,7 @@ SOURCES = {
         OGL_CANADA,
         "Reported travel jumps around 2016–17 for reasons we do not know, partly because more organizations report. Do not read it as growth. "
         "Roles are our best reading of job titles.",
+        basis="expenses",
     ),
     "parliament.hospitality_expenses": _source(
         "federal",
@@ -140,6 +292,7 @@ SOURCES = {
         "Per event",
         OGL_CANADA,
         "The number of organizations reporting has grown over the years. Roles are our best reading of job titles.",
+        basis="expenses",
     ),
     "legislatures.politician_pay_history": _source(
         None,
@@ -148,6 +301,7 @@ SOURCES = {
         "Per rate",
         None,
         None,
+        basis="pay_rates",
     ),
     "parliament.politician_pay": _source(
         "federal",
@@ -156,6 +310,7 @@ SOURCES = {
         "Per role",
         None,
         "Only rates confirmed on an official page are listed. Each row links to its page.",
+        basis="pay_rates",
     ),
     "ontario.fao_spending": _source(
         "ontario",
@@ -163,8 +318,8 @@ SOURCES = {
         "https://fao-on.org/en/reports/?series=expenditure-monitor",
         "Quarterly, per ministry and program",
         None,
-        "Unaudited. From 2024–25 the figures also include hospitals, school boards, colleges and agencies, so they are not "
-        "comparable with earlier years.",
+        None,
+        basis="ontario_monitor",
     ),
     "ontario.public_salaries": _source(
         "ontario",
@@ -173,6 +328,7 @@ SOURCES = {
         "Yearly, per person",
         OGL_ONTARIO,
         "Lists people paid $100,000 or more. That line has not moved since 1996, so inflation alone adds names each year.",
+        basis="public_pay",
     ),
     "ontario.ontario_builds": _source(
         "ontario",
@@ -181,6 +337,16 @@ SOURCES = {
         "Per project",
         OGL_ONTARIO,
         "Ontario's own share of each project's cost is not published.",
+        basis="project_costs",
+    ),
+    "ontario.cihi_health": _source(
+        "ontario",
+        "Canadian Institute for Health Information, National Health Expenditure Trends",
+        "https://www.cihi.ca/en/national-health-expenditure-trends",
+        "Yearly, per use of funds",
+        None,
+        "The newest years are the institute's forecasts.",
+        basis="provincial_health",
     ),
     "ontario.payments": _source(
         "ontario",
@@ -188,7 +354,8 @@ SOURCES = {
         "https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments",
         "Yearly, per payee",
         "Ontario.ca Terms of Use",
-        "Cash paid in the year, so totals differ from the ministry accounts. Payees below a yearly threshold are not named.",
+        "Payees below a yearly threshold are not named.",
+        basis="payments",
     ),
     "ontario.ministry_statements": _source(
         "ontario",
@@ -196,8 +363,16 @@ SOURCES = {
         "https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules",
         "Yearly, per ministry and program",
         "Ontario.ca Terms of Use",
-        "Audited. Ministries are renamed and merged often, so follow one across years with care. Counted differently from the "
-        "quarterly figures: do not join the two.",
+        "Ministries are renamed and merged often, so follow one across years with care.",
+        basis="ontario_accounts",
+    ),
+    "legislatures.ontario_pay_rules": _source(
+        "ontario",
+        "Ontario, Legislative Assembly Act and Executive Council Act",
+        "https://www.ontario.ca/laws/statute/90l10",
+        "Per position",
+        None,
+        "The law sets percentages, not dollars, and we found no published table of the resulting amounts.",
     ),
     "legislatures.fir_toronto": _source(
         "toronto",
@@ -205,8 +380,8 @@ SOURCES = {
         "https://efis.fma.csc.gov.on.ca/fir/",
         "Yearly, per service",
         None,
-        "What the City and its agencies actually spent, including the TTC, police, library and community housing. Not comparable "
-        "with the City's own operating budget.",
+        "The newest return may still be revised.",
+        basis="city_spending",
     ),
     "legislatures.ola_bills": _source(
         "ontario",
@@ -214,7 +389,7 @@ SOURCES = {
         "https://www.ola.org/en/legislative-business/bills/all",
         "Per bill",
         None,
-        "August 2022 onward. The type of bill is worked out from its sponsor.",
+        "The type of bill is worked out from its sponsor.",
     ),
     "legislatures.ola_votes": _source(
         "ontario",
@@ -222,7 +397,7 @@ SOURCES = {
         "https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1",
         "Per vote",
         None,
-        "August 2022 onward. Voice votes leave no record, and absent members are not listed. Parties come from the members' pages.",
+        "Voice votes leave no record, and absent members are not listed. Parties come from the members' pages.",
     ),
     "legislatures.ola_members": _source(
         "ontario",
@@ -238,8 +413,9 @@ SOURCES = {
         "https://www.ola.org/en/members/expense-disclosure",
         "Per claim",
         None,
-        "Travel, lodging, meals and hospitality only, mostly from September 2024. Office budgets and staff pay are not published. "
+        "Travel, lodging, meals and hospitality only. Office budgets and staff pay are not published. "
         "Repayments are negative.",
+        basis="expenses",
     ),
     "legislatures.senate_expenses": _source(
         "federal",
@@ -248,6 +424,7 @@ SOURCES = {
         "Quarterly, per senator",
         None,
         "Travel, hospitality and office costs. Senators' staff pay is not included.",
+        basis="expenses",
     ),
     "toronto.operating_budget": _source(
         "toronto",
@@ -255,8 +432,8 @@ SOURCES = {
         OPEN_TORONTO + "budget-operating-budget-program-summary-by-expenditure-category/",
         "Yearly, per division",
         OGL_TORONTO,
-        "Approved budgets, not spending. Totals are gross and include charges between divisions. The 2022–2026 files no "
-        "longer list about $1.0–1.2 billion a year of Toronto Water reserve contributions.",
+        None,
+        basis="city_budget",
     ),
     "toronto.capital_budget": _source(
         "toronto",
@@ -264,7 +441,8 @@ SOURCES = {
         OPEN_TORONTO + "budget-capital-budget-plan-by-ward-10-yr-approved/",
         "Yearly, per project",
         OGL_TORONTO,
-        "80–90% of the dollars are labelled “City Wide”. The 2014 file is incomplete and left out.",
+        "{city_wide}",
+        basis="city_capital",
     ),
     "toronto.police_budget": _source(
         "toronto",
@@ -273,6 +451,7 @@ SOURCES = {
         "Yearly, per command",
         OGL_TORONTO,
         None,
+        basis="police_budget",
     ),
     "toronto.consulting": _source(
         "toronto",
@@ -280,7 +459,8 @@ SOURCES = {
         OPEN_TORONTO + "consulting-services-expenditures/",
         "Yearly, per contract",
         OGL_TORONTO,
-        "Payments made in the year. The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here.",
+        "The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here.",
+        basis="payments",
     ),
     "toronto.awarded_contracts": _source(
         "toronto",
@@ -288,7 +468,8 @@ SOURCES = {
         OPEN_TORONTO + "tobids-awarded-contracts/",
         "Per award",
         OGL_TORONTO,
-        "Award amounts are ceilings set when the contract was signed, not payments.",
+        None,
+        basis="awards",
     ),
     "toronto.non_competitive_contracts": _source(
         "toronto",
@@ -297,6 +478,7 @@ SOURCES = {
         "Per contract",
         OGL_TORONTO,
         "Published separately from competitive awards, with the City's stated reason.",
+        basis="awards",
     ),
     "toronto.community_grants": _source(
         "toronto",
@@ -305,6 +487,7 @@ SOURCES = {
         "Per grant and year",
         OGL_TORONTO,
         "In 2019 the amounts for two school food charities look swapped at the source.",
+        basis="grants",
     ),
     "toronto.pcards": _source(
         "toronto",
@@ -313,6 +496,7 @@ SOURCES = {
         "Per purchase",
         OGL_TORONTO,
         "Purchases by city staff. Cardholders are not named.",
+        basis="card_purchases",
     ),
     "toronto.council_votes": _source(
         "toronto",
@@ -320,7 +504,7 @@ SOURCES = {
         OPEN_TORONTO + "members-of-toronto-city-council-voting-record/",
         "Per member and vote",
         OGL_TORONTO,
-        "About 75% of votes have no date, including nearly all council votes before November 2022.",
+        "{undated}",
     ),
     "toronto.office_expenses": _source(
         "toronto",
@@ -328,7 +512,8 @@ SOURCES = {
         OPEN_TORONTO + "councillors-constituency-services-office-expense-reporting/",
         "Yearly, per member and type",
         OGL_TORONTO,
-        "Published as data for 2008 to March 2016 only. The 2013 file does not name councillors.",
+        "The 2013 file does not name councillors.",
+        basis="expenses",
     ),
     "toronto.council_travel": _source(
         "toronto",
@@ -336,7 +521,8 @@ SOURCES = {
         OPEN_TORONTO + "council-business-travel-expenses/",
         "Yearly, per member",
         OGL_TORONTO,
-        "Covers 2016 to 2022.",
+        None,
+        basis="expenses",
     ),
     "reference.cofog_component": _source(
         None,
@@ -344,7 +530,17 @@ SOURCES = {
         STATCAN + "1010002401",
         "Yearly, per function",
         STATCAN_LICENCE,
-        "Transport is inside “Economy and jobs” because Ontario's share is not published separately. Depreciation is left out.",
+        "Transport is inside “Economy and jobs” because Ontario's share is not published separately.",
+        basis="purpose",
+    ),
+    "reference.cofog_consolidated": _source(
+        None,
+        "Statistics Canada, table 10-10-0005 (consolidated spending by function)",
+        STATCAN + "1010000501",
+        "Yearly, per function",
+        STATCAN_LICENCE,
+        "Leaves out the Canada and Quebec Pension Plans and government businesses such as power companies.",
+        basis="all_governments",
     ),
     "reference.provincial_finance": _source(
         None,
@@ -353,6 +549,7 @@ SOURCES = {
         "Yearly",
         STATCAN_LICENCE,
         None,
+        basis="province_accounts",
     ),
     "reference.cpi": _source(
         None,
@@ -388,7 +585,7 @@ SOURCES = {
     ),
     "accountability.ola_members": _source(
         "ontario",
-        "Legislative Assembly of Ontario, member pages since 2003",
+        "Legislative Assembly of Ontario, pages of past and present members",
         "https://www.ola.org/en/members/parliament-44",
         "Per person and period in office",
         None,
@@ -403,14 +600,3 @@ SOURCES = {
         "Dates were checked by hand on City news releases and in the Municipal Elections Act.",
     ),
 }
-
-
-def source_ref(source, as_of=None, caveat=None):
-    """The footer entry under a chart. ``caveat`` replaces the source's own."""
-    info = SOURCES[source]
-    return {
-        "name": info["name"],
-        "url": info["url"],
-        "as_of": as_of.isoformat() if as_of else None,
-        "caveat": caveat or info["caveat"],
-    }

@@ -14,6 +14,17 @@
 						"null"
 					]
 				},
+				"answer_counted": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Counted"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How the figures in `answer` are counted. Null when it states no dollars."
+				},
 				"stats": {
 					"type": "array",
 					"items": {
@@ -187,6 +198,7 @@
 			"required": [
 				"meta",
 				"answer",
+				"answer_counted",
 				"stats",
 				"expense_spread",
 				"party_agreement",
@@ -232,6 +244,87 @@
 		"IsoDateTime": {
 			"type": "string"
 		},
+		"Counted": {
+			"type": "object",
+			"properties": {
+				"bases": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Basis"
+					}
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					}
+				}
+			},
+			"required": [
+				"bases",
+				"wholes"
+			],
+			"additionalProperties": false,
+			"description": "How the figures in a sentence are counted."
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"Whole": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set where a block shows several governments."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "The amount that shares are part of, or that a per-person figure is worked out from."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
 		"Stat": {
 			"type": "object",
 			"properties": {
@@ -270,6 +363,13 @@
 				},
 				"source": {
 					"$ref": "#/definitions/SourceRef"
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "What a share is part of, or a per-person figure is worked out from. [] for a plain total."
 				}
 			},
 			"required": [
@@ -280,7 +380,8 @@
 				"period_label",
 				"prior_value",
 				"prior_label",
-				"source"
+				"source",
+				"wholes"
 			],
 			"additionalProperties": false,
 			"description": "A headline number."
@@ -316,26 +417,46 @@
 					],
 					"description": "Date of the newest data in the block, or of the download if that is all we know."
 				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Years the source covers, read from the data, e.g. \"2016 to 2022\". Null for a single year or list."
+				},
 				"caveat": {
 					"type": [
 						"string",
 						"null"
 					],
 					"description": "One or two plain sentences on limits or method. Null if there are none."
+				},
+				"basis": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Basis"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How it counts money. Null when the block shows no dollars from it."
 				}
 			},
 			"required": [
 				"name",
 				"url",
 				"as_of",
-				"caveat"
+				"covers",
+				"caveat",
+				"basis"
 			],
 			"additionalProperties": false,
 			"description": "Shown under every chart."
 		},
 		"IsoDate": {
 			"type": "string",
-			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
 		},
 		"ExpenseSpreadData": {
 			"type": "object",
@@ -346,6 +467,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"role": {
 					"type": "string",
@@ -439,6 +567,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"headline": {
 					"type": [
 						"string",
@@ -501,14 +636,6 @@
 			"additionalProperties": false,
 			"description": "One Parliament. Independents are left out."
 		},
-		"Level": {
-			"type": "string",
-			"enum": [
-				"federal",
-				"ontario",
-				"toronto"
-			]
-		},
 		"PartyPair": {
 			"type": "object",
 			"properties": {
@@ -545,6 +672,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -636,6 +770,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"headline": {
 					"type": [
 						"string",
@@ -701,6 +842,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"headline": {
 					"type": [
 						"string",
@@ -711,6 +859,20 @@
 				"grain": {
 					"$ref": "#/definitions/Grain"
 				},
+				"unit": {
+					"type": "string",
+					"enum": [
+						"cad",
+						"count"
+					]
+				},
+				"events": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/EventMarker"
+					},
+					"description": "Breaks in the way of counting: explained below the chart, since bands cannot be cut."
+				},
 				"series": {
 					"type": "array",
 					"items": {
@@ -719,13 +881,15 @@
 				}
 			},
 			"required": [
+				"events",
 				"grain",
 				"headline",
 				"series",
-				"sources"
+				"sources",
+				"unit"
 			],
 			"additionalProperties": false,
-			"description": "Parts of a whole over time, in raw dollars; the site computes shares. All series must cover the same dates. Values must be >= 0. More than 8 series: the smallest are folded into \"Other\" by the site."
+			"description": "Parts of a whole over time, in raw dollars or plain numbers; the site computes shares. All series must cover the same dates. Values must be >= 0. More than 8 series: the smallest are folded into \"Other\" by the site."
 		},
 		"Grain": {
 			"type": "string",
@@ -734,6 +898,41 @@
 				"quarter",
 				"year"
 			]
+		},
+		"EventMarker": {
+			"type": "object",
+			"properties": {
+				"date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"label": {
+					"type": "string",
+					"description": "Short, e.g. \"Count widened\"."
+				},
+				"text": {
+					"type": "string",
+					"description": "What changed, in a sentence. Printed below the chart."
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"break",
+						"other"
+					],
+					"description": "break: the way of counting changed on this date. The line stops before it and a new one starts, and no change is worked out across it."
+				},
+				"series_key": {
+					"type": "string",
+					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				}
+			},
+			"required": [
+				"date",
+				"label",
+				"text",
+				"kind"
+			],
+			"additionalProperties": false
 		},
 		"Series": {
 			"type": "object",
@@ -787,6 +986,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -923,6 +1129,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"rows": {
 					"type": "array",
 					"items": {
@@ -1033,6 +1246,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"rows": {
 					"type": "array",
 					"items": {
@@ -1129,6 +1349,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -1250,6 +1477,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"rows": {
 					"type": "array",
 					"items": {
@@ -1315,6 +1549,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -1386,6 +1627,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"headline": {
 					"type": [
 						"string",
@@ -1455,6 +1703,13 @@
 						}
 					],
 					"description": "Periods starting on or after this date are not finished: shaded and labelled. Null when all are."
+				},
+				"partial_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "What those periods are, e.g. \"Not finished\" or \"Forecast\". Null with partial_after."
 				}
 			},
 			"required": [
@@ -1464,6 +1719,7 @@
 				"incomplete_before",
 				"nominal",
 				"partial_after",
+				"partial_label",
 				"real_base_year",
 				"real_per_capita",
 				"sources",
@@ -1471,36 +1727,6 @@
 			],
 			"additionalProperties": false,
 			"description": "Lines over time. At most 8 series."
-		},
-		"EventMarker": {
-			"type": "object",
-			"properties": {
-				"date": {
-					"$ref": "#/definitions/IsoDate"
-				},
-				"label": {
-					"type": "string",
-					"description": "Short, e.g. \"Count widened\"."
-				},
-				"kind": {
-					"type": "string",
-					"enum": [
-						"break",
-						"other"
-					],
-					"description": "break: the way of counting changed on this date. The line stops before it and a new one starts, and no change is worked out across it."
-				},
-				"series_key": {
-					"type": "string",
-					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
-				}
-			},
-			"required": [
-				"date",
-				"label",
-				"kind"
-			],
-			"additionalProperties": false
 		},
 		"TableData<PayRuleRow>": {
 			"type": "object",
@@ -1511,6 +1737,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -1582,6 +1815,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",

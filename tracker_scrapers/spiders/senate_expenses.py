@@ -10,12 +10,14 @@ Only the newest quarter is still updated, so earlier ones are not fetched again.
 Saved as:
     summary/2026-Q3-Senators.html           one row per senator, by category
     contracts/2026-Q3.html                  Senate Administration contracts
-    details/2026-Q3-Senators-Travel-235185.html   line items (with details=1)
+    details/2026-Q3-Senators-Travel-235185.html   line items
+
+Line items are about 150 requests per quarter. They are saved when "details" is
+true in sources.yaml. since=<year> leaves out earlier quarters.
 
 Usage:
-    uv run scrapy crawl senate_expenses                      # summary, contracts
-    uv run scrapy crawl senate_expenses -a details=1 -a since=2024
-        # about 150 more requests per quarter
+    uv run scrapy crawl senate_expenses
+    uv run scrapy crawl senate_expenses -a details=0 -a since=2024
 """
 
 from urllib.parse import parse_qsl, urlencode
@@ -34,8 +36,8 @@ class SenateExpensesSpider(TrackerSpider):
 
     def __init__(self, details="", since="", **kwargs):
         super().__init__(**kwargs)
-        self.details = bool(details)
-        self.since = int(since or 0)
+        self.details = self.option("details", details)
+        self.since = int(since or self.config.get("since", 0))
         self.seen = set()
         self.newest = {}  # folder -> newest (year, quarter) listed
 

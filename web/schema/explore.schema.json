@@ -14,6 +14,17 @@
 						"null"
 					]
 				},
+				"answer_counted": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Counted"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How the figures in `answer` are counted. Null when it states no dollars."
+				},
 				"levels": {
 					"anyOf": [
 						{
@@ -66,6 +77,7 @@
 			"required": [
 				"meta",
 				"answer",
+				"answer_counted",
 				"levels",
 				"notes"
 			],
@@ -96,6 +108,79 @@
 		},
 		"IsoDateTime": {
 			"type": "string"
+		},
+		"Counted": {
+			"type": "object",
+			"properties": {
+				"bases": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Basis"
+					}
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					}
+				}
+			},
+			"required": [
+				"bases",
+				"wholes"
+			],
+			"additionalProperties": false,
+			"description": "How the figures in a sentence are counted."
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"Whole": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set where a block shows several governments."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "The amount that shares are part of, or that a per-person figure is worked out from."
 		},
 		"Level": {
 			"type": "string",

@@ -49,6 +49,7 @@
 			when: years.map((y) => y.fiscal_year).join(', '),
 			marked: years.filter((y) => marked.years.includes(y.fiscal_year)).length,
 			amount: amounts.length ? amounts.reduce((a, v) => a + v, 0) : null,
+			other: block.other?.metric ?? null,
 			metric: outside ? Math.max(...years.map((y) => y.metric ?? block.metric)) : block.metric,
 			others: i.signals.length - 1
 		};
@@ -80,6 +81,7 @@
 		{ key: 'years', label: 'Years raised', format: 'count' },
 		{ key: 'when', label: 'Which years', wide: true },
 		{ key: 'metric', label: info?.metric_label ?? '', format: info?.metric_unit },
+		...(info?.other_reading ? [{ key: 'other', label: info.other_reading, format: info.metric_unit, optional: true } as const] : []),
 		...(info?.amount_label ? [{ key: 'amount', label: info.amount_label, format: 'cad' } as const] : [])
 	]);
 	const what = (r: Row) =>
@@ -88,6 +90,7 @@
 			LEVELS[r.level].label,
 			`${r.years} ${r.years === 1 ? 'year' : 'years'}${r.marked ? `, ${r.marked === r.years ? 'only' : `${r.marked} of them`} in ${marked.label}` : ''}`,
 			`${info.metric_label.toLowerCase()}: ${info.metric_over === 'highest' && r.years > 1 ? 'up to ' : ''}${fmt.byUnit(r.metric, info.metric_unit, true)}`,
+			...(r.other === null ? [] : [`${info.other_reading?.toLowerCase()}: ${fmt.byUnit(r.other, info.metric_unit, true)}`]),
 			...(r.others ? [`${r.others} other ${r.others === 1 ? 'signal' : 'signals'}`] : [])
 		].join(' · ');
 </script>

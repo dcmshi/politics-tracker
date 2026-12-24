@@ -12,6 +12,8 @@
  * - Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.
  * - An unknown value is `null`. Never 0, "", "N/A" or NaN (NaN is not valid JSON;
  *   use json.dump(..., allow_nan=False)).
+ * - Every figure names how it is counted: a block through its sources' `basis`, with `wholes`
+ *   for what its shares are of, and the opening sentence through `answer_counted`.
  * - Every block (chart, table, map) typed `| null` may be null when its data is not
  *   loaded yet. The page then shows "data not loaded yet" for that block only.
  *   The key itself must still be present.
@@ -56,6 +58,55 @@ export type SectorKey =
 // Shared pieces
 // ---------------------------------------------------------------------------
 
+/**
+ * One way of counting money (BASES in export/sources.py). Two figures can be compared only if
+ * they share one, so every total, share and per-person figure on the site names its own.
+ */
+export interface Basis {
+	/** Completes "Counted as ...", e.g. "spending by purpose, Statistics Canada method". */
+	label: string;
+	/** What is in it and what is not, in a sentence or two. */
+	definition: string;
+}
+
+/** The amount that shares are part of, or that a per-person figure is worked out from. */
+export interface Whole {
+	/** Set where a block shows several governments. */
+	level: Level | null;
+	/** e.g. "2025-26". */
+	period_label: string;
+	/** Raw dollars. */
+	amount: number;
+}
+
+/** How the figures in a sentence are counted. */
+export interface Counted {
+	bases: Basis[];
+	wholes: Whole[];
+}
+
+export interface CountedRow {
+	basis: Basis;
+	period_label: string;
+	/** Raw dollars. */
+	amount: number;
+	/** Of all spending counted the same way, a fraction. Null when the row is all of it. */
+	share: number | null;
+	/** The way used by the block it is printed beside. */
+	here: boolean;
+}
+
+/** One subject under each way of counting it, printed where a reader may have met another figure. */
+export interface Difference {
+	/** Field name of the block it belongs beside, as in DataNote. Null where the file holds only one. */
+	about: string | null;
+	level: Level;
+	/** e.g. "Federal spending on health". */
+	subject: string;
+	/** Two or more. The one used here comes first. */
+	rows: CountedRow[];
+}
+
 /** Shown under every chart. */
 export interface SourceRef {
 	/** Publisher and dataset, e.g. "Statistics Canada, table 10-10-0133". */
@@ -64,8 +115,12 @@ export interface SourceRef {
 	url: string;
 	/** Date of the newest data in the block, or of the download if that is all we know. */
 	as_of: IsoDate | null;
+	/** Years the source covers, read from the data, e.g. "2016 to 2022". Null for a single year or list. */
+	covers: string | null;
 	/** One or two plain sentences on limits or method. Null if there are none. */
 	caveat: string | null;
+	/** How it counts money. Null when the block shows no dollars from it. */
+	basis: Basis | null;
 }
 
 export interface PageMeta {
@@ -92,6 +147,8 @@ export interface DataNote {
 interface Block {
 	/** At least one. */
 	sources: SourceRef[];
+	/** Where the block or its headline states a share or a per-person figure: of what. */
+	wholes?: Whole[];
 }
 
 /** Fields every chart has. */
@@ -130,6 +187,8 @@ export interface EventMarker {
 	date: IsoDate;
 	/** Short, e.g. "Count widened". */
 	label: string;
+	/** What changed, in a sentence. Printed below the chart. */
+	text: string;
 	/**
 	 * break: the way of counting changed on this date. The line stops before it and a new
 	 * one starts, and no change is worked out across it.
@@ -159,15 +218,20 @@ export interface TimeSeriesData extends ChartBlock {
 	incomplete_before: IsoDate | null;
 	/** Periods starting on or after this date are not finished: shaded and labelled. Null when all are. */
 	partial_after: IsoDate | null;
+	/** What those periods are, e.g. "Not finished" or "Forecast". Null with partial_after. */
+	partial_label: string | null;
 }
 
 /**
- * Parts of a whole over time, in raw dollars; the site computes shares.
+ * Parts of a whole over time, in raw dollars or plain numbers; the site computes shares.
  * All series must cover the same dates. Values must be >= 0.
  * More than 8 series: the smallest are folded into "Other" by the site.
  */
 export interface StackedAreaData extends ChartBlock {
 	grain: Grain;
+	unit: 'cad' | 'count';
+	/** Breaks in the way of counting: explained below the chart, since bands cannot be cut. */
+	events: EventMarker[];
 	series: Series[];
 }
 
@@ -269,6 +333,8 @@ export interface Stat {
 	/** e.g. "2023-24". Null with prior_value. */
 	prior_label: string | null;
 	source: SourceRef;
+	/** What a share is part of, or a per-person figure is worked out from. [] for a plain total. */
+	wholes: Whole[];
 }
 
 /** One government's sectors as parts of $100. */
@@ -332,6 +398,8 @@ export interface TableData<Row> extends Block {
 export interface OverviewData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	/** Four to six, the three most useful first: phones show three. */
 	stats: Stat[];
 	/** The lead chart: the newest year of each government's spending by sector. */
@@ -341,11 +409,14 @@ export interface OverviewData {
 	federal_monthly: TimeSeriesData | null;
 	/** One series per Level (keys are Levels). Grain 'year'. Total spending. */
 	spending_by_level: TimeSeriesData | null;
+	/** Every government in Canada as one, by sector: the only total that may add them together. */
+	all_governments: RankedBarData | null;
 	/**
 	 * Where Ontario's money comes from (federal transfers, its own revenue,
 	 * borrowing) and which sectors it goes to.
 	 */
 	money_flow: SankeyData | null;
+	differences: Difference[];
 	notes: DataNote[];
 }
 
@@ -503,6 +574,8 @@ export interface TargetsByDepartmentData extends ChartBlock {
 export interface LevelPageData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	level: Level;
 	stats: Stat[];
 	/** The lead chart: actual spending in complete years. One series, keyed by the Level. */
@@ -539,8 +612,11 @@ export interface LevelPageData {
 	top_suppliers: RankedBarData | null;
 	/** Payments to named payees in the newest year. Null hides the section. */
 	payees: TableData<PayeeRow> | null;
+	/** Ontario only: what the province pays for health since the 1970s. Series key 'health'. Null hides the chart. */
+	provincial_health: TimeSeriesData | null;
 	/** Ontario only; null on the other two pages, which leave the section out. */
 	public_salaries: PublicSalariesData | null;
+	differences: Difference[];
 	notes: DataNote[];
 }
 
@@ -563,7 +639,7 @@ export interface SectorLevelRow {
 	federal: number | null;
 	ontario: number | null;
 	toronto: number | null;
-	/** Dollars per resident of that jurisdiction. */
+	/** Dollars per resident of that jurisdiction, after inflation, as in the charts over time. */
 	federal_per_capita: number | null;
 	ontario_per_capita: number | null;
 	toronto_per_capita: number | null;
@@ -571,7 +647,7 @@ export interface SectorLevelRow {
 
 /** The lead chart and its table. Largest sector first. */
 export interface SectorsByLevelData extends ChartBlock {
-	/** e.g. "2024-25 (Toronto: 2024)". */
+	/** e.g. "2024-25 (Toronto: 2024), in 2025 dollars". */
 	period_label: string;
 	rows: SectorLevelRow[];
 }
@@ -579,11 +655,14 @@ export interface SectorsByLevelData extends ChartBlock {
 export interface SectorsData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	by_government: SectorsByLevelData | null;
 	/** Per government: which sector's spending per person changed most. Heads the small multiples. */
 	panel_headlines: Partial<Record<Level, string | null>>;
 	/** Largest sector first. */
 	comparisons: SectorComparison[] | null;
+	differences: Difference[];
 	notes: DataNote[];
 }
 
@@ -591,7 +670,11 @@ export interface SectorsData {
 // contracts.json (contracts and grants)
 // ---------------------------------------------------------------------------
 
-export type ProcurementMethod = 'competitive' | 'non_competitive' | 'unknown';
+/**
+ * advance_notice: a supplier was named in advance and others could object before the award. The
+ * publisher lists it apart from the other two, so it is never counted as either.
+ */
+export type ProcurementMethod = 'competitive' | 'advance_notice' | 'non_competitive' | 'unknown';
 
 /** From core.contracts. */
 export interface ContractRow {
@@ -645,6 +728,8 @@ export interface ContractOrgRow {
 	non_competitive_share: number | null;
 	/** The same share, counting contracts instead of dollars. */
 	non_competitive_share_by_count: number | null;
+	/** Of the same value, the part awarded after an advance notice. */
+	advance_notice_share: number | null;
 	/** Share of value held by the three largest vendors. */
 	top3_vendor_share: number | null;
 	top_vendor: string | null;
@@ -659,6 +744,7 @@ export interface SizeBandRow {
 	contracts: number;
 	value: number;
 	non_competitive_value: number;
+	advance_notice_value: number;
 	/** Fractions of all contracts and of all dollars; each column adds up to 1. */
 	contract_share: number;
 	value_share: number;
@@ -670,23 +756,36 @@ export interface SizeBandsData extends ChartBlock {
 	rows: SizeBandRow[];
 }
 
+/** Federal purchases of $10,000 or less, one department and year. No suppliers are published. */
+export interface SmallContractRow {
+	fiscal_year: string;
+	organization: string;
+	contracts: number;
+	value: number;
+	/** Fraction of `contracts` made on acquisition cards. */
+	card_share: number | null;
+}
+
 export interface ContractsData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	stats: Stat[];
 	/** The lead chart. */
 	size_bands: SizeBandsData | null;
 	/** Value of contracts by year signed, one series per Level, in total dollars only. Grain 'year'. */
 	contracts_by_year: TimeSeriesData | null;
 	/**
-	 * Non-competitive share of contract value, one series per Level. Unit 'percent',
-	 * grain 'year' or 'quarter'. Leave 'unknown' methods out of the denominator and
-	 * say in the caveat how much was unknown.
+	 * Share of contract value awarded without competition, one series per Level. Unit 'percent',
+	 * grain 'year'. Of contracts with a stated method: advance notices are in the whole, not in
+	 * the share.
 	 */
 	non_competitive_share: TimeSeriesData | null;
 	/** The same share, counting contracts. Same series and dates, so the two can be stacked. */
 	non_competitive_share_by_count: TimeSeriesData | null;
-	/** Federal contract value by method. Series keys are ProcurementMethods. */
+	/** Federal contracts by method, by number and by value. Series keys are ProcurementMethods. */
+	count_by_method: StackedAreaData | null;
 	value_by_method: StackedAreaData | null;
 	/** Federal, by total contract value. */
 	top_vendors: RankedBarData | null;
@@ -699,6 +798,8 @@ export interface ContractsData {
 	growth_chart: DumbbellData | null;
 	/** Largest dollar increase first, up to 300 rows. */
 	contract_growth: TableData<GrowthRow> | null;
+	/** Largest value first. */
+	small_contracts: TableData<SmallContractRow> | null;
 	/** Toronto: paid to consultants per year. Series key 'toronto'. */
 	consulting: TimeSeriesData | null;
 	/** Value of grant agreements by year started, one series per Level. Grain 'year'. */
@@ -939,6 +1040,8 @@ export interface CouncilDivisionData extends ChartBlock {
 export interface PoliticiansData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	stats: Stat[];
 	/** The lead chart (MPs), then senators and MPPs. One entry per group loaded. */
 	expense_spread: ExpenseSpreadData[] | null;
@@ -991,6 +1094,8 @@ export interface SignalInfo extends ChartBlock {
 	metric_over: 'highest' | 'all years';
 	/** Null when the signal has no dollars, such as missed targets. */
 	amount_label: string | null;
+	/** A second way to read the rule, e.g. "Counting advance notices as no competition". Null for one that has none. */
+	other_reading: string | null;
 	/** What the list opens on: most dollars, or most years. */
 	order: 'amount' | 'years';
 	/** How many raise it. Not a score: it depends on how much is published. */
@@ -1028,6 +1133,8 @@ export interface InitiativeSignal {
 	metric: number;
 	/** Added over the years listed. */
 	amount: number | null;
+	/** The same figures by SignalInfo.other_reading. Null when it changes nothing. */
+	other: { metric: number; amount: number } | null;
 	/** Oldest first. */
 	years: SignalYear[];
 	/** Largest first, 100 at most. */
@@ -1083,6 +1190,8 @@ export interface YearEndData extends ChartBlock {
 export interface FlagsData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	/** Signals that something raised, in the fixed order of the registry. */
 	signals: SignalInfo[] | null;
 	/** Largest single amount first. Signals can be about the same dollars, so they are never added. */
@@ -1156,6 +1265,8 @@ export interface ProjectMapData extends ChartBlock {
 export interface InfrastructureData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	stats: Stat[];
 	/** One per government with published costs, in the usual order. */
 	top_projects: ProjectRanking[] | null;
@@ -1225,6 +1336,8 @@ export interface GovernmentsData {
 export interface ExploreData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	/** Governments that can be explored, in the usual order. */
 	levels: { level: Level; amount_label: string; first_year: string; last_year: string; headline: string | null }[] | null;
 	notes: DataNote[];
@@ -1322,8 +1435,10 @@ export interface ExploreYearData extends ExploreYearSummary {
 	meta: PageMeta;
 	level: Level;
 	headline: string | null;
+	/** The year's total under each way of counting it. Null when there is no other. */
+	difference: Difference | null;
 	/** Largest first. `headline` is about the organizations in the sector. */
-	sectors: (ExploreNode & { headline: string | null })[];
+	sectors: (ExploreNode & { headline: string | null; difference: Difference | null })[];
 	/** One row per organization and sector: an organization can serve several. `share` is of the sector. */
 	organizations: (ExploreNode & { organization_amount: number; ministers: Minister[] })[];
 }
@@ -1427,6 +1542,8 @@ export interface VotePeriod {
 export interface VotesData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	stats: Stat[];
 	/** Newest period first. */
 	levels: { level: Level; periods: VotePeriod[]; cautions: string[] }[] | null;
@@ -1520,6 +1637,8 @@ export interface Riding {
 export interface RidingsData {
 	meta: PageMeta;
 	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
 	/** Oldest first. */
 	years: RidingCoverageYear[] | null;
 	coverage: (ChartBlock & { rows: { fiscal_year: string; linked: number; no_riding_stated: number; not_matched: number }[] }) | null;
@@ -1545,8 +1664,14 @@ export interface SourceRow {
 	granularity: string;
 	licence: string | null;
 	row_count: number | null;
+	/** How it counts money: Basis.label. Null for a source of no dollars. */
+	counted_as: string | null;
+	/** As SourceRef.covers. */
+	covers: string | null;
 	/** Newest period covered. */
 	data_through: IsoDate | null;
+	/** Records dated after they were loaded: typing errors or agreements signed ahead. Left out of data_through. */
+	dated_ahead: number;
 	/** When we last loaded it (date only). */
 	loaded_at: IsoDate | null;
 	caveat: string | null;
@@ -1562,8 +1687,20 @@ export interface AccessIssueRow {
 	checked: IsoDate | null;
 }
 
+/** Every way one government's money is counted, with the newest amount of each. */
+export interface CountingGroup {
+	/** Null for all governments together. */
+	level: Level | null;
+	/** Its whole spending. The first is the one behind its headline total. */
+	ways: CountedRow[];
+	/** Money that is not a year's spending, such as contracts signed. */
+	other_measures: CountedRow[];
+}
+
 export interface AboutData {
 	meta: PageMeta;
+	/** The explainer that every "why these differ" note links to. */
+	counting: CountingGroup[] | null;
 	/** Sorted by level, then name. */
 	sources: SourceRow[] | null;
 	unavailable: AccessIssueRow[] | null;

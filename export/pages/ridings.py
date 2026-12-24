@@ -5,13 +5,12 @@ from itertools import groupby
 
 from export import headlines as say
 from export.common import (
-    any_source_ref,
+    answer,
     cad,
     iso,
     note,
     party_name,
     share,
-    source_ref,
     titled,
     year_end,
     year_label,
@@ -22,14 +21,14 @@ MEMBERS = "accountability.parlinfo"
 
 
 def ridings(db):
-    page = {"answer": None, "years": None, "coverage": None, "ridings": None, "sources": [], "notes": NOTES}
+    page = {**answer(None), "years": None, "coverage": None, "ridings": None, "sources": [], "notes": NOTES}
     if not db.has("core.riding_names") or not db.has("core.member_terms"):
         return page
     db.setup("riding_grants")
     through = db.through.get(SOURCE)
     page["sources"] = [
-        any_source_ref(SOURCE, through),
-        source_ref(MEMBERS, None, "Who held each riding, by date."),
+        db.ref(SOURCE, through),
+        db.ref(MEMBERS, caveat="Who held each riding, by date."),
     ]
     outcomes = defaultdict(lambda: defaultdict(lambda: {"grants": 0, "value": 0}))
     for row in db.rows("riding_match"):
@@ -46,7 +45,7 @@ def ridings(db):
     page["coverage"] = titled(
         {**block, "rows": [coverage_row(row) for row in page["years"]]}, say.linked_grants(page["years"])
     )
-    page["answer"] = page["coverage"]["headline"]
+    page["answer"] = page["coverage"]["headline"]  # about how many grants, not dollars
     page["ridings"] = riding_rows(db)
     return page
 
@@ -131,6 +130,6 @@ NOTES = [
     ),
     note(
         "Amounts are the whole value agreed",
-        "An agreement often runs for many years. It is not spending in the year it was signed. Publication before 2018 is incomplete.",
+        "An agreement often runs for many years. It is not spending in the year it was signed.",
     ),
 ]

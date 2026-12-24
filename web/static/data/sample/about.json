@@ -4,6 +4,86 @@
 		"generated_at": "2026-12-23T00:00:00Z",
 		"is_sample": true
 	},
+	"counting": [
+		{
+			"level": "federal",
+			"ways": [
+				{
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 500000000000,
+					"share": null,
+					"here": false
+				},
+				{
+					"basis": {
+						"label": "a made-up count of costs",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 525000000000,
+					"share": null,
+					"here": false
+				}
+			],
+			"other_measures": []
+		},
+		{
+			"level": "ontario",
+			"ways": [
+				{
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 205000000000,
+					"share": null,
+					"here": false
+				},
+				{
+					"basis": {
+						"label": "a made-up count of costs",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 215250000000,
+					"share": null,
+					"here": false
+				}
+			],
+			"other_measures": []
+		},
+		{
+			"level": "toronto",
+			"ways": [
+				{
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 17000000000,
+					"share": null,
+					"here": false
+				},
+				{
+					"basis": {
+						"label": "a made-up count of costs",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 17850000000,
+					"share": null,
+					"here": false
+				}
+			],
+			"other_measures": []
+		}
+	],
 	"sources": [
 		{
 			"source": "statcan",
@@ -12,8 +92,11 @@
 			"core_table": "spending",
 			"granularity": "Monthly",
 			"licence": "Open Government Licence",
-			"row_count": 72855,
+			"row_count": 64049,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
 			"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301"
@@ -25,8 +108,11 @@
 			"core_table": "spending",
 			"granularity": "Yearly",
 			"licence": "Open Government Licence",
-			"row_count": 81547,
+			"row_count": 22091,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only.",
 			"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f"
@@ -38,8 +124,11 @@
 			"core_table": "contracts",
 			"granularity": "Per contract",
 			"licence": "Open Government Licence",
-			"row_count": 82422,
+			"row_count": 44014,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only.",
 			"url": "https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b"
@@ -51,8 +140,11 @@
 			"core_table": "grants",
 			"granularity": "Per award",
 			"licence": "Open Government Licence",
-			"row_count": 24789,
+			"row_count": 59887,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only.",
 			"url": "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013"
@@ -64,8 +156,11 @@
 			"core_table": "expenses",
 			"granularity": "Quarterly",
 			"licence": "Open Government Licence",
-			"row_count": 8984,
+			"row_count": 86377,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only.",
 			"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members"
@@ -77,8 +172,11 @@
 			"core_table": "spending",
 			"granularity": "Yearly",
 			"licence": "Open Government Licence",
-			"row_count": 6474,
+			"row_count": 57891,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only.",
 			"url": "https://data.ontario.ca/"
@@ -90,8 +188,11 @@
 			"core_table": "spending",
 			"granularity": "Yearly",
 			"licence": "Open Government Licence",
-			"row_count": 48509,
+			"row_count": 53879,
+			"counted_as": "a made-up count of spending",
+			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
+			"dated_ahead": 0,
 			"loaded_at": "2026-12-23",
 			"caveat": "Made-up figures for layout only.",
 			"url": "https://open.toronto.ca/"

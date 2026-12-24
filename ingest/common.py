@@ -23,6 +23,7 @@ def connect(db_path=None):
     con = duckdb.connect(str(path))
     con.execute(SCHEMA_SQL.read_text(encoding="utf-8"))
     update_columns(con)
+    update_checks(con)
     return con
 
 
@@ -43,6 +44,37 @@ def update_columns(con):
             con.execute(f"ALTER TABLE core.{table} ADD COLUMN {column} {kind}")
         elif present[table, column] != kind:
             con.execute(f"ALTER TABLE core.{table} ALTER {column} SET DATA TYPE {kind}")
+
+
+def update_checks(con):
+    """Give an older database's core tables the lists of allowed words in schema.sql.
+
+    DuckDB cannot change a CHECK on an existing table, so a table whose checks differ is
+    made again and its rows are copied. If a row breaks a new check, nothing changes.
+    """
+    query = """SELECT table_name, list_sort(list(expression)) FROM duckdb_constraints()
+               WHERE schema_name = 'core' AND constraint_type = 'CHECK' AND database_name = current_database()
+               GROUP BY table_name"""
+    schema = SCHEMA_SQL.read_text(encoding="utf-8")
+    with duckdb.connect() as blank:
+        blank.execute(schema)
+        wanted = dict(blank.execute(query).fetchall())
+    present = dict(con.execute(query).fetchall())
+    changed = [table for table, checks in wanted.items() if present.get(table) != checks]
+    if not changed:
+        return
+    con.execute("BEGIN")
+    try:
+        for table in changed:
+            con.execute(f"ALTER TABLE core.{table} RENAME TO {table}_before")
+        con.execute(schema)
+        for table in changed:
+            con.execute(f"INSERT INTO core.{table} BY NAME SELECT * FROM core.{table}_before")
+            con.execute(f"DROP TABLE core.{table}_before")
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
 
 
 def compact(db_path=None):

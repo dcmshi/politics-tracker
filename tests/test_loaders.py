@@ -242,3 +242,31 @@ def test_loader_without_files_says_so_and_writes_nothing(con, raw_dir, capsys, l
     load(con)
     assert "skipped" in capsys.readouterr().out
     assert con.execute("SELECT count(*) FROM core.load_log").fetchone() == (0,)
+
+
+def test_toronto_capital_pipeline_turns_price_ranges_into_amounts(con, raw_dir, rows):
+    folder = raw_dir / "toronto_open_data" / "capital_project_pipeline"
+    folder.mkdir(parents=True)
+    columns = [
+        "Name and Construction Contract Number",
+        "Type of Work",
+        "Scope of Work: Detailed Description",
+        "Delivery Division",
+        "Project Owner (Division)",
+        "Target Sourcing Year",
+        "Target Award Year",
+        "Sourcing Type",
+        "Estimated Range",
+        "Estimated Contract Term (Months)",
+    ]
+    lines = [
+        ",".join(columns),
+        "Pump - 26-01,Construction,New pump,Engineering and Construction Services,Toronto Water,2026,2027,RFT,$5M to $50M,18",
+        "Plant - 26-02,Construction,New plant,Toronto Water,Toronto Water,2026,TBD,RFT,Over $50M,41",
+    ]
+    (folder / "Capital Project Pipeline.csv").write_text("\n".join(lines), encoding="utf-8")
+    toronto.load_capital_pipeline(con)
+    pump, plant = rows(con, "SELECT * FROM raw.toronto_capital_pipeline ORDER BY title DESC")
+    assert (pump["estimate_low"], pump["estimate_high"], pump["award_year"]) == (5_000_000, 50_000_000, 2027)
+    assert pump["delivery_division"] == "Engineering & Construction Services"
+    assert (plant["estimate_low"], plant["estimate_high"], plant["award_year"]) == (50_000_000, None, None)

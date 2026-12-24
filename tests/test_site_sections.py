@@ -66,7 +66,7 @@ def test_size_bands_cover_every_contract_once(page):
     # Five years of twelve; the records without a positive value are in no band.
     assert [row["contracts"] for row in rows] == [15, 15, 0, 0, 15, 15]
     assert rows[1]["label"] == "$25,000 to $100,000"  # exactly $25,000 is in the upper band
-    assert all(row["non_competitive_value"] <= row["value"] for row in rows)
+    assert all(row["non_competitive_value"] + row["advance_notice_value"] <= row["value"] for row in rows)
     assert bands["headline"].startswith("15 of 60 federal contracts hold 88% of the money")
 
 
@@ -350,11 +350,11 @@ def test_a_cut_can_apply_to_one_line_only():
 
 
 def test_known_breaks_are_configured():
-    assert {source: day.year for source, (day, _) in BREAKS.items()} == {
-        "ontario.fao_spending": 2024,
-        "toronto.operating_budget": 2022,
-        "legislatures.fir_toronto": 2013,
-        "legislatures.politician_pay_history": 2001,
+    assert {source: [found.day.year for found in cuts] for source, cuts in BREAKS.items()} == {
+        "ontario.fao_spending": [2024],
+        "toronto.operating_budget": [2022],
+        "legislatures.fir_toronto": [2013, 2023],
+        "legislatures.politician_pay_history": [2001],
     }
     assert INCOMPLETE_BEFORE["federal.grants"].year == 2018
     assert breaks("no such source") == []

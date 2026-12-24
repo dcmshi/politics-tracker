@@ -10,17 +10,17 @@ from datetime import date
 from export import headlines as say
 from export.common import (
     ROOT,
-    any_source_ref,
+    answer,
     bar,
     cad,
     iso,
     note,
     ranked,
     share,
-    source_ref,
     stat,
     table,
     titled,
+    whole,
 )
 from export.config import GOVERNMENTS, LEVEL_LABEL, LEVELS, MAP_POINTS, PROJECT_ROWS, TOP_PROJECTS
 
@@ -33,12 +33,12 @@ def infrastructure(db):
     totals = project_totals(db, refs)
     top = [block for level, rows in projects.items() if (block := top_projects(level, rows, refs[level]))]
     return {
-        "answer": say.costliest_projects(top),
-        "stats": stats(totals, refs, wards),
+        **answer({"sources": all_refs(refs)}, say.costliest_projects(top)),
+        "stats": stats(db, totals, refs, wards),
         "top_projects": top or None,
         "project_totals": totals,
         "project_map": project_map(db, totals),
-        "ward_capital": ward_bars(wards),
+        "ward_capital": ward_bars(db, wards),
         "notes": notes(totals),
     }
 
@@ -62,7 +62,7 @@ def project_rows(db):
     for row in db.rows("projects", {"limit": PROJECT_ROWS}):
         projects.setdefault(row["level"], []).append(row)
     for row in db.rows("projects_sources"):
-        refs.setdefault(row["level"], []).append(any_source_ref(row["source"], row["as_of"]))
+        refs.setdefault(row["level"], []).append(db.ref(row["source"], row["as_of"]))
     return {level: projects[level] for level in LEVELS if level in projects}, refs
 
 
@@ -175,7 +175,7 @@ def notes(totals):
     ]
 
 
-def stats(totals, refs, wards):
+def stats(db, totals, refs, wards):
     result = []
     for row in totals["rows"] if totals else []:
         level, label, ref = row["level"], LEVEL_LABEL[row["level"]], refs[row["level"]][0]
@@ -196,7 +196,7 @@ def stats(totals, refs, wards):
         year = wards[0]["plan_year"]
         total = sum(row["amount"] or 0 for row in wards)
         city_wide = sum(row["amount"] or 0 for row in wards if not (row["ward_number"] or "").isdigit())
-        ref = source_ref(CAPITAL, date(year, 12, 31))
+        ref = db.ref(CAPITAL, date(year, 12, 31))
         result += [
             stat("plan", "Toronto ten-year capital plan", cad(total), "cad", f"{year} to {year + 9}", ref),
             stat(
@@ -206,12 +206,13 @@ def stats(totals, refs, wards):
                 "percent",
                 f"{year} to {year + 9}",
                 ref,
+                wholes=[whole(total, f"{year} to {year + 9}", "toronto")],
             ),
         ]
     return result
 
 
-def ward_bars(wards):
+def ward_bars(db, wards):
     amounts = {
         int(row["ward_number"]): row["amount"] for row in wards if (row["ward_number"] or "").isdigit()
     }
@@ -235,7 +236,7 @@ def ward_bars(wards):
         "cad",
         f"{year}–{year + 9} capital plan",
         [
-            source_ref(
+            db.ref(
                 CAPITAL,
                 date(year, 12, 31),
                 "Most large projects, such as transit vehicles, water mains and road repair, are labelled “City Wide” "
@@ -244,4 +245,7 @@ def ward_bars(wards):
         ],
         apart=bar("Not tied to a ward", cad(city_wide)) if city_wide else None,
     )
+    if block:
+        total = city_wide + sum(amount or 0 for amount in amounts.values())
+        block["wholes"] = [whole(total, f"{year} to {year + 9}", "toronto")]
     return titled(block, say.wards(block))

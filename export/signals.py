@@ -9,7 +9,8 @@ A query returns one row per initiative and year (and per case, such as one contr
 the columns level, organization_id (organization_key of setup_organization_of.sql), program,
 year_start (when it occurred), award_year_start, metric, amount, base_amount, count, base_count,
 case_name, case_detail and, optionally, case_id (which joins one case's years) and
-overall_metric (the metric over every year tested).
+overall_metric (the metric over every year tested), other_metric and other_amount (the same figures
+by the other reading of the rule that Signal.other_reading names).
 """
 
 from collections import defaultdict
@@ -57,6 +58,8 @@ class Signal:
     order: str = "amount"
     # An initiative's own metric: its highest year or case, or the figure over all years tested.
     metric_over: str = "highest"
+    # A second way to read the rule, shown beside the metric: what the other figure includes.
+    other_reading: str | None = None
 
 
 def contract_window(level):
@@ -177,12 +180,15 @@ SIGNALS = (
         id="no_competition",
         label="Awarded without competition",
         measure="Share of contracts awarded without competition, by value and by number.",
-        rule=f"Raised when at least {percent(RULES['sole_source'])} of an organization's contract value had no competition. {TESTED}",
+        rule=f"Raised when at least {percent(RULES['sole_source'])} of an organization's contract value had no competition. "
+        "Contracts given after an advance notice, where a supplier is named and others may object, are not in that share; the figure with "
+        f"them is shown beside it. {TESTED}",
         ordinary_reason="Emergencies, patents and security needs can leave only one possible supplier.",
         metric_label="Share of contract value",
         metric_unit="percent",
         amount_label="Awarded without competition",
         metric_over="all years",
+        other_reading="Counting advance notices as no competition",
         runs=contract_runs(
             "signal_no_competition",
             {**SIZE, **rules("sole_source")},
@@ -428,6 +434,9 @@ def signal_block(signal, rows):
             }
             for start, group in sorted(years.items())
         ],
+        "other": {"metric": number(rows[0]["other_metric"]), "amount": cad(rows[0]["other_amount"])}
+        if signal.other_reading and rows[0]["other_metric"] != rows[0]["overall_metric"]
+        else None,
         "cases": case_blocks,
         "cases_total": len(ordered),
     }

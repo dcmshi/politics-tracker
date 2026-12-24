@@ -47,6 +47,12 @@ class TrackerSpider(scrapy.Spider):
         self.dry_run = bool(dry_run)
         self.config = load_sources().get(self.name, {})
 
+    def option(self, name, given):
+        """An on/off setting: the -a argument if one was given, else sources.yaml."""
+        if given in (None, ""):
+            return bool(self.config.get(name))
+        return str(given).lower() not in ("0", "false", "no")
+
     def wanted(self, name):
         return not self.only or name in self.only
 

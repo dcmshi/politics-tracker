@@ -10,6 +10,9 @@ ROBOTSTXT_OBEY = True
 DOWNLOAD_DELAY = 1.0
 CONCURRENT_REQUESTS_PER_DOMAIN = 2
 RETRY_TIMES = 3
+# Files of one page waiting for the same site at a time. Kept low so that a run
+# can stop at once when a site begins to refuse them (FIREWALL_LIMIT in pipelines.py).
+CONCURRENT_ITEMS = 4
 
 # Delays each site asks for in its robots.txt (Scrapy does not read
 # Crawl-delay by itself).

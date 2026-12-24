@@ -61,7 +61,7 @@ That runs these steps in order. Each can be run alone, and several can be named 
 
 | Command | What it does | First run | Re-run |
 |---|---|---|---|
-| `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | 1–2 hours (two portals ask for 10–20 s between requests) | minutes |
+| `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 15 hours, half of it for MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
 | `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 2 minutes | seconds |
 | `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb` | 3–5 minutes | seconds |
 | `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
@@ -90,23 +90,38 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 
 | Spider | Source |
 |---|---|
-| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, travel and hospitality expenses |
+| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Public Accounts tables (payments by recipient and supplier since 2002-03), travel and hospitality expenses |
 | `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, municipal returns, Sunshine List 1996–2020 |
 | `ontario_sunshine` | ontario.ca: Sunshine List 2021 onward |
-| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants |
+| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending |
 | `statcan` | Statistics Canada tables: monthly federal finances, spending by function, CPI, population |
-| `parliament` | Bills (LEGISinfo) and House of Commons votes; `-a ballots=1` adds how each MP voted |
-| `commons_expenses` | MPs' quarterly expense summaries; `-a details=1` adds line items |
-| `senate_expenses` | Senators' expense disclosures |
+| `parliament` | Bills (LEGISinfo), House of Commons votes and how each MP voted |
+| `commons_expenses` | MPs' quarterly expense summaries and line items |
+| `senate_expenses` | Senators' expense disclosures and line items |
 | `pbo` | Parliamentary Budget Officer publications |
-| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents |
+| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario bills, votes and members since 1995 |
 | `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, CIHI, municipal returns |
+
+**A normal pull keeps everything current.** `pipeline.py pull` passes no arguments, so what a spider fetches is decided in `sources.yaml`:
+
+| Setting | Effect |
+|---|---|
+| `ballots: true` (parliament) | how each member voted, one file per vote |
+| `details: true` (commons_expenses, senate_expenses) | line items for each member |
+| `since: 2024` (senate_expenses) | leave out earlier years; not set, so everything published is fetched |
+| `on_request: true` (a site under `reports`) | fetched only when named with `-a only=` |
+| `immutable: true`, `period: <regex>` (a site under `reports`) | files are final once published, or once a newer period is listed |
+
+An argument overrides the setting for one run, for example `-a ballots=0`. The first pull of these is long. After that a closed parliament, session or quarter is final and is not requested again, so a run costs only the open one.
+
+New parliaments, sessions, quarters, budgets and Public Accounts are found from each publisher's own list. Two lists are kept by hand in `sources.yaml` because no page we may read gives them: Toronto's variance reports, and the past years of the printed Public Accounts of Canada (2023 to 2025, needed only for a new copy of the project).
 
 How the spiders behave:
 
 - They obey each site's `robots.txt` and requested delay, and identify themselves as a bot.
 - Files are saved unchanged under `data/raw/<spider>/<source>/`. Files of 200 MB or more are streamed to disk.
 - State for incremental runs is kept under `data/raw/_state/`; per-run logs under `data/raw/_logs/` and `data/raw/_pulls/`.
+- If a site's firewall starts sending web pages in place of PDFs, nothing more is requested from it in that run.
 - Files that robots.txt keeps from them are only listed, in `data/raw/_blocked/`. The `browser` step (`tracker_scrapers/browser_fetch.py`) fetches those whose dataset has `browser: true` in `sources.yaml`, and leaves the rest. It skips unchanged files the same way the spiders do.
 
 The raw files are not committed (about 5 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
@@ -148,6 +163,7 @@ uv run python -c "import duckdb; print(duckdb.connect('data/tracker.duckdb', rea
 Rules that keep the numbers honest (see [`DESIGN.md`](DESIGN.md)):
 
 - In `core.spending`, use one `source`, one `measure` and one `grain` per query. Different sources describe the same money at different breakdowns and must not be added together.
+- Every way of counting a government's spending is defined once, in `export/sources.py`, and set side by side on the About page.
 - Contract and grant values are multi-year commitments, not annual spending.
 - Federal and Ontario figures cannot be summed: transfers between governments are counted by both.
 

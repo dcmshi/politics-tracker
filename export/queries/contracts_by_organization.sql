@@ -1,6 +1,6 @@
 -- Per organization over the period: value, non-competitive share, how much of the value
 -- the three largest vendors hold, and growth after award.
--- * Shares leave out contracts with no stated method.
+-- * Shares leave out contracts with no stated method. Advance notices are a share of their own.
 -- * Growth covers only contracts that publish a value at award (Toronto's do not track later changes).
 -- Toronto divisions were renamed over time and appear under each name.
 WITH scope AS (
@@ -24,6 +24,8 @@ SELECT s.level, s.organization, count(*) AS contracts, coalesce(sum(s.value), 0)
         / nullif(sum(s.value) FILTER (procurement_method <> 'unknown'), 0) AS nc_value,
     count(*) FILTER (procurement_method = 'non_competitive')
         / nullif(count(*) FILTER (procurement_method <> 'unknown'), 0) AS nc_count,
+    coalesce(sum(s.value) FILTER (procurement_method = 'advance_notice'), 0)
+        / nullif(sum(s.value) FILTER (procurement_method <> 'unknown'), 0) AS notice_value,
     any_value(t.top3) / nullif(any_value(t.total), 0) AS top3_share,
     any_value(t.top_vendor) AS top_vendor, any_value(t.vendor_count) AS vendor_count,
     CASE WHEN s.level = 'federal' THEN

@@ -25,6 +25,33 @@
 		}
 	],
 	"headline": null,
+	"difference": {
+		"about": null,
+		"level": "toronto",
+		"subject": "Sample toronto spending",
+		"rows": [
+			{
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				},
+				"period_label": "2025-26",
+				"amount": 17000000000,
+				"share": null,
+				"here": true
+			},
+			{
+				"basis": {
+					"label": "a made-up count of costs",
+					"definition": "A made-up way of counting, to show the layout."
+				},
+				"period_label": "2025-26",
+				"amount": 17850000000,
+				"share": null,
+				"here": false
+			}
+		]
+	},
 	"sectors": [
 		{
 			"id": "health",
@@ -35,7 +62,8 @@
 			"change_real": null,
 			"change_status": "first_year",
 			"plan": null,
-			"headline": null
+			"headline": null,
+			"difference": null
 		},
 		{
 			"id": "education",
@@ -46,7 +74,8 @@
 			"change_real": null,
 			"change_status": "first_year",
 			"plan": null,
-			"headline": null
+			"headline": null,
+			"difference": null
 		},
 		{
 			"id": "social_services_and_housing",
@@ -57,7 +86,8 @@
 			"change_real": null,
 			"change_status": "first_year",
 			"plan": null,
-			"headline": null
+			"headline": null,
+			"difference": null
 		}
 	],
 	"organizations": [

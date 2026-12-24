@@ -17,16 +17,19 @@ class Government:
     name: str  # as in "City of Toronto spending per person rose ..."
     mid_name: str  # the same inside a sentence: "of federal spending"
     spender: str  # as in "Of every $100 Ottawa spends"
-    # Yearly totals for the lead chart and the headline numbers.
-    totals_source: str
+    # Every way its whole spending is counted, as keys of export/sources.py BASES. The first is
+    # the one behind the headline total; the others are set beside it where a page uses them.
+    ways: tuple[str, ...]
+    # The way that sorts all of it by purpose, for sector charts and comparisons.
+    sectors_by: str
     # Finest published grain, for the spending line. Budgets where no actuals exist.
     timeline_source: str
     # Preferred sources for organizations and for programs. Sources repeat each other's
     # dollars, so exactly one is used at a time.
     organization_source: str
     program_source: str
-    # Audited or filed yearly accounts, when they are a different source from the above.
-    accounts_source: str | None
+    # Yearly accounts that also give revenue, when no finer source does: a key of BASES.
+    accounts: str | None
     # Statistics Canada's names for the place whose prices and population apply.
     price_place: str
     people_place: str
@@ -47,11 +50,12 @@ GOVERNMENTS = {
         name="Federal",
         mid_name="federal",
         spender="Ottawa",
-        totals_source="federal.fiscal_monitor",
+        ways=("federal_costs", "purpose", "federal_departments", "federal_programs"),
+        sectors_by="purpose",
         timeline_source="federal.fiscal_monitor",
         organization_source="federal.infobase_org",
         program_source="federal.infobase_program",
-        accounts_source=None,
+        accounts=None,
         price_place="Canada",
         people_place="Canada",
         first_month=4,
@@ -65,11 +69,12 @@ GOVERNMENTS = {
         mid_name="Ontario",
         spender="Ontario",
         # Audited and counted one way throughout; the quarterly figures have a break in 2024.
-        totals_source="ontario.ministry_statements",
+        ways=("ontario_accounts", "purpose", "ontario_monitor"),
+        sectors_by="purpose",
         timeline_source="ontario.fao_spending",
         organization_source="ontario.fao_spending",
         program_source="ontario.fao_spending",
-        accounts_source="ontario.ministry_statements",
+        accounts="ontario_accounts",
         price_place="Ontario",
         people_place="Ontario",
         first_month=4,
@@ -82,11 +87,14 @@ GOVERNMENTS = {
         name="City of Toronto",
         mid_name="City of Toronto",
         spender="Toronto",
-        totals_source="legislatures.fir_toronto",
+        # Without depreciation everywhere but in the filed accounts, so that every total, share and
+        # change is the same on each page and counted as for the other two governments' sectors.
+        ways=("city_spending", "city_accounts", "city_budget"),
+        sectors_by="city_spending",
         timeline_source="toronto.operating_budget",
         organization_source="toronto.operating_budget",
         program_source="toronto.operating_budget",
-        accounts_source="legislatures.fir_toronto",
+        accounts="city_accounts",
         # The metropolitan area is the smallest place priced; population is the City's own.
         price_place="Toronto",
         people_place="Toronto (city)",
@@ -100,20 +108,80 @@ GOVERNMENTS = {
 LEVELS = tuple(GOVERNMENTS)
 LEVEL_LABEL = {level: government.label for level, government in GOVERNMENTS.items()}
 
-# Dates on which a source changed what it counts: {source: (day, short label)}. Every chart
-# drawn from the source stops its line there, and no change is worked out across it.
+HOUSING = "Social services and housing"
+
+
+@dataclass(frozen=True)
+class Break:
+    """A day on which a source changed what it counts."""
+
+    day: date
+    label: str  # short, for the chart
+    text: str  # a sentence, printed below the chart
+    # Only these sectors changed. Totals changed with them; other sectors are not cut.
+    sectors: tuple[str, ...] | None = None
+
+
+# Every chart drawn from the source stops its line there, and no change is worked out across it.
 BREAKS = {
-    # Hospitals, school boards, colleges and agencies are included from 2024-25.
-    "ontario.fao_spending": (date(2024, 4, 1), "Count widened"),
-    # Most of Toronto Water's reserve contributions are missing from 2022.
-    "toronto.operating_budget": (date(2022, 1, 1), "Water reserves left out"),
-    # Public housing is net of rent and subsidies from 2013.
-    "legislatures.fir_toronto": (date(2013, 1, 1), "Housing counted differently"),
-    # Until 2000 members also got a tax-free allowance; it was folded into base pay.
-    "legislatures.politician_pay_history": (date(2001, 1, 1), "Tax-free allowance ended"),
+    "ontario.fao_spending": (
+        Break(
+            date(2024, 4, 1),
+            "Count widened",
+            "From 2024–25 the figures take in hospitals, school boards, colleges and agencies. Most of the jump that year is this "
+            "change, not new spending.",
+        ),
+    ),
+    "toronto.operating_budget": (
+        Break(
+            date(2022, 1, 1),
+            "Water reserves left out",
+            "From 2022 the files leave out most of what Toronto Water puts into its reserves, about $1.0–1.2 billion a year, so later "
+            "budgets look smaller than they are.",
+        ),
+    ),
+    "legislatures.fir_toronto": (
+        Break(
+            date(2013, 1, 1),
+            "Housing counted differently",
+            "From 2013 the City's return takes a large transfer off the cost of public housing each year.",
+            (HOUSING,),
+        ),
+        Break(
+            date(2023, 1, 1),
+            "Housing counted differently",
+            "From 2023 the return no longer takes that transfer off, so public housing looks much larger than in the years before.",
+            (HOUSING,),
+        ),
+    ),
+    "legislatures.politician_pay_history": (
+        Break(
+            date(2001, 1, 1),
+            "Tax-free allowance ended",
+            "Until 2000 members also got a tax-free allowance. It was folded into base pay in 2001, so that jump overstates the change.",
+        ),
+    ),
 }
 # Records before this day are known to be incomplete.
 INCOMPLETE_BEFORE = {"federal.grants": date(2018, 4, 1)}
+
+# The day a record is dated, by table. A record dated after the data was loaded is a typing error
+# at the source or something agreed ahead: it never moves a "data through" date or a newest year.
+RECORD_DAYS = {
+    "core.contracts": "contract_date",
+    "core.grants": "agreement_date",
+    "core.payments": "period_end",
+    "core.expenses": "period_end",
+    "core.bills": "latest_date",
+    "core.votes": "vote_date",
+}
+# Sources that fill no core table, because their rows are totals: {source: (table, year column, rows)}.
+# A year that is not over is not counted as covered.
+RAW_SOURCES = {
+    "federal.small_contracts": ("raw.federal_small_contracts", "year", "year IS NOT NULL"),
+    "ontario.cihi_health": ("raw.cihi_ontario_health_spending", "year", "NOT is_forecast"),
+    "reference.cofog_consolidated": ("raw.cofog", "ref_year", "table_id = '10-10-0005'"),
+}
 
 # --- Contracts and grants ---
 CONTRACTS_FROM = date(2010, 4, 1)

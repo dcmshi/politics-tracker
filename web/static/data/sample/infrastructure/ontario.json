@@ -7,8 +7,8 @@
 	"projects": {
 		"rows": [
 			{
-				"project_id": "SAMPLE-P-34",
-				"title": "Sample transit line 34",
+				"project_id": "SAMPLE-P-31",
+				"title": "Sample transit line 31",
 				"category": "Education",
 				"municipality": "Windsor",
 				"province": null,
@@ -20,8 +20,8 @@
 				"government_contribution": 339257000
 			},
 			{
-				"project_id": "SAMPLE-P-74",
-				"title": "Sample hospital wing 74",
+				"project_id": "SAMPLE-P-71",
+				"title": "Sample hospital wing 71",
 				"category": "Communities",
 				"municipality": "Ottawa",
 				"province": null,
@@ -33,8 +33,8 @@
 				"government_contribution": 134105000
 			},
 			{
-				"project_id": "SAMPLE-P-28",
-				"title": "Sample school addition 28",
+				"project_id": "SAMPLE-P-25",
+				"title": "Sample school addition 25",
 				"category": "Transit",
 				"municipality": "Windsor",
 				"province": null,
@@ -46,8 +46,8 @@
 				"government_contribution": 378111000
 			},
 			{
-				"project_id": "SAMPLE-P-30",
-				"title": "Sample school addition 30",
+				"project_id": "SAMPLE-P-27",
+				"title": "Sample school addition 27",
 				"category": "Water",
 				"municipality": "Sudbury",
 				"province": null,
@@ -59,8 +59,8 @@
 				"government_contribution": 141103000
 			},
 			{
-				"project_id": "SAMPLE-P-43",
-				"title": "Sample community centre 43",
+				"project_id": "SAMPLE-P-40",
+				"title": "Sample community centre 40",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"province": null,
@@ -72,8 +72,21 @@
 				"government_contribution": 67035000
 			},
 			{
-				"project_id": "SAMPLE-P-96",
-				"title": "Sample transit line 96",
+				"project_id": "SAMPLE-P-8",
+				"title": "Sample transit line 8",
+				"category": "Transit",
+				"municipality": "Windsor",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2024-02-12",
+				"end_date": "2027-04-22",
+				"total_cost": 258306000,
+				"government_contribution": 204239000
+			},
+			{
+				"project_id": "SAMPLE-P-93",
+				"title": "Sample transit line 93",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -85,8 +98,8 @@
 				"government_contribution": 140384000
 			},
 			{
-				"project_id": "SAMPLE-P-33",
-				"title": "Sample water main 33",
+				"project_id": "SAMPLE-P-30",
+				"title": "Sample water main 30",
 				"category": "Communities",
 				"municipality": "Sudbury",
 				"province": null,
@@ -98,8 +111,8 @@
 				"government_contribution": 85632000
 			},
 			{
-				"project_id": "SAMPLE-P-39",
-				"title": "Sample hospital wing 39",
+				"project_id": "SAMPLE-P-36",
+				"title": "Sample hospital wing 36",
 				"category": "Education",
 				"municipality": "Windsor",
 				"province": null,
@@ -111,8 +124,8 @@
 				"government_contribution": 92898000
 			},
 			{
-				"project_id": "SAMPLE-P-71",
-				"title": "Sample hospital wing 71",
+				"project_id": "SAMPLE-P-68",
+				"title": "Sample hospital wing 68",
 				"category": "Transit",
 				"municipality": "Kingston",
 				"province": null,
@@ -124,8 +137,8 @@
 				"government_contribution": 95677000
 			},
 			{
-				"project_id": "SAMPLE-P-89",
-				"title": "Sample bridge repair 89",
+				"project_id": "SAMPLE-P-86",
+				"title": "Sample bridge repair 86",
 				"category": "Education",
 				"municipality": "Kingston",
 				"province": null,
@@ -137,8 +150,21 @@
 				"government_contribution": 30049000
 			},
 			{
-				"project_id": "SAMPLE-P-38",
-				"title": "Sample hospital wing 38",
+				"project_id": "SAMPLE-P-11",
+				"title": "Sample water main 11",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2019-03-04",
+				"end_date": "2026-01-04",
+				"total_cost": 80036000,
+				"government_contribution": 50345000
+			},
+			{
+				"project_id": "SAMPLE-P-35",
+				"title": "Sample hospital wing 35",
 				"category": "Education",
 				"municipality": "Windsor",
 				"province": null,
@@ -150,8 +176,8 @@
 				"government_contribution": 46698000
 			},
 			{
-				"project_id": "SAMPLE-P-93",
-				"title": "Sample transit line 93",
+				"project_id": "SAMPLE-P-90",
+				"title": "Sample transit line 90",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -163,8 +189,8 @@
 				"government_contribution": 28364000
 			},
 			{
-				"project_id": "SAMPLE-P-110",
-				"title": "Sample hospital wing 110",
+				"project_id": "SAMPLE-P-107",
+				"title": "Sample hospital wing 107",
 				"category": "Education",
 				"municipality": "Sudbury",
 				"province": null,
@@ -176,8 +202,21 @@
 				"government_contribution": 28223000
 			},
 			{
-				"project_id": "SAMPLE-P-49",
-				"title": "Sample bridge repair 49",
+				"project_id": "SAMPLE-P-2",
+				"title": "Sample bridge repair 2",
+				"category": "Water",
+				"municipality": "Sudbury",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2019-03-24",
+				"end_date": "2031-08-09",
+				"total_cost": 50652000,
+				"government_contribution": 11049000
+			},
+			{
+				"project_id": "SAMPLE-P-46",
+				"title": "Sample bridge repair 46",
 				"category": "Communities",
 				"municipality": "Hamilton",
 				"province": null,
@@ -189,8 +228,8 @@
 				"government_contribution": 24712000
 			},
 			{
-				"project_id": "SAMPLE-P-31",
-				"title": "Sample school addition 31",
+				"project_id": "SAMPLE-P-28",
+				"title": "Sample school addition 28",
 				"category": "Transit",
 				"municipality": "Thunder Bay",
 				"province": null,
@@ -202,8 +241,8 @@
 				"government_contribution": 19251000
 			},
 			{
-				"project_id": "SAMPLE-P-83",
-				"title": "Sample transit line 83",
+				"project_id": "SAMPLE-P-80",
+				"title": "Sample transit line 80",
 				"category": "Education",
 				"municipality": "Ottawa",
 				"province": null,
@@ -215,8 +254,8 @@
 				"government_contribution": 14542000
 			},
 			{
-				"project_id": "SAMPLE-P-102",
-				"title": "Sample hospital wing 102",
+				"project_id": "SAMPLE-P-99",
+				"title": "Sample hospital wing 99",
 				"category": "Water",
 				"municipality": "Hamilton",
 				"province": null,
@@ -228,8 +267,8 @@
 				"government_contribution": 21165000
 			},
 			{
-				"project_id": "SAMPLE-P-108",
-				"title": "Sample transit line 108",
+				"project_id": "SAMPLE-P-105",
+				"title": "Sample transit line 105",
 				"category": "Transit",
 				"municipality": "Kingston",
 				"province": null,
@@ -241,8 +280,8 @@
 				"government_contribution": 23938000
 			},
 			{
-				"project_id": "SAMPLE-P-56",
-				"title": "Sample hospital wing 56",
+				"project_id": "SAMPLE-P-53",
+				"title": "Sample hospital wing 53",
 				"category": "Water",
 				"municipality": "Ottawa",
 				"province": null,
@@ -254,21 +293,8 @@
 				"government_contribution": 10853000
 			},
 			{
-				"project_id": "SAMPLE-P-17",
-				"title": "Sample water main 17",
-				"category": "Transit",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2022-08-07",
-				"end_date": "2029-08-26",
-				"total_cost": 24069000,
-				"government_contribution": 10421000
-			},
-			{
-				"project_id": "SAMPLE-P-36",
-				"title": "Sample community centre 36",
+				"project_id": "SAMPLE-P-33",
+				"title": "Sample community centre 33",
 				"category": "Education",
 				"municipality": "Sudbury",
 				"province": null,
@@ -280,8 +306,8 @@
 				"government_contribution": 18223000
 			},
 			{
-				"project_id": "SAMPLE-P-27",
-				"title": "Sample bridge repair 27",
+				"project_id": "SAMPLE-P-24",
+				"title": "Sample bridge repair 24",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -293,8 +319,8 @@
 				"government_contribution": 20301000
 			},
 			{
-				"project_id": "SAMPLE-P-82",
-				"title": "Sample bridge repair 82",
+				"project_id": "SAMPLE-P-79",
+				"title": "Sample bridge repair 79",
 				"category": "Water",
 				"municipality": "Kingston",
 				"province": null,
@@ -306,8 +332,21 @@
 				"government_contribution": 5397000
 			},
 			{
-				"project_id": "SAMPLE-P-80",
-				"title": "Sample water main 80",
+				"project_id": "SAMPLE-P-18",
+				"title": "Sample community centre 18",
+				"category": "Roads and bridges",
+				"municipality": "Kingston",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2020-08-24",
+				"end_date": "2030-06-01",
+				"total_cost": 12201000,
+				"government_contribution": 2909000
+			},
+			{
+				"project_id": "SAMPLE-P-77",
+				"title": "Sample water main 77",
 				"category": "Health care",
 				"municipality": "Sudbury",
 				"province": null,
@@ -319,8 +358,8 @@
 				"government_contribution": 3771000
 			},
 			{
-				"project_id": "SAMPLE-P-57",
-				"title": "Sample hospital wing 57",
+				"project_id": "SAMPLE-P-54",
+				"title": "Sample hospital wing 54",
 				"category": "Transit",
 				"municipality": "Thunder Bay",
 				"province": null,
@@ -332,8 +371,8 @@
 				"government_contribution": 6239000
 			},
 			{
-				"project_id": "SAMPLE-P-65",
-				"title": "Sample water main 65",
+				"project_id": "SAMPLE-P-62",
+				"title": "Sample water main 62",
 				"category": "Water",
 				"municipality": "Toronto",
 				"province": null,
@@ -345,8 +384,8 @@
 				"government_contribution": 2100000
 			},
 			{
-				"project_id": "SAMPLE-P-100",
-				"title": "Sample transit line 100",
+				"project_id": "SAMPLE-P-97",
+				"title": "Sample transit line 97",
 				"category": "Roads and bridges",
 				"municipality": "Sudbury",
 				"province": null,
@@ -358,8 +397,8 @@
 				"government_contribution": 2559000
 			},
 			{
-				"project_id": "SAMPLE-P-88",
-				"title": "Sample water main 88",
+				"project_id": "SAMPLE-P-85",
+				"title": "Sample water main 85",
 				"category": "Communities",
 				"municipality": "Hamilton",
 				"province": null,
@@ -371,8 +410,8 @@
 				"government_contribution": 2438000
 			},
 			{
-				"project_id": "SAMPLE-P-103",
-				"title": "Sample water main 103",
+				"project_id": "SAMPLE-P-100",
+				"title": "Sample water main 100",
 				"category": "Transit",
 				"municipality": "Hamilton",
 				"province": null,
@@ -384,8 +423,8 @@
 				"government_contribution": 1449000
 			},
 			{
-				"project_id": "SAMPLE-P-94",
-				"title": "Sample community centre 94",
+				"project_id": "SAMPLE-P-91",
+				"title": "Sample community centre 91",
 				"category": "Water",
 				"municipality": "Windsor",
 				"province": null,
@@ -397,8 +436,21 @@
 				"government_contribution": 2130000
 			},
 			{
-				"project_id": "SAMPLE-P-95",
-				"title": "Sample community centre 95",
+				"project_id": "SAMPLE-P-5",
+				"title": "Sample school addition 5",
+				"category": "Transit",
+				"municipality": "Windsor",
+				"province": null,
+				"recipient": null,
+				"status": "Under construction",
+				"start_date": "2025-01-22",
+				"end_date": "2026-10-09",
+				"total_cost": 1463000,
+				"government_contribution": 475000
+			},
+			{
+				"project_id": "SAMPLE-P-92",
+				"title": "Sample community centre 92",
 				"category": "Water",
 				"municipality": "Sudbury",
 				"province": null,
@@ -410,8 +462,8 @@
 				"government_contribution": 424000
 			},
 			{
-				"project_id": "SAMPLE-P-47",
-				"title": "Sample hospital wing 47",
+				"project_id": "SAMPLE-P-44",
+				"title": "Sample hospital wing 44",
 				"category": "Communities",
 				"municipality": "Ottawa",
 				"province": null,
@@ -423,8 +475,34 @@
 				"government_contribution": 751000
 			},
 			{
-				"project_id": "SAMPLE-P-86",
-				"title": "Sample bridge repair 86",
+				"project_id": "SAMPLE-P-15",
+				"title": "Sample water main 15",
+				"category": "Transit",
+				"municipality": "Kingston",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2023-12-10",
+				"end_date": "2026-06-13",
+				"total_cost": 829000,
+				"government_contribution": 362000
+			},
+			{
+				"project_id": "SAMPLE-P-16",
+				"title": "Sample community centre 16",
+				"category": "Water",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Under construction",
+				"start_date": "2022-03-20",
+				"end_date": "2026-07-15",
+				"total_cost": 795000,
+				"government_contribution": 285000
+			},
+			{
+				"project_id": "SAMPLE-P-83",
+				"title": "Sample bridge repair 83",
 				"category": "Transit",
 				"municipality": "Ottawa",
 				"province": null,
@@ -436,8 +514,8 @@
 				"government_contribution": 472000
 			},
 			{
-				"project_id": "SAMPLE-P-87",
-				"title": "Sample hospital wing 87",
+				"project_id": "SAMPLE-P-84",
+				"title": "Sample hospital wing 84",
 				"category": "Communities",
 				"municipality": "London",
 				"province": null,
@@ -447,15 +525,33 @@
 				"end_date": "2031-10-24",
 				"total_cost": 647000,
 				"government_contribution": 353000
+			},
+			{
+				"project_id": "SAMPLE-P-119",
+				"title": "Sample hospital wing 119",
+				"category": "Roads and bridges",
+				"municipality": "Hamilton",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2024-10-15",
+				"end_date": "2027-07-20",
+				"total_cost": 618000,
+				"government_contribution": 406000
 			}
 		],
-		"total_rows": 34,
+		"total_rows": 41,
 		"sources": [
 			{
 				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",
 				"url": "https://data.ontario.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	}

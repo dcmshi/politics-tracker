@@ -11,9 +11,9 @@ The list starts at 2021-2 (July 2020). Older periods are on the site's
 "previous reports" page only as PDF and HTML, so they are not collected here.
 Only the newest quarter is still updated, so earlier ones are not fetched again.
 
-Add -a details=1 to also save each MP's line-item travel, hospitality and
-contract reports. That is roughly a thousand small files per quarter, so
-combine it with only=.
+Each MP's line-item travel, hospitality and contract reports are saved too when
+"details" is true in sources.yaml. That is roughly a thousand small files per
+quarter: hours for the first run, and only the newest quarter after that.
 
 Hospitality reports come in two layouts. Most have one Total per line; those
 with an Amount column repeat the claim's Total on each supplier's line, so add
@@ -21,7 +21,7 @@ up Amount there, not Total.
 
 Usage:
     uv run scrapy crawl commons_expenses
-    uv run scrapy crawl commons_expenses -a only=2026-1 -a details=1
+    uv run scrapy crawl commons_expenses -a only=2026-1 -a details=0
 """
 
 import re
@@ -45,7 +45,7 @@ class CommonsExpensesSpider(TrackerSpider):
 
     def __init__(self, details="", **kwargs):
         super().__init__(**kwargs)
-        self.details = bool(details)
+        self.details = self.option("details", details)
 
     async def start(self):
         yield scrapy.Request(self.config["start_url"], callback=self.parse_index)

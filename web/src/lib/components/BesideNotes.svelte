@@ -1,14 +1,22 @@
-<!-- The cautions about one chart or table, printed with it. -->
+<!-- What a reader needs to know about one chart or table, printed with it: cautions, changes in what is counted, and why other figures differ. -->
 <script lang="ts">
 	import { usePage } from '#lib/data/page-context.ts';
-	let { block }: { block: unknown } = $props();
+	import { countingNotes } from '#lib/charts/breaks.ts';
+	import type { Difference } from '#lib/data/types.ts';
+	import WhyDiffer from './WhyDiffer.svelte';
+
+	/** `differences` replaces what the page says about the block, for one made from fetched files. */
+	let { block, differences }: { block: unknown; differences?: Difference[] } = $props();
 	const page = usePage();
 	const notes = $derived(page.notesAbout(block));
+	const counting = $derived(countingNotes(block));
 </script>
 
 {#each notes as n (n.title)}
 	<p><strong>{n.title}.</strong> {n.text}</p>
 {/each}
+{#each counting as n (n)}<p>{n}</p>{/each}
+<WhyDiffer differences={differences ?? page.differencesAbout(block)} />
 
 <style>
 	p {

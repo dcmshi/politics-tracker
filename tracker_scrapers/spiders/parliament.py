@@ -1,25 +1,33 @@
 """Parliament of Canada: bills (LEGISinfo) and House of Commons recorded votes.
 
-By default this saves one bill list and one vote list per session. Each vote
-list says what was voted on and the totals, not how each MP voted. The lists of
-the newest session in sources.yaml are checked on every run; earlier sessions
-are over, so their lists are final.
+This saves one bill list and one vote list per session. The sessions come from
+the menu on the LEGISinfo page, from first_session in sources.yaml on, so a new
+one is picked up by itself. The lists of the newest session are checked on every
+run; earlier sessions are over, so their lists are final.
 
-Add -a ballots=1 to also save how every MP voted on every vote. That is one
-request per vote (several hundred per session), so it takes a while the first
-time. A recorded vote does not change afterwards, so later runs only fetch
-votes that are not on disk yet; delete a file to fetch it again.
+A vote list says what was voted on and the totals. How every MP voted is one
+more request per vote (several hundred per session), made when "ballots" is true
+in sources.yaml. A recorded vote does not change afterwards, so only the votes
+that are not on disk yet are fetched; delete a file to fetch it again.
 
 only= takes sessions, or "bills" / "votes" for that list in every session.
 
 Usage:
     uv run scrapy crawl parliament
-    uv run scrapy crawl parliament -a only=44-1,45-1 -a ballots=1
+    uv run scrapy crawl parliament -a only=44-1,45-1 -a ballots=0
 """
+
+import re
 
 import scrapy
 
 from tracker_scrapers.base import TrackerSpider
+
+
+def session_number(session):
+    """Session "45-10" as (45, 10), so that sessions sort by number and not by spelling."""
+    parliament, number = session.split("-")
+    return int(parliament), int(number)
 
 
 class ParliamentSpider(TrackerSpider):
@@ -27,15 +35,24 @@ class ParliamentSpider(TrackerSpider):
 
     def __init__(self, ballots="", **kwargs):
         super().__init__(**kwargs)
-        self.ballots = bool(ballots)
-
-    def list_expiry(self, session):
-        """When to fetch a session's bill and vote lists again (see file_item)."""
-        newest = max(self.config["sessions"], key=lambda name: [int(part) for part in name.split("-")])
-        return {"expires_days": 0} if session == newest else {"immutable": True}
+        self.ballots = self.option("ballots", ballots)
 
     async def start(self):
-        for session in self.config["sessions"]:
+        yield scrapy.Request(self.config["sessions_url"], callback=self.parse_sessions)
+
+    def parse_sessions(self, response):
+        """Queue the lists of every session offered by the page's session menu."""
+        listed = response.css('[data-input="parlsession"]::attr(data-value)').getall()
+        first = session_number(self.config["first_session"])
+        sessions = sorted(
+            {name for name in listed if re.fullmatch(r"\d+-\d+", name) and session_number(name) >= first},
+            key=session_number,
+        )
+        if not sessions:
+            self.logger.error("No sessions listed on %s", response.url)
+        for session in sessions:
+            # When to fetch the session's lists again (see file_item).
+            expiry = {"expires_days": 0} if session == sessions[-1] else {"immutable": True}
             if self.wanted("bills") or self.wanted(session):
                 # Without a session the site returns the current one only.
                 yield self.file_item(
@@ -43,7 +60,7 @@ class ParliamentSpider(TrackerSpider):
                     self.config["bills_url"].format(session=session),
                     filename=f"legisinfo-bills-{session}.json",
                     session=session,
-                    **self.list_expiry(session),
+                    **expiry,
                 )
             if self.wanted("votes") or self.wanted(session):
                 url = self.config["votes_url"].format(session=session)
@@ -52,7 +69,7 @@ class ParliamentSpider(TrackerSpider):
                     url,
                     filename=f"votes-{session}.xml",
                     session=session,
-                    **self.list_expiry(session),
+                    **expiry,
                 )
                 if self.ballots:
                     yield scrapy.Request(

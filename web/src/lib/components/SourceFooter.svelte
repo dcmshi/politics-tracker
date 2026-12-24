@@ -10,8 +10,9 @@
 	<strong>Source and method</strong>
 	{#each sources as s, i (i)}
 		<p>
-			{#if safe(s.url)}<a href={s.url} rel="external noopener">{s.name}</a>{:else}{s.name}{/if}{#if s.as_of}, data as of {fmt.date(s.as_of)}{/if}.
+			{#if safe(s.url)}<a href={s.url} rel="external noopener">{s.name}</a>{:else}{s.name}{/if}{#if s.covers}, covers {s.covers}{/if}{#if s.as_of}, data as of {fmt.date(s.as_of)}{/if}.
 			{#if s.caveat}{s.caveat}{/if}
+			{#if s.basis}<em>Counted as {s.basis.label}.</em> {s.basis.definition}{/if}
 		</p>
 	{/each}
 </footer>
@@ -31,5 +32,9 @@
 	}
 	p {
 		max-width: 80ch;
+	}
+	em {
+		font-style: normal;
+		font-weight: 550;
 	}
 </style>

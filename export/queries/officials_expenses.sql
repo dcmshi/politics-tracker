@@ -6,7 +6,7 @@ WITH claims AS (
     SELECT *, year(period_start - INTERVAL 3 MONTH) AS start_year
     FROM core.expenses
     WHERE source IN ('parliament.travel_expenses', 'parliament.hospitality_expenses')
-      AND period_start IS NOT NULL AND NOT (category = 'travel' AND amount = 922199 AND period_start = DATE '2015-11-15')
+      AND period_end <= $last_day AND NOT (category = 'travel' AND amount = 922199 AND period_start = DATE '2015-11-15')
 )
 SELECT start_year, organization, role,
     sum(amount) FILTER (category = 'travel') AS travel,

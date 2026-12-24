@@ -8,9 +8,8 @@ from pathlib import Path
 
 import duckdb
 
-from export.config import BREAKS, GOVERNMENTS, PARTY_NAMES, WINDOW
-from export.sources import SOURCES
-from export.sources import source_ref as source_ref  # the pages import it from here
+from export.config import BREAKS, GOVERNMENTS, PARTY_NAMES, RAW_SOURCES, RECORD_DAYS, WINDOW
+from export.sources import BASES, SOURCES
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = Path(__file__).with_name("queries")
@@ -65,8 +64,27 @@ class Database:
                     if "raw.toronto_vote_details" in self.tables
                     else "(SELECT NULL AS vote_id, NULL AS agenda_item, NULL AS agenda_year, NULL AS motion_type WHERE false)"
                 )
+            if name == "record_days":
+                extra = self._record_tables()
             self.con.execute(self.sql(f"setup_{name}", **extra))
             self._ready.add(name)
+
+    def _record_tables(self):
+        """The parts of setup_record_days.sql that follow from config.RECORD_DAYS and RAW_SOURCES."""
+        parts = [
+            f"SELECT source, '{table}', level, {day}, count(*), true FROM {table} GROUP BY ALL"
+            for table, day in RECORD_DAYS.items()
+        ] + [
+            f"SELECT '{source}', '{table}', NULL, make_date({year}::INTEGER, 12, 31), count(*), false FROM {table} "
+            f"WHERE {rows} AND make_date({year}::INTEGER, 12, 31) <= (SELECT last_day FROM loaded) GROUP BY ALL"
+            for source, (table, year, rows) in RAW_SOURCES.items()
+            if table in self.tables
+        ]
+        budgets = [basis.source for basis in BASES.values() if basis.source and basis.measure == "budget"]
+        return {
+            "records": "".join(f"UNION ALL {part}\n    " for part in parts),
+            "budgets": ", ".join(f"'{source}'" for source in budgets),
+        }
 
     def rows(self, name, params=None, **names):
         """Run queries/<name>.sql and return its rows as dicts.
@@ -105,13 +123,54 @@ class Database:
         }
 
     @cached_property
+    def last_day(self):
+        """The day the data was loaded. A record dated later is not counted in any period."""
+        return self._value("SELECT max(loaded_at)::DATE FROM core.load_log") or date.max
+
+    @cached_property
     def through(self):
-        """Last day covered by each source."""
-        days = {}
-        for row in self.rows("source_status"):
-            if row["data_through"]:
-                days[row["source"]] = max(row["data_through"], days.get(row["source"], date.min))
-        return days
+        """{source: last day it covers}, leaving out records dated after they were loaded."""
+        self.setup("record_days")
+        return dict(
+            self.con.execute(
+                "SELECT source, max(day) FROM record_days WHERE NOT is_ahead GROUP BY source ORDER BY source"
+            ).fetchall()
+        )
+
+    @cached_property
+    def coverage(self):
+        """{source: first days of the years it covers}."""
+        self.setup("record_days")
+        years = {}
+        for row in self.rows("coverage"):
+            years.setdefault(row["source"], []).append(row["year_start"])
+        return years
+
+    def ref(self, source, as_of=None, caveat=None, extra="", basis=None, money=True):
+        """The footer entry of a chart, table or number: where it comes from and how it counts.
+
+        ``caveat`` replaces the source's own; ``extra`` is added to it. ``as_of`` is the newest day
+        in the block when that is not the newest of the source. ``basis`` is a key of BASES when the
+        source is counted another way than usual. ``money=False``: the block shows no dollars.
+        """
+        info = SOURCES.get(source)  # None for a loader export/sources.py does not describe yet
+        words = [caveat if caveat is not None else info["caveat"], info["always"]] if info else []
+        found = BASES[basis or info["basis"]] if info and money and (basis or info["basis"]) else None
+        years = self.coverage.get(source, [])
+        return {
+            "name": info["name"] if info else source,
+            "url": info["url"] if info else "",
+            "as_of": iso(as_of or self.through.get(source)),
+            "covers": year_ranges(years) if len(years) > 1 else None,
+            "caveat": " ".join(filter(None, [*(self.fill(text) for text in words), extra])) or None,
+            "basis": basis_block(found) if found else None,
+        }
+
+    def fill(self, text):
+        """A caveat with its {placeholders} worked out from the data."""
+        from export.facts import FACTS  # which uses this module
+
+        return re.sub(r"\{(\w+)\}", lambda name: self.once(FACTS[name[1]]), text or "").strip()
 
     @cached_property
     def deflator(self):
@@ -181,15 +240,20 @@ def years_label(first, last):
     return f"{year_label(first)} to {year_label(last)}"
 
 
-def year_ranges(years):
-    """[1997, 1998, 2004] -> '1997–1998, 2004'."""
+def year_ranges(starts):
+    """First days of years, as words: '1997 to 1998, 2004' or '2016-17 to 2025-26'."""
     groups = []
-    for year in years:
-        if groups and groups[-1][1] == year - 1:
-            groups[-1][1] = year
+    for start in sorted(starts):
+        if groups and groups[-1][1] == year_after(start, -1):
+            groups[-1][1] = start
         else:
-            groups.append([year, year])
-    return ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in groups)
+            groups.append([start, start])
+    return ", ".join(year_label(a) if a == b else years_label(a, b) for a, b in groups)
+
+
+def missing_years(found, among):
+    """The years of ``among`` that are not in ``found``, in words. "" when none is missing."""
+    return year_ranges(set(among) - set(found))
 
 
 # --- Numbers ------------------------------------------------------------------
@@ -250,7 +314,11 @@ class Deflator:
         return sum(values) / len(values) if values else None
 
     def prices(self, level, start, end):
-        return self._mean(self.series.get(("cpi", GOVERNMENTS[level].price_place), {}), start, end)
+        points = self.series.get(("cpi", GOVERNMENTS[level].price_place), {})
+        # A year the index only starts part-way through has no average.
+        if not points or next(iter(points)) > start:
+            return None
+        return self._mean(points, start, end)
 
     def people(self, level, start, end):
         points = self.series.get(("population", GOVERNMENTS[level].people_place), {})
@@ -320,7 +388,30 @@ def titled(block, headline):
     return {**block, "headline": headline} if block else None
 
 
-def stat(key, label, value, unit, period, source, prior=None, prior_label=None):
+def basis_block(basis):
+    """One of BASES as the site shows it."""
+    return {"label": basis.label, "definition": basis.definition}
+
+
+def whole(amount, period, level=None):
+    """What a block's shares are part of, or its per-person figures are worked out from."""
+    return {"level": level, "period_label": period, "amount": cad(amount)}
+
+
+def answer(block, headline=None):
+    """A page's opening sentence, with how its figures are counted: that of a block on the page."""
+    text = headline or (block or {}).get("headline")
+    counted = None
+    if text and block:
+        bases = [ref["basis"] for ref in block["sources"] if ref["basis"]]
+        counted = {
+            "bases": [basis for place, basis in enumerate(bases) if basis not in bases[:place]],
+            "wholes": block.get("wholes", []),
+        }
+    return {"answer": text or None, "answer_counted": counted if counted and counted["bases"] else None}
+
+
+def stat(key, label, value, unit, period, source, prior=None, prior_label=None, wholes=()):
     if value is None:
         prior = None
     return {
@@ -332,6 +423,7 @@ def stat(key, label, value, unit, period, source, prior=None, prior_label=None):
         "prior_value": prior,
         "prior_label": prior_label if prior is not None else None,
         "source": source,
+        "wholes": list(wholes),
     }
 
 
@@ -358,6 +450,15 @@ def bar(label, value, level=None, remark=None):
     return {"label": label, "value": value, "level": level, "note": remark}
 
 
+def period_words(start, grain):
+    """First day of a period -> 'September 2026', 'January to March 2026', '2025-26' or '2025'."""
+    if grain == "month":
+        return f"{start:%B} {start.year}"
+    if grain == "quarter":
+        return f"{start:%B} to {start.replace(month=start.month + 2):%B} {start.year}"
+    return year_label(start)
+
+
 def period_end(start, grain):
     months = {"month": 1, "quarter": 3, "year": 12}[grain]
     index = start.month - 1 + months
@@ -382,30 +483,32 @@ def line_series(key, label, values, grain, convert=cad):
     }
 
 
-def breaks(source, series_key=None):
-    """Events that cut a line where its source changed what it counts (config.BREAKS).
+def breaks_of(source, sector=None):
+    """config.BREAKS that touch a line drawn from a source: one sector's, or a total."""
+    return [
+        found
+        for found in BREAKS.get(source, ())
+        if sector is None or found.sectors is None or sector in found.sectors
+    ]
 
-    ``series_key`` limits the cut to one line of a chart that mixes sources.
+
+def breaks(source, series_key=None, sector=None):
+    """Events that cut a line where its source changed what it counts.
+
+    ``series_key`` limits the cut to one line of a chart that mixes sources or sectors.
     """
-    if source not in BREAKS:
-        return []
-    day, label = BREAKS[source]
-    event = {"date": iso(day), "label": label, "kind": "break"}
-    return [{**event, "series_key": series_key} if series_key else event]
+    events = [
+        {"date": iso(found.day), "label": found.label, "text": found.text, "kind": "break"}
+        for found in breaks_of(source, sector)
+    ]
+    return [{**event, "series_key": series_key} for event in events] if series_key else events
 
 
-def any_source_ref(source, as_of, extra=""):
-    """source_ref() that also accepts a loader export/sources.py does not describe yet."""
-    if source not in SOURCES:
-        return {"name": source, "url": "", "as_of": iso(as_of), "caveat": extra or None}
-    caveat = f"{extra} {SOURCES[source]['caveat'] or ''}".strip()
-    return source_ref(source, as_of, caveat or None)
-
-
-def compared_stat(key, label, unit, values, ref, period=year_label, convert=cad):
+def compared_stat(key, label, unit, values, ref, period=year_label, convert=cad, wholes=None):
     """The newest of {year start: value} as a headline number, beside the year before.
 
-    ``ref`` makes the source from the last day of that year.
+    ``ref`` makes the source from the last day of that year, and ``wholes`` what the number is
+    part of or worked out from, from its first.
     """
     if not values:
         return []
@@ -421,11 +524,22 @@ def compared_stat(key, label, unit, values, ref, period=year_label, convert=cad)
             ref(year_end(now)),
             convert(values[before]) if values.get(before) is not None else None,
             year_label(before),
+            wholes(now) if wholes else (),
         )
     ]
 
 
-def time_series(lines, grain, unit, sources, db=None, events=(), incomplete_before=None, partial_after=None):
+def time_series(
+    lines,
+    grain,
+    unit,
+    sources,
+    db=None,
+    events=(),
+    incomplete_before=None,
+    partial_after=None,
+    partial_label="Not finished",
+):
     """A line chart block.
 
     ``lines`` is a list of (key, label, level, {period start: value}). With ``db`` the
@@ -460,25 +574,34 @@ def time_series(lines, grain, unit, sources, db=None, events=(), incomplete_befo
         "events": list(events),
         "incomplete_before": iso(incomplete_before),
         "partial_after": iso(partial_after),
+        "partial_label": partial_label if partial_after else None,
         "sources": sources,
     }
 
 
-def stacked(lines, grain, sources):
-    """A parts-of-a-whole block from (key, label, {start: value}); all lines share dates."""
+def stacked(lines, grain, sources, unit="cad", events=()):
+    """A parts-of-a-whole block from (key, label, {start: value}); all lines share dates.
+
+    What the newest period's shares are part of is worked out here, as the site states it.
+    """
     days = sorted({day for _, _, values in lines for day in values})
     if not days:
         return None
+    series = [
+        {
+            "key": key,
+            "label": label,
+            "points": [[iso(day), max(0, cad(values.get(day) or 0))] for day in days],
+        }
+        for key, label, values in lines
+    ]
+    newest = period_words(days[-1], grain)
     return {
         "headline": None,
         "grain": grain,
+        "unit": unit,
         "sources": sources,
-        "series": [
-            {
-                "key": key,
-                "label": label,
-                "points": [[iso(day), max(0, cad(values.get(day) or 0))] for day in days],
-            }
-            for key, label, values in lines
-        ],
+        "events": list(events),
+        "wholes": [whole(sum(line["points"][-1][1] for line in series), newest)] if unit == "cad" else [],
+        "series": series,
     }

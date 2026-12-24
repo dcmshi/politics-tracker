@@ -2,16 +2,18 @@
 
 import re
 
-from export.common import ROOT, iso
+from export.common import ROOT, iso, year_ranges
 from export.config import LEVELS
-from export.sources import DERIVED, SOURCES
+from export.counts import all_ways
+from export.sources import BASES, DERIVED, SOURCES
 
 
 def about(db):
-    return {"sources": loaded_sources(db), "unavailable": access_issues()}
+    return {"counting": all_ways(db), "sources": loaded_sources(db), "unavailable": access_issues()}
 
 
 def loaded_sources(db):
+    db.setup("record_days")
     rows = []
     for row in db.rows("source_status"):
         if row["source"] in DERIVED:
@@ -26,9 +28,12 @@ def loaded_sources(db):
                 "granularity": info.get("granularity", ""),
                 "licence": info.get("licence"),
                 "row_count": row["row_count"],
+                "covers": year_ranges(db.coverage.get(row["source"], [])) or None,
                 "data_through": iso(row["data_through"]),
+                "dated_ahead": row["dated_ahead"],
                 "loaded_at": iso(row["loaded_at"]),
-                "caveat": info.get("caveat"),
+                "counted_as": BASES[info["basis"]].label if info.get("basis") else None,
+                "caveat": db.fill(" ".join(filter(None, [info.get("caveat"), info.get("always")]))) or None,
                 "url": info.get("url", ""),
             }
         )

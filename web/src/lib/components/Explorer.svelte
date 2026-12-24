@@ -14,6 +14,7 @@
 	import { usePage } from '#lib/data/page-context.ts';
 	import { Query, withQuery } from '#lib/data/query.svelte.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
+	import { METHOD_LABEL } from '#lib/data/methods.ts';
 	import type {
 		ExploreData,
 		ExploreLevelData,
@@ -29,6 +30,7 @@
 	} from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import Browse from './Browse.svelte';
+	import CountedAs from './CountedAs.svelte';
 	import type { Column } from './DataTable.svelte';
 	import EmptyState from './EmptyState.svelte';
 	import InOffice from './InOffice.svelte';
@@ -223,12 +225,6 @@
 		};
 	});
 	const anyPlan = $derived(!!parts?.nodes.some((n) => n.plan));
-	const block = $derived(
-		parts && {
-			headline: parts.headline,
-			sources: [...(parts.source ? [parts.source] : []), ...(anyPlan ? (index?.plan_sources ?? []).map((p) => p.source).filter((s) => s.name !== parts.source?.name) : [])]
-		}
-	);
 	const noteOf = (n: ExploreNode) =>
 		[
 			...(n.share === null ? [] : [fmt.percent(n.share)]),
@@ -261,6 +257,18 @@
 	});
 	const pick = (n: RealChange) => ({ change_real: n.change_real, change_status: n.change_status });
 
+	const block = $derived(
+		parts && {
+			headline: parts.headline,
+			wholes: now && year ? [{ level: null, period_label: (apart && apartYear?.fiscal_year) || year.fiscal_year, amount: now.amount }] : [],
+			sources: [...(parts.source ? [parts.source] : []), ...(anyPlan ? (index?.plan_sources ?? []).map((p) => p.source).filter((s) => s.name !== parts.source?.name) : [])]
+		}
+	);
+	/** Only the whole and its sectors are also counted another way elsewhere on the site. */
+	const differences = $derived.by(() => {
+		const found = apart || org ? null : sector ? sector.difference : year?.difference;
+		return found ? [found] : [];
+	});
 	const signals = $derived(org ? signalsOn(program?.id ?? null) : []);
 	const notComparable = $derived(org?.not_comparable.find((n) => n.fiscal_year === year?.fiscal_year)?.note);
 
@@ -272,7 +280,7 @@
 		{ key: 'original_amount', label: 'Value at award', format: 'cad', optional: true },
 		{ key: 'date', label: 'Date', format: 'date', optional: true },
 		{ key: 'end_date', label: 'Until', format: 'date', optional: true },
-		{ key: 'detail', label: 'Kind', map: { competitive: 'Competitive', non_competitive: 'No competition', unknown: 'Award method not stated' }, optional: true },
+		{ key: 'detail', label: 'Kind', map: METHOD_LABEL, optional: true },
 		{ key: 'reference', label: 'Publisher’s reference', optional: true }
 	];
 	const found = (text: string) => index?.organizations?.find((o) => [o.name, ...o.former_names].some((n) => n.toLowerCase() === text.trim().toLowerCase()));
@@ -335,6 +343,7 @@
 					<strong title={fmt.cadFull(now.amount)}>{fmt.cadCompact(now.amount)}</strong>
 					{#if apart}spent{:else}{money.toLowerCase()}{/if} in {(apart && apartYear?.fiscal_year) || year.fiscal_year}{#if now.share !== null}, {fmt.percent(now.share)} of {now.of}{/if}{#if change(now)}; {change(now)}{#if now.change_real !== null}{' '}from the year before, after inflation{/if}{/if}.
 				</p>
+				{#if parts?.source}<CountedAs bases={[parts.source.basis]} />{/if}
 				{#if notComparable}<p>{notComparable}.</p>{/if}
 				{#if now.plan}
 					<p>
@@ -366,7 +375,7 @@
 		</header>
 
 		{#if parts && (now || !org)}
-			<ChartFrame title={parts.title} description={parts.description} headline={parts.headline} {block} table={{ columns, rows }}>
+			<ChartFrame title={parts.title} description={parts.description} headline={parts.headline} {block} {differences} bases={[parts.source?.basis ?? null]} table={{ columns, rows }}>
 				{#snippet controls()}
 					{#if org && !program}
 						<Segmented

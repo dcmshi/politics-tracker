@@ -53,7 +53,8 @@
 					parts: segments(s.points, cutsFor(s.key, p.data.events))
 				}))}
 			/>
-			{#each countingNotes(p.data) as n (n)}<p>{n}</p>{/each}
+			<!-- The frame prints the first panel's. -->
+			{#if i > 0}{#each countingNotes(p.data) as n (n)}<p>{n}</p>{/each}{/if}
 		</div>
 	{/each}
 </ChartFrame>

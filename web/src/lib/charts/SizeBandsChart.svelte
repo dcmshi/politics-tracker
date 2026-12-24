@@ -17,7 +17,8 @@
 		{ key: 'contract_share', label: 'Share of contracts', format: 'percent' },
 		{ key: 'value', label: 'Value', format: 'cad' },
 		{ key: 'value_share', label: 'Share of dollars', format: 'percent' },
-		{ key: 'non_competitive_value', label: 'Of which without competition', format: 'cad' }
+		{ key: 'non_competitive_value', label: 'Of which without competition', format: 'cad' },
+		{ key: 'advance_notice_value', label: 'Of which after an advance notice', format: 'cad' }
 	];
 </script>
 

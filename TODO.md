@@ -36,8 +36,6 @@ Nothing to build until the publisher changes something or answers a request. Con
 ### Fix
 
 - [ ] The `reports` spider reads only links inside a page's `<main>`, which loses the 2018 and 2019 Ontario Budget PDFs. The 2016 fall statement has no start page. Check other sites for the same loss.
-- [ ] The Ontario page says revenue is missing for 2020-21. It is loaded now: correct the sentence in `export/pages/levels.py` (line 449).
-- [ ] Say which total each figure uses. The site shows federal spending for 2025-26 as $555B, $537B, $478B and $475B, and Toronto's social services share for 2025 as both 31% and 26%. Suggested fix: one short "counted as" label per source in `export/sources.py`, printed next to every total and share.
 
 ### Pull and load
 
@@ -49,11 +47,9 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 ### Loaded but not on the site
 
-- [ ] CIHI health spending for Ontario (`raw.cihi_ontario_health_spending`, 1975 to 2026).
 - [ ] Senate line items and contracts; House of Commons line items (one quarter).
-- [ ] Federal contracts of $10,000 and under (`raw.federal_small_contracts`).
 - [ ] GC InfoBase: staffing, transfer payments, and departments' own explanations for being over or under plan (`raw.infobase_plan_explanations`, useful beside the "over plan" signal).
-- [ ] Toronto incentive recipients (82 rows), consolidated spending by function (table 10-10-0005) and municipal finance (10-10-0020).
+- [ ] Toronto incentive recipients (82 rows) and municipal finance (10-10-0020).
 - [ ] Police budgets for 2024 to 2026 exist, but actual spending stops at 2023.
 
 ### PDF analysis (waits for the format decision)

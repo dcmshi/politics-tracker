@@ -123,7 +123,7 @@
 			"fiscal_year": "2025-26",
 			"name": "Sample Ministry C",
 			"amount": 51250000000,
-			"change_real": 0.0574,
+			"change_real": 0.076,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [
@@ -144,7 +144,7 @@
 					"sector": "social_services_and_housing",
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": 0.0239,
+					"change_real": -0.0036,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -154,7 +154,7 @@
 					"sector": "social_services_and_housing",
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": 0.0415,
+					"change_real": -0.0084,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -167,7 +167,7 @@
 					"sector": null,
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": -0.0777,
+					"change_real": 0.0405,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -177,7 +177,7 @@
 					"sector": null,
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": 0.0232,
+					"change_real": 0.0059,
 					"change_status": "ok",
 					"plan": null
 				}

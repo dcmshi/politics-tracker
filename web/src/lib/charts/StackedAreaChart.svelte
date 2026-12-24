@@ -19,6 +19,7 @@
 	let { title, description, data, height = 360 }: Props = $props();
 
 	let view = $state<'share' | 'amount'>('share');
+	const unit = $derived(data?.unit ?? 'cad');
 
 	const sum = (s: Series) => s.points.reduce((a, p) => a + (p[1] ?? 0), 0);
 
@@ -66,13 +67,13 @@
 				// Top of the stack first, to match what is on screen.
 				const rows = [...items].reverse().map((i) => {
 					const v = at(i)[1];
-					return tipRow(i.seriesName, `${fmt.percent(shareOf(day, v))}  ${fmt.cadCompact(v)}`, i.color);
+					return tipRow(i.seriesName, `${fmt.percent(shareOf(day, v))}  ${fmt.byUnit(v, unit)}`, i.color);
 				});
-				return tipTitle(`${fmt.period(day, data!.grain)}: ${fmt.cadCompact(totals.get(day))}`) + rows.join('');
+				return tipTitle(`${fmt.period(day, data!.grain)}: ${fmt.byUnit(totals.get(day) ?? null, unit)}`) + rows.join('');
 			}
 		},
 		xAxis: { ...timeAxis(t, data!.grain), boundaryGap: [0, 0] },
-		yAxis: { ...valueAxis(t, (v) => fmt.byUnit(v, view === 'share' ? 'percent' : 'cad')), ...(view === 'share' ? { max: 1, interval: 0.25 } : {}) },
+		yAxis: { ...valueAxis(t, (v) => fmt.byUnit(v, view === 'share' ? 'percent' : unit)), ...(view === 'share' ? { max: 1, interval: 0.25 } : {}) },
 		series: series.map((s, i) => ({
 			name: s.label,
 			type: 'line' as const,
@@ -87,7 +88,7 @@
 		}))
 	}));
 
-	const table = $derived(seriesTable(data?.series ?? [], data?.grain ?? 'year', 'cad'));
+	const table = $derived(seriesTable(data?.series ?? [], data?.grain ?? 'year', unit));
 </script>
 
 <ChartFrame {title} {description} block={data} empty={!hasValues} {table}>
@@ -97,7 +98,7 @@
 			bind:value={view}
 			options={[
 				{ value: 'share', label: 'Share of total' },
-				{ value: 'amount', label: 'Dollars' }
+				{ value: 'amount', label: unit === 'cad' ? 'Dollars' : 'Number' }
 			]}
 		/>
 	{/snippet}

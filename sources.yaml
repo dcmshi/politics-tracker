@@ -1,5 +1,7 @@
 # Every source the spiders pull. One section per spider.
 # Run a spider with:  uv run scrapy crawl <spider> [-a only=<name,name>] [-a dry_run=1]
+# A normal pull (pipeline.py pull) passes no arguments, so whatever has to stay
+# current is switched on here, not on the command line.
 # Files land in data/raw/<spider>/<name>/.
 
 # --- Open-data portals (CKAN) -------------------------------------------------
@@ -20,6 +22,12 @@ canada_open_data:
     - {name: gc_infobase, id: a35cf382-690c-4221-a971-cf0fd189a46f, formats: [CSV]}
     - {name: travel_expenses, id: 009f9a49-c2d9-4d29-a6d4-1a228da335ce, formats: [CSV]}
     - {name: hospitality_expenses, id: b9f51ef4-4605-4ef2-8231-62a2edda1b54, formats: [CSV]}
+    # Public Accounts of Canada as tables: one CSV per year, 2003 on. A new year
+    # appears in the dataset by itself.
+    - {name: public_accounts_transfer_payments, id: 69bdc3eb-e919-4854-bc52-a435a3e19092, formats: [CSV]}
+    - {name: public_accounts_professional_services, id: ac597ff8-ee13-48c3-b315-42e528090af2, formats: [CSV]}
+    - {name: public_accounts_standard_objects, id: 9c4bcc95-bd73-4476-b86f-03553d489a45, formats: [CSV]}
+    - {name: public_accounts_transfers_by_province, id: fcf3e4d7-054c-4165-ac34-b8809b2ae0cd, formats: [CSV]}
     - {name: canadabuys_award_notices, id: a1acb126-9ce8-40a9-b889-5da2b1dd20cb, formats: [CSV]}
     - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV]}
     # infrastructure.gc.ca disallows /alt-format/, but drops Scrapy's connection
@@ -56,6 +64,15 @@ toronto_open_data:
     - {name: police_budget_by_command, id: toronto-police-budget-by-command}
     - {name: community_grants, id: community-grants-allocations, browser: true}
     - {name: economic_development_incentives, id: economic-development-and-growth-in-employment-incentive-program-recipients}
+    # Projects to be tendered soon, as a price range and not a cost. The portal's
+    # "procurement-pipeline" dataset is an empty copy of it.
+    - {name: capital_project_pipeline, id: capital-project-pipeline, formats: [CSV]}
+    - {name: development_charge_revenues, id: development-charge-revenues}
+    - {name: open_solicitations, id: tobids-all-open-solicitations}
+    # The City's yearly return to the Province: schedules 10 (revenue) and 40 (spending).
+    - {name: fir_revenues_and_expenses, id: revenues-and-expenses}
+    - {name: police_operating_budget_by_feature, id: police-annual-statistical-report-gross-operating-budget}
+    - {name: police_expenditures_by_division, id: police-annual-statistical-report-gross-expenditures-by-division}
     - {name: imit_incentives, id: imagination-manufacturing-innovation-and-technology-imit-program-recipients}
 
 # --- Statistics Canada full-table downloads ----------------------------------
@@ -73,13 +90,18 @@ statcan:
 # --- Parliament of Canada ------------------------------------------------------
 parliament:
   bills_url: "https://www.parl.ca/legisinfo/en/bills/json?parlsession={session}"
+  # The page's session menu gives the list of sessions, from the first one here on.
+  sessions_url: https://www.parl.ca/legisinfo/en/bills
+  first_session: "42-1"
   votes_url: "https://www.ourcommons.ca/members/en/votes/xml?s={session}"
   ballots_url: "https://www.ourcommons.ca/members/en/votes/{parliament}/{session}/{number}/xml"
-  sessions: ["42-1", "43-1", "43-2", "44-1", "45-1"]
+  ballots: true  # how each member voted: one file per vote, fetched once
 
 # --- House of Commons members' expenses ---------------------------------------
 commons_expenses:
+  # Any quarter's page; its menu lists all the others.
   start_url: https://www.ourcommons.ca/proactivedisclosure/en/members/2026/1
+  details: true  # each member's line items: about 1,000 files a quarter, final once it is past
 
 # --- Pages whose files are found by following links ----------------------------
 # start: first page. next: regex for pagination links. follow: regex for links
@@ -115,6 +137,8 @@ senate_expenses:
     summary: https://sencanada.ca/en/proactive/summary/
     contracts: https://sencanada.ca/en/proactive/contract/
     details: https://sencanada.ca/en/proactive/summary/details/
+  details: true  # line items: about 150 files a quarter, final once it is past
+  # since: 2024  # leave out earlier years (default: everything published)
 
 # --- Parliamentary Budget Officer ---------------------------------------------
 pbo:
@@ -142,13 +166,13 @@ reports:
       start: https://publications.gc.ca/site/eng/9.505070/publication.html
       files: '/collections/.*\.pdf$'
       date_from: 'F12-4-(\d{4})-(\d{1,2})(?!\d)'
-    # Add three lines each year. Years before 2023 are only at Library and
-    # Archives Canada, behind a page asking the reader to accept its terms.
+    # The first page links the newest year only. The others are past years, which
+    # do not change; they are here so that a new copy of the project gets them too.
+    # Years before 2023 are only at Library and Archives Canada, behind a page
+    # asking the reader to accept its terms.
     - name: public_accounts_canada
       start:
-        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol1/intro-eng.html
-        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/intro-eng.html
-        - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol3/intro-eng.html
+        - https://www.canada.ca/en/public-services-procurement/services/payments-accounting/public-accounts.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol1/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol2/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2025/vol3/intro-eng.html
@@ -158,7 +182,10 @@ reports:
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol1/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol2/intro-eng.html
         - https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2023/vol3/intro-eng.html
+      follow: '/public-accounts/\d{4}\.html$|/cpc-pac/\d{4}/vol\d/intro-eng\.html$'
+      depth: 2
       files: '/cpc-pac/\d{4}/pdf/.*-eng\.pdf$'
+      name_parts: 1
     # The salaries page fills its table from this public service (XML: every
     # senator, MP and office-holder rate, by date).
     - name: mp_salaries
@@ -180,20 +207,15 @@ reports:
     - name: ontario_quarterly_finances
       start: https://www.ontario.ca/page/ontario-quarterly-finances
       files: '/page/[^/]*-quarter-finances$'
-    # 404s in the log are years without that document.
+    # The past-editions page links every budget since 2016. Few pages link the fall
+    # statements, but each sits beside that year's budget (2020 had none: a 404).
     - name: ontario_budget
-      start: [
-        "https://budget.ontario.ca/2026/contents.html", "https://budget.ontario.ca/2026/fallstatement/contents.html",
-        "https://budget.ontario.ca/2025/contents.html", "https://budget.ontario.ca/2025/fallstatement/contents.html",
-        "https://budget.ontario.ca/2024/contents.html", "https://budget.ontario.ca/2024/fallstatement/contents.html",
-        "https://budget.ontario.ca/2023/contents.html", "https://budget.ontario.ca/2023/fallstatement/contents.html",
-        "https://budget.ontario.ca/2022/contents.html", "https://budget.ontario.ca/2022/fallstatement/contents.html",
-        "https://budget.ontario.ca/2021/contents.html", "https://budget.ontario.ca/2021/fallstatement/contents.html",
-        "https://budget.ontario.ca/2020/contents.html", "https://budget.ontario.ca/2019/contents.html",
-        "https://budget.ontario.ca/2019/fallstatement/contents.html", "https://budget.ontario.ca/2018/contents.html",
-        "https://budget.ontario.ca/2018/fallstatement/contents.html", "https://budget.ontario.ca/2017/contents.html",
-        "https://budget.ontario.ca/2017/fallstatement/contents.html", "https://budget.ontario.ca/2016/contents.html"]
-      files: '\.pdf$'
+      start: https://www.ontario.ca/page/ontario-budget-past-editions
+      derive: ['/(20\d\d)/$', '/\1/fallstatement/contents.html']
+      follow: 'budget\.ontario\.ca/20\d\d/(fallstatement/)?(contents\.html)?$'
+      depth: 2
+      files: '/(\d{4}-(ontario-budget|fall-?statement)(-en)?|budget\d{4}-en)\.pdf$'
+      name_parts: 1
     # Ministry spending tables as web pages; no data files are offered.
     - name: ontario_estimates
       immutable: true
@@ -214,15 +236,17 @@ reports:
       save_page: true
     - name: ola_bills
       start: https://www.ola.org/en/legislative-business/bills/all
-      follow: '/bills/parliament-4[34]/session-\d/?$'  # 2022 onward; widen for earlier
+      follow: '/bills/parliament-\d+/session-\d/?$'  # the list starts in 1995
+      period: '/parliament-(\d+)/session-(\d)'
       files: '/bills/parliament-\d+/session-\d/bill-[a-z0-9]+$'
       name_parts: 3
     # Recorded votes are printed in each sitting day's Votes and Proceedings.
-    # The session page links only the transcript, which sits beside it.
+    # The session page links only the transcript, which sits beside it. Before
+    # the 36th Parliament (1995) there are only transcripts (HTTP 404 for this).
     - name: ola_votes
-      start:
-        - https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1
-        - https://www.ola.org/en/legislative-business/house-documents/parliament-43/session-1/
+      start: https://www.ola.org/en/legislative-business/house-documents
+      follow: '/house-documents/parliament-(3[6-9]|[4-9]\d)/session-\d/?$'
+      period: '/parliament-(\d+)/session-(\d)'
       rewrite: ['/hansard$', '/votes-proceedings']
       files: '/\d{4}-\d\d-\d\d/votes-proceedings$'
       name_parts: 2
@@ -242,7 +266,7 @@ reports:
       save_page: true
     - name: toronto_council_remuneration
       start: https://www.toronto.ca/city-government/council/budgets-and-expense-reports/
-      files: '(legdocs/(mmis/)?\d{4}|Remuneration|Correction)[^?]*\.pdf$'
+      files: '((legdocs/(mmis/)?\d{4}|Remuneration|Correction)[^?]*\.pdf|legdocs/199\d/[^?]*\.htm)$'
       name_parts: 4
     # The council meeting system (secure.toronto.ca) refuses scripts, and nothing
     # else lists these reports, so their addresses were found with a web search.
@@ -303,34 +327,23 @@ reports:
         - {url: "https://www.toronto.ca/legdocs/mmis/2013/bu/bgrd/backgroundfile-54784.pdf", title: "Operating variance to 2012-09-30", filename: operating-2012-09-30-report--54784.pdf, period_end: "2012-09-30"}
         - {url: "https://www.toronto.ca/legdocs/mmis/2008/ex/bgrd/backgroundfile-13935.pdf", title: "Operating variance to 2007-12-31", filename: operating-2007-12-31-report--13935.pdf, period_end: "2007-12-31", date: "2008-06-17"}
 
-    # Ontario MPPs: one page per member, with party and riding history by date.
-    # The two list pages cover everyone who sat in the 43rd and 44th Parliaments.
+    # Ontario MPPs since the 36th Parliament (1995, as far back as recorded votes):
+    # one page per member, with party and riding history by date.
     - name: ola_members
-      start:
-        - https://www.ola.org/en/members/parliament-44
-        - https://www.ola.org/en/members/parliament-43
+      start: https://www.ola.org/en/members/all
+      follow: '/en/members/parliament-(3[6-9]|[4-9]\d)$'
       files: '/en/members/all/[a-z0-9-]+$'
+      name_parts: 1
 
     # --- Who held office (used by ingest/accountability.py) ---
     # The Library of Parliament's ParlInfo pages fill their tables from this public
     # service. The ministers file is about 60 MB: every minister, deputy and critic
     # since 1867, with the department each one answered for.
-    # "refiners" in the members address are the page's own filters: 4-2 to 4-5 are the
-    # 45th to 42nd Parliaments and 5-4 is member of the House. Add one after an election;
-    # the current list is at /ParlinfoWebAPI/Refiner/GetRefiners.
+    # "refiners" in the members address is the page's own filter; 5-4 is member of the
+    # House. It lists every one since 1867 (about 45 MB), so it covers each new Parliament.
     - name: parlinfo
       documents:
         - {url: "https://loppublicservices.parl.ca/ParlInfoWebAPI/Organization/GetAreaOfResponsibilityList", title: "Ministers by area of responsibility (Library of Parliament)", filename: ministers.xml, found_on: "https://lop.parl.ca/en/parlinfo/departmentscommittees/departmentsroles"}
         - {url: "https://loppublicservices.parl.ca/ParlinfowebAPI/Parliament/ListComplete", title: "Parliaments (Library of Parliament)", filename: parliaments.xml, found_on: "https://lop.parl.ca/en/parlinfo/parliament/parliaments"}
         - {url: "https://loppublicservices.parl.ca/ParlinfoWebApi/Person/GetPrimeMinisters", title: "Prime ministers (Library of Parliament)", filename: prime-ministers.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/primeministers"}
-        - {url: "https://loppublicservices.parl.ca/ParlinfoWebAPI/Person/SearchAndRefine?expression=&refiners=4-2,4-3,4-4,4-5,5-4,", title: "Members of the 42nd to 45th Parliaments (Library of Parliament)", filename: members.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/parliamentarians"}
-    # MPPs of earlier Parliaments, for past premiers and ministers. Kept apart from
-    # ola_members, whose loader covers only the 43rd and 44th.
-    - name: ola_members_earlier
-      start:
-        - https://www.ola.org/en/members/parliament-42
-        - https://www.ola.org/en/members/parliament-41
-        - https://www.ola.org/en/members/parliament-40
-        - https://www.ola.org/en/members/parliament-39
-        - https://www.ola.org/en/members/parliament-38
-      files: '/en/members/all/[a-z0-9-]+$'
+        - {url: "https://loppublicservices.parl.ca/ParlinfoWebAPI/Person/SearchAndRefine?expression=&refiners=5-4,", title: "Members of the House of Commons (Library of Parliament)", filename: members.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/parliamentarians"}

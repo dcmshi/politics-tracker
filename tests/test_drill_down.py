@@ -5,7 +5,6 @@ from datetime import date
 import pytest
 
 from export.common import dollars, real_change
-from export.pages.about import loaded_sources
 from export.sources import DERIVED, SOURCES
 from ingest import accountability
 from ingest.common import connect
@@ -342,21 +341,14 @@ def test_every_source_says_which_government_it_is_about():
     assert not DERIVED & set(SOURCES)
 
 
-def test_about_leaves_out_runs_that_only_reshape_other_sources():
-    class Loaded:
-        def rows(self, name):
-            return [
-                {
-                    "source": source,
-                    "core_table": "core.governments",
-                    "row_count": 1,
-                    "data_through": None,
-                    "loaded_at": None,
-                }
-                for source in ("accountability.all", "accountability.parlinfo")
-            ]
-
-    assert [(row["source"], row["level"]) for row in loaded_sources(Loaded())] == [
+def test_about_leaves_out_runs_that_only_reshape_other_sources(tmp_path, run_export):
+    con = connect(tmp_path / "test.duckdb")
+    con.execute("""
+        INSERT INTO core.load_log (source, core_table, row_count) VALUES
+            ('accountability.all', 'core.governments', 1), ('accountability.parlinfo', 'core.governments', 1)""")
+    con.close()
+    _, pages = run_export("--only", "about")
+    assert [(row["source"], row["level"]) for row in pages["about"]["sources"]] == [
         ("accountability.parlinfo", "federal")
     ]
 

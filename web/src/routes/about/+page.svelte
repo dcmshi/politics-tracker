@@ -1,8 +1,12 @@
 <script lang="ts">
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import type { AccessIssueRow, SourceRow } from '#lib/data/types.ts';
+	import { WAYS_TITLE } from '#lib/data/counting.ts';
+	import { LEVELS } from '#lib/data/levels.ts';
+	import type { AccessIssueRow, CountedRow, CountingGroup, SourceRow } from '#lib/data/types.ts';
+	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
 
 	const columns: Column<SourceRow>[] = [
@@ -25,8 +29,11 @@
 				reference_series: 'Prices or population'
 			}
 		},
+		{ key: 'counted_as', label: 'Counted as', wide: true },
+		{ key: 'covers', label: 'Years' },
 		{ key: 'granularity', label: 'Detail' },
 		{ key: 'data_through', label: 'Data through', format: 'date' },
+		{ key: 'dated_ahead', label: 'Dated after loading, not counted as newer', format: 'count' },
 		{ key: 'loaded_at', label: 'Last updated', format: 'date' },
 		{ key: 'row_count', label: 'Records', format: 'count' },
 		{ key: 'licence', label: 'Licence' },
@@ -40,7 +47,22 @@
 		{ key: 'reason', label: 'What happened', wide: true },
 		{ key: 'checked', label: 'Last checked', format: 'date' }
 	];
+	const nameOf = (g: CountingGroup) => (g.level ? LEVELS[g.level].title : 'All governments together');
 </script>
+
+{#snippet ways(caption: string, rows: CountedRow[])}
+	<div class="scroll">
+		<table>
+			<caption>{caption}</caption>
+			<thead><tr><th scope="col">Counted as</th><th scope="col">Newest amount</th><th scope="col">Year</th><th scope="col">What that means</th></tr></thead>
+			<tbody>
+				{#each rows as r (r.basis.label)}
+					<tr><th scope="row">{r.basis.label}</th><td>{fmt.cadCompact(r.amount)}</td><td>{r.period_label}</td><td class="words">{r.basis.definition}</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+{/snippet}
 
 <PageShell
 	title="About the data"
@@ -48,6 +70,20 @@
 	result={data.result}
 >
 	{#snippet children(d)}
+		<Section
+			title={WAYS_TITLE}
+			intro="No single source answers every question: one is monthly, another names programs, another sorts every government by the same purposes. Each counts money its own way, so two figures for one government can both be right. Every number on this site says which way it is counted."
+		>
+			{#each d.counting ?? [] as g (g.level)}
+				<article>
+					<h3>{nameOf(g)}</h3>
+					{#if g.ways.length}{@render ways('Its spending', g.ways)}{/if}
+					{#if g.other_measures.length}{@render ways('Other measures, never added to spending', g.other_measures)}{/if}
+				</article>
+			{:else}
+				<EmptyState kind="missing" />
+			{/each}
+		</Section>
 		<Section title="Sources">
 			<DataTable caption="Data sources" {columns} rows={d.sources} searchLabel="Search sources" />
 		</Section>
@@ -105,6 +141,44 @@
 </PageShell>
 
 <style>
+	article {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--s3);
+	}
+	.scroll {
+		overflow-x: auto;
+	}
+	table {
+		border-collapse: collapse;
+		font-size: var(--text-sm);
+		width: 100%;
+	}
+	caption {
+		text-align: left;
+		color: var(--ink-2);
+		padding-bottom: var(--s1);
+	}
+	th,
+	td {
+		text-align: left;
+		vertical-align: top;
+		padding: var(--s2) var(--s4) var(--s2) 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	tbody th {
+		font-weight: 550;
+		min-width: 11rem;
+	}
+	td {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.words {
+		color: var(--ink-2);
+		white-space: normal;
+		min-width: 18rem;
+	}
 	dl {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));

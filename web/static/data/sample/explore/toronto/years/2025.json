@@ -9,7 +9,7 @@
 	"start_date": "2025-01-01",
 	"end_date": "2025-12-31",
 	"amount": 17000000000,
-	"change_real": -0.0904,
+	"change_real": -0.0636,
 	"change_status": "ok",
 	"governments": [
 		{
@@ -25,6 +25,33 @@
 		}
 	],
 	"headline": null,
+	"difference": {
+		"about": null,
+		"level": "toronto",
+		"subject": "Sample toronto spending",
+		"rows": [
+			{
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				},
+				"period_label": "2025-26",
+				"amount": 17000000000,
+				"share": null,
+				"here": true
+			},
+			{
+				"basis": {
+					"label": "a made-up count of costs",
+					"definition": "A made-up way of counting, to show the layout."
+				},
+				"period_label": "2025-26",
+				"amount": 17850000000,
+				"share": null,
+				"here": false
+			}
+		]
+	},
 	"sectors": [
 		{
 			"id": "health",
@@ -32,10 +59,11 @@
 			"sector": "health",
 			"amount": 8500000000,
 			"share": 0.5,
-			"change_real": 0.0237,
+			"change_real": 0.0908,
 			"change_status": "ok",
 			"plan": null,
-			"headline": null
+			"headline": null,
+			"difference": null
 		},
 		{
 			"id": "education",
@@ -43,10 +71,11 @@
 			"sector": "education",
 			"amount": 4250000000,
 			"share": 0.25,
-			"change_real": 0.0676,
+			"change_real": 0.081,
 			"change_status": "ok",
 			"plan": null,
-			"headline": null
+			"headline": null,
+			"difference": null
 		},
 		{
 			"id": "social_services_and_housing",
@@ -54,10 +83,11 @@
 			"sector": "social_services_and_housing",
 			"amount": 4250000000,
 			"share": 0.25,
-			"change_real": -0.0254,
+			"change_real": 0.0892,
 			"change_status": "ok",
 			"plan": null,
-			"headline": null
+			"headline": null,
+			"difference": null
 		}
 	],
 	"organizations": [
@@ -67,7 +97,7 @@
 			"sector": "health",
 			"amount": 8500000000,
 			"share": 1,
-			"change_real": -0.0543,
+			"change_real": 0.0488,
 			"change_status": "ok",
 			"plan": null,
 			"organization_amount": 8500000000,
@@ -79,7 +109,7 @@
 			"sector": "education",
 			"amount": 4250000000,
 			"share": 1,
-			"change_real": 0.0394,
+			"change_real": -0.084,
 			"change_status": "ok",
 			"plan": null,
 			"organization_amount": 4250000000,
@@ -91,7 +121,7 @@
 			"sector": "social_services_and_housing",
 			"amount": 4250000000,
 			"share": 1,
-			"change_real": -0.0957,
+			"change_real": 0.0292,
 			"change_status": "ok",
 			"plan": null,
 			"organization_amount": 4250000000,

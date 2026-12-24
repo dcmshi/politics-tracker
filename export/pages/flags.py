@@ -9,11 +9,10 @@ from datetime import date
 
 from export import headlines as say
 from export.common import (
-    any_source_ref,
+    answer,
     dollars,
     note,
     share,
-    source_ref,
     table,
     titled,
     windows,
@@ -34,7 +33,7 @@ def flags(db):
     marked = marked_years()
     signals = [block for signal in SIGNALS if (block := signal_entry(db, signal, found or [], marked))]
     return {
-        "answer": say.closer_look(found, signals),
+        **answer(None, say.closer_look(found, signals)),  # counts programs, not dollars
         "signals": signals or None,
         "initiatives": found or None,
         "marked_years": marked,
@@ -70,11 +69,11 @@ def signal_entry(db, signal, found, marked):
         "metric_unit": signal.metric_unit,
         "metric_over": signal.metric_over,
         "amount_label": signal.amount_label,
+        "other_reading": signal.other_reading,
         "order": signal.order,
         "initiatives": len(raised),
         "sources": [
-            any_source_ref(source, db.through.get(source))
-            for source in dict.fromkeys(run.source for run in signal.runs if run.applies(db))
+            db.ref(source) for source in dict.fromkeys(run.source for run in signal.runs if run.applies(db))
         ],
     }
 
@@ -152,7 +151,7 @@ def month_profile(db):
         )[:1]
     ]
     if any(row["toronto_card_value"] is not None for row in rows):
-        sources.append(source_ref("toronto.pcards"))
+        sources.append(db.ref("toronto.pcards"))
     return table(rows, sources)
 
 

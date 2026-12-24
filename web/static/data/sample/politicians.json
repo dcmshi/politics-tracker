@@ -17,8 +17,14 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		},
 		{
 			"key": "mp_exp",
@@ -32,8 +38,14 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		},
 		{
 			"key": "votes",
@@ -47,13 +59,21 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		}
 	],
 	"expenses_over_time": {
 		"headline": null,
 		"grain": "quarter",
+		"unit": "cad",
+		"events": [],
 		"series": [
 			{
 				"key": "staff_salaries",
@@ -61,91 +81,91 @@
 				"points": [
 					[
 						"2021-04-01",
-						29242000
+						23942000
 					],
 					[
 						"2021-07-01",
-						24525000
+						26967000
 					],
 					[
 						"2021-10-01",
-						25649000
+						25056000
 					],
 					[
 						"2022-01-01",
-						30486000
+						27338000
 					],
 					[
 						"2022-04-01",
-						26830000
+						30143000
 					],
 					[
 						"2022-07-01",
-						25293000
+						28077000
 					],
 					[
 						"2022-10-01",
-						23530000
+						28796000
 					],
 					[
 						"2023-01-01",
-						30079000
+						29855000
 					],
 					[
 						"2023-04-01",
-						24901000
+						26438000
 					],
 					[
 						"2023-07-01",
-						25185000
+						27621000
 					],
 					[
 						"2023-10-01",
-						28207000
+						25808000
 					],
 					[
 						"2024-01-01",
-						25318000
+						31036000
 					],
 					[
 						"2024-04-01",
-						26011000
+						30001000
 					],
 					[
 						"2024-07-01",
-						27130000
+						23876000
 					],
 					[
 						"2024-10-01",
-						24525000
+						23910000
 					],
 					[
 						"2025-01-01",
-						25124000
+						27741000
 					],
 					[
 						"2025-04-01",
-						25029000
+						25396000
 					],
 					[
 						"2025-07-01",
-						29097000
+						25405000
 					],
 					[
 						"2025-10-01",
-						25388000
+						26120000
 					],
 					[
 						"2026-01-01",
-						26169000
+						24504000
 					],
 					[
 						"2026-04-01",
-						27455000
+						28175000
 					],
 					[
 						"2026-07-01",
-						26046000
+						27110000
 					]
 				]
 			},
@@ -155,91 +175,91 @@
 				"points": [
 					[
 						"2021-04-01",
-						5318000
+						5287000
 					],
 					[
 						"2021-07-01",
-						6172000
+						5130000
 					],
 					[
 						"2021-10-01",
-						6700000
+						5485000
 					],
 					[
 						"2022-01-01",
-						6572000
+						5600000
 					],
 					[
 						"2022-04-01",
-						5751000
+						6678000
 					],
 					[
 						"2022-07-01",
-						5346000
+						6552000
 					],
 					[
 						"2022-10-01",
-						5865000
+						6588000
 					],
 					[
 						"2023-01-01",
-						5978000
+						6378000
 					],
 					[
 						"2023-04-01",
-						5901000
+						5225000
 					],
 					[
 						"2023-07-01",
-						5692000
+						5535000
 					],
 					[
 						"2023-10-01",
-						5828000
+						6076000
 					],
 					[
 						"2024-01-01",
-						6606000
+						6022000
 					],
 					[
 						"2024-04-01",
-						5729000
+						6841000
 					],
 					[
 						"2024-07-01",
-						6074000
+						6078000
 					],
 					[
 						"2024-10-01",
-						6331000
+						5714000
 					],
 					[
 						"2025-01-01",
-						5593000
+						6604000
 					],
 					[
 						"2025-04-01",
-						6711000
+						6080000
 					],
 					[
 						"2025-07-01",
-						6048000
+						5382000
 					],
 					[
 						"2025-10-01",
-						6376000
+						5711000
 					],
 					[
 						"2026-01-01",
-						5320000
+						6012000
 					],
 					[
 						"2026-04-01",
-						5993000
+						6036000
 					],
 					[
 						"2026-07-01",
-						5568000
+						6275000
 					]
 				]
 			},
@@ -249,79 +269,79 @@
 				"points": [
 					[
 						"2021-04-01",
-						506000
-					],
-					[
-						"2021-07-01",
-						558000
-					],
-					[
-						"2021-10-01",
-						520000
-					],
-					[
-						"2022-01-01",
-						533000
-					],
-					[
-						"2022-04-01",
-						553000
-					],
-					[
-						"2022-07-01",
-						490000
-					],
-					[
-						"2022-10-01",
-						512000
-					],
-					[
-						"2023-01-01",
 						478000
 					],
 					[
-						"2023-04-01",
-						575000
+						"2021-07-01",
+						483000
 					],
 					[
-						"2023-07-01",
-						556000
-					],
-					[
-						"2023-10-01",
-						442000
-					],
-					[
-						"2024-01-01",
-						443000
-					],
-					[
-						"2024-04-01",
-						514000
-					],
-					[
-						"2024-07-01",
-						470000
-					],
-					[
-						"2024-10-01",
-						470000
-					],
-					[
-						"2025-01-01",
-						484000
-					],
-					[
-						"2025-04-01",
-						454000
-					],
-					[
-						"2025-07-01",
+						"2021-10-01",
 						522000
 					],
 					[
+						"2022-01-01",
+						461000
+					],
+					[
+						"2022-04-01",
+						563000
+					],
+					[
+						"2022-07-01",
+						559000
+					],
+					[
+						"2022-10-01",
+						492000
+					],
+					[
+						"2023-01-01",
+						505000
+					],
+					[
+						"2023-04-01",
+						429000
+					],
+					[
+						"2023-07-01",
+						561000
+					],
+					[
+						"2023-10-01",
+						550000
+					],
+					[
+						"2024-01-01",
+						491000
+					],
+					[
+						"2024-04-01",
+						463000
+					],
+					[
+						"2024-07-01",
+						521000
+					],
+					[
+						"2024-10-01",
+						480000
+					],
+					[
+						"2025-01-01",
+						482000
+					],
+					[
+						"2025-04-01",
+						432000
+					],
+					[
+						"2025-07-01",
+						454000
+					],
+					[
 						"2025-10-01",
-						502000
+						574000
 					],
 					[
 						"2026-01-01",
@@ -329,11 +349,11 @@
 					],
 					[
 						"2026-04-01",
-						427000
+						456000
 					],
 					[
 						"2026-07-01",
-						457000
+						547000
 					]
 				]
 			},
@@ -343,91 +363,91 @@
 				"points": [
 					[
 						"2021-04-01",
-						4667000
+						5170000
 					],
 					[
 						"2021-07-01",
-						5565000
+						5627000
 					],
 					[
 						"2021-10-01",
-						5460000
+						4283000
 					],
 					[
 						"2022-01-01",
-						5490000
+						4459000
 					],
 					[
 						"2022-04-01",
-						5315000
+						5459000
 					],
 					[
 						"2022-07-01",
-						4354000
+						4256000
 					],
 					[
 						"2022-10-01",
-						4613000
+						5024000
 					],
 					[
 						"2023-01-01",
-						5064000
+						5644000
 					],
 					[
 						"2023-04-01",
-						5018000
+						4990000
 					],
 					[
 						"2023-07-01",
-						5701000
+						4526000
 					],
 					[
 						"2023-10-01",
-						5065000
+						5241000
 					],
 					[
 						"2024-01-01",
-						4762000
+						4347000
 					],
 					[
 						"2024-04-01",
-						5503000
+						4931000
 					],
 					[
 						"2024-07-01",
-						5067000
+						4794000
 					],
 					[
 						"2024-10-01",
-						4485000
+						5278000
 					],
 					[
 						"2025-01-01",
-						4759000
+						5473000
 					],
 					[
 						"2025-04-01",
-						5010000
+						5614000
 					],
 					[
 						"2025-07-01",
-						5030000
+						4791000
 					],
 					[
 						"2025-10-01",
-						5229000
+						5375000
 					],
 					[
 						"2026-01-01",
-						4784000
+						5220000
 					],
 					[
 						"2026-04-01",
-						4832000
+						5198000
 					],
 					[
 						"2026-07-01",
-						5219000
+						4275000
 					]
 				]
 			},
@@ -437,91 +457,91 @@
 				"points": [
 					[
 						"2021-04-01",
-						1844000
+						2056000
 					],
 					[
 						"2021-07-01",
-						2251000
+						1752000
 					],
 					[
 						"2021-10-01",
-						2235000
+						1863000
 					],
 					[
 						"2022-01-01",
-						1967000
+						2117000
 					],
 					[
 						"2022-04-01",
-						2019000
+						2284000
 					],
 					[
 						"2022-07-01",
-						1715000
+						1946000
 					],
 					[
 						"2022-10-01",
-						2242000
+						2220000
 					],
 					[
 						"2023-01-01",
-						2201000
+						2054000
 					],
 					[
 						"2023-04-01",
-						1964000
+						2286000
 					],
 					[
 						"2023-07-01",
-						1853000
+						1795000
 					],
 					[
 						"2023-10-01",
-						2082000
+						2136000
 					],
 					[
 						"2024-01-01",
-						1921000
+						1980000
 					],
 					[
 						"2024-04-01",
-						1927000
+						2018000
 					],
 					[
 						"2024-07-01",
-						1726000
+						2163000
 					],
 					[
 						"2024-10-01",
-						1815000
+						1792000
 					],
 					[
 						"2025-01-01",
-						2297000
+						2146000
 					],
 					[
 						"2025-04-01",
-						1765000
+						2117000
 					],
 					[
 						"2025-07-01",
-						1822000
+						2195000
 					],
 					[
 						"2025-10-01",
-						2189000
+						2117000
 					],
 					[
 						"2026-01-01",
-						2068000
+						1713000
 					],
 					[
 						"2026-04-01",
-						2251000
+						2036000
 					],
 					[
 						"2026-07-01",
-						1713000
+						2094000
 					]
 				]
 			}
@@ -531,7 +551,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -545,18 +570,18 @@
 					"key": "total_expenses",
 					"label": "Total expenses",
 					"members": 30,
-					"median": 380755,
-					"low": 304643,
-					"high": 508759,
+					"median": 432111,
+					"low": 295672,
+					"high": 525605,
 					"headline": null
 				},
 				{
 					"key": "travel",
 					"label": "Travel",
 					"members": 30,
-					"median": 71830,
-					"low": 20682,
-					"high": 141830,
+					"median": 72699,
+					"low": 16526,
+					"high": 139555,
 					"headline": null
 				}
 			],
@@ -565,7 +590,12 @@
 					"name": "SAMPLE of House of Commons, Members’ expenditures",
 					"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 					"as_of": "2026-09-30",
-					"caveat": "Made-up figures for layout only."
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
 				}
 			]
 		},
@@ -578,18 +608,18 @@
 					"key": "total_expenses",
 					"label": "Total expenses",
 					"members": 15,
-					"median": 500695,
-					"low": 390366,
-					"high": 542849,
+					"median": 474598,
+					"low": 339155,
+					"high": 532697,
 					"headline": null
 				},
 				{
 					"key": "travel",
 					"label": "Travel",
 					"members": 15,
-					"median": 101113,
-					"low": 20100,
-					"high": 141248,
+					"median": 91727,
+					"low": 30986,
+					"high": 146443,
 					"headline": null
 				}
 			],
@@ -598,7 +628,12 @@
 					"name": "SAMPLE of House of Commons, Members’ expenditures",
 					"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 					"as_of": "2026-09-30",
-					"caveat": "Made-up figures for layout only."
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
 				}
 			]
 		}
@@ -669,7 +704,12 @@
 					"name": "SAMPLE of House of Commons, Members’ expenditures",
 					"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 					"as_of": "2026-09-30",
-					"caveat": "Made-up figures for layout only."
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
 				}
 			]
 		}
@@ -694,7 +734,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -721,7 +766,12 @@
 				"name": "SAMPLE of City of Toronto open data",
 				"url": "https://open.toronto.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -731,121 +781,121 @@
 				"level": "federal",
 				"name": "Sample Member 1",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"district": "Sample Riding 1",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 236744.33,
-				"travel": 115966.76,
-				"hospitality": 4874.75,
-				"contracts": 43273.56,
+				"staff_salaries": 392400.4,
+				"travel": 97582.84,
+				"hospitality": 4678.23,
+				"contracts": 36119.22,
 				"office_other": null,
-				"total_expenses": 400859.4
+				"total_expenses": 530780.69
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 2",
 				"role": "mp",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"district": "Sample Riding 2",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 408753.94,
-				"travel": 148596.14,
-				"hospitality": 11801.15,
-				"contracts": 18752.3,
+				"staff_salaries": 222441.84,
+				"travel": 85685.47,
+				"hospitality": 577.87,
+				"contracts": 10372.09,
 				"office_other": null,
-				"total_expenses": 587903.53
+				"total_expenses": 319077.27
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 3",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"district": "Sample Riding 3",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 237655.4,
-				"travel": 71830.37,
-				"hospitality": 157.08,
-				"contracts": 49084.28,
+				"staff_salaries": 229063.16,
+				"travel": 124839.44,
+				"hospitality": 10081.44,
+				"contracts": 81637.35,
 				"office_other": null,
-				"total_expenses": 358727.13
+				"total_expenses": 445621.39
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 4",
 				"role": "mp",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"district": "Sample Riding 4",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 208572.16,
-				"travel": 4472.41,
-				"hospitality": 407.87,
-				"contracts": 69547.96,
+				"staff_salaries": 216905.46,
+				"travel": 130388,
+				"hospitality": 9008.18,
+				"contracts": 27239.12,
 				"office_other": null,
-				"total_expenses": 283000.4
+				"total_expenses": 383540.76
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 5",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"district": "Sample Riding 5",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 238873.78,
-				"travel": 88259.85,
-				"hospitality": 562.11,
-				"contracts": 24059.79,
+				"staff_salaries": 231048.73,
+				"travel": 127349.07,
+				"hospitality": 9088.63,
+				"contracts": 88366.51,
 				"office_other": null,
-				"total_expenses": 351755.53
+				"total_expenses": 455852.94
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 6",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 6",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 207883.06,
-				"travel": 126519.99,
-				"hospitality": 4167.2,
-				"contracts": 26634.22,
+				"staff_salaries": 251514.98,
+				"travel": 139555.21,
+				"hospitality": 811.93,
+				"contracts": 43614.17,
 				"office_other": null,
-				"total_expenses": 365204.47
+				"total_expenses": 435496.29
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 7",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"district": "Sample Riding 7",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 416522.25,
-				"travel": 37640.53,
-				"hospitality": 1072.54,
-				"contracts": 84099.38,
+				"staff_salaries": 336876.5,
+				"travel": 75667.47,
+				"hospitality": 7911.75,
+				"contracts": 45704.54,
 				"office_other": null,
-				"total_expenses": 539334.7
+				"total_expenses": 466160.26
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 8",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"district": "Sample Riding 8",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 304693.82,
-				"travel": 137227.59,
-				"hospitality": 6796.99,
-				"contracts": 34392.91,
+				"staff_salaries": 237570.89,
+				"travel": 60532.22,
+				"hospitality": 3992,
+				"contracts": 59616.56,
 				"office_other": null,
-				"total_expenses": 483111.31
+				"total_expenses": 361711.67
 			},
 			{
 				"level": "federal",
@@ -855,27 +905,27 @@
 				"district": "Sample Riding 9",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 184032.38,
-				"travel": 141830.26,
-				"hospitality": 7259.46,
-				"contracts": 41188.19,
+				"staff_salaries": 304400.75,
+				"travel": 38249.49,
+				"hospitality": 5452.45,
+				"contracts": 43738.05,
 				"office_other": null,
-				"total_expenses": 374310.29
+				"total_expenses": 391840.74
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 10",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 10",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 283252.37,
-				"travel": 29940.88,
-				"hospitality": 6355.86,
-				"contracts": 13852.48,
+				"staff_salaries": 288076.55,
+				"travel": 61873.44,
+				"hospitality": 730.52,
+				"contracts": 49299.82,
 				"office_other": null,
-				"total_expenses": 333401.59
+				"total_expenses": 399980.33
 			},
 			{
 				"level": "federal",
@@ -885,42 +935,42 @@
 				"district": "Sample Riding 11",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 231905.11,
-				"travel": 34299.91,
-				"hospitality": 9329.58,
-				"contracts": 77209.6,
+				"staff_salaries": 380427.87,
+				"travel": 140781.38,
+				"hospitality": 8731.11,
+				"contracts": 67535.1,
 				"office_other": null,
-				"total_expenses": 352744.2
+				"total_expenses": 597475.46
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 12",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"district": "Sample Riding 12",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 246469.69,
-				"travel": 26296.09,
-				"hospitality": 9750.99,
-				"contracts": 70054.56,
+				"staff_salaries": 293071.25,
+				"travel": 37763.06,
+				"hospitality": 11211.31,
+				"contracts": 56440.38,
 				"office_other": null,
-				"total_expenses": 352571.33
+				"total_expenses": 398486
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 13",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"district": "Sample Riding 13",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 188925.21,
-				"travel": 35607.08,
-				"hospitality": 9520.18,
-				"contracts": 70590.87,
+				"staff_salaries": 233882.05,
+				"travel": 55961.08,
+				"hospitality": 6113.93,
+				"contracts": 15809.32,
 				"office_other": null,
-				"total_expenses": 304643.34
+				"total_expenses": 311766.38
 			},
 			{
 				"level": "federal",
@@ -930,12 +980,12 @@
 				"district": "Sample Riding 14",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 381050.95,
-				"travel": 49080.7,
-				"hospitality": 10447.23,
-				"contracts": 15412.87,
+				"staff_salaries": 192481.67,
+				"travel": 24795.28,
+				"hospitality": 9034.67,
+				"contracts": 69360.76,
 				"office_other": null,
-				"total_expenses": 455991.75
+				"total_expenses": 295672.38
 			},
 			{
 				"level": "federal",
@@ -945,12 +995,12 @@
 				"district": "Sample Riding 15",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 292788.56,
-				"travel": 105277.03,
-				"hospitality": 5595,
-				"contracts": 62745,
+				"staff_salaries": 275673.96,
+				"travel": 2680.45,
+				"hospitality": 9491.85,
+				"contracts": 32285.44,
 				"office_other": null,
-				"total_expenses": 466405.59
+				"total_expenses": 320131.7
 			},
 			{
 				"level": "federal",
@@ -960,27 +1010,27 @@
 				"district": "Sample Riding 16",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 195520.82,
-				"travel": 39900.84,
-				"hospitality": 4445.49,
-				"contracts": 36613.35,
+				"staff_salaries": 219841.21,
+				"travel": 121323.17,
+				"hospitality": 528.48,
+				"contracts": 69484.37,
 				"office_other": null,
-				"total_expenses": 276480.5
+				"total_expenses": 411177.23
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 17",
 				"role": "mp",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"district": "Sample Riding 17",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 247398.15,
-				"travel": 83897.16,
-				"hospitality": 2753.13,
-				"contracts": 46349.65,
+				"staff_salaries": 246785.87,
+				"travel": 5522.38,
+				"hospitality": 4701.8,
+				"contracts": 36611.88,
 				"office_other": null,
-				"total_expenses": 380398.09
+				"total_expenses": 293621.93
 			},
 			{
 				"level": "federal",
@@ -990,27 +1040,27 @@
 				"district": "Sample Riding 18",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 215938.07,
-				"travel": 73150.39,
-				"hospitality": 4547.35,
-				"contracts": 14870.11,
+				"staff_salaries": 357648.66,
+				"travel": 37770.38,
+				"hospitality": 974.84,
+				"contracts": 30272.46,
 				"office_other": null,
-				"total_expenses": 308505.92
+				"total_expenses": 426666.34
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 19",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"district": "Sample Riding 19",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 272756.49,
-				"travel": 133948.35,
-				"hospitality": 10540.36,
-				"contracts": 68207.38,
+				"staff_salaries": 366321.44,
+				"travel": 72741.28,
+				"hospitality": 3961.42,
+				"contracts": 23306.87,
 				"office_other": null,
-				"total_expenses": 485452.58
+				"total_expenses": 466331.01
 			},
 			{
 				"level": "federal",
@@ -1020,117 +1070,117 @@
 				"district": "Sample Riding 20",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 390578.6,
-				"travel": 76438.57,
-				"hospitality": 2716.18,
-				"contracts": 84742.06,
+				"staff_salaries": 396934.78,
+				"travel": 153094.91,
+				"hospitality": 3454.8,
+				"contracts": 75771.62,
 				"office_other": null,
-				"total_expenses": 554475.41
+				"total_expenses": 629256.11
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 21",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 21",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 416429.11,
-				"travel": 37472.35,
-				"hospitality": 4098.31,
-				"contracts": 50759.54,
+				"staff_salaries": 208377.53,
+				"travel": 28823.56,
+				"hospitality": 7662.22,
+				"contracts": 46989.88,
 				"office_other": null,
-				"total_expenses": 508759.31
+				"total_expenses": 291853.19
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 22",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"district": "Sample Riding 22",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 238225.74,
-				"travel": 10217.1,
-				"hospitality": 1731.29,
-				"contracts": 70231.12,
+				"staff_salaries": 404776.75,
+				"travel": 17873.42,
+				"hospitality": 2416.12,
+				"contracts": 56203.55,
 				"office_other": null,
-				"total_expenses": 320405.25
+				"total_expenses": 481269.84
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 23",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 23",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 327975.5,
-				"travel": 64985.36,
-				"hospitality": 51.68,
-				"contracts": 73278.98,
+				"staff_salaries": 395579.8,
+				"travel": 72699.12,
+				"hospitality": 2284.63,
+				"contracts": 55041.09,
 				"office_other": null,
-				"total_expenses": 466291.52
+				"total_expenses": 525604.64
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 24",
 				"role": "mp",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"district": "Sample Riding 24",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 329940.71,
-				"travel": 28228.79,
-				"hospitality": 9062.52,
-				"contracts": 13523.19,
+				"staff_salaries": 349047.78,
+				"travel": 101113.39,
+				"hospitality": 7940.26,
+				"contracts": 26856.8,
 				"office_other": null,
-				"total_expenses": 380755.21
+				"total_expenses": 484958.23
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 25",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"district": "Sample Riding 25",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 294541.08,
-				"travel": 45967.36,
-				"hospitality": 267.52,
-				"contracts": 41345.36,
+				"staff_salaries": 292983.33,
+				"travel": 82071.18,
+				"hospitality": 7209.68,
+				"contracts": 49847.07,
 				"office_other": null,
-				"total_expenses": 382121.32
+				"total_expenses": 432111.26
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 26",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 26",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 196295.75,
-				"travel": 118952.04,
-				"hospitality": 2716.74,
-				"contracts": 16498.96,
+				"staff_salaries": 304610.79,
+				"travel": 157773.15,
+				"hospitality": 5774.44,
+				"contracts": 10993.41,
 				"office_other": null,
-				"total_expenses": 334463.49
+				"total_expenses": 479151.79
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 27",
 				"role": "mp",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"district": "Sample Riding 27",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 271975.15,
-				"travel": 124661.61,
-				"hospitality": 5372.76,
-				"contracts": 36409.45,
+				"staff_salaries": 373773.75,
+				"travel": 16525.72,
+				"hospitality": 2557.64,
+				"contracts": 86931.34,
 				"office_other": null,
-				"total_expenses": 438418.97
+				"total_expenses": 479788.45
 			},
 			{
 				"level": "federal",
@@ -1140,42 +1190,42 @@
 				"district": "Sample Riding 28",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 296036.66,
-				"travel": 144815.4,
-				"hospitality": 11475.56,
-				"contracts": 33031.99,
+				"staff_salaries": 384462.11,
+				"travel": 69952.61,
+				"hospitality": 10253.2,
+				"contracts": 32561.47,
 				"office_other": null,
-				"total_expenses": 485359.61
+				"total_expenses": 497229.39
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 29",
 				"role": "mp",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"district": "Sample Riding 29",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 316387.14,
-				"travel": 20681.87,
-				"hospitality": 2037.23,
-				"contracts": 61081.44,
+				"staff_salaries": 222813.81,
+				"travel": 52446.23,
+				"hospitality": 7633.44,
+				"contracts": 47534.55,
 				"office_other": null,
-				"total_expenses": 400187.68
+				"total_expenses": 330428.03
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 30",
 				"role": "mp",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"district": "Sample Riding 30",
 				"period_label": "2025-26",
 				"pay": 200000,
-				"staff_salaries": 283001.02,
-				"travel": 149978.03,
-				"hospitality": 1205.58,
-				"contracts": 26107.43,
+				"staff_salaries": 298002.73,
+				"travel": 102684,
+				"hospitality": 11.53,
+				"contracts": 85207.76,
 				"office_other": null,
-				"total_expenses": 460292.06
+				"total_expenses": 485906.02
 			},
 			{
 				"level": "ontario",
@@ -1185,42 +1235,42 @@
 				"district": "Sample Riding 31",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 260975.12,
-				"travel": 143923.37,
-				"hospitality": 5369.55,
-				"contracts": 25230.88,
-				"office_other": 35528.77,
-				"total_expenses": 471027.69
+				"staff_salaries": 180564.81,
+				"travel": 79672.33,
+				"hospitality": 9851.13,
+				"contracts": 29599.1,
+				"office_other": 15884.95,
+				"total_expenses": 315572.32
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 32",
 				"role": "mpp",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"district": "Sample Riding 32",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 349047.78,
-				"travel": 101113.39,
-				"hospitality": 7940.26,
-				"contracts": 26856.8,
-				"office_other": 19693.36,
-				"total_expenses": 504651.59
+				"staff_salaries": 192270.9,
+				"travel": 49890.93,
+				"hospitality": 8311.89,
+				"contracts": 72302.76,
+				"office_other": 32763.31,
+				"total_expenses": 355539.79
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 33",
 				"role": "mpp",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"district": "Sample Riding 33",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 301627.11,
-				"travel": 96927.41,
-				"hospitality": 5977.06,
-				"contracts": 68267.11,
-				"office_other": 33075.85,
-				"total_expenses": 505874.54
+				"staff_salaries": 257937.94,
+				"travel": 70392.39,
+				"hospitality": 10575.79,
+				"contracts": 73173.35,
+				"office_other": 27797.78,
+				"total_expenses": 439877.25
 			},
 			{
 				"level": "ontario",
@@ -1230,42 +1280,42 @@
 				"district": "Sample Riding 34",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 295488.77,
-				"travel": 3961.98,
-				"hospitality": 7175.46,
-				"contracts": 74591.25,
-				"office_other": 9148.36,
-				"total_expenses": 390365.82
+				"staff_salaries": 223567.53,
+				"travel": 122283.07,
+				"hospitality": 7026.62,
+				"contracts": 83998.36,
+				"office_other": 46561.11,
+				"total_expenses": 483436.69
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 35",
 				"role": "mpp",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"district": "Sample Riding 35",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 410794.01,
-				"travel": 140885.34,
-				"hospitality": 10223.11,
-				"contracts": 44406.39,
-				"office_other": 51848.28,
-				"total_expenses": 658157.13
+				"staff_salaries": 183812.15,
+				"travel": 79928.35,
+				"hospitality": 10918.6,
+				"contracts": 79555.51,
+				"office_other": 19423.86,
+				"total_expenses": 373638.47
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 36",
 				"role": "mpp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 36",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 401257.06,
-				"travel": 30185.76,
-				"hospitality": 3831.36,
-				"contracts": 60889.63,
-				"office_other": 30274.18,
-				"total_expenses": 526437.99
+				"staff_salaries": 343492.02,
+				"travel": 91726.83,
+				"hospitality": 6467.36,
+				"contracts": 17351.93,
+				"office_other": 39673.55,
+				"total_expenses": 498711.69
 			},
 			{
 				"level": "ontario",
@@ -1275,12 +1325,12 @@
 				"district": "Sample Riding 37",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 298002.73,
-				"travel": 102684,
-				"hospitality": 11.53,
-				"contracts": 85207.76,
-				"office_other": 10555.85,
-				"total_expenses": 496461.87
+				"staff_salaries": 368295.35,
+				"travel": 88598.58,
+				"hospitality": 6852.85,
+				"contracts": 69928.13,
+				"office_other": 34535.03,
+				"total_expenses": 568209.94
 			},
 			{
 				"level": "ontario",
@@ -1290,12 +1340,12 @@
 				"district": "Sample Riding 38",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 297983.29,
-				"travel": 131706.61,
-				"hospitality": 2939.87,
-				"contracts": 26978.5,
-				"office_other": 25387.8,
-				"total_expenses": 484996.07
+				"staff_salaries": 288773.21,
+				"travel": 18915.08,
+				"hospitality": 1374.65,
+				"contracts": 42255.88,
+				"office_other": 10608.81,
+				"total_expenses": 361927.63
 			},
 			{
 				"level": "ontario",
@@ -1305,87 +1355,87 @@
 				"district": "Sample Riding 39",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 252745.72,
-				"travel": 111439.87,
-				"hospitality": 9345.41,
-				"contracts": 51090.44,
-				"office_other": 4239,
-				"total_expenses": 428860.44
+				"staff_salaries": 263224.86,
+				"travel": 156635.8,
+				"hospitality": 5543.62,
+				"contracts": 47150.07,
+				"office_other": 28798.35,
+				"total_expenses": 501352.7
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 40",
 				"role": "mpp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 40",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 283887.17,
-				"travel": 141247.84,
-				"hospitality": 9476,
-				"contracts": 43996.83,
-				"office_other": 22087.27,
-				"total_expenses": 500695.11
+				"staff_salaries": 219678.45,
+				"travel": 151281.52,
+				"hospitality": 4342.57,
+				"contracts": 83880.01,
+				"office_other": 15415.12,
+				"total_expenses": 474597.67
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 41",
 				"role": "mpp",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"district": "Sample Riding 41",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 362708.46,
-				"travel": 94517.19,
-				"hospitality": 11099.75,
-				"contracts": 70801.59,
-				"office_other": 21175.6,
-				"total_expenses": 560302.59
+				"staff_salaries": 359906.7,
+				"travel": 146443,
+				"hospitality": 7994.53,
+				"contracts": 34306.34,
+				"office_other": 33329.33,
+				"total_expenses": 581979.9
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 42",
 				"role": "mpp",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"district": "Sample Riding 42",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 298372.17,
-				"travel": 145761.57,
-				"hospitality": 10433.33,
-				"contracts": 32034.09,
-				"office_other": 56248.32,
-				"total_expenses": 542849.48
+				"staff_salaries": 334276.3,
+				"travel": 115169.71,
+				"hospitality": 6088.56,
+				"contracts": 61885.41,
+				"office_other": 15276.88,
+				"total_expenses": 532696.86
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 43",
 				"role": "mpp",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"district": "Sample Riding 43",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 316293.92,
-				"travel": 87153.64,
-				"hospitality": 1102.79,
-				"contracts": 60962.21,
-				"office_other": 38498.56,
-				"total_expenses": 504011.12
+				"staff_salaries": 360214.22,
+				"travel": 112183.48,
+				"hospitality": 8581.23,
+				"contracts": 16773.5,
+				"office_other": 28237.37,
+				"total_expenses": 525989.8
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 44",
 				"role": "mpp",
-				"party": "Sample Party B",
+				"party": "Sample Party C",
 				"district": "Sample Riding 44",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 311542.15,
-				"travel": 92229.18,
-				"hospitality": 8989.22,
-				"contracts": 53621.48,
-				"office_other": 16544.39,
-				"total_expenses": 482926.42
+				"staff_salaries": 194183.6,
+				"travel": 141789.24,
+				"hospitality": 5766.13,
+				"contracts": 80028.92,
+				"office_other": 28665.59,
+				"total_expenses": 450433.48
 			},
 			{
 				"level": "ontario",
@@ -1395,126 +1445,6 @@
 				"district": "Sample Riding 45",
 				"period_label": "2025-26",
 				"pay": null,
-				"staff_salaries": 205693.8,
-				"travel": 20099.55,
-				"hospitality": 4838.38,
-				"contracts": 19441.16,
-				"office_other": 19649.49,
-				"total_expenses": 269722.38
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 46",
-				"role": "mayor",
-				"party": null,
-				"district": null,
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 414889.82,
-				"travel": 74990.94,
-				"hospitality": 5572.51,
-				"contracts": 45426.22,
-				"office_other": 4615.06,
-				"total_expenses": 545494.55
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 47",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 1",
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 219678.45,
-				"travel": 151281.52,
-				"hospitality": 4342.57,
-				"contracts": 83880.01,
-				"office_other": 15415.12,
-				"total_expenses": 474597.67
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 48",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 2",
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 260542.4,
-				"travel": 120438.58,
-				"hospitality": 10970.35,
-				"contracts": 63296.89,
-				"office_other": 21014.43,
-				"total_expenses": 476262.65
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 49",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 3",
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 305697.15,
-				"travel": 66915.37,
-				"hospitality": 7713.81,
-				"contracts": 67301.12,
-				"office_other": 32413.27,
-				"total_expenses": 480040.72
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 50",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 4",
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 335656.22,
-				"travel": 33816.91,
-				"hospitality": 4996.79,
-				"contracts": 70071.41,
-				"office_other": 43052.37,
-				"total_expenses": 487593.7
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 51",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 5",
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 351624.58,
-				"travel": 15377.66,
-				"hospitality": 5193.72,
-				"contracts": 51455.95,
-				"office_other": 7309.51,
-				"total_expenses": 430961.42
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 52",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 6",
-				"period_label": "2025",
-				"pay": 170000,
-				"staff_salaries": 392338.09,
-				"travel": 77920.65,
-				"hospitality": 10504.34,
-				"contracts": 45236.56,
-				"office_other": 51548.55,
-				"total_expenses": 577548.19
-			},
-			{
-				"level": "toronto",
-				"name": "Sample Member 53",
-				"role": "councillor",
-				"party": null,
-				"district": "Ward 7",
-				"period_label": "2025",
-				"pay": 170000,
 				"staff_salaries": 252296.08,
 				"travel": 30986,
 				"hospitality": 10533.99,
@@ -1524,18 +1454,138 @@
 			},
 			{
 				"level": "toronto",
+				"name": "Sample Member 46",
+				"role": "mayor",
+				"party": null,
+				"district": null,
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 323046.92,
+				"travel": 18990.33,
+				"hospitality": 9883.08,
+				"contracts": 14908.29,
+				"office_other": 51670.38,
+				"total_expenses": 418499
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 47",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 1",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 286243.24,
+				"travel": 69244.58,
+				"hospitality": 8775.68,
+				"contracts": 86214.29,
+				"office_other": 44324.59,
+				"total_expenses": 494802.38
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 48",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 2",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 320610.97,
+				"travel": 87075.65,
+				"hospitality": 5950.42,
+				"contracts": 25386.28,
+				"office_other": 47809.25,
+				"total_expenses": 486832.57
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 49",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 3",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 307793.55,
+				"travel": 13661.78,
+				"hospitality": 8322.86,
+				"contracts": 14089.28,
+				"office_other": 59789.99,
+				"total_expenses": 403657.46
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 50",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 4",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 415453.5,
+				"travel": 142207.27,
+				"hospitality": 5134.39,
+				"contracts": 11787.87,
+				"office_other": 41894.68,
+				"total_expenses": 616477.71
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 51",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 5",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 390936.63,
+				"travel": 100557.62,
+				"hospitality": 7788.74,
+				"contracts": 11734.56,
+				"office_other": 26080.37,
+				"total_expenses": 537097.92
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 52",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 6",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 318735.02,
+				"travel": 141696.42,
+				"hospitality": 6675.53,
+				"contracts": 88463.78,
+				"office_other": 47499.72,
+				"total_expenses": 603070.47
+			},
+			{
+				"level": "toronto",
+				"name": "Sample Member 53",
+				"role": "councillor",
+				"party": null,
+				"district": "Ward 7",
+				"period_label": "2025",
+				"pay": 170000,
+				"staff_salaries": 226661.83,
+				"travel": 54638.57,
+				"hospitality": 11164.4,
+				"contracts": 48322.05,
+				"office_other": 20195.85,
+				"total_expenses": 360982.7
+			},
+			{
+				"level": "toronto",
 				"name": "Sample Member 54",
 				"role": "councillor",
 				"party": null,
 				"district": "Ward 8",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 328100.54,
-				"travel": 96172.55,
-				"hospitality": 1290.4,
-				"contracts": 75887.18,
-				"office_other": 7435.8,
-				"total_expenses": 508886.47
+				"staff_salaries": 197187.55,
+				"travel": 141049.97,
+				"hospitality": 2890.64,
+				"contracts": 32078.2,
+				"office_other": 40344.82,
+				"total_expenses": 413551.18
 			},
 			{
 				"level": "toronto",
@@ -1545,12 +1595,12 @@
 				"district": "Ward 9",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 384301.63,
-				"travel": 71943.46,
-				"hospitality": 5107.18,
-				"contracts": 68504.56,
-				"office_other": 57350.01,
-				"total_expenses": 587206.84
+				"staff_salaries": 250162.6,
+				"travel": 61711.07,
+				"hospitality": 6192.94,
+				"contracts": 25560.14,
+				"office_other": 19028.16,
+				"total_expenses": 362654.91
 			},
 			{
 				"level": "toronto",
@@ -1560,12 +1610,12 @@
 				"district": "Ward 10",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 352819.66,
-				"travel": 94568.89,
-				"hospitality": 6461.44,
-				"contracts": 49669.45,
-				"office_other": 14770.39,
-				"total_expenses": 518289.83
+				"staff_salaries": 241608.71,
+				"travel": 121899.65,
+				"hospitality": 3612.03,
+				"contracts": 41790.23,
+				"office_other": 35144.12,
+				"total_expenses": 444054.74
 			},
 			{
 				"level": "toronto",
@@ -1575,12 +1625,12 @@
 				"district": "Ward 11",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 367753.93,
-				"travel": 86130.75,
-				"hospitality": 885.7,
-				"contracts": 65485.71,
-				"office_other": 6862.49,
-				"total_expenses": 527118.58
+				"staff_salaries": 271726.19,
+				"travel": 21115.9,
+				"hospitality": 7145.59,
+				"contracts": 81128.93,
+				"office_other": 49785.15,
+				"total_expenses": 430901.76
 			},
 			{
 				"level": "toronto",
@@ -1590,12 +1640,12 @@
 				"district": "Ward 12",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 419099.96,
-				"travel": 157006.89,
-				"hospitality": 10648.65,
-				"contracts": 44229.24,
-				"office_other": 5251.51,
-				"total_expenses": 636236.25
+				"staff_salaries": 266795.05,
+				"travel": 23576.54,
+				"hospitality": 5100.65,
+				"contracts": 49041.01,
+				"office_other": 28926.24,
+				"total_expenses": 373439.49
 			},
 			{
 				"level": "toronto",
@@ -1605,12 +1655,12 @@
 				"district": "Ward 13",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 342405.78,
-				"travel": 140866.61,
-				"hospitality": 7485.39,
-				"contracts": 61924.95,
-				"office_other": 5214.19,
-				"total_expenses": 557896.92
+				"staff_salaries": 258969.87,
+				"travel": 65868.02,
+				"hospitality": 10037.75,
+				"contracts": 37946.73,
+				"office_other": 34292.52,
+				"total_expenses": 407114.89
 			},
 			{
 				"level": "toronto",
@@ -1620,12 +1670,12 @@
 				"district": "Ward 14",
 				"period_label": "2025",
 				"pay": 170000,
-				"staff_salaries": 274630.14,
-				"travel": 93333.89,
-				"hospitality": 10609.85,
-				"contracts": 54503.54,
-				"office_other": 58924.65,
-				"total_expenses": 492002.07
+				"staff_salaries": 344193.87,
+				"travel": 45237.88,
+				"hospitality": 10743.07,
+				"contracts": 52151.68,
+				"office_other": 43695.78,
+				"total_expenses": 496022.28
 			}
 		],
 		"total_rows": 60,
@@ -1634,7 +1684,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -1642,335 +1697,88 @@
 		"rows": [
 			{
 				"level": "federal",
-				"vote_id": "sample-1",
-				"vote_date": "2026-12-14",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 1",
-				"bill_number": "C-100",
-				"result": "Agreed to",
-				"yeas": 235,
-				"nays": 95,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-11",
-				"vote_date": "2026-11-23",
-				"body": "City Council",
-				"subject": "Sample budget measure 11",
-				"bill_number": null,
-				"result": "Negatived",
-				"yeas": 11,
-				"nays": 14,
-				"is_spending": true,
-				"url": null
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-23",
-				"vote_date": "2026-11-21",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 23",
-				"bill_number": "C-122",
-				"result": "Negatived",
-				"yeas": 163,
-				"nays": 167,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-26",
-				"vote_date": "2026-11-20",
-				"body": "House of Commons",
-				"subject": "Sample motion 26",
-				"bill_number": "C-125",
-				"result": "Negatived",
-				"yeas": 137,
-				"nays": 193,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
 				"vote_id": "sample-8",
-				"vote_date": "2026-11-12",
+				"vote_date": "2026-12-08",
 				"body": "House of Commons",
-				"subject": "Sample budget measure 8",
+				"subject": "Sample motion 8",
 				"bill_number": "C-107",
 				"result": "Agreed to",
-				"yeas": 238,
-				"nays": 92,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-7",
-				"vote_date": "2026-08-26",
-				"body": "City Council",
-				"subject": "Sample budget measure 7",
-				"bill_number": null,
-				"result": "Agreed to",
-				"yeas": 17,
-				"nays": 8,
-				"is_spending": true,
-				"url": null
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-17",
-				"vote_date": "2026-08-18",
-				"body": "House of Commons",
-				"subject": "Sample motion 17",
-				"bill_number": "C-116",
-				"result": "Agreed to",
-				"yeas": 202,
-				"nays": 128,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-3",
-				"vote_date": "2026-08-18",
-				"body": "City Council",
-				"subject": "Sample budget measure 3",
-				"bill_number": null,
-				"result": "Agreed to",
-				"yeas": 19,
-				"nays": 6,
-				"is_spending": true,
-				"url": null
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-13",
-				"vote_date": "2026-08-05",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 13",
-				"bill_number": "C-112",
-				"result": "Agreed to",
-				"yeas": 176,
-				"nays": 154,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-21",
-				"vote_date": "2026-08-02",
-				"body": "House of Commons",
-				"subject": "Sample motion 21",
-				"bill_number": "C-120",
-				"result": "Agreed to",
-				"yeas": 263,
-				"nays": 67,
+				"yeas": 204,
+				"nays": 126,
 				"is_spending": false,
 				"url": "https://www.ourcommons.ca/members/en/votes"
 			},
 			{
 				"level": "federal",
-				"vote_id": "sample-33",
-				"vote_date": "2026-07-25",
+				"vote_id": "sample-19",
+				"vote_date": "2026-11-25",
 				"body": "House of Commons",
-				"subject": "Sample budget measure 33",
-				"bill_number": "C-132",
+				"subject": "Sample budget measure 19",
+				"bill_number": "C-118",
 				"result": "Negatived",
-				"yeas": 158,
-				"nays": 172,
+				"yeas": 139,
+				"nays": 191,
 				"is_spending": true,
 				"url": "https://www.ourcommons.ca/members/en/votes"
 			},
 			{
-				"level": "federal",
+				"level": "toronto",
 				"vote_id": "sample-14",
-				"vote_date": "2026-07-06",
-				"body": "House of Commons",
+				"vote_date": "2026-09-18",
+				"body": "City Council",
 				"subject": "Sample motion 14",
-				"bill_number": "C-113",
-				"result": "Agreed to",
-				"yeas": 263,
-				"nays": 67,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-22",
-				"vote_date": "2026-07-04",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 22",
-				"bill_number": "C-121",
-				"result": "Agreed to",
-				"yeas": 235,
-				"nays": 95,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-9",
-				"vote_date": "2026-06-19",
-				"body": "City Council",
-				"subject": "Sample motion 9",
 				"bill_number": null,
 				"result": "Negatived",
-				"yeas": 11,
-				"nays": 14,
+				"yeas": 9,
+				"nays": 16,
 				"is_spending": false,
 				"url": null
 			},
 			{
 				"level": "federal",
-				"vote_id": "sample-32",
-				"vote_date": "2026-06-05",
+				"vote_id": "sample-7",
+				"vote_date": "2026-09-17",
 				"body": "House of Commons",
-				"subject": "Sample motion 32",
-				"bill_number": "C-131",
-				"result": "Negatived",
-				"yeas": 147,
-				"nays": 183,
+				"subject": "Sample motion 7",
+				"bill_number": "C-106",
+				"result": "Agreed to",
+				"yeas": 188,
+				"nays": 142,
 				"is_spending": false,
 				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-39",
-				"vote_date": "2026-05-16",
-				"body": "City Council",
-				"subject": "Sample budget measure 39",
-				"bill_number": null,
-				"result": "Agreed to",
-				"yeas": 17,
-				"nays": 8,
-				"is_spending": true,
-				"url": null
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-29",
-				"vote_date": "2026-04-25",
-				"body": "House of Commons",
-				"subject": "Sample motion 29",
-				"bill_number": "C-128",
-				"result": "Agreed to",
-				"yeas": 238,
-				"nays": 92,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-27",
-				"vote_date": "2026-04-16",
-				"body": "House of Commons",
-				"subject": "Sample motion 27",
-				"bill_number": "C-126",
-				"result": "Agreed to",
-				"yeas": 248,
-				"nays": 82,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-30",
-				"vote_date": "2026-04-03",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 30",
-				"bill_number": "C-129",
-				"result": "Agreed to",
-				"yeas": 200,
-				"nays": 130,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-15",
-				"vote_date": "2026-04-03",
-				"body": "House of Commons",
-				"subject": "Sample motion 15",
-				"bill_number": "C-114",
-				"result": "Agreed to",
-				"yeas": 189,
-				"nays": 141,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-31",
-				"vote_date": "2026-03-20",
-				"body": "House of Commons",
-				"subject": "Sample motion 31",
-				"bill_number": "C-130",
-				"result": "Negatived",
-				"yeas": 118,
-				"nays": 212,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-24",
-				"vote_date": "2026-03-12",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 24",
-				"bill_number": "C-123",
-				"result": "Agreed to",
-				"yeas": 228,
-				"nays": 102,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-5",
-				"vote_date": "2026-02-21",
-				"body": "House of Commons",
-				"subject": "Sample motion 5",
-				"bill_number": "C-104",
-				"result": "Agreed to",
-				"yeas": 244,
-				"nays": 86,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-10",
-				"vote_date": "2025-12-27",
-				"body": "City Council",
-				"subject": "Sample motion 10",
-				"bill_number": null,
-				"result": "Agreed to",
-				"yeas": 16,
-				"nays": 9,
-				"is_spending": false,
-				"url": null
 			},
 			{
 				"level": "toronto",
 				"vote_id": "sample-25",
-				"vote_date": "2025-11-06",
+				"vote_date": "2026-09-13",
 				"body": "City Council",
-				"subject": "Sample motion 25",
+				"subject": "Sample budget measure 25",
 				"bill_number": null,
-				"result": "Agreed to",
-				"yeas": 18,
-				"nays": 7,
+				"result": "Negatived",
+				"yeas": 12,
+				"nays": 13,
+				"is_spending": true,
+				"url": null
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-22",
+				"vote_date": "2026-09-09",
+				"body": "City Council",
+				"subject": "Sample motion 22",
+				"bill_number": null,
+				"result": "Negatived",
+				"yeas": 10,
+				"nays": 15,
 				"is_spending": false,
 				"url": null
 			},
 			{
 				"level": "toronto",
-				"vote_id": "sample-40",
-				"vote_date": "2025-10-27",
+				"vote_id": "sample-20",
+				"vote_date": "2026-09-09",
 				"body": "City Council",
-				"subject": "Sample motion 40",
+				"subject": "Sample motion 20",
 				"bill_number": null,
 				"result": "Agreed to",
 				"yeas": 15,
@@ -1980,99 +1788,8 @@
 			},
 			{
 				"level": "toronto",
-				"vote_id": "sample-28",
-				"vote_date": "2025-10-27",
-				"body": "City Council",
-				"subject": "Sample motion 28",
-				"bill_number": null,
-				"result": "Agreed to",
-				"yeas": 17,
-				"nays": 8,
-				"is_spending": false,
-				"url": null
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-4",
-				"vote_date": "2025-09-28",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 4",
-				"bill_number": "C-103",
-				"result": "Agreed to",
-				"yeas": 204,
-				"nays": 126,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-6",
-				"vote_date": "2025-09-20",
-				"body": "House of Commons",
-				"subject": "Sample motion 6",
-				"bill_number": "C-105",
-				"result": "Agreed to",
-				"yeas": 194,
-				"nays": 136,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-19",
-				"vote_date": "2025-09-05",
-				"body": "House of Commons",
-				"subject": "Sample motion 19",
-				"bill_number": "C-118",
-				"result": "Agreed to",
-				"yeas": 240,
-				"nays": 90,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-16",
-				"vote_date": "2025-08-20",
-				"body": "House of Commons",
-				"subject": "Sample budget measure 16",
-				"bill_number": "C-115",
-				"result": "Agreed to",
-				"yeas": 168,
-				"nays": 162,
-				"is_spending": true,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
-				"vote_id": "sample-20",
-				"vote_date": "2025-07-23",
-				"body": "City Council",
-				"subject": "Sample motion 20",
-				"bill_number": null,
-				"result": "Negatived",
-				"yeas": 12,
-				"nays": 13,
-				"is_spending": false,
-				"url": null
-			},
-			{
-				"level": "federal",
-				"vote_id": "sample-35",
-				"vote_date": "2025-07-19",
-				"body": "House of Commons",
-				"subject": "Sample motion 35",
-				"bill_number": "C-134",
-				"result": "Negatived",
-				"yeas": 127,
-				"nays": 203,
-				"is_spending": false,
-				"url": "https://www.ourcommons.ca/members/en/votes"
-			},
-			{
-				"level": "toronto",
 				"vote_id": "sample-38",
-				"vote_date": "2025-06-15",
+				"vote_date": "2026-08-01",
 				"body": "City Council",
 				"subject": "Sample motion 38",
 				"bill_number": null,
@@ -2083,37 +1800,180 @@
 				"url": null
 			},
 			{
+				"level": "toronto",
+				"vote_id": "sample-10",
+				"vote_date": "2026-07-19",
+				"body": "City Council",
+				"subject": "Sample motion 10",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 13,
+				"nays": 12,
+				"is_spending": false,
+				"url": null
+			},
+			{
 				"level": "federal",
-				"vote_id": "sample-12",
-				"vote_date": "2025-05-22",
+				"vote_id": "sample-2",
+				"vote_date": "2026-07-12",
 				"body": "House of Commons",
-				"subject": "Sample budget measure 12",
-				"bill_number": "C-111",
-				"result": "Negatived",
-				"yeas": 162,
-				"nays": 168,
+				"subject": "Sample budget measure 2",
+				"bill_number": "C-101",
+				"result": "Agreed to",
+				"yeas": 215,
+				"nays": 115,
 				"is_spending": true,
 				"url": "https://www.ourcommons.ca/members/en/votes"
 			},
 			{
 				"level": "federal",
-				"vote_id": "sample-2",
-				"vote_date": "2025-05-20",
+				"vote_id": "sample-13",
+				"vote_date": "2026-06-17",
 				"body": "House of Commons",
-				"subject": "Sample budget measure 2",
-				"bill_number": "C-101",
+				"subject": "Sample budget measure 13",
+				"bill_number": "C-112",
 				"result": "Agreed to",
-				"yeas": 214,
-				"nays": 116,
+				"yeas": 237,
+				"nays": 93,
 				"is_spending": true,
 				"url": "https://www.ourcommons.ca/members/en/votes"
 			},
 			{
 				"level": "toronto",
-				"vote_id": "sample-36",
-				"vote_date": "2025-05-10",
+				"vote_id": "sample-27",
+				"vote_date": "2026-06-12",
 				"body": "City Council",
-				"subject": "Sample budget measure 36",
+				"subject": "Sample motion 27",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 14,
+				"nays": 11,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-11",
+				"vote_date": "2026-06-02",
+				"body": "House of Commons",
+				"subject": "Sample budget measure 11",
+				"bill_number": "C-110",
+				"result": "Negatived",
+				"yeas": 140,
+				"nays": 190,
+				"is_spending": true,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-3",
+				"vote_date": "2026-04-28",
+				"body": "City Council",
+				"subject": "Sample motion 3",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 18,
+				"nays": 7,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-28",
+				"vote_date": "2026-04-16",
+				"body": "House of Commons",
+				"subject": "Sample budget measure 28",
+				"bill_number": "C-127",
+				"result": "Agreed to",
+				"yeas": 196,
+				"nays": 134,
+				"is_spending": true,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-18",
+				"vote_date": "2026-03-26",
+				"body": "House of Commons",
+				"subject": "Sample motion 18",
+				"bill_number": "C-117",
+				"result": "Agreed to",
+				"yeas": 261,
+				"nays": 69,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-21",
+				"vote_date": "2026-03-24",
+				"body": "House of Commons",
+				"subject": "Sample motion 21",
+				"bill_number": "C-120",
+				"result": "Agreed to",
+				"yeas": 215,
+				"nays": 115,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-33",
+				"vote_date": "2026-03-23",
+				"body": "House of Commons",
+				"subject": "Sample motion 33",
+				"bill_number": "C-132",
+				"result": "Agreed to",
+				"yeas": 244,
+				"nays": 86,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-12",
+				"vote_date": "2026-01-20",
+				"body": "House of Commons",
+				"subject": "Sample motion 12",
+				"bill_number": "C-111",
+				"result": "Negatived",
+				"yeas": 125,
+				"nays": 205,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-32",
+				"vote_date": "2025-12-11",
+				"body": "House of Commons",
+				"subject": "Sample motion 32",
+				"bill_number": "C-131",
+				"result": "Agreed to",
+				"yeas": 220,
+				"nays": 110,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-16",
+				"vote_date": "2025-11-26",
+				"body": "House of Commons",
+				"subject": "Sample budget measure 16",
+				"bill_number": "C-115",
+				"result": "Negatived",
+				"yeas": 153,
+				"nays": 177,
+				"is_spending": true,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-4",
+				"vote_date": "2025-11-24",
+				"body": "City Council",
+				"subject": "Sample budget measure 4",
 				"bill_number": null,
 				"result": "Agreed to",
 				"yeas": 19,
@@ -2123,11 +1983,180 @@
 			},
 			{
 				"level": "federal",
-				"vote_id": "sample-34",
-				"vote_date": "2025-05-04",
+				"vote_id": "sample-15",
+				"vote_date": "2025-11-16",
 				"body": "House of Commons",
-				"subject": "Sample motion 34",
-				"bill_number": "C-133",
+				"subject": "Sample motion 15",
+				"bill_number": "C-114",
+				"result": "Negatived",
+				"yeas": 138,
+				"nays": 192,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-37",
+				"vote_date": "2025-11-10",
+				"body": "City Council",
+				"subject": "Sample budget measure 37",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 15,
+				"nays": 10,
+				"is_spending": true,
+				"url": null
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-23",
+				"vote_date": "2025-11-08",
+				"body": "City Council",
+				"subject": "Sample motion 23",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 15,
+				"nays": 10,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-6",
+				"vote_date": "2025-10-18",
+				"body": "City Council",
+				"subject": "Sample motion 6",
+				"bill_number": null,
+				"result": "Negatived",
+				"yeas": 10,
+				"nays": 15,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-1",
+				"vote_date": "2025-09-25",
+				"body": "City Council",
+				"subject": "Sample motion 1",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 14,
+				"nays": 11,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-36",
+				"vote_date": "2025-09-16",
+				"body": "House of Commons",
+				"subject": "Sample motion 36",
+				"bill_number": "C-135",
+				"result": "Agreed to",
+				"yeas": 247,
+				"nays": 83,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-24",
+				"vote_date": "2025-09-07",
+				"body": "House of Commons",
+				"subject": "Sample budget measure 24",
+				"bill_number": "C-123",
+				"result": "Agreed to",
+				"yeas": 206,
+				"nays": 124,
+				"is_spending": true,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-17",
+				"vote_date": "2025-08-07",
+				"body": "City Council",
+				"subject": "Sample motion 17",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 16,
+				"nays": 9,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-26",
+				"vote_date": "2025-07-15",
+				"body": "House of Commons",
+				"subject": "Sample budget measure 26",
+				"bill_number": "C-125",
+				"result": "Negatived",
+				"yeas": 142,
+				"nays": 188,
+				"is_spending": true,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-40",
+				"vote_date": "2025-05-18",
+				"body": "City Council",
+				"subject": "Sample motion 40",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 14,
+				"nays": 11,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-5",
+				"vote_date": "2025-05-11",
+				"body": "City Council",
+				"subject": "Sample budget measure 5",
+				"bill_number": null,
+				"result": "Negatived",
+				"yeas": 11,
+				"nays": 14,
+				"is_spending": true,
+				"url": null
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-35",
+				"vote_date": "2025-05-09",
+				"body": "City Council",
+				"subject": "Sample motion 35",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 15,
+				"nays": 10,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-30",
+				"vote_date": "2025-04-07",
+				"body": "House of Commons",
+				"subject": "Sample motion 30",
+				"bill_number": "C-129",
+				"result": "Negatived",
+				"yeas": 139,
+				"nays": 191,
+				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-29",
+				"vote_date": "2025-03-11",
+				"body": "House of Commons",
+				"subject": "Sample motion 29",
+				"bill_number": "C-128",
 				"result": "Agreed to",
 				"yeas": 236,
 				"nays": 94,
@@ -2136,28 +2165,54 @@
 			},
 			{
 				"level": "federal",
-				"vote_id": "sample-37",
-				"vote_date": "2025-03-04",
+				"vote_id": "sample-9",
+				"vote_date": "2025-02-18",
 				"body": "House of Commons",
-				"subject": "Sample budget measure 37",
-				"bill_number": "C-136",
+				"subject": "Sample budget measure 9",
+				"bill_number": "C-108",
 				"result": "Agreed to",
-				"yeas": 189,
-				"nays": 141,
+				"yeas": 206,
+				"nays": 124,
 				"is_spending": true,
 				"url": "https://www.ourcommons.ca/members/en/votes"
 			},
 			{
 				"level": "federal",
-				"vote_id": "sample-18",
-				"vote_date": "2025-01-04",
+				"vote_id": "sample-31",
+				"vote_date": "2025-02-14",
 				"body": "House of Commons",
-				"subject": "Sample motion 18",
-				"bill_number": "C-117",
-				"result": "Negatived",
-				"yeas": 116,
-				"nays": 214,
+				"subject": "Sample motion 31",
+				"bill_number": "C-130",
+				"result": "Agreed to",
+				"yeas": 225,
+				"nays": 105,
 				"is_spending": false,
+				"url": "https://www.ourcommons.ca/members/en/votes"
+			},
+			{
+				"level": "toronto",
+				"vote_id": "sample-34",
+				"vote_date": "2025-01-19",
+				"body": "City Council",
+				"subject": "Sample motion 34",
+				"bill_number": null,
+				"result": "Agreed to",
+				"yeas": 14,
+				"nays": 11,
+				"is_spending": false,
+				"url": null
+			},
+			{
+				"level": "federal",
+				"vote_id": "sample-39",
+				"vote_date": "2025-01-10",
+				"body": "House of Commons",
+				"subject": "Sample budget measure 39",
+				"bill_number": "C-138",
+				"result": "Agreed to",
+				"yeas": 187,
+				"nays": 143,
+				"is_spending": true,
 				"url": "https://www.ourcommons.ca/members/en/votes"
 			}
 		],
@@ -2167,7 +2222,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -2176,98 +2236,98 @@
 			{
 				"level": "federal",
 				"name": "Sample Member 1",
-				"party": "Sample Party C",
-				"period_label": "45th Parliament, 1st session",
-				"eligible_votes": 160,
-				"participation": 0.851,
-				"party_agreement": 0.97,
-				"majority_agreement": null,
-				"spending_yes": 24,
-				"spending_no": 3
-			},
-			{
-				"level": "federal",
-				"name": "Sample Member 2",
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.903,
-				"party_agreement": 0.988,
+				"participation": 0.866,
+				"party_agreement": 0.987,
 				"majority_agreement": null,
-				"spending_yes": 31,
+				"spending_yes": 38,
 				"spending_no": 10
 			},
 			{
 				"level": "federal",
-				"name": "Sample Member 3",
-				"party": "Sample Party C",
+				"name": "Sample Member 2",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.768,
-				"party_agreement": 0.963,
+				"participation": 0.726,
+				"party_agreement": 0.993,
+				"majority_agreement": null,
+				"spending_yes": 42,
+				"spending_no": 13
+			},
+			{
+				"level": "federal",
+				"name": "Sample Member 3",
+				"party": "Sample Party A",
+				"period_label": "45th Parliament, 1st session",
+				"eligible_votes": 160,
+				"participation": 0.831,
+				"party_agreement": 0.995,
 				"majority_agreement": null,
 				"spending_yes": 22,
-				"spending_no": 6
+				"spending_no": 14
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 4",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.966,
-				"party_agreement": 0.991,
+				"participation": 0.855,
+				"party_agreement": 0.999,
 				"majority_agreement": null,
-				"spending_yes": 20,
-				"spending_no": 11
+				"spending_yes": 37,
+				"spending_no": 12
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 5",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.869,
-				"party_agreement": 0.984,
+				"participation": 0.866,
+				"party_agreement": 0.95,
 				"majority_agreement": null,
-				"spending_yes": 33,
-				"spending_no": 6
+				"spending_yes": 14,
+				"spending_no": 9
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 6",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.744,
-				"party_agreement": 0.994,
+				"participation": 0.807,
+				"party_agreement": 0.992,
 				"majority_agreement": null,
-				"spending_yes": 24,
-				"spending_no": 11
+				"spending_yes": 25,
+				"spending_no": 7
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 7",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.864,
-				"party_agreement": 0.995,
+				"participation": 0.912,
+				"party_agreement": 0.985,
 				"majority_agreement": null,
-				"spending_yes": 32,
+				"spending_yes": 26,
 				"spending_no": 9
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 8",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.71,
-				"party_agreement": 0.965,
+				"participation": 0.879,
+				"party_agreement": 0.946,
 				"majority_agreement": null,
-				"spending_yes": 29,
-				"spending_no": 5
+				"spending_yes": 18,
+				"spending_no": 14
 			},
 			{
 				"level": "federal",
@@ -2275,23 +2335,23 @@
 				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.735,
-				"party_agreement": 0.945,
+				"participation": 0.782,
+				"party_agreement": 0.948,
 				"majority_agreement": null,
-				"spending_yes": 23,
-				"spending_no": 13
+				"spending_yes": 17,
+				"spending_no": 4
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 10",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.838,
-				"party_agreement": 0.982,
+				"participation": 0.791,
+				"party_agreement": 0.992,
 				"majority_agreement": null,
-				"spending_yes": 25,
-				"spending_no": 7
+				"spending_yes": 29,
+				"spending_no": 10
 			},
 			{
 				"level": "federal",
@@ -2299,35 +2359,35 @@
 				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.889,
-				"party_agreement": 0.973,
+				"participation": 0.719,
+				"party_agreement": 0.97,
 				"majority_agreement": null,
-				"spending_yes": 41,
-				"spending_no": 10
+				"spending_yes": 32,
+				"spending_no": 7
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 12",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.909,
-				"party_agreement": 0.945,
+				"participation": 0.828,
+				"party_agreement": 0.955,
 				"majority_agreement": null,
-				"spending_yes": 46,
-				"spending_no": 12
+				"spending_yes": 13,
+				"spending_no": 4
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 13",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.97,
-				"party_agreement": 0.966,
+				"participation": 0.859,
+				"party_agreement": 0.961,
 				"majority_agreement": null,
-				"spending_yes": 46,
-				"spending_no": 6
+				"spending_yes": 15,
+				"spending_no": 8
 			},
 			{
 				"level": "federal",
@@ -2335,11 +2395,11 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.99,
-				"party_agreement": 0.971,
+				"participation": 0.969,
+				"party_agreement": 0.972,
 				"majority_agreement": null,
 				"spending_yes": 49,
-				"spending_no": 10
+				"spending_no": 7
 			},
 			{
 				"level": "federal",
@@ -2347,11 +2407,11 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.94,
-				"party_agreement": 0.973,
+				"participation": 0.784,
+				"party_agreement": 0.946,
 				"majority_agreement": null,
-				"spending_yes": 16,
-				"spending_no": 3
+				"spending_yes": 17,
+				"spending_no": 4
 			},
 			{
 				"level": "federal",
@@ -2359,23 +2419,23 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.87,
-				"party_agreement": 0.961,
+				"participation": 0.712,
+				"party_agreement": 0.979,
 				"majority_agreement": null,
-				"spending_yes": 45,
-				"spending_no": 6
+				"spending_yes": 34,
+				"spending_no": 4
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 17",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.836,
-				"party_agreement": 0.982,
+				"participation": 0.967,
+				"party_agreement": 0.988,
 				"majority_agreement": null,
-				"spending_yes": 40,
-				"spending_no": 7
+				"spending_yes": 36,
+				"spending_no": 8
 			},
 			{
 				"level": "federal",
@@ -2383,23 +2443,23 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.878,
-				"party_agreement": 0.976,
+				"participation": 0.794,
+				"party_agreement": 0.979,
 				"majority_agreement": null,
-				"spending_yes": 14,
-				"spending_no": 4
+				"spending_yes": 46,
+				"spending_no": 3
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 19",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.988,
-				"party_agreement": 0.956,
+				"participation": 0.713,
+				"party_agreement": 0.99,
 				"majority_agreement": null,
-				"spending_yes": 15,
-				"spending_no": 4
+				"spending_yes": 42,
+				"spending_no": 12
 			},
 			{
 				"level": "federal",
@@ -2407,95 +2467,95 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.758,
-				"party_agreement": 0.958,
+				"participation": 0.801,
+				"party_agreement": 0.954,
 				"majority_agreement": null,
-				"spending_yes": 45,
-				"spending_no": 8
+				"spending_yes": 19,
+				"spending_no": 3
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 21",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.907,
-				"party_agreement": 0.944,
+				"participation": 0.995,
+				"party_agreement": 0.989,
 				"majority_agreement": null,
-				"spending_yes": 30,
-				"spending_no": 8
+				"spending_yes": 46,
+				"spending_no": 10
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 22",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.821,
-				"party_agreement": 0.966,
+				"participation": 0.777,
+				"party_agreement": 0.959,
 				"majority_agreement": null,
-				"spending_yes": 20,
-				"spending_no": 3
+				"spending_yes": 18,
+				"spending_no": 13
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 23",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.749,
-				"party_agreement": 0.972,
+				"participation": 0.779,
+				"party_agreement": 0.964,
 				"majority_agreement": null,
-				"spending_yes": 24,
-				"spending_no": 3
+				"spending_yes": 35,
+				"spending_no": 6
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 24",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.861,
-				"party_agreement": 0.994,
+				"participation": 0.819,
+				"party_agreement": 0.984,
 				"majority_agreement": null,
-				"spending_yes": 31,
-				"spending_no": 14
+				"spending_yes": 17,
+				"spending_no": 10
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 25",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.835,
-				"party_agreement": 0.957,
+				"participation": 0.948,
+				"party_agreement": 0.953,
 				"majority_agreement": null,
-				"spending_yes": 14,
-				"spending_no": 4
+				"spending_yes": 19,
+				"spending_no": 8
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 26",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.744,
-				"party_agreement": 0.942,
+				"participation": 0.776,
+				"party_agreement": 0.997,
 				"majority_agreement": null,
-				"spending_yes": 36,
-				"spending_no": 9
+				"spending_yes": 35,
+				"spending_no": 3
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 27",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.754,
-				"party_agreement": 0.993,
+				"participation": 0.815,
+				"party_agreement": 0.997,
 				"majority_agreement": null,
-				"spending_yes": 42,
-				"spending_no": 10
+				"spending_yes": 31,
+				"spending_no": 12
 			},
 			{
 				"level": "federal",
@@ -2503,35 +2563,35 @@
 				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.861,
-				"party_agreement": 0.959,
+				"participation": 0.934,
+				"party_agreement": 0.986,
 				"majority_agreement": null,
-				"spending_yes": 36,
-				"spending_no": 13
+				"spending_yes": 26,
+				"spending_no": 5
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 29",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.721,
-				"party_agreement": 0.943,
+				"participation": 0.736,
+				"party_agreement": 0.957,
 				"majority_agreement": null,
-				"spending_yes": 43,
-				"spending_no": 12
+				"spending_yes": 47,
+				"spending_no": 6
 			},
 			{
 				"level": "federal",
 				"name": "Sample Member 30",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.952,
+				"participation": 0.996,
 				"party_agreement": 0.96,
 				"majority_agreement": null,
-				"spending_yes": 19,
-				"spending_no": 5
+				"spending_yes": 33,
+				"spending_no": 10
 			},
 			{
 				"level": "ontario",
@@ -2539,35 +2599,35 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.716,
-				"party_agreement": 0.999,
+				"participation": 0.91,
+				"party_agreement": 0.95,
 				"majority_agreement": null,
-				"spending_yes": 43,
-				"spending_no": 13
+				"spending_yes": 42,
+				"spending_no": 8
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 32",
-				"party": "Sample Party B",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.902,
-				"party_agreement": 0.955,
+				"participation": 0.958,
+				"party_agreement": 0.992,
 				"majority_agreement": null,
-				"spending_yes": 23,
+				"spending_yes": 25,
 				"spending_no": 4
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 33",
-				"party": "Sample Party C",
+				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.982,
-				"party_agreement": 0.956,
+				"participation": 0.875,
+				"party_agreement": 0.993,
 				"majority_agreement": null,
-				"spending_yes": 26,
-				"spending_no": 10
+				"spending_yes": 17,
+				"spending_no": 9
 			},
 			{
 				"level": "ontario",
@@ -2575,35 +2635,35 @@
 				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.797,
-				"party_agreement": 0.964,
+				"participation": 0.877,
+				"party_agreement": 0.984,
 				"majority_agreement": null,
 				"spending_yes": 40,
-				"spending_no": 4
+				"spending_no": 9
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 35",
-				"party": "Sample Party A",
+				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.898,
-				"party_agreement": 0.99,
+				"participation": 0.9,
+				"party_agreement": 0.962,
 				"majority_agreement": null,
-				"spending_yes": 19,
-				"spending_no": 5
+				"spending_yes": 47,
+				"spending_no": 14
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 36",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.858,
-				"party_agreement": 0.955,
+				"participation": 0.735,
+				"party_agreement": 0.97,
 				"majority_agreement": null,
-				"spending_yes": 48,
-				"spending_no": 10
+				"spending_yes": 43,
+				"spending_no": 3
 			},
 			{
 				"level": "ontario",
@@ -2611,11 +2671,11 @@
 				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.72,
-				"party_agreement": 0.963,
+				"participation": 0.771,
+				"party_agreement": 0.969,
 				"majority_agreement": null,
-				"spending_yes": 48,
-				"spending_no": 8
+				"spending_yes": 43,
+				"spending_no": 9
 			},
 			{
 				"level": "ontario",
@@ -2623,11 +2683,11 @@
 				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.943,
-				"party_agreement": 0.987,
+				"participation": 0.992,
+				"party_agreement": 0.996,
 				"majority_agreement": null,
-				"spending_yes": 41,
-				"spending_no": 7
+				"spending_yes": 15,
+				"spending_no": 4
 			},
 			{
 				"level": "ontario",
@@ -2635,71 +2695,71 @@
 				"party": "Sample Party A",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.784,
-				"party_agreement": 0.947,
+				"participation": 0.765,
+				"party_agreement": 0.968,
 				"majority_agreement": null,
-				"spending_yes": 22,
-				"spending_no": 13
+				"spending_yes": 29,
+				"spending_no": 3
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 40",
-				"party": "Sample Party A",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.805,
-				"party_agreement": 0.999,
+				"participation": 0.837,
+				"party_agreement": 0.955,
 				"majority_agreement": null,
-				"spending_yes": 23,
-				"spending_no": 9
-			},
-			{
-				"level": "ontario",
-				"name": "Sample Member 41",
-				"party": "Sample Party A",
-				"period_label": "45th Parliament, 1st session",
-				"eligible_votes": 160,
-				"participation": 0.891,
-				"party_agreement": 0.982,
-				"majority_agreement": null,
-				"spending_yes": 17,
+				"spending_yes": 36,
 				"spending_no": 12
 			},
 			{
 				"level": "ontario",
-				"name": "Sample Member 42",
-				"party": "Sample Party C",
+				"name": "Sample Member 41",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.84,
-				"party_agreement": 0.992,
+				"participation": 0.923,
+				"party_agreement": 0.956,
 				"majority_agreement": null,
-				"spending_yes": 44,
-				"spending_no": 6
+				"spending_yes": 13,
+				"spending_no": 13
+			},
+			{
+				"level": "ontario",
+				"name": "Sample Member 42",
+				"party": "Sample Party B",
+				"period_label": "45th Parliament, 1st session",
+				"eligible_votes": 160,
+				"participation": 0.736,
+				"party_agreement": 0.957,
+				"majority_agreement": null,
+				"spending_yes": 38,
+				"spending_no": 7
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 43",
-				"party": "Sample Party C",
+				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.747,
-				"party_agreement": 0.975,
+				"participation": 0.717,
+				"party_agreement": 0.948,
 				"majority_agreement": null,
-				"spending_yes": 45,
+				"spending_yes": 44,
 				"spending_no": 4
 			},
 			{
 				"level": "ontario",
 				"name": "Sample Member 44",
-				"party": "Sample Party B",
+				"party": "Sample Party C",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.885,
-				"party_agreement": 0.975,
+				"participation": 0.86,
+				"party_agreement": 0.988,
 				"majority_agreement": null,
-				"spending_yes": 40,
-				"spending_no": 11
+				"spending_yes": 36,
+				"spending_no": 13
 			},
 			{
 				"level": "ontario",
@@ -2707,11 +2767,11 @@
 				"party": "Sample Party B",
 				"period_label": "45th Parliament, 1st session",
 				"eligible_votes": 160,
-				"participation": 0.877,
-				"party_agreement": 0.98,
+				"participation": 0.91,
+				"party_agreement": 0.949,
 				"majority_agreement": null,
-				"spending_yes": 24,
-				"spending_no": 13
+				"spending_yes": 28,
+				"spending_no": 2
 			},
 			{
 				"level": "toronto",
@@ -2719,11 +2779,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.992,
+				"participation": 0.825,
 				"party_agreement": null,
-				"majority_agreement": 0.735,
-				"spending_yes": 30,
-				"spending_no": 12
+				"majority_agreement": 0.936,
+				"spending_yes": 23,
+				"spending_no": 2
 			},
 			{
 				"level": "toronto",
@@ -2731,11 +2791,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.714,
+				"participation": 0.703,
 				"party_agreement": null,
-				"majority_agreement": 0.771,
-				"spending_yes": 29,
-				"spending_no": 12
+				"majority_agreement": 0.95,
+				"spending_yes": 15,
+				"spending_no": 11
 			},
 			{
 				"level": "toronto",
@@ -2743,11 +2803,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.876,
+				"participation": 0.712,
 				"party_agreement": null,
-				"majority_agreement": 0.992,
-				"spending_yes": 48,
-				"spending_no": 3
+				"majority_agreement": 0.985,
+				"spending_yes": 25,
+				"spending_no": 4
 			},
 			{
 				"level": "toronto",
@@ -2755,11 +2815,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.747,
+				"participation": 0.989,
 				"party_agreement": null,
-				"majority_agreement": 0.765,
-				"spending_yes": 28,
-				"spending_no": 8
+				"majority_agreement": 0.961,
+				"spending_yes": 33,
+				"spending_no": 3
 			},
 			{
 				"level": "toronto",
@@ -2767,11 +2827,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.722,
+				"participation": 0.987,
 				"party_agreement": null,
-				"majority_agreement": 0.837,
-				"spending_yes": 20,
-				"spending_no": 10
+				"majority_agreement": 0.736,
+				"spending_yes": 28,
+				"spending_no": 6
 			},
 			{
 				"level": "toronto",
@@ -2779,11 +2839,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.943,
+				"participation": 0.789,
 				"party_agreement": null,
-				"majority_agreement": 0.923,
-				"spending_yes": 21,
-				"spending_no": 3
+				"majority_agreement": 0.953,
+				"spending_yes": 45,
+				"spending_no": 5
 			},
 			{
 				"level": "toronto",
@@ -2791,11 +2851,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.965,
+				"participation": 0.713,
 				"party_agreement": null,
-				"majority_agreement": 0.736,
-				"spending_yes": 22,
-				"spending_no": 10
+				"majority_agreement": 0.941,
+				"spending_yes": 50,
+				"spending_no": 13
 			},
 			{
 				"level": "toronto",
@@ -2803,11 +2863,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.835,
+				"participation": 0.987,
 				"party_agreement": null,
-				"majority_agreement": 0.717,
-				"spending_yes": 15,
-				"spending_no": 12
+				"majority_agreement": 0.713,
+				"spending_yes": 47,
+				"spending_no": 14
 			},
 			{
 				"level": "toronto",
@@ -2815,11 +2875,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.743,
+				"participation": 0.957,
 				"party_agreement": null,
-				"majority_agreement": 0.86,
-				"spending_yes": 42,
-				"spending_no": 10
+				"majority_agreement": 0.93,
+				"spending_yes": 13,
+				"spending_no": 9
 			},
 			{
 				"level": "toronto",
@@ -2827,11 +2887,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.983,
+				"participation": 0.96,
 				"party_agreement": null,
-				"majority_agreement": 0.91,
-				"spending_yes": 16,
-				"spending_no": 7
+				"majority_agreement": 0.809,
+				"spending_yes": 47,
+				"spending_no": 6
 			},
 			{
 				"level": "toronto",
@@ -2839,11 +2899,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.711,
+				"participation": 0.786,
 				"party_agreement": null,
-				"majority_agreement": 0.825,
-				"spending_yes": 41,
-				"spending_no": 6
+				"majority_agreement": 0.916,
+				"spending_yes": 48,
+				"spending_no": 4
 			},
 			{
 				"level": "toronto",
@@ -2851,11 +2911,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.7,
+				"participation": 0.995,
 				"party_agreement": null,
-				"majority_agreement": 0.703,
-				"spending_yes": 43,
-				"spending_no": 3
+				"majority_agreement": 0.765,
+				"spending_yes": 36,
+				"spending_no": 8
 			},
 			{
 				"level": "toronto",
@@ -2863,11 +2923,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.929,
+				"participation": 0.867,
 				"party_agreement": null,
-				"majority_agreement": 0.712,
-				"spending_yes": 48,
-				"spending_no": 7
+				"majority_agreement": 0.704,
+				"spending_yes": 26,
+				"spending_no": 12
 			},
 			{
 				"level": "toronto",
@@ -2875,11 +2935,11 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.748,
+				"participation": 0.911,
 				"party_agreement": null,
-				"majority_agreement": 0.989,
-				"spending_yes": 45,
-				"spending_no": 9
+				"majority_agreement": 0.868,
+				"spending_yes": 21,
+				"spending_no": 7
 			},
 			{
 				"level": "toronto",
@@ -2887,10 +2947,10 @@
 				"party": null,
 				"period_label": "2022–2026 council",
 				"eligible_votes": 160,
-				"participation": 0.717,
+				"participation": 0.849,
 				"party_agreement": null,
-				"majority_agreement": 0.987,
-				"spending_yes": 15,
+				"majority_agreement": 0.831,
+				"spending_yes": 47,
 				"spending_no": 7
 			}
 		],
@@ -2900,7 +2960,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -2961,7 +3026,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -3108,12 +3178,18 @@
 		"events": [],
 		"incomplete_before": null,
 		"partial_after": null,
+		"partial_label": null,
 		"sources": [
 			{
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -3134,7 +3210,12 @@
 				"name": "SAMPLE of Public Accounts of Ontario",
 				"url": "https://data.ontario.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -3155,7 +3236,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -3167,7 +3253,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "office",
-				"amount": 3135
+				"amount": 4889
 			},
 			{
 				"name": "Sample Member 47",
@@ -3175,7 +3261,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "travel",
-				"amount": 2745
+				"amount": 8499
 			},
 			{
 				"name": "Sample Member 48",
@@ -3183,7 +3269,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "office",
-				"amount": 7592
+				"amount": 4152
 			},
 			{
 				"name": "Sample Member 49",
@@ -3191,7 +3277,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "travel",
-				"amount": 7829
+				"amount": 3654
 			},
 			{
 				"name": "Sample Member 50",
@@ -3199,7 +3285,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "office",
-				"amount": 2476
+				"amount": 1475
 			},
 			{
 				"name": "Sample Member 51",
@@ -3207,7 +3293,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "travel",
-				"amount": 496
+				"amount": 571
 			},
 			{
 				"name": "Sample Member 52",
@@ -3215,7 +3301,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "office",
-				"amount": 7236
+				"amount": 6839
 			},
 			{
 				"name": "Sample Member 53",
@@ -3223,7 +3309,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "travel",
-				"amount": 8901
+				"amount": 1072
 			},
 			{
 				"name": "Sample Member 54",
@@ -3231,7 +3317,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "office",
-				"amount": 8550
+				"amount": 1350
 			},
 			{
 				"name": "Sample Member 55",
@@ -3239,7 +3325,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "travel",
-				"amount": 8628
+				"amount": 5794
 			},
 			{
 				"name": "Sample Member 56",
@@ -3247,7 +3333,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "office",
-				"amount": 484
+				"amount": 7102
 			},
 			{
 				"name": "Sample Member 57",
@@ -3255,7 +3341,7 @@
 				"year": 2020,
 				"period_label": "2020",
 				"category": "travel",
-				"amount": 8242
+				"amount": 5612
 			}
 		],
 		"total_rows": 12,
@@ -3264,7 +3350,12 @@
 				"name": "SAMPLE of City of Toronto open data",
 				"url": "https://open.toronto.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -3285,7 +3376,12 @@
 				"name": "SAMPLE of House of Commons, Members’ expenditures",
 				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -3296,5 +3392,6 @@
 			"about": null
 		}
 	],
-	"answer": null
+	"answer": null,
+	"answer_counted": null
 }

@@ -8,6 +8,20 @@
 				"meta": {
 					"$ref": "#/definitions/PageMeta"
 				},
+				"counting": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/CountingGroup"
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The explainer that every \"why these differ\" note links to."
+				},
 				"sources": {
 					"anyOf": [
 						{
@@ -38,6 +52,7 @@
 			},
 			"required": [
 				"meta",
+				"counting",
 				"sources",
 				"unavailable"
 			],
@@ -68,6 +83,104 @@
 		},
 		"IsoDateTime": {
 			"type": "string"
+		},
+		"CountingGroup": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Null for all governments together."
+				},
+				"ways": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CountedRow"
+					},
+					"description": "Its whole spending. The first is the one behind its headline total."
+				},
+				"other_measures": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CountedRow"
+					},
+					"description": "Money that is not a year's spending, such as contracts signed."
+				}
+			},
+			"required": [
+				"level",
+				"ways",
+				"other_measures"
+			],
+			"additionalProperties": false,
+			"description": "Every way one government's money is counted, with the newest amount of each."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"CountedRow": {
+			"type": "object",
+			"properties": {
+				"basis": {
+					"$ref": "#/definitions/Basis"
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				},
+				"share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Of all spending counted the same way, a fraction. Null when the row is all of it."
+				},
+				"here": {
+					"type": "boolean",
+					"description": "The way used by the block it is printed beside."
+				}
+			},
+			"required": [
+				"basis",
+				"period_label",
+				"amount",
+				"share",
+				"here"
+			],
+			"additionalProperties": false
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
 		},
 		"SourceRow": {
 			"type": "object",
@@ -109,6 +222,20 @@
 						"null"
 					]
 				},
+				"counted_as": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "How it counts money: Basis.label. Null for a source of no dollars."
+				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "As SourceRef.covers."
+				},
 				"data_through": {
 					"anyOf": [
 						{
@@ -119,6 +246,10 @@
 						}
 					],
 					"description": "Newest period covered."
+				},
+				"dated_ahead": {
+					"type": "number",
+					"description": "Records dated after they were loaded: typing errors or agreements signed ahead. Left out of data_through."
 				},
 				"loaded_at": {
 					"anyOf": [
@@ -149,7 +280,10 @@
 				"granularity",
 				"licence",
 				"row_count",
+				"counted_as",
+				"covers",
 				"data_through",
+				"dated_ahead",
 				"loaded_at",
 				"caveat",
 				"url"
@@ -157,17 +291,9 @@
 			"additionalProperties": false,
 			"description": "One row per loaded source; from core.load_log plus sources.yaml."
 		},
-		"Level": {
-			"type": "string",
-			"enum": [
-				"federal",
-				"ontario",
-				"toronto"
-			]
-		},
 		"IsoDate": {
 			"type": "string",
-			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
 		},
 		"AccessIssueRow": {
 			"type": "object",

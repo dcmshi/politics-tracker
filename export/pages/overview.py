@@ -1,75 +1,74 @@
 """overview.json"""
 
+from export import counts
 from export import headlines as say
 from export.common import (
-    breaks,
+    answer,
+    bar,
     cad,
     note,
     period_end,
+    ranked,
     share,
-    source_ref,
     time_series,
     titled,
+    whole,
     year_end,
     year_label,
 )
 from export.config import GOVERNMENTS, LEVEL_LABEL, LEVELS
+from export.counts import explain, sector_years, totals
 from export.pages import spending as sp
+
+# Whose spending each block is about, for the notes on why its totals differ from the headline's.
+ABOUT = {"per_hundred": LEVELS, "spending_by_level": LEVELS, "money_flow": ("ontario",)}
 
 
 def overview(db):
     months = sp.monthly(db)
-    by_sector = sp.sector_years(db)
+    by_sector = sector_years(db)
     hundred = per_hundred(db, by_sector)
-    return {
-        "answer": hundred["headline"] if hundred else None,
+    page = {
+        **answer(hundred),
         "stats": stats(db),
         "per_hundred": hundred,
-        "federal_balance": federal_balance(months),
+        "federal_balance": federal_balance(db, months),
         "federal_monthly": federal_monthly(db, months),
         "spending_by_level": spending_by_level(db, by_sector),
+        "all_governments": all_governments(db),
         "money_flow": money_flow(db, by_sector),
-        "notes": [
-            note(
-                "Do not add the three governments together",
-                "Money the federal government sends to Ontario is federal spending, then Ontario spending when the "
-                "province uses it. Adding them would count it twice.",
-            ),
-            note(
-                "Each government is counted as it reports",
-                "The headline Toronto figure includes depreciation, as the City's accounts do. The yearly comparison leaves it out for "
-                "all three governments.",
-                "spending_by_level",
-            ),
-            note(
-                "The monthly and yearly federal totals differ",
-                "The monthly series is the Fiscal Monitor's unaudited total. The yearly comparison uses Statistics "
-                "Canada's spending-by-function table, which follows international accounting rules.",
-                "federal_monthly",
-            ),
-            note(
-                "Per $100 spent, not of your taxes",
-                "Spending is also paid for by borrowing and by transfers from other governments. For Canada and Ontario, transport is "
-                "inside “Economy and jobs”, because the source does not show it separately; Toronto reports it on its own line.",
-                "per_hundred",
-            ),
-        ],
     }
+    return {**page, "differences": explain(db, page, ABOUT, by_purpose={"per_hundred"}), "notes": NOTES}
+
+
+NOTES = [
+    note(
+        "Do not add the three governments together",
+        "Money the federal government sends to Ontario is federal spending, then Ontario spending when the "
+        "province uses it. Adding them would count it twice.",
+    ),
+    note(
+        "Per $100 spent, not of your taxes",
+        "Spending is also paid for by borrowing and by transfers from other governments. For Canada and Ontario, transport is "
+        "inside “Economy and jobs”; for Toronto it is on its own.",
+        "per_hundred",
+    ),
+]
 
 
 def stats(db):
     """One total per government first, because phones show the first three."""
-    totals = [
+    spending = [
         item
         for level, government in GOVERNMENTS.items()
         for item in sp.total_stat(db, level, f"{level}_spending", f"{government.name} spending")
     ]
     return [
-        *totals,
+        *spending,
         *sp.per_person_stat(
             db, "federal", "federal_per_person", "Federal spending per person, after inflation"
         ),
-        *sp.debt_stat(db, "federal_debt_charges", "Federal interest on debt"),
+        *sp.debt_stat(db, "federal", "federal_debt_charges", "Federal interest on debt"),
     ]
 
 
@@ -106,17 +105,16 @@ def per_hundred(db, by_sector):
     if not panels:
         return None
     sources = sp.sector_sources(db, [panel["level"] for panel in panels], by_sector, real=False)
-    block = {"headline": None, "panels": panels, "sources": sources}
+    wholes = [whole(panel["total"], panel["period_label"], panel["level"]) for panel in panels]
+    block = {"headline": None, "panels": panels, "wholes": wholes, "sources": sources}
     return titled(block, say.hundred(block))
 
 
-def federal_balance(months):
+def federal_balance(db, months):
     """Revenue minus spending per fiscal year, with the year still running marked as partial."""
-    years = {}
-    for row in months:
-        years.setdefault(sp.fiscal_year_start(row["period_start"]), []).append(row)
+    years = sp.by_fiscal_year(months)
     rows = []
-    for start, found in sorted(years.items()):
+    for start, found in years.items():
         if any(row["expenses"] is None or row["revenue"] is None for row in found):
             continue
         partial = None
@@ -138,7 +136,7 @@ def federal_balance(months):
     if not rows:
         return None
     through = period_end(max(row["period_start"] for row in months), "month")
-    block = {"headline": None, "rows": rows, "sources": [source_ref(sp.MONTHLY, through)]}
+    block = {"headline": None, "rows": rows, "sources": [db.ref(sp.MONTHLY, through)]}
     return titled(block, say.balance(block))
 
 
@@ -147,9 +145,7 @@ def federal_monthly(db, months):
         return None
     expenses = {row["period_start"]: row["expenses"] for row in months}
     revenue = {row["period_start"]: row["revenue"] for row in months}
-    source = source_ref(
-        sp.MONTHLY, db.newest(sp.MONTHLY), f"{sp.source_caveat(sp.MONTHLY)} {sp.real_caveat(db, 'federal')}"
-    )
+    source = db.ref(sp.MONTHLY, extra=sp.real_caveat(db, "federal"))
     block = time_series(
         [("expenses", "Spending", "federal", expenses), ("revenue", "Revenue", "federal", revenue)],
         "month",
@@ -161,17 +157,41 @@ def federal_monthly(db, months):
 
 
 def spending_by_level(db, by_sector):
-    totals = sp.level_totals(by_sector)
-    levels = [level for level in LEVELS if level in totals]
+    levels = [level for level in LEVELS if level in by_sector]
     block = time_series(
-        [(level, LEVEL_LABEL[level], level, totals[level]) for level in levels],
+        [
+            (level, LEVEL_LABEL[level], level, totals(db, GOVERNMENTS[level].sectors_by, level))
+            for level in levels
+        ],
         "year",
         "cad",
-        sp.sector_sources(db, levels, by_sector, housing="total"),
+        sp.sector_sources(db, levels, by_sector),
         db,
-        breaks(sp.CITY_ACTUAL, "toronto"),
+        [event for level in levels for event in sp.sector_breaks(level, series_key=level)],
     )
     return titled(block, say.levels_trend(block))
+
+
+def all_governments(db):
+    """The one total that adds governments together without counting a dollar twice."""
+    rows = counts.all_governments(db)
+    if not rows:
+        return None
+    start = rows[0]["year_start"]
+
+    def each(amount):
+        person = db.deflator.per_person(amount, "federal", start, year_end(start), real=False)
+        return f"{say.money(round(person))} per person" if person else None
+
+    block = ranked(
+        [bar(row["sector"], cad(row["amount"]), None, each(row["amount"])) for row in rows],
+        "cad",
+        year_label(start),
+        [db.ref("reference.cofog_consolidated", year_end(start))],
+    )
+    total = sum(row["amount"] for row in rows)
+    block["wholes"] = [whole(total, year_label(start))]
+    return titled(block, say.together(block, total))
 
 
 def money_flow(db, by_sector):
@@ -217,12 +237,13 @@ def money_flow(db, by_sector):
         "nodes": nodes,
         "links": links,
         "sources": [
-            source_ref(
+            db.ref(
                 "reference.provincial_finance",
                 year_end(start),
-                "Transfers are grants from all other governments, nearly all of them federal. Leaves out depreciation.",
+                "Transfers are grants from all other governments, nearly all of them federal.",
             ),
-            source_ref(sp.FUNCTION, year_end(start)),
+            *sp.sector_sources(db, ["ontario"], by_sector, real=False),
         ],
+        "wholes": [whole(totals(db, "purpose", "ontario")[start], year_label(start), "ontario")],
     }
     return titled(block, say.flow(block))

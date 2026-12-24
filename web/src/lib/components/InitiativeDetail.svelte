@@ -45,6 +45,9 @@
 			<SignalBadge label={info.label} />
 			<p>{info.measure} {info.rule}</p>
 			<p><strong>Ordinary reason:</strong> {info.ordinary_reason}</p>
+			{#if block.other}
+				<p>{info.metric_label}, all years: {fmt.byUnit(block.metric, info.metric_unit, true)}. {info.other_reading}: {fmt.byUnit(block.other.metric, info.metric_unit, true)}, or {fmt.cadCompact(block.other.amount)}.</p>
+			{/if}
 			<div class="scroll">
 				<table>
 					<caption class="visually-hidden">{info.label}, by year</caption>

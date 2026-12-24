@@ -15,11 +15,13 @@ declared in EXPLORERS: which source each step reads, and what a government does 
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import cached_property
 from itertools import groupby
 
 from export import headlines as say
 from export.common import (
-    any_source_ref,
+    answer,
+    breaks_of,
     cad,
     iso,
     note,
@@ -28,13 +30,16 @@ from export.common import (
     sector_key,
     share,
     slug,
+    whole,
     year_after,
     year_end,
     year_label,
+    year_ranges,
 )
-from export.config import BREAKS
+from export.counts import difference
 from export.pages.governments import government_block, governments_by_level, in_office
 from export.signals import SIGNALS, initiatives
+from export.sources import BASES, SOURCES
 
 RECORDS_SHOWN = 10  # per organization, year and kind of record
 TEXT_LENGTH = 160  # of a record's description
@@ -78,9 +83,10 @@ class Explorer:
     program_categories: str
     records: tuple[Records, ...]
     plans: tuple[Plans, ...] = ()
-    # Complete accounts with another basis: (key, source, label, why they are apart).
+    # Complete accounts counted another way: (key, basis, label, why they are apart).
     separate: tuple[tuple[str, str, str, str], ...] = ()
-    # What a reader may expect and not find, by step.
+    # What a reader may expect and not find, by step. {years} is the years there are figures for,
+    # or for plans the years of plans; a sentence about none is left out.
     missing: tuple[tuple[str, str], ...] = ()
 
 
@@ -116,8 +122,8 @@ EXPLORERS = {
             ),
         ),
         missing=(
-            ("program", "Program figures start in 2013-14. The two security agencies publish none."),
-            ("category", "What each program spent its money on starts in 2015-16."),
+            ("program", "Program figures cover {years}. The two security agencies publish none."),
+            ("category", "What each program spent its money on is published for {program_category}."),
             ("records", "Contracts and grants name the department, not the program."),
         ),
     ),
@@ -135,7 +141,7 @@ EXPLORERS = {
             Records(
                 "payments",
                 "Payments to named payees",
-                "Cash paid in the year. Counted differently from the ministry accounts, so not part of the amounts above.",
+                "Cash paid in the year, however the ministry accounts book it, so not part of the amounts above.",
                 "ontario.payments",
                 "explore_records_payments",
             ),
@@ -143,7 +149,7 @@ EXPLORERS = {
         missing=(
             (
                 "plan",
-                "Plans come from the Financial Accountability Office, from 2020-21. It counts differently from the ministry "
+                "Plans come from the Financial Accountability Office, for {years}. It counts differently from the ministry "
                 "accounts, so a plan is shown only beside that office's own actual figure.",
             ),
             (
@@ -195,7 +201,7 @@ EXPLORERS = {
         separate=(
             (
                 "actual-by-service",
-                "legislatures.fir_toronto",
+                "city_spending",
                 "What the City spent, by service",
                 "The City does not publish what each division or program spent. This yearly return to the province shows actual "
                 "spending, but by its own list of services and with other rules, so it cannot be set beside the budget line by line.",
@@ -203,7 +209,7 @@ EXPLORERS = {
         ),
         missing=(
             ("plan", "Only the police publish a budget beside actual spending as data."),
-            ("program", "Services within a division start in 2015."),
+            ("program", "Services within a division are published for {years}."),
             ("minister", "City divisions report to the city manager and council, not to a minister."),
             ("records", "Contracts and payments name the division, not the service."),
         ),
@@ -220,11 +226,17 @@ STEPS = (
 
 def explore(db):
     """The page itself: which governments can be explored, and the newest year of each."""
-    levels = []
+    levels, first = [], None
     for level, tree in db.once(trees).items():
         if not tree.years:
             continue
         year = tree.year_page(tree.years[-1])
+        opening = {
+            "headline": year["headline"],
+            "sources": [db.ref(tree.config.organizations)],
+            "wholes": [whole(year["amount"], year["fiscal_year"], level)],
+        }
+        first = first or opening
         levels.append(
             {
                 "level": level,
@@ -235,7 +247,7 @@ def explore(db):
             }
         )
     return {
-        "answer": levels[0]["headline"] if levels else None,
+        **answer(first),
         "levels": levels or None,
         "notes": NOTES,
     }
@@ -253,8 +265,8 @@ def explorer_files(db):
                 pages[f"{level}/years/{year_label(start)}"] = tree.year_page(start)
             for organization_id in sorted(tree.organizations):
                 pages[f"{level}/organizations/{organization_id}"] = tree.organization_page(organization_id)
-            for key, source, label, why in config.separate:
-                pages[f"{level}/separate/{key}"] = separate_page(db, level, source, label, why)
+            for key, basis, label, why in config.separate:
+                pages[f"{level}/separate/{key}"] = separate_page(db, level, basis, label, why)
     return pages
 
 
@@ -368,8 +380,7 @@ class LevelTree:
 
     def change(self, now, history, start, organization_id=None):
         """{change_real, change_status} against the year before. ``history`` is {year: dollars}."""
-        break_day = BREAKS.get(self.config.organizations, (None,))[0]
-        not_comparable = break_day == start or any(
+        not_comparable = start in [found.day for found in breaks_of(self.config.organizations)] or any(
             event["kind"] == "not_comparable" and event["fiscal_year"] == year_label(start)
             for event in self.events.get(organization_id, ())
         )
@@ -413,6 +424,21 @@ class LevelTree:
             parts[own] += rest
         return parts
 
+    @cached_property
+    def sector_amounts(self):
+        """{year: {sector: dollars}}, the first step of every year."""
+        result = nested(float)
+        for organization_id, by_year in self.totals.items():
+            for start in by_year:
+                for sector, amount in self.parts(organization_id, start).items():
+                    result[start][sector] += amount
+        return {start: dict(amounts) for start, amounts in result.items()}
+
+    def difference(self, start, sector=None):
+        """How a figure of the first step compares with the other ways of counting it that year."""
+        basis = SOURCES[self.config.organizations]["basis"]
+        return difference(self.db, self.level, None, basis, start, sector)
+
     def year_page(self, start):
         split = {
             organization_id: {
@@ -423,11 +449,9 @@ class LevelTree:
             for organization_id, by_year in self.totals.items()
         }
         sectors = nested(float)  # {sector: {year: dollars}}
-        for by_year in split.values():
-            for year, parts in by_year.items():
-                for sector, amount in parts.items():
-                    sectors[sector][year] += amount
-        whole = self.whole
+        for year in (year_after(start, -1), start):
+            for sector, amount in self.sector_amounts.get(year, {}).items():
+                sectors[sector][year] = amount
         organizations = []
         for organization_id, by_year in split.items():
             parts = by_year.get(start, {})
@@ -460,7 +484,7 @@ class LevelTree:
                     sector,
                     sector,
                     years[start],
-                    whole[start],
+                    self.whole[start],
                     years,
                     start,
                 )
@@ -469,7 +493,9 @@ class LevelTree:
             ]
         )
         year, words = year_label(start), self.config.whole
+        names = {self.sectors.get(name, sector_key(name)): name for name in sectors}
         for sector in nodes:
+            sector["difference"] = self.difference(start, names[sector["id"]])
             inside = [row for row in organizations if row["sector"] == sector["id"]]
             sector["headline"] = say.largest_part(
                 inside,
@@ -481,6 +507,7 @@ class LevelTree:
             "level": self.level,
             **self.year_block(start),
             "headline": say.largest_part(nodes, "sectors", words, year),
+            "difference": self.difference(start),
             "sectors": nodes,
             "organizations": organizations,
         }
@@ -784,13 +811,12 @@ def level_index(db, level, config, tree):
         "program": config.programs,
         "category": config.categories,
     }
-    missing = [{"step": step, "text": text} for step, text in config.missing]
     records = [
         {
             "key": kind.key,
             "label": kind.label,
             "note": kind.note,
-            "source": any_source_ref(kind.source, db.through.get(kind.source)),
+            "source": db.ref(kind.source),
         }
         for kind in config.records
     ]
@@ -805,11 +831,11 @@ def level_index(db, level, config, tree):
             {
                 "key": plan.source,
                 "label": plan.label,
-                "source": any_source_ref(plan.source, db.through.get(plan.source)),
+                "source": db.ref(plan.source),
             }
             for plan in config.plans
         ],
-        "missing": missing,
+        "missing": missing_words(config, tree),
         "years": None,
         "organizations": None,
         "separate_measures": [
@@ -817,9 +843,9 @@ def level_index(db, level, config, tree):
                 "key": key,
                 "label": label,
                 "why": why,
-                "source": any_source_ref(source, db.through.get(source)),
+                "source": db.ref(BASES[basis].source, basis=basis),
             }
-            for key, source, label, why in config.separate
+            for key, basis, label, why in config.separate
         ],
     }
     years_with = {"sector": [], "organization": [], "program": [], "category": [], "records": []}
@@ -846,13 +872,36 @@ def level_index(db, level, config, tree):
             "number": number,
             "label": label,
             "years": years_with[key],
-            "source": any_source_ref(source, db.through.get(source))
+            "source": db.ref(source)
             if (source := sources.get(key, config.organizations if key == "sector" else None))
             else None,
         }
         for number, (key, label) in enumerate(STEPS, start=1)
     ]
     return page
+
+
+def missing_words(config, tree):
+    """config.missing with the years that are there filled in."""
+
+    def years(by_organization):
+        return year_ranges(
+            {start for by_year in by_organization.values() for start, found in by_year.items() if found}
+        )
+
+    known = {"program_category": years(tree.cells)} if tree else {}
+    steps = {"program": tree.programs, "category": tree.categories, "plan": tree.plans} if tree else {}
+    result = []
+    for step, text in config.missing:
+        found = {**known, "years": years(steps[step]) if step in steps else ""}
+        kept = [
+            sentence.format(**found)
+            for sentence in re.split(r"(?<=\.) ", text)
+            if all(found.get(name) for name in re.findall(r"{(\w+)}", sentence))
+        ]
+        if kept:
+            result.append({"step": step, "text": " ".join(kept)})
+    return result
 
 
 def organization_entry(tree, key):
@@ -882,19 +931,23 @@ def money_items_by_year(db, level):
     return counts
 
 
-def separate_page(db, level, source, label, why):
-    rows = db.rows("explore_separate", {"source": source})
+def separate_page(db, level, key, label, why):
+    basis = BASES[key]
+    source = basis.source
+    rows = db.rows(
+        "explore_separate",
+        {"source": source, "measure": basis.measure, "leaves_out": list(basis.leaves_out)},
+    )
     amounts, whole = nested(float), defaultdict(float)
     for row in rows:
         amounts[row["name"]][row["year_start"]] += row["amount"]
         whole[row["year_start"]] += row["amount"]
-    break_day = BREAKS.get(source, (None,))[0]
 
-    def change(history, start):
+    def change(history, start, sector=None):
         before = history.get(year_after(start, -1))
         if start == min(whole):
             status = "first_year"
-        elif start == break_day:
+        elif start in [found.day for found in breaks_of(source, sector)]:
             status = "not_comparable"
         else:
             status = "ok" if before else "new"
@@ -919,7 +972,7 @@ def separate_page(db, level, source, label, why):
                             "sector": db.sectors.get(row["sector"], sector_key(row["sector"])),
                             "amount": cad(row["amount"]),
                             "share": share(row["amount"], whole[start]),
-                            **change(amounts[row["name"]], start),
+                            **change(amounts[row["name"]], start, row["sector"]),
                             "plan": None,
                         }
                         for row in group
@@ -932,7 +985,7 @@ def separate_page(db, level, source, label, why):
         "level": level,
         "label": label,
         "why": why,
-        "source": any_source_ref(source, newest),
+        "source": db.ref(source, newest, basis=key),
         "years": years or None,
     }
 

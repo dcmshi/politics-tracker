@@ -5,11 +5,12 @@
 <script lang="ts" generics="Row extends object">
 	import type { Snippet } from 'svelte';
 	import BesideNotes from '#lib/components/BesideNotes.svelte';
+	import CountedAs from '#lib/components/CountedAs.svelte';
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import SourceFooter from '#lib/components/SourceFooter.svelte';
 	import { usePage } from '#lib/data/page-context.ts';
-	import type { SourceRef } from '#lib/data/types.ts';
+	import type { Basis, Difference, SourceRef, Unit, Whole } from '#lib/data/types.ts';
 	import { keepYears } from '#lib/design/format.ts';
 
 	interface Props {
@@ -18,7 +19,11 @@
 		/** What, where, when and in what unit; how to read it. */
 		description: string;
 		/** Null: not loaded yet. */
-		block: { headline?: string | null; sources: SourceRef[] } | null | undefined;
+		block: { headline?: string | null; sources: SourceRef[]; wholes?: Whole[]; unit?: Unit } | null | undefined;
+		/** Other figures for the same thing, for a block that is not a field of the page. */
+		differences?: Difference[];
+		/** How what is drawn is counted, when the block also names sources of something beside it. */
+		bases?: (Basis | null)[];
 		/** Loaded, but nothing to draw. */
 		empty?: boolean;
 		/** Replaces block.headline when a control on the chart changes the finding. */
@@ -28,7 +33,7 @@
 		controls?: Snippet;
 		children: Snippet;
 	}
-	let { title, description, block, empty = false, headline = block?.headline, table, controls, children }: Props = $props();
+	let { title, description, block, differences, bases = block?.sources.map((s) => s.basis) ?? [], empty = false, headline = block?.headline, table, controls, children }: Props = $props();
 
 	const id = $props.id();
 	let showTable = $state(false);
@@ -43,6 +48,8 @@
 		<div>
 			<h3 id="{id}-t">{finding ?? title}</h3>
 			<p id="{id}-d">{#if finding}<strong>{title}.</strong>{' '}{/if}{keepYears(description)}</p>
+			<!-- A chart that counts things has no dollars to explain. -->
+			{#if block && status === 'ready' && block.unit !== 'count'}<CountedAs {bases} wholes={block.wholes} />{/if}
 		</div>
 		{#if table && status === 'ready'}
 			<button class="btn" onclick={() => (showTable = !showTable)}>{showTable ? 'Show chart' : 'Show table'}</button>
@@ -58,7 +65,7 @@
 		{:else}
 			{@render children()}
 		{/if}
-		<BesideNotes {block} />
+		<BesideNotes {block} {differences} />
 	{/if}
 
 	{#if block?.sources.length}<SourceFooter sources={block.sources} />{/if}

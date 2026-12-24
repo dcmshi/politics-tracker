@@ -1,21 +1,20 @@
 """Spending figures used by the overview, the three government pages and the sector page."""
 
-from export.common import compared_stat, source_ref, year_end, year_label
+from export.common import breaks, compared_stat, whole, year_end, year_label
 from export.config import GOVERNMENTS
+from export.counts import DEBT, counts, headline_totals, way_ref
+from export.sources import BASES
 
-FUNCTION = "reference.cofog_component"
 CITY = "toronto.operating_budget"
 MONTHLY = "federal.fiscal_monitor"
 QUARTERLY = "ontario.fao_spending"
 CITY_ACTUAL = "legislatures.fir_toronto"
-STATEMENTS = "ontario.ministry_statements"
-HOUSING_SECTOR = "Social services and housing"
 # A sector smaller than this in every year is a few stray dollars, not worth a line or a bar.
 MIN_SECTOR = 1e6
 
 # Not a whole government: capital only, police only, or a different cut of the same money.
 # The City's yearly accounts are complete but count differently from its budget, so they are
-# only ever read by the annual-accounts and sector queries, which name them.
+# only ever read as ways of counting (export/counts.py), which name them.
 PARTIAL_SOURCES = {"toronto.capital_budget", "toronto.police_budget", "federal.infobase_object", CITY_ACTUAL}
 
 
@@ -35,7 +34,7 @@ def real_caveat(db, *levels):
 
 
 def monthly(db):
-    """Federal months: list of rows with expenses, debt_charges and revenue."""
+    """Federal months: list of rows with expenses and revenue."""
     return db.rows("federal_monthly")
 
 
@@ -43,18 +42,12 @@ def fiscal_year_start(day):
     return day.replace(year=day.year if day.month >= 4 else day.year - 1, month=4, day=1)
 
 
-def monthly_years(rows):
-    """Complete federal fiscal years: {April 1: totals}."""
+def by_fiscal_year(months):
+    """Federal months grouped by fiscal year: {April 1: its rows, oldest first}."""
     years = {}
-    for row in rows:
-        total = years.setdefault(
-            fiscal_year_start(row["period_start"]),
-            {"months": 0, "expenses": 0, "revenue": 0, "debt_charges": 0},
-        )
-        total["months"] += 1
-        for key in ("expenses", "revenue", "debt_charges"):
-            total[key] += row[key] or 0
-    return {start: total for start, total in years.items() if total["months"] == 12}
+    for row in months:
+        years.setdefault(fiscal_year_start(row["period_start"]), []).append(row)
+    return dict(sorted(years.items()))
 
 
 def quarterly(db):
@@ -62,52 +55,26 @@ def quarterly(db):
     return {row["period_start"]: row["amount"] for row in db.rows("ontario_quarters")}
 
 
-def sector_years(db):
-    """Spending by level, sector and year: {level: {sector name: {start: dollars}}}.
-
-    Federal and Ontario: StatCan by function. Toronto: the actual spending it reports to the
-    province, without depreciation and with interest split out, which is how StatCan counts.
-    """
-    result = {}
-    for row in db.rows("function_spending"):
-        result.setdefault(row["level"], {}).setdefault(row["sector"], {})[row["year_start"]] = row["amount"]
-    for row in db.rows("toronto_actual_sectors"):
-        result.setdefault("toronto", {}).setdefault(row["sector"], {})[row["year_start"]] = row["amount"]
-    return result
+# --- Headline numbers --------------------------------------------------------------
 
 
-def chart_years(db, level, sector, years):
-    """A sector's years for a line chart: Toronto's public housing is taken out.
-
-    Its accounting changed in 2013 and again around 2023, so a line that included it would
-    show falls and jumps that never happened. Tables and totals keep it.
-    """
-    if level != "toronto" or sector != HOUSING_SECTOR:
-        return years
-    housing = {
-        row["year_start"]: row["public_housing"]
-        for row in db.rows("toronto_actual_sectors")
-        if row["sector"] == sector
-    }
-    return {start: amount - housing.get(start, 0) for start, amount in years.items()}
+def headline_ref(db, level):
+    """What compared_stat() needs to name the source of a government's headline total."""
+    return lambda end: way_ref(db, GOVERNMENTS[level].ways[0], end)
 
 
-def annual_totals(db, level):
-    """(source, {year start: dollars actually spent}) for complete years only."""
-    source = GOVERNMENTS[level].totals_source
-    if source == MONTHLY:
-        return source, {start: row["expenses"] for start, row in monthly_years(monthly(db)).items()}
-    return source, {row["year_start"]: row["spending"] for row in accounts(db, source)}
+def headline_whole(level, years):
+    """The same for what a share or a per-person figure is worked out from."""
+    return lambda start: [whole(years[start], year_label(start), level)]
 
 
 def total_stat(db, level, key="spending", label="Total spending"):
     """Total spending in the newest complete year. Nothing when no year is loaded."""
-    source, years = annual_totals(db, level)
-    return compared_stat(key, label, "cad", years, lambda end: source_ref(source, end))
+    return compared_stat(key, label, "cad", headline_totals(db, level), headline_ref(db, level))
 
 
 def per_person_stat(db, level, key="per_person", label="Spending per person, after inflation"):
-    source, years = annual_totals(db, level)
+    years = headline_totals(db, level)
     real = {
         start: db.deflator.per_person(amount, level, start, year_end(start))
         for start, amount in years.items()
@@ -117,65 +84,58 @@ def per_person_stat(db, level, key="per_person", label="Spending per person, aft
         label,
         "cad",
         real,
-        lambda end: source_ref(source, end),
+        headline_ref(db, level),
         lambda start: f"{year_label(start)}, in {db.deflator.base_year} dollars",
+        wholes=headline_whole(level, years),
     )
 
 
-def debt_stat(db, key="debt_charges", label="Interest on debt"):
-    years = {start: row["debt_charges"] for start, row in monthly_years(monthly(db)).items()}
-    return compared_stat(key, label, "cad", years, lambda end: source_ref(MONTHLY, end))
+def debt_stat(db, level, key="debt_charges", label="Interest on debt"):
+    found = db.once(counts).get((GOVERNMENTS[level].ways[0], level), {})
+    years = {start: sectors[DEBT] for start, sectors in found.items() if DEBT in sectors}
+    return compared_stat(
+        key,
+        label,
+        "cad",
+        years,
+        headline_ref(db, level),
+        wholes=headline_whole(level, headline_totals(db, level)),
+    )
 
 
-def level_totals(by_sector):
-    """{level: {start: dollars}} from sector_years()."""
-    totals = {}
-    for level, sectors in by_sector.items():
-        for years in sectors.values():
-            for start, amount in years.items():
-                totals.setdefault(level, {}).setdefault(start, 0)
-                totals[level][start] += amount
-    return totals
+# --- Sectors -----------------------------------------------------------------------
 
 
-def source_caveat(source):
-    return source_ref(source)["caveat"] or ""
+def sector_lines(db, level, by_sector):
+    """One line per sector worth showing, for time_series()."""
+    return [
+        (db.sectors[name], name, level, years)
+        for name, years in by_sector.get(level, {}).items()
+        if any(abs(amount) >= MIN_SECTOR for amount in years.values())
+    ]
 
 
-def sector_sources(db, levels, by_sector, real=True, housing=None):
-    """Footers for sector charts; ``real`` adds how the per-person view is made.
-
-    housing: what to say about Toronto's public housing: 'line' (left out), 'total' or None.
-    """
-    refs = []
+def sector_sources(db, levels, by_sector, real=True):
+    """Footers for charts by purpose; ``real`` adds how the per-person view is made."""
+    refs = {}
+    for level in levels:
+        if level in by_sector:
+            newest = max(max(years) for years in by_sector[level].values())
+            basis = GOVERNMENTS[level].sectors_by
+            refs[basis] = max(newest, refs.get(basis, newest))
     method = real_caveat(db, *levels) if real else ""
-    national = [level for level in levels if level != "toronto" and level in by_sector]
-    if national:
-        newest = max(max(years) for level in national for years in by_sector[level].values())
-        refs.append(
-            source_ref(
-                FUNCTION,
-                newest.replace(year=newest.year + 1, month=3, day=31),
-                f"{source_caveat(FUNCTION)} {method}".strip(),
-            )
-        )
-    if "toronto" in levels and "toronto" in by_sector:
-        newest = max(max(years) for years in by_sector["toronto"].values())
-        extra = "" if national else method
-        words = {
-            "line": "Public housing is left out of this chart because the way it is counted changed in 2013 and again around 2023.",
-            "total": "The way public housing is counted changed in 2013, which lowers later years by a few percent.",
-        }.get(housing, "")
-        text = (
-            "Actual spending by the City and its agencies, as reported to the province. Leaves out depreciation and shows interest "
-            "as debt charges, to match Statistics Canada's method."
-        )
-        refs.append(
-            source_ref(
-                CITY_ACTUAL, newest.replace(month=12, day=31), " ".join(filter(None, [text, words, extra]))
-            )
-        )
-    return refs
+    return [
+        way_ref(db, basis, year_end(newest), method if place == 0 else "")
+        for place, (basis, newest) in enumerate(refs.items())
+    ]
+
+
+def sector_breaks(level, sector=None, series_key=None):
+    """Where the lines of a chart by purpose are cut: one sector's, or a government's total."""
+    return breaks(BASES[GOVERNMENTS[level].sectors_by].source, series_key, sector)
+
+
+# --- Budgets -----------------------------------------------------------------------
 
 
 def pick_source(db, level, preferred, need_actual):
@@ -201,8 +161,3 @@ def pick_source(db, level, preferred, need_actual):
     # spending. The City only publishes budgets: take its newest one, not its 2010 actuals.
     done = [row for row in years if row["is_complete"] and row["actual"] and row["budget"]]
     return source, (years if level == "toronto" and not need_actual else done or years)[-1], years
-
-
-def accounts(db, source):
-    """One source of yearly accounts: [{year_start, spending, revenue}]."""
-    return db.rows("annual_accounts_totals", {"source": source})

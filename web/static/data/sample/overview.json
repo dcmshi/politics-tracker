@@ -17,8 +17,14 @@
 				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
 				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only. The real monthly series is unaudited."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		},
 		{
 			"key": "on_year",
@@ -32,8 +38,14 @@
 				"name": "SAMPLE of Public Accounts of Ontario",
 				"url": "https://data.ontario.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		},
 		{
 			"key": "to_year",
@@ -47,8 +59,14 @@
 				"name": "SAMPLE of City of Toronto open data",
 				"url": "https://open.toronto.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		},
 		{
 			"key": "fed_pc",
@@ -62,8 +80,14 @@
 				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
 				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only. The real monthly series is unaudited."
-			}
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
 		}
 	],
 	"per_hundred": {
@@ -294,7 +318,12 @@
 				"name": "SAMPLE of Statistics Canada, table 10-10-0024",
 				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -412,7 +441,12 @@
 				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
 				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only. The real monthly series is unaudited."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -1927,12 +1961,18 @@
 		"events": [],
 		"incomplete_before": null,
 		"partial_after": null,
+		"partial_label": null,
 		"sources": [
 			{
 				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
 				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only. The real monthly series is unaudited."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -2344,12 +2384,18 @@
 		"events": [],
 		"incomplete_before": null,
 		"partial_after": null,
+		"partial_label": null,
 		"sources": [
 			{
 				"name": "SAMPLE of Statistics Canada, table 10-10-0024",
 				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -2459,16 +2505,94 @@
 				"name": "SAMPLE of GC InfoBase",
 				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			},
 			{
 				"name": "SAMPLE of Public Accounts of Ontario",
 				"url": "https://data.ontario.ca/",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
+	"all_governments": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025-26",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample health",
+				"value": 400000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample pensions",
+				"value": 200000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample schools",
+				"value": 133333333333,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0024",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"differences": [
+		{
+			"about": "per_hundred",
+			"level": "federal",
+			"subject": "Sample federal spending",
+			"rows": [
+				{
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 500000000000,
+					"share": null,
+					"here": true
+				},
+				{
+					"basis": {
+						"label": "a made-up count of costs",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 525000000000,
+					"share": null,
+					"here": false
+				}
+			]
+		}
+	],
 	"notes": [
 		{
 			"title": "Sample note",
@@ -2476,5 +2600,6 @@
 			"about": null
 		}
 	],
-	"answer": null
+	"answer": null,
+	"answer_counted": null
 }

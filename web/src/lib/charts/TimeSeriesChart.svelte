@@ -56,7 +56,7 @@
 	const shaded = $derived.by(() => {
 		const list: [string, string, string][] = [];
 		if (span && data?.incomplete_before && data.incomplete_before > span.first) list.push([span.first, data.incomplete_before, 'Incomplete records']);
-		if (span && data?.partial_after && data.partial_after <= span.last) list.push([data.partial_after, span.last, 'Not finished']);
+		if (span && data?.partial_after && data.partial_after <= span.last) list.push([data.partial_after, span.last, data.partial_label ?? '']);
 		return list;
 	});
 

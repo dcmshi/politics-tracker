@@ -16,7 +16,7 @@ Never sum: the three governments; Toronto operating + capital; contract/grant co
 
 ## Ranked changes
 1. Headline captions: add `headline: string | null` to each chart block, generated in export/pages/* from the data; ChartFrame shows it as title and demotes the topic title to subtitle. Pattern "{Subject} {verb} {number} {since/in period}"; fall back to topic title.
-2. "Where each $100 goes": latest sector_share values; one panel per government, same 0-50 axis, sorted, sector colours, value at bar end; phone: government switch. Lead chart of Overview. Say "per $100 spent" (not "of your taxes"). Note Toronto sector data excludes public housing.
+2. "Where each $100 goes": latest sector_share values; one panel per government, same 0-50 axis, sorted, sector colours, value at bar end; phone: government switch. Lead chart of Overview. Say "per $100 spent" (not "of your taxes"). Toronto sector data includes public housing (see "One count per figure").
 3. Contract size bands: new query — count, value, non-competitive value by band (<$25k, $25-100k, $100k-1M, $1-10M, $10-100M, $100M+), five complete years. Two bars per band: share of contracts vs share of dollars. Caption "97 contracts account for half the money." Footnote possible double count of jointly held deals. Lead chart of Contracts.
 4. Break-aware lines: extend EventMarker.kind with `break`, plus incomplete_before / partial_after dates; TimeSeriesChart stops the line at a break, starts a new segment, shades incomplete spans with a text label. Apply to Ontario quarterly 2024-25 (FAO scope change), Toronto operating budget 2022 (Toronto Water), grants before 2018, public housing 2013.
 5. Year-end chart: from existing month_profile; three small-multiple column charts (federal contracts, Toronto contracts, Toronto cards) by COUNT (cards exist by value only — label it), year-end month highlighted, 8.3% reference line. Replaces the flags bar chart of flag counts and the monthly value line.
@@ -45,6 +45,15 @@ Then: collapse long tables behind "Browse records"; in-page links.
 ## Rules
 Captions: finding first, then what/where/when/unit; no cause unless a source states it. Units: real per person for spending trends; per $100 for mix; nominal for budgets, contracts, grants; counts beside contract dollars. Label lines directly. Missing data: leave the gap AND label it. Partial years: hollow marker or lighter bar "to September", never in a change figure. Phones: up to 4 stacked small multiples, else selector; tooltips never hold essential facts. Accessibility: keep table view; never colour alone; keyboard access to chart selection.
 Avoid: pie (9-11 sectors), dual axes, NOMINATE-style scatter (reads as ideology; in Canada first dimension is government vs opposition), log scales for lay readers (prefer labelled bands), treemap for "how much bigger", stacking the three governments.
+
+### One count per figure (added 2026-12-24)
+
+- Every total, share, per-person figure and change names how it is counted, with the total a share is of. The words come from `BASES` in `export/sources.py`, never from a page.
+- Where a page counts a government another way than its headline total, the note "Why other figures on this site differ" sits at that spot, made from the definitions and the amounts. No free-text notes about this.
+- One treatment per subject. Toronto's actual spending leaves out depreciation and includes public housing on every page; only the filed yearly accounts, which set revenue beside spending, keep depreciation. Both changes in how housing is counted (2013, 2023) cut the lines they touch.
+- An advance contract award notice is neither a competition nor the absence of one: always its own band, and the no-competition signal gives the figure both ways.
+- Text never states which years exist or how many records are affected: the export reads that from the data. A record dated after it was loaded moves no "data through" date or newest year.
+- Governments may be added together only with a source that takes out the transfers between them (Statistics Canada table 10-10-0005).
 
 ## Drill-down and accountability (added 2026-12-24)
 

@@ -1,6 +1,5 @@
 """Spider callbacks, given saved pages instead of the network."""
 
-import asyncio
 import logging
 from pathlib import Path
 
@@ -153,7 +152,7 @@ def test_commons_index_finds_the_quarters():
         ("2025-4", f"{COMMONS}/2025/4"),
         ("2026-1", f"{COMMONS}/2026/1?summaryId=0a1b2c3d-0000-0000-0000-000000000001"),
     ]
-    only = CommonsExpensesSpider(only="2026-1").parse_index(response)
+    only = CommonsExpensesSpider(only="2026-1", details="0").parse_index(response)
     assert [r.cb_kwargs["quarter"] for r in only] == ["2026-1"]
 
 
@@ -212,18 +211,57 @@ def test_senate_quarter_is_final_once_a_newer_one_is_listed():
 # --- Parliament ---------------------------------------------------------------------
 
 
-def test_parliament_checks_the_open_session_every_run_and_keeps_closed_ones():
-    spider = ParliamentSpider()
-    spider.config = {**spider.config, "sessions": ["9-1", "45-2", "45-10"]}
+def legisinfo(*sessions):
+    """The LEGISinfo page, as far as its session menu goes."""
+    menu = "".join(f'<a data-value="{name}" data-input="parlsession">{name}</a>' for name in sessions)
+    return HtmlResponse("https://example.org", body=f'{menu}<a data-value="1">x</a>'.encode())
 
-    async def collect():
-        return [item async for item in spider.start()]
 
-    for item in asyncio.run(collect()):
+def test_parliament_takes_the_sessions_from_the_menu():
+    spider = ParliamentSpider(ballots="0")
+    spider.config = {**spider.config, "first_session": "9-1"}
+    items = list(spider.parse_sessions(legisinfo("45-10", "45-2", "9-1", "8-3")))
+    assert [item["session"] for item in items if item["subdir"] == "bills"] == ["9-1", "45-2", "45-10"]
+    for item in items:
         if item["session"] == "45-10":  # the newest, by number and not by spelling
             assert item["expires_days"] == 0 and "immutable" not in item
         else:
             assert item["immutable"] is True
+
+
+def test_parliament_reports_a_page_without_sessions(caplog):
+    assert list(ParliamentSpider().parse_sessions(legisinfo())) == []
+    assert "No sessions listed" in caplog.text
+
+
+def test_parliament_ballots_follow_the_setting():
+    def vote_lists_read(spider):
+        found = spider.parse_sessions(legisinfo("44-1", "45-1"))
+        return [request.cb_kwargs["session"] for request in found if isinstance(request, scrapy.Request)]
+
+    assert vote_lists_read(ParliamentSpider()) == ["44-1", "45-1"]  # on in sources.yaml
+    assert vote_lists_read(ParliamentSpider(ballots="0")) == []
+    assert vote_lists_read(ParliamentSpider(only="45-1")) == ["45-1"]
+
+
+# --- Settings -----------------------------------------------------------------------
+
+
+def test_a_normal_pull_leaves_nothing_out():
+    # pipeline.py passes no arguments, so these must be on in sources.yaml.
+    assert ParliamentSpider().ballots
+    assert CommonsExpensesSpider().details
+    assert SenateExpensesSpider().details
+    assert SenateExpensesSpider().since == 0
+
+
+def test_arguments_override_the_settings():
+    spider = ParliamentSpider()
+    spider.config = {"on": True, "off": False}
+    assert spider.option("on", "") and not spider.option("off", "") and not spider.option("missing", "")
+    assert not any(spider.option("on", given) for given in ("0", "false", "No"))
+    assert spider.option("off", "1")
+    assert SenateExpensesSpider(since="2024").since == 2024
 
 
 # --- Reports ------------------------------------------------------------------------
@@ -233,7 +271,65 @@ def test_reports_marks_files_of_an_immutable_site():
     spider = ReportsSpider()
     url = "https://example.org/a.pdf"
     assert spider.report_item({"name": "site", "immutable": True}, url, "A")["immutable"] is True
-    assert "immutable" not in spider.report_item({"name": "other"}, url, "A")
+    assert not spider.report_item({"name": "other"}, url, "A")["immutable"]
+
+
+def reports_page(site, body, url="https://example.org/list", level=0, spider=None):
+    """What the reports spider takes from a page: (files, pages to visit)."""
+    response = HtmlResponse(url, body=body.encode(), encoding="utf-8")
+    results = list((spider or ReportsSpider()).parse_page(response, {"name": "site", **site}, level, ""))
+    return (
+        {r["url"]: r for r in results if isinstance(r, dict)},
+        [r.url for r in results if isinstance(r, scrapy.Request)],
+    )
+
+
+def test_reports_reads_links_outside_main_but_not_in_menus():
+    body = """<header><a href="/menu.pdf">m</a></header><nav><a href="/nav.pdf">n</a></nav>
+        <div><a href="/above.pdf">Download</a></div>
+        <main><a href="/inside.pdf">i</a><nav><a href="/contents.pdf">c</a></nav></main>
+        <footer><a href="/foot.pdf">f</a></footer>"""
+    files, _ = reports_page({"files": r"\.pdf$"}, body)
+    assert [url.rsplit("/", 1)[1] for url in files] == ["above.pdf", "inside.pdf", "contents.pdf"]
+
+
+def test_reports_derives_pages_that_no_page_links():
+    site = {
+        "files": r"\.pdf$",
+        "derive": [r"/(20\d\d)/$", r"/\1/autumn/contents.html"],
+        "follow": r"/20\d\d/(autumn/contents\.html)?$",
+    }
+    _, pages = reports_page(site, '<a href="/2024/">2024</a><a href="/about/">About</a>')
+    assert pages == ["https://example.org/2024/", "https://example.org/2024/autumn/contents.html"]
+
+
+def test_reports_names_files_after_their_page_unless_told_how():
+    body = '<a href="/2024/report.pdf">r</a>'
+
+    def name(site):
+        files, _ = reports_page({"files": r"\.pdf$", **site}, body, "https://example.org/audit.html", level=1)
+        return files["https://example.org/2024/report.pdf"]["filename"]
+
+    assert name({}) == "audit--report.pdf"
+    assert name({"name_parts": 1}) == "report.pdf"
+    assert name({"name_parts": 2}) == "2024--report.pdf"
+
+
+def test_reports_files_of_past_periods_are_final():
+    site = {
+        "files": r"/day-\d$",
+        "follow": r"/session-\d+$",
+        "period": r"/parliament-(\d+)/session-(\d+)",
+        "name_parts": 3,
+    }
+    spider = ReportsSpider()
+    addresses = [f"https://example.org/parliament-{name}" for name in ("9/session-3", "10/session-1")]
+    links = "".join(f'<a href="{address}">s</a>' for address in addresses)
+    assert reports_page(site, links, spider=spider)[1] == addresses
+    for address, final in zip(addresses, (True, False), strict=True):
+        day = f"{address}/day-1"
+        files, _ = reports_page(site, f'<a href="{day}">d</a>', address, level=1, spider=spider)
+        assert files[day]["immutable"] is final
 
 
 # --- Pages with file links ------------------------------------------------------------

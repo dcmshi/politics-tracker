@@ -8,7 +8,7 @@
 	import type { TimeSeriesData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import ChartFrame from './ChartFrame.svelte';
-	import { countingNotes, cutsFor, segments } from './breaks.ts';
+	import { cutsFor, segments } from './breaks.ts';
 	import LinePanel from './marks/LinePanel.svelte';
 	import { altText } from './options.ts';
 	import { linear } from './scale.ts';
@@ -80,7 +80,6 @@
 			</div>
 		{/each}
 	</div>
-	{#each countingNotes(data!) as n (n)}<p>{n}</p>{/each}
 </ChartFrame>
 
 <style>
@@ -92,10 +91,6 @@
 	h4 {
 		margin: 0;
 		font-size: var(--text-sm);
-	}
-	p {
-		font-size: var(--text-xs);
-		color: var(--ink-2);
 	}
 	.menu {
 		display: none;

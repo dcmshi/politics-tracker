@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BalanceChart from '#lib/charts/BalanceChart.svelte';
+	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
 	import HundredPanels from '#lib/charts/HundredPanels.svelte';
 	import SankeyChart from '#lib/charts/SankeyChart.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
@@ -39,6 +40,13 @@
 				title="Spending by each government"
 				description="Per person, each line is divided by that government’s own population. Totals overlap, because transfers from one government are spent by another."
 				data={d.spending_by_level}
+			/>
+		</Section>
+		<Section title="All governments together">
+			<RankedBarChart
+				title="What every government in Canada spends together"
+				description="Federal, provincial, territorial and local governments as if they were one, so money passed between them is counted once. Do not compare it with the other charts on this page."
+				data={d.all_governments}
 			/>
 		</Section>
 		<Section title="Ontario’s money, in and out">

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Stat } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
+	import CountedAs from './CountedAs.svelte';
 	let { stat }: { stat: Stat } = $props();
 
 	const change = $derived.by(() => {
@@ -27,6 +28,7 @@
 					: `${change.dir > 0 ? '▲ Up' : '▼ Down'} ${change.text} from ${stat.prior_label}`}</span
 			>{/if}
 	</dd>
+	{#if stat.unit !== 'count'}<dd class="basis"><CountedAs bases={[stat.source.basis]} wholes={stat.wholes} /></dd>{/if}
 	<dd class="source">
 		{#if /^https?:\/\//.test(stat.source.url)}<a href={stat.source.url} rel="external noopener">{stat.source.name}</a>{:else}{stat.source.name}{/if}
 	</dd>
@@ -80,6 +82,7 @@
 			font-size: 1.375rem;
 		}
 		.sub,
+		.basis,
 		.source {
 			grid-column: 1;
 			line-height: 1.35;

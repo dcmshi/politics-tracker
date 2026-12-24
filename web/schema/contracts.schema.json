@@ -14,6 +14,17 @@
 						"null"
 					]
 				},
+				"answer_counted": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Counted"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How the figures in `answer` are counted. Null when it states no dollars."
+				},
 				"stats": {
 					"type": "array",
 					"items": {
@@ -51,7 +62,7 @@
 							"type": "null"
 						}
 					],
-					"description": "Non-competitive share of contract value, one series per Level. Unit 'percent', grain 'year' or 'quarter'. Leave 'unknown' methods out of the denominator and say in the caveat how much was unknown."
+					"description": "Share of contract value awarded without competition, one series per Level. Unit 'percent', grain 'year'. Of contracts with a stated method: advance notices are in the whole, not in the share."
 				},
 				"non_competitive_share_by_count": {
 					"anyOf": [
@@ -64,7 +75,7 @@
 					],
 					"description": "The same share, counting contracts. Same series and dates, so the two can be stacked."
 				},
-				"value_by_method": {
+				"count_by_method": {
 					"anyOf": [
 						{
 							"$ref": "#/definitions/StackedAreaData"
@@ -73,7 +84,17 @@
 							"type": "null"
 						}
 					],
-					"description": "Federal contract value by method. Series keys are ProcurementMethods."
+					"description": "Federal contracts by method, by number and by value. Series keys are ProcurementMethods."
+				},
+				"value_by_method": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					]
 				},
 				"top_vendors": {
 					"anyOf": [
@@ -139,6 +160,17 @@
 						}
 					],
 					"description": "Largest dollar increase first, up to 300 rows."
+				},
+				"small_contracts": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CSmallContractRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Largest value first."
 				},
 				"consulting": {
 					"anyOf": [
@@ -236,11 +268,13 @@
 			"required": [
 				"meta",
 				"answer",
+				"answer_counted",
 				"stats",
 				"size_bands",
 				"contracts_by_year",
 				"non_competitive_share",
 				"non_competitive_share_by_count",
+				"count_by_method",
 				"value_by_method",
 				"top_vendors",
 				"top_vendors_toronto",
@@ -248,6 +282,7 @@
 				"organizations",
 				"growth_chart",
 				"contract_growth",
+				"small_contracts",
 				"consulting",
 				"grants_by_year",
 				"grants_by_organization",
@@ -285,6 +320,87 @@
 		},
 		"IsoDateTime": {
 			"type": "string"
+		},
+		"Counted": {
+			"type": "object",
+			"properties": {
+				"bases": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Basis"
+					}
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					}
+				}
+			},
+			"required": [
+				"bases",
+				"wholes"
+			],
+			"additionalProperties": false,
+			"description": "How the figures in a sentence are counted."
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"Whole": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set where a block shows several governments."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "The amount that shares are part of, or that a per-person figure is worked out from."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
 		},
 		"Stat": {
 			"type": "object",
@@ -324,6 +440,13 @@
 				},
 				"source": {
 					"$ref": "#/definitions/SourceRef"
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "What a share is part of, or a per-person figure is worked out from. [] for a plain total."
 				}
 			},
 			"required": [
@@ -334,7 +457,8 @@
 				"period_label",
 				"prior_value",
 				"prior_label",
-				"source"
+				"source",
+				"wholes"
 			],
 			"additionalProperties": false,
 			"description": "A headline number."
@@ -370,26 +494,46 @@
 					],
 					"description": "Date of the newest data in the block, or of the download if that is all we know."
 				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Years the source covers, read from the data, e.g. \"2016 to 2022\". Null for a single year or list."
+				},
 				"caveat": {
 					"type": [
 						"string",
 						"null"
 					],
 					"description": "One or two plain sentences on limits or method. Null if there are none."
+				},
+				"basis": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Basis"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How it counts money. Null when the block shows no dollars from it."
 				}
 			},
 			"required": [
 				"name",
 				"url",
 				"as_of",
-				"caveat"
+				"covers",
+				"caveat",
+				"basis"
 			],
 			"additionalProperties": false,
 			"description": "Shown under every chart."
 		},
 		"IsoDate": {
 			"type": "string",
-			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
 		},
 		"SizeBandsData": {
 			"type": "object",
@@ -400,6 +544,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"headline": {
 					"type": [
@@ -443,6 +594,9 @@
 				"non_competitive_value": {
 					"type": "number"
 				},
+				"advance_notice_value": {
+					"type": "number"
+				},
 				"contract_share": {
 					"type": "number",
 					"description": "Fractions of all contracts and of all dollars; each column adds up to 1."
@@ -456,6 +610,7 @@
 				"contracts",
 				"value",
 				"non_competitive_value",
+				"advance_notice_value",
 				"contract_share",
 				"value_share"
 			],
@@ -471,6 +626,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"headline": {
 					"type": [
@@ -541,6 +703,13 @@
 						}
 					],
 					"description": "Periods starting on or after this date are not finished: shaded and labelled. Null when all are."
+				},
+				"partial_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "What those periods are, e.g. \"Not finished\" or \"Forecast\". Null with partial_after."
 				}
 			},
 			"required": [
@@ -550,6 +719,7 @@
 				"incomplete_before",
 				"nominal",
 				"partial_after",
+				"partial_label",
 				"real_base_year",
 				"real_per_capita",
 				"sources",
@@ -619,6 +789,10 @@
 					"type": "string",
 					"description": "Short, e.g. \"Count widened\"."
 				},
+				"text": {
+					"type": "string",
+					"description": "What changed, in a sentence. Printed below the chart."
+				},
 				"kind": {
 					"type": "string",
 					"enum": [
@@ -635,6 +809,7 @@
 			"required": [
 				"date",
 				"label",
+				"text",
 				"kind"
 			],
 			"additionalProperties": false
@@ -649,6 +824,13 @@
 					},
 					"description": "At least one."
 				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
 				"headline": {
 					"type": [
 						"string",
@@ -659,6 +841,20 @@
 				"grain": {
 					"$ref": "#/definitions/Grain"
 				},
+				"unit": {
+					"type": "string",
+					"enum": [
+						"cad",
+						"count"
+					]
+				},
+				"events": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/EventMarker"
+					},
+					"description": "Breaks in the way of counting: explained below the chart, since bands cannot be cut."
+				},
 				"series": {
 					"type": "array",
 					"items": {
@@ -667,13 +863,15 @@
 				}
 			},
 			"required": [
+				"events",
 				"grain",
 				"headline",
 				"series",
-				"sources"
+				"sources",
+				"unit"
 			],
 			"additionalProperties": false,
-			"description": "Parts of a whole over time, in raw dollars; the site computes shares. All series must cover the same dates. Values must be >= 0. More than 8 series: the smallest are folded into \"Other\" by the site."
+			"description": "Parts of a whole over time, in raw dollars or plain numbers; the site computes shares. All series must cover the same dates. Values must be >= 0. More than 8 series: the smallest are folded into \"Other\" by the site."
 		},
 		"RankedBarData": {
 			"type": "object",
@@ -684,6 +882,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"headline": {
 					"type": [
@@ -765,14 +970,6 @@
 			],
 			"additionalProperties": false
 		},
-		"Level": {
-			"type": "string",
-			"enum": [
-				"federal",
-				"ontario",
-				"toronto"
-			]
-		},
 		"TableData<ContractOrgRow>": {
 			"type": "object",
 			"properties": {
@@ -782,6 +979,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -831,6 +1035,13 @@
 					],
 					"description": "The same share, counting contracts instead of dollars."
 				},
+				"advance_notice_share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Of the same value, the part awarded after an advance notice."
+				},
 				"top3_vendor_share": {
 					"type": [
 						"number",
@@ -859,6 +1070,7 @@
 				"value",
 				"non_competitive_share",
 				"non_competitive_share_by_count",
+				"advance_notice_share",
 				"top3_vendor_share",
 				"top_vendor",
 				"growth"
@@ -875,6 +1087,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"headline": {
 					"type": [
@@ -943,6 +1162,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -1032,6 +1258,75 @@
 			"additionalProperties": false,
 			"description": "A contract whose value rose a lot after award."
 		},
+		"TableData<SmallContractRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SmallContractRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"SmallContractRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"organization": {
+					"type": "string"
+				},
+				"contracts": {
+					"type": "number"
+				},
+				"value": {
+					"type": "number"
+				},
+				"card_share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Fraction of `contracts` made on acquisition cards."
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"organization",
+				"contracts",
+				"value",
+				"card_share"
+			],
+			"additionalProperties": false,
+			"description": "Federal purchases of $10,000 or less, one department and year. No suppliers are published."
+		},
 		"TableData<ContractRow>": {
 			"type": "object",
 			"properties": {
@@ -1041,6 +1336,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",
@@ -1143,9 +1445,11 @@
 			"type": "string",
 			"enum": [
 				"competitive",
+				"advance_notice",
 				"non_competitive",
 				"unknown"
-			]
+			],
+			"description": "advance_notice: a supplier was named in advance and others could object before the award. The publisher lists it apart from the other two, so it is never counted as either."
 		},
 		"TableData<GrantRow>": {
 			"type": "object",
@@ -1156,6 +1460,13 @@
 						"$ref": "#/definitions/SourceRef"
 					},
 					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
 				},
 				"rows": {
 					"type": "array",

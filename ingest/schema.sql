@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS core.contracts (
     value              DECIMAL(18, 2),   -- current total value
     original_value     DECIMAL(18, 2),
     amendment_value    DECIMAL(18, 2),
-    procurement_method VARCHAR CHECK (procurement_method IN ('competitive', 'non_competitive', 'unknown')),
+    -- advance_notice: a supplier was named in advance and others could object before the award.
+    procurement_method VARCHAR CHECK (procurement_method IN ('competitive', 'advance_notice', 'non_competitive', 'unknown')),
     method_detail      VARCHAR,  -- the publisher's own wording or code
     number_of_bids     INTEGER,
     commodity_type     VARCHAR,  -- goods | services | construction | other

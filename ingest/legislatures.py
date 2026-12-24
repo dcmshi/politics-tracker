@@ -143,6 +143,10 @@ def _member_rows(path):
     return rows
 
 
+# Dashes and apostrophes are typed differently on every page.
+PLAIN_MARKS = str.maketrans("–—’", "--'")
+
+
 class _Members:
     """Finds an MPP's full name, riding and party on a given day.
 
@@ -181,24 +185,24 @@ class _Members:
         'Smith (Bay of Quinte)'. Only a name that fits exactly one MPP
         sitting that day counts.
         """
-        last, printed_riding = full_match(r"(.+?)(?: \((.+)\))?", printed).groups()
-        # Kusendova was later printed as Kusendova-Bashta.
-        found = [
-            r
-            for r in self.sitting(day)
-            if r["person_name"].endswith(f" {last}") or f" {last}-" in r["person_name"]
-        ]
+        last, printed_riding = full_match(r"(.+?)(?: \((.+)\))?", printed.translate(PLAIN_MARKS)).groups()
+        found = []
+        for row in self.sitting(day):
+            name = row["person_name"].translate(PLAIN_MARKS)
+            # Kusendova was later printed as Kusendova-Bashta.
+            if name.endswith(f" {last}") or f" {last}-" in name:
+                found.append(row)
         if printed_riding:
-            found = [r for r in found if r["riding"] == printed_riding]
+            found = [r for r in found if r["riding"].translate(PLAIN_MARKS) == printed_riding]
         return found[0] if len(found) == 1 else None
 
 
 def load_ola_members(con):
-    """MPPs who sat in the 43rd or 44th Parliament of Ontario (since June 2022).
+    """MPPs who sat in the Legislative Assembly of Ontario since 1995 (36th Parliament).
 
     raw.ola_members has one row per member, Parliament, riding and party, with
-    dates. Earlier Parliaments appear only for members who also sat in these
-    two, so they are not complete. end_date is NULL for sitting members.
+    dates. Parliaments before the 36th appear only for members who also sat later,
+    so they are not complete. end_date is NULL for sitting members.
     """
     members = _Members()
     if not members.rows:
@@ -236,20 +240,22 @@ def _bill_record(path):
         else None
     )
     names = [_first_last(s.replace(office.group(0), "").strip() if office else s) for s in sponsors]
-    # Newest event first. The page lists every step of the bill.
+    # Newest event first. The page lists every step of the bill, in rows of date,
+    # stage, event, outcome and committee. Before the 42nd Parliament the event and
+    # its outcome are one column. (Some pages leave out the headings.)
     events = [
-        row
+        (day, row[1], row[2], row[3] if len(row) == 5 else "-")
         for table in page.xpath('//div[contains(@class, "bill-status-tab")]//table')
         for row in _table_rows(table)
-        if len(row) == 5 and _long_date(row[0])
+        if len(row) in (4, 5) and (day := _long_date(row[0]))
     ]
-    dates = [_long_date(row[0]) for row in events]
-    first_reading = [_long_date(row[0]) for row in events if row[1] == "First Reading"]
+    dates = [day for day, *_ in events]
+    first_reading = [day for day, stage, *_ in events if stage == "First Reading"]
     status = None
     # A few procedural notes have no stage ("-") and say nothing about status.
-    staged = [row for row in events if row[1] != "-"]
+    staged = [event for event in events if event[1] != "-"]
     if staged:
-        _, stage, event, outcome, _ = staged[0]
+        _, stage, event, outcome = staged[0]
         status = event if stage == "Royal Assent" else f"{stage}: {event}"
         status += f" - {outcome}" if outcome != "-" else ""
     return {
@@ -269,7 +275,7 @@ def _bill_record(path):
 
 
 def load_ola_bills(con):
-    """Bills before the Legislative Assembly of Ontario since August 2022.
+    """Bills before the Legislative Assembly of Ontario since 1995 (36th Parliament).
 
     One saved page per bill. raw.ola_bills also keeps co-sponsors and the
     sponsoring minister's office, which core.bills has no column for.
@@ -291,25 +297,50 @@ def load_ola_bills(con):
 
 # --- Ontario recorded votes ---------------------------------------------------
 
-# The 43rd Parliament was dissolved on 28 January 2025; the 44th first sat in April.
-FORTY_FOURTH_PARLIAMENT = date(2025, 2, 1)
-
+SESSION = re.compile(r"/parliament-(\d+)/session-(\d+)/")
 DIVISION_COUNTS = re.compile(r"Ayes (\d+), Nays (\d+)")
 SUBJECT_START = re.compile(
-    r"^(First|Second|Third) Reading of|^Motion (for|that)|^Amendment|\bmoved\b|^On motion|^Bill \w+ ?,"
-    r"|^Private Members.{0,3} Notice|^Opposition Day|^The Order of the Day",
+    r"^(First|Second|Third) Reading of|^Motion (for|that|by|relating)|^Amendment|\bmoved\b|^On motion|^Bill \w+ ?,"
+    r"|^Private Members.{0,3} Notice|^Opposition Day|^The Order of the Day|^The (main motion|amendment)\b"
+    r"|^((The|On a) )?deferred vote\b|^The question having been put on\b|^Government Order\b|\bthe motion for (first|second|third) reading of",
     re.I,
 )
 PROCEDURE = re.compile(
-    r"^(The question was|Debate arose|Pursuant to|A debate|The House|During|Deferred Votes|Orders of the Day|And "
+    r"^(The question (was|being|having)|The motion having been put|Debate arose|Pursuant to|A debate|The House|During|Deferred Votes|Orders of the Day|And "
     r"after|Vote deferred|\d+:\d\d|Resolved)",
     re.I,
 )
-RESULT = re.compile(r"\b(carried|lost) o[nf] the following division", re.I)
+RESULT = re.compile(r"\b(carried|lost|passed|defeated|negatived) o[nf] the following division", re.I)
+OUTCOMES = {"carried": "Carried", "passed": "Carried"}  # any other word: Lost
+
+# Pages before August 2022 print a division as plain rows: "AYES / POUR - 45",
+# rows of last names, "NAYS / CONTRE - 17", rows of last names.
+SIDE = re.compile(r"^(AYES|NAYS)\b[^\d]*?(?:[-–—]\s*(\d+)|(Continued|Suite)|$)", re.I)
+TOTALS = re.compile(r"^Ayes\s*[-–—]\s*(\d+)\W+Nays\s*[-–—]\s*(\d+)", re.I)  # without names
+LAST_NAME = re.compile(r"[^\W\d][\w'’.\-– ]{1,40}(?: ?\([^()]+\))?")
+# "The deferred vote on the motion for Third Reading of Bill 81, ... was carried
+# on the following division": the subject is between the two.
+LEAD_IN = re.compile(
+    r"^(?:(?:(?:The |On a )?deferred vote|The question having been put|A debate arose|The Order of the Day)\b"
+    r"(?:(?!closure|allocation).)*?\bmotion for (?=(?:first|second|third) reading)"
+    r"|(?:The )?(?:deferred vote|question having been put) on (?:the )?)",
+    re.I,
+)
+LEAD_OUT = re.compile(
+    r"[, ]+(?:(?:it|which (?:motion|question)) )?(?:was|is) (?:carried|lost|passed|defeated|negatived) o[nf] the following "
+    r"division.*$|[, ]+having been (?:read|called),?$",
+    re.I,
+)
+# A side whose names do not nearly add up to the printed count was not read right.
+NAMES_TOLERANCE = 2
 
 
-def _session_on(day):
-    return "44-1" if day >= FORTY_FOURTH_PARLIAMENT else "43-1"
+def _page_session(page):
+    """'42-1', from the page's own address."""
+    match = SESSION.search(page.xpath('string(//link[@rel="canonical"]/@href)'))
+    if not match:
+        raise ValueError("the page does not state its address")
+    return f"{match[1]}-{match[2]}"
 
 
 def _division_names(table):
@@ -317,6 +348,8 @@ def _division_names(table):
 
     From 2024 each cell holds an English and a hidden French copy of the name.
     """
+    if table is None:
+        return []
     cells = table.xpath('.//td//div[@lang="en"]') or table.xpath(".//td")
     return [name for name in (_text(cell) for cell in cells) if name]
 
@@ -350,26 +383,26 @@ def _subject(lines):
         and not re.search(r"\bmoved\b", lines[start - 1])
     ):
         start -= 1
+    if LEAD_IN.match(lines[start]):
+        subject = LEAD_OUT.sub("", LEAD_IN.sub("", lines[start]))
+        return subject[0].upper() + subject[1:]
     kept = [
         line for line in lines[start:] if not PROCEDURE.search(line) and not re.match("Carried|Lost", line)
     ]
     return re.sub(r", which motion was (carried|lost) .*", "", " ".join(kept)) or None
 
 
-def _divisions(path, members):
-    """Recorded votes of one sitting day, as (vote, ballots) pairs."""
-    day = date.fromisoformat(path.name[:10])
-    page = _html(path)
+def _marked_divisions(page, documents):
+    """Divisions of a page since August 2022, where headings mark them.
+
+    Each is {lines before it, yeas, nays, names: {ballot: printed names}}.
+    """
     headers = page.xpath('//h5[contains(@class, "divisionHeader")]')
     counts = {h: int(first_match(r"(?<=\()\d+(?=\))", _text(h))) for h in headers}
     # The names are in the next table on the page, in all three page layouts.
     tables = {h: h.xpath("following::table[1]")[0] for h in headers if counts[h]}
     skip = set(tables.values())
 
-    documents = page.xpath(
-        '//div[contains(@class, "votesProceedingsDoc")'
-        ' and not(ancestor::div[contains(@class, "votesProceedingsDoc")])]'
-    )
     lines, found = [], []
     for kind, block in (b for document in documents for b in _english_blocks(document, skip)):
         if kind == "division" and "Ayes" in _text(block):
@@ -378,13 +411,13 @@ def _divisions(path, members):
                     "lines": lines,
                     "yeas": counts[block],
                     "nays": 0,
-                    "names": {"yes": tables.get(block), "no": None},
+                    "names": {"yes": _division_names(tables.get(block)), "no": []},
                 }
             )
             lines = []
         elif kind == "division":
             found[-1]["nays"] = counts[block]
-            found[-1]["names"]["no"] = tables.get(block)
+            found[-1]["names"]["no"] = _division_names(tables.get(block))
         elif match := DIVISION_COUNTS.search(block):
             # Votes to adjourn are printed as totals only, without names.
             found.append(
@@ -394,8 +427,88 @@ def _divisions(path, members):
             lines = [line for line in lines if "moved adjournment" not in line]
         else:
             lines.append(block.removeprefix("The Bill passed. "))
+    return found
 
-    session = _session_on(day)
+
+def _plain_rows(page):
+    """An older page's rows and paragraphs, in order, as lists of cells.
+
+    A cell is the list of its paragraphs. Text rows hold English, then French.
+    """
+    for element in page.iter("tr", "p", "h1", "h2", "h3", "h4", "h5", "h6"):
+        if element.tag == "tr":
+            if element.xpath(".//table"):
+                continue
+            cells = [
+                [_text(part) for part in cell.xpath(".//p|.//h1|.//h2|.//h3|.//h4|.//h5|.//h6") or [cell]]
+                for cell in element.xpath("./td|./th")
+            ]
+        elif element.xpath("ancestor::tr[not(.//table)]"):
+            continue  # already part of a row
+        else:
+            cells = [[_text(element)]]
+        cells = [[text for text in cell if text] for cell in cells]
+        if any(cells):
+            yield cells
+
+
+def _plain_divisions(page):
+    """Divisions of a page before August 2022, in the form of _marked_divisions."""
+    lines, found, side = [], [], None
+    for cells in _plain_rows(page):
+        texts = [text for cell in cells for text in cell]
+        if totals := TOTALS.match(texts[0]):
+            # A vote to adjourn. The debate it interrupted goes on, and may end in a vote itself.
+            found.append({"lines": lines, "yeas": int(totals[1]), "nays": int(totals[2]), "names": {}})
+            lines = [line for line in lines if not RESULT.search(line)]
+            continue
+        heading = SIDE.match(texts[0])
+        if heading and heading[3]:
+            continue  # "AYES / POUR - Continued" at the top of a printed page
+        if heading and heading[2]:
+            side = "yes" if heading[1].upper() == "AYES" else "no"
+            if side == "yes":
+                found.append(
+                    {"lines": lines, "yeas": int(heading[2]), "nays": 0, "names": {"yes": [], "no": []}}
+                )
+                lines = []
+            elif not found:
+                side = None
+                continue
+            else:
+                found[-1]["nays"] = int(heading[2])
+            if not int(heading[2]):
+                side = None
+            continue
+        if side:
+            names = found[-1]["names"][side]
+            if all(LAST_NAME.fullmatch(text) and (not text.isupper() or len(text) < 3) for text in texts):
+                names += texts
+                if len(names) >= found[-1]["yeas" if side == "yes" else "nays"]:
+                    side = None
+                continue
+            side = None
+        if texts[0].isupper() and not re.search(r"\d", texts[0]):
+            lines = []  # a heading: what stands above it is other business
+        # The first cell is the English one; an empty one means the row is French only.
+        lines = lines + cells[0]
+    for division in found:
+        printed = {"yes": division["yeas"], "no": division["nays"]}
+        if any(abs(len(names) - printed[key]) > NAMES_TOLERANCE for key, names in division["names"].items()):
+            division["names"] = {}
+    return found
+
+
+def _divisions(path, members):
+    """Recorded votes of one sitting day, as (vote, ballots) pairs."""
+    day = date.fromisoformat(path.name[:10])
+    page = _html(path)
+    session = _page_session(page)
+    documents = page.xpath(
+        '//div[contains(@class, "votesProceedingsDoc")'
+        ' and not(ancestor::div[contains(@class, "votesProceedingsDoc")])]'
+    )
+    found = _marked_divisions(page, documents) if documents else _plain_divisions(page)
     for number, division in enumerate(found, 1):
         vote_id = f"{session}/{day}/{number}"
         printed_result = [match[1] for line in division["lines"] if (match := RESULT.search(line))]
@@ -408,7 +521,7 @@ def _divisions(path, members):
             "subject": subject,
             "bill_number": bill.group(1) if bill else None,
             # One vote (first reading of Bill 28 in 2022) is printed without a result.
-            "result": printed_result[-1].capitalize()
+            "result": OUTCOMES.get(printed_result[-1].lower(), "Lost")
             if printed_result
             else "Carried"
             if division["yeas"] > division["nays"]
@@ -418,8 +531,8 @@ def _divisions(path, members):
             "source_file": _relative(path),
         }
         ballots = []
-        for ballot, table in division["names"].items():
-            for printed in _division_names(table) if table is not None else []:
+        for ballot, names in division["names"].items():
+            for printed in names:
                 member = members.identify(printed, day) or {}
                 ballots.append(
                     {
@@ -435,9 +548,11 @@ def _divisions(path, members):
 
 
 def load_ola_votes(con):
-    """Recorded votes in the Legislative Assembly of Ontario since August 2022.
+    """Recorded votes in the Legislative Assembly of Ontario since September 1995.
 
     One saved Votes and Proceedings page per sitting day; most days have none.
+    In the 36th Parliament's first session the names run together on the page, so
+    those votes have totals and no ballots; votes to adjourn never list names.
     Voice votes are not recorded. Absent MPPs are not listed. Names are
     printed without party; name, riding and party come from the member pages,
     as they were on the day of the vote. A name that does not fit exactly one

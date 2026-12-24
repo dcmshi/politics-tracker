@@ -34,6 +34,11 @@ NOT_A_PDF = "the site sent something other than a PDF"
 
 BLOCKED = "Forbidden by robots.txt"  # Scrapy's own wording
 
+# After this many web pages in a row in place of PDFs, a host's firewall has
+# stopped us, and nothing more is requested from it in the same run.
+FIREWALL_LIMIT = 3
+STOPPED = "not requested: the site had begun to refuse files"
+
 
 def safe_name(name):
     """The same file name with anything Windows cannot store replaced."""
@@ -205,12 +210,15 @@ class RawFilesPipeline(FilesPipeline):
     def __init__(self, store_uri, *args, crawler, **kwargs):
         super().__init__(store_uri, *args, crawler=crawler, **kwargs)
         self.state = FileState(store_uri, crawler.settings)
+        self.refusals = Counter()  # host -> web pages sent in place of PDFs, in a row
 
     def media_to_download(self, request, info, *, item=None):
         relative = self.file_path(request, info=info, item=item)
         headers = self.state.request_headers(item, request.url, relative)
         if headers is None:
             return self._unchanged(request, relative)
+        if self.refusals[urlparse(request.url).netloc] >= FIREWALL_LIMIT:
+            raise FileException(STOPPED)
         request.headers.update(headers)
         return None  # None means "download it"
 
@@ -219,8 +227,12 @@ class RawFilesPipeline(FilesPipeline):
         if response.status == 304:
             self.state.confirm(relative)
             return self._unchanged(request, relative)
+        host = urlparse(request.url).netloc
         if response.status == 200 and is_fake_pdf(relative, response.body):
+            self.refusals[host] += 1
             raise FileException(NOT_A_PDF)
+        if response.status == 200:
+            del self.refusals[host]
         size, sha256 = len(response.body), hashlib.sha256(response.body).hexdigest()
         if response.status == 200 and self.state.same_content(relative, size, sha256):
             result = self._unchanged(request, relative)

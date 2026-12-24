@@ -5,32 +5,42 @@ from typing import Any
 
 from export import headlines as say
 from export.common import (
-    any_source_ref,
+    answer,
     bar,
     breaks,
     cad,
     compared_stat,
+    missing_years,
     note,
     ranked,
     share,
-    source_ref,
     stacked,
     table,
     time_series,
     titled,
+    whole,
     year_end,
+    year_label,
 )
 from export.config import GOVERNMENTS, MIN_TARGETS
+from export.counts import DEBT, difference, explain, headline_totals, provincial_health, sector_years, way_ref
 from export.pages import spending as sp
 from export.pages.salaries import public_salaries
+from export.sources import BASES, SOURCES
 
 CAPITAL = "toronto.capital_budget"
+BY_TYPE = "federal.infobase_object"
+PUBLIC_DEBT = "Public debt charges"  # as the source by type names interest
 # Grey sectors on the site; two grey lines in one line chart could not be told apart.
 GREY = {"environment", "culture_and_recreation", "other"}
 BUDGET_LABEL = {
     "authority": "Approved by year-end",
     "budget": "Planned at start",
     "planned": "Planned at start",
+}
+# What the revenue line holds, where spending is not all it is for.
+REVENUE_WORDS = {
+    "toronto": "Revenue includes grants and charges meant for building projects, so revenue above spending is not spare cash."
 }
 BUDGET_WORDS = {
     "authority": "“Approved by year-end” is all the money approved for the year, including additions made during it.",
@@ -41,13 +51,13 @@ BUDGET_WORDS = {
 
 def level_page(db, level):
     """Every section for one government. A section with no data for it is null."""
-    by_sector = sp.sector_years(db)
+    by_sector = sector_years(db)
     government = GOVERNMENTS[level]
     programs = sp.pick_source(db, level, government.program_source, need_actual=False)
     annual = annual_spending(db, level)
     budget_label = BUDGET_LABEL.get(programs[1]["budget_measure"], "Budget") if programs else None
-    return {
-        "answer": annual["headline"] if annual else None,
+    page = {
+        **answer(annual),
         "level": level,
         "stats": stats(db, level),
         "annual_spending": annual,
@@ -64,8 +74,25 @@ def level_page(db, level):
             section: builders[level](db) if level in builders else None
             for section, builders in SECTIONS.items()
         },
+    }
+    return {
+        **page,
+        "differences": explain(db, page, dict.fromkeys(page, (level,)), by_purpose={"sector_share"})
+        + interest_apart(db, level, page["spending_by_type"]),
         "notes": NOTES[level],
     }
+
+
+def interest_apart(db, level, by_type):
+    """Interest is a bar of the chart by type as well as a headline number, from another count."""
+    row = next((row for row in (by_type or {}).get("rows", []) if row["label"] == PUBLIC_DEBT), None)
+    if not row:
+        return []
+    shown = (row["value"], by_type["wholes"][0]["amount"])
+    basis = SOURCES[BY_TYPE]["basis"]
+    year = date(int(by_type["period_label"][:4]), GOVERNMENTS[level].first_month, 1)
+    found = difference(db, level, "spending_by_type", basis, year, DEBT, shown)
+    return [found] if found else []
 
 
 # --- Headline numbers ---------------------------------------------------------
@@ -78,26 +105,32 @@ def stats(db, level):
 
 def federal_stats(db):
     gaps = {
-        start: row["revenue"] - row["expenses"] for start, row in sp.monthly_years(sp.monthly(db)).items()
+        start: sum((row["revenue"] or 0) - (row["expenses"] or 0) for row in months)
+        for start, months in sp.by_fiscal_year(sp.monthly(db)).items()
+        if len(months) == 12
     }
     balance = compared_stat(
-        "balance", "Revenue minus spending", "cad", gaps, lambda end: source_ref(sp.MONTHLY, end)
+        "balance", "Revenue minus spending", "cad", gaps, lambda end: db.ref(sp.MONTHLY, end)
     )
     # A change in a gap reads as growth when the gap widens, so none is shown.
-    return [{**item, "prior_value": None, "prior_label": None} for item in balance] + sp.debt_stat(db)
+    return [{**item, "prior_value": None, "prior_label": None} for item in balance] + sp.debt_stat(
+        db, "federal"
+    )
 
 
 def ontario_stats(db):
     picked = sp.pick_source(db, "ontario", sp.QUARTERLY, need_actual=True)
     if not picked or picked[0] != sp.QUARTERLY:
         return []
+    plans = {row["year_start"]: row["budget"] for row in picked[2]}
     return compared_stat(
         "against_plan",
         "Spending above the original plan",
         "percent",
         {row["year_start"]: row["actual"] / row["budget"] - 1 for row in picked[2]},
-        lambda end: source_ref(sp.QUARTERLY, end),
+        lambda end: db.ref(sp.QUARTERLY, end),
         convert=share,
+        wholes=lambda start: [whole(plans[start], f"plan for {year_label(start)}", "ontario")],
     )
 
 
@@ -109,7 +142,7 @@ def toronto_stats(db):
             ("capital", "Approved capital budget", CAPITAL),
         )
         for item in compared_stat(
-            key, label, "cad", yearly_budget(db, source), lambda end, source=source: source_ref(source, end)
+            key, label, "cad", yearly_budget(db, source), lambda end, source=source: db.ref(source, end)
         )
     ]
 
@@ -128,18 +161,20 @@ def yearly_budget(db, source):
 
 def annual_spending(db, level):
     """Actual spending in complete years, for the lead chart (real, per person)."""
-    source, years = sp.annual_totals(db, level)
+    years = headline_totals(db, level)
     if not years:
         return None
+    basis = GOVERNMENTS[level].ways[0]
     method = f"Complete fiscal years only. {sp.real_caveat(db, level)}".strip()
     block = time_series(
         [(level, "Spending", level, years)],
         "year",
         "cad",
-        [any_source_ref(source, year_end(max(years)), method)],
+        [way_ref(db, basis, year_end(max(years)), method)],
         db,
-        breaks(source),
+        breaks(BASES[basis].source),
     )
+    block["wholes"] = sp.headline_whole(level, years)(max(years))
     return titled(block, say.per_person_trend(block, level, f"{GOVERNMENTS[level].name} spending"))
 
 
@@ -154,7 +189,7 @@ def timeline(db, level):
         if source == sp.MONTHLY
         else (sp.quarterly(db), "quarter")
     )
-    ref = any_source_ref(source, db.newest(source), sp.real_caveat(db, level))
+    ref = db.ref(source, extra=sp.real_caveat(db, level))
     block = time_series([(level, "Spending", level, values)], grain, "cad", [ref], db, breaks(source))
     return titled(block, say.latest_year_run(block, level, f"{government.name} spending"))
 
@@ -163,16 +198,18 @@ def budget_timeline(db, level):
     operating, capital = yearly_budget(db, sp.CITY), yearly_budget(db, CAPITAL)
     if not operating:
         return None
-    sources = [any_source_ref(sp.CITY, year_end(max(operating)), sp.real_caveat(db, level))]
+    sources = [db.ref(sp.CITY, year_end(max(operating)), extra=sp.real_caveat(db, level))]
     lines = [(level, "Operating budget", level, operating)]
     if capital:
         lines.append(("capital", "Capital budget", level, capital))
+        starts = [day for day in operating if min(capital) <= day <= max(capital)]
+        gaps = missing_years(capital, starts)
         sources.append(
-            source_ref(
+            db.ref(
                 CAPITAL,
                 year_end(max(capital)),
-                "The first year of each ten-year plan. Do not add it to the operating budget, which already "
-                "contains money set aside for capital. The 2014 file is incomplete and left out.",
+                "The first year of each ten-year plan."
+                + (f" No complete plan is published for {gaps}." if gaps else ""),
             )
         )
     block = time_series(lines, "year", "cad", sources, db, breaks(sp.CITY, level))
@@ -186,40 +223,42 @@ def budget_timeline(db, level):
     )
 
 
-def sector_lines(db, level, by_sector):
-    return [
-        (db.sectors[name], name, level, sp.chart_years(db, level, name, years))
-        for name, years in by_sector.get(level, {}).items()
-        if any(abs(amount) >= sp.MIN_SECTOR for amount in years.values())
-    ]
-
-
 def sector_spending(db, level, by_sector):
-    found = sector_lines(db, level, by_sector)
+    found = sp.sector_lines(db, level, by_sector)
     newest = max((max(line[3]) for line in found), default=None)
     lines = sorted(
         (line for line in found if line[0] not in GREY),
         key=lambda line: (-(line[3].get(newest) or 0), line[0]),
-    )
-    sources = sp.sector_sources(db, [level], by_sector, housing="line")
+    )[:8]
+    sources = sp.sector_sources(db, [level], by_sector)
     if sources:
-        sources[0]["caveat"] += " Environment, culture and unclassified amounts are in the share chart only."
-    block = time_series(lines[:8], "year", "cad", sources, db)
+        sources[0]["caveat"] = " ".join(
+            filter(
+                None,
+                [
+                    sources[0]["caveat"],
+                    "Environment, culture and unclassified amounts are in the share chart only.",
+                ],
+            )
+        )
+    events = [event for key, name, *_ in lines for event in sp.sector_breaks(level, name, key)]
+    block = time_series(lines, "year", "cad", sources, db, events)
     return titled(block, say.biggest_mover(block, f"{GOVERNMENTS[level].mid_name} spending"))
 
 
 def sector_share(db, level, by_sector):
-    lines = [(key, name, years) for key, name, _, years in sector_lines(db, level, by_sector)]
+    lines = [(key, name, years) for key, name, _, years in sp.sector_lines(db, level, by_sector)]
     if not lines:
         return None
-    block = stacked(lines, "year", sp.sector_sources(db, [level], by_sector, real=False, housing="line"))
+    sources = sp.sector_sources(db, [level], by_sector, real=False)
+    block = stacked(lines, "year", sources, events=sp.sector_breaks(level))
     return titled(block, say.shares(block, f"{GOVERNMENTS[level].mid_name} spending"))
 
 
-def budget_ref(picked):
+def budget_ref(db, picked, extra=""):
     source, year, _ = picked
-    words = BUDGET_WORDS.get(year["budget_measure"], "")
-    return any_source_ref(source, year_end(year["year_start"]), words)
+    words = [BUDGET_WORDS.get(year["budget_measure"]), extra]
+    return db.ref(source, year_end(year["year_start"]), extra=" ".join(filter(None, words)))
 
 
 def budget_vs_actual(db, level):
@@ -234,12 +273,6 @@ def budget_vs_actual(db, level):
         for row in db.rows("organization_year", {"source": source, "fiscal_year": year["fiscal_year"]})
         if row["budget"] and row["actual"] is not None
     ][:15]
-    ref = budget_ref(picked)
-    if source == sp.QUARTERLY:
-        ref["caveat"] += (
-            " Long-Term Care looks far under plan because accounting offsets between the province and the bodies "
-            "it funds are booked there; read it together with Health."
-        )
     if not rows:
         return None
     block = {
@@ -248,7 +281,7 @@ def budget_vs_actual(db, level):
         "scope": None,
         "budget_label": BUDGET_LABEL.get(year["budget_measure"], "Budget"),
         "rows": rows,
-        "sources": [ref],
+        "sources": [budget_ref(db, picked)],
     }
     return titled(block, say.under_budget(block, GOVERNMENTS[level].bodies))
 
@@ -271,11 +304,10 @@ def police_budget(db):
             for row in rows[:15]
         ],
         "sources": [
-            source_ref(
+            db.ref(
                 "toronto.police_budget",
                 date(year, 12, 31),
-                "Police only. The City publishes no data file that sets other divisions' budgets beside what they spent. "
-                "Amounts are before revenue.",
+                "The City publishes no data file that sets other divisions' budgets beside what they spent.",
             )
         ],
     }
@@ -339,16 +371,17 @@ def organizations(db, picked):
         ]
     if not nodes:
         return None
-    ref = budget_ref(picked)
-    if measure == "actual":
-        ref["caveat"] = sp.source_caveat(source) or None
-    ref["caveat"] = (
-        f"{ref['caveat'] or ''} Negative entries, such as accounting offsets, are netted within each organization.".strip()
+    netted = "Negative entries, such as accounting offsets, are netted within each organization."
+    ref = (
+        db.ref(source, year_end(year["year_start"]), extra=netted)
+        if measure == "actual"
+        else budget_ref(db, picked, netted)
     )
     block = {
         "headline": None,
         "fiscal_year": year["fiscal_year"],
         "measure": measure,
+        "wholes": [whole(sum(node["value"] for node in nodes), year["fiscal_year"], year["level"])],
         "nodes": nodes,
         "sources": [ref],
     }
@@ -364,7 +397,7 @@ def results_by_year(db):
     rows = db.rows("targets_by_year") if db.has("raw.infobase_results") else []
     if not rows:
         return None
-    block = {"headline": None, "rows": rows, "sources": [results_ref(rows[-1]["fiscal_year"])]}
+    block = {"headline": None, "rows": rows, "sources": [results_ref(db, rows[-1]["fiscal_year"])]}
     return titled(block, say.targets_by_year(block))
 
 
@@ -389,18 +422,19 @@ def results_by_department(db):
             }
             for row in sorted(kept, key=lambda row: (-row["assessed"], row["organization"]))
         ],
-        "sources": [results_ref(found[0]["fiscal_year"])],
+        "sources": [results_ref(db, found[0]["fiscal_year"])],
     }
     return titled(block, say.targets_by_department(block))
 
 
-def results_ref(fiscal_year):
+def results_ref(db, fiscal_year):
     """The results tables are part of the same InfoBase dataset as program spending."""
-    ref = source_ref(
+    ref = db.ref(
         "federal.infobase_program",
         date(int(fiscal_year[:4]) + 1, 3, 31),
         "Departments set their own targets, and some are easier than others, so a high share is not a grade. Targets with no "
         "result yet are not counted as met or not met.",
+        money=False,
     )
     return {**ref, "name": "GC InfoBase, results indicators"}
 
@@ -426,35 +460,40 @@ def program_table(db, picked):
                 else None,
             }
         )
-    return table(rows[:2000], [budget_ref(picked)], len(rows))
+    return table(rows[:2000], [budget_ref(db, picked)], len(rows))
 
 
 def annual_accounts(db, level):
     """Yearly actual spending and revenue from one source of accounts."""
-    source = GOVERNMENTS[level].accounts_source
-    rows = sp.accounts(db, source) if source else []
+    basis = GOVERNMENTS[level].accounts
+    source = BASES[basis].source if basis else None
+    rows = db.rows("annual_accounts_totals", {"source": source}) if source else []
     if not rows:
         return None
     end = year_end(max(row["year_start"] for row in rows))
-    method = sp.real_caveat(db, level)
-    if source == sp.CITY_ACTUAL:
-        text = (
-            f"{sp.source_caveat(source)} Includes depreciation. Revenue includes grants and charges meant for "
-            f"building projects, so revenue above spending is not spare cash. The 2025 return was filed in "
-            f"December 2026 and may still be revised. The way public housing is counted changed in 2013, which lowers later "
-            f"years by a few percent."
+    years = [row["year_start"] for row in rows]
+    without = missing_years([row["year_start"] for row in rows if row["revenue"] is not None], years)
+    text = " ".join(
+        filter(
+            None,
+            [
+                REVENUE_WORDS.get(level),
+                f"The files give no revenue for {without}." if without else None,
+            ],
         )
-    else:
-        text = (
-            f"{sp.source_caveat(source)} Revenue is missing from the files for 2014–15, 2015–16 and 2020–21."
-        )
+    )
     lines = [
         ("spending", "Spending", level, {row["year_start"]: row["spending"] for row in rows}),
         ("revenue", "Revenue", level, {row["year_start"]: row["revenue"] for row in rows}),
     ]
     detail = db.rows("annual_accounts_rows", {"source": source})
     chart = time_series(
-        lines, "year", "cad", [source_ref(source, end, f"{text} {method}".strip())], db, breaks(source)
+        lines,
+        "year",
+        "cad",
+        [way_ref(db, basis, end, f"{text} {sp.real_caveat(db, level)}".strip())],
+        db,
+        breaks(source),
     )
     return {
         "timeline": titled(
@@ -474,7 +513,7 @@ def annual_accounts(db, level):
                 }
                 for row in detail
             ],
-            [source_ref(source, end, text)],
+            [way_ref(db, basis, end, text)],
         ),
     }
 
@@ -498,7 +537,7 @@ def top_suppliers(db):
         "cad",
         rows[0]["fiscal_year"],
         [
-            source_ref(
+            db.ref(
                 "ontario.payments",
                 rows[0]["period_end"],
                 "Paid for goods and services by ministries. Ontario publishes no list of contracts, so how a supplier was chosen is not "
@@ -520,14 +559,9 @@ def spending_by_type(db):
         [bar(row["category"], cad(row["amount"])) for row in rows],
         "cad",
         rows[0]["fiscal_year"],
-        [
-            source_ref(
-                "federal.infobase_object",
-                rows[0]["period_end"],
-                f"{sp.source_caveat('federal.infobase_object')} Before money departments earn themselves.",
-            )
-        ],
+        [db.ref(BY_TYPE, rows[0]["period_end"], extra="Before money departments earn themselves.")],
     )
+    block["wholes"] = [whole(sum(row["amount"] for row in rows), rows[0]["fiscal_year"], "federal")]
     return titled(block, say.top_share(block, "department spending"))
 
 
@@ -542,14 +576,14 @@ def revenue_sources(db):
         "cad",
         year,
         [
-            source_ref(
+            db.ref(
                 sp.CITY,
                 date(int(year), 12, 31),
-                "Approved budget. The file does not show property tax on its own line. Charges between divisions "
-                "are left out.",
+                "The file does not show property tax on its own line. Charges between divisions are left out here.",
             )
         ],
     )
+    block["wholes"] = [whole(sum(row["amount"] for row in rows), year, "toronto")]
     return titled(block, say.top_share(block, "the operating budget's money"))
 
 
@@ -561,11 +595,13 @@ def payees(db, level):
         "SELECT source, max(period_end) FROM core.payments WHERE level = ? GROUP BY source ORDER BY source",
         [level],
     ).fetchall()
-    refs = [any_source_ref(source, end) for source, end in found]
-    if [source for source, _ in found] == ["toronto.consulting"]:
-        refs[0]["caveat"] = (
-            f"Consultants only, paid in {rows[0]['fiscal_year']}. The City does not publish all its payments."
-        )
+    # A government whose only named payments are to consultants publishes no general list.
+    extra = (
+        "Consultants only. The City does not publish all its payments."
+        if [source for source, _ in found] == ["toronto.consulting"]
+        else ""
+    )
+    refs = [db.ref(source, end, extra=extra) for source, end in found]
     return table(
         [
             {
@@ -581,15 +617,26 @@ def payees(db, level):
     )
 
 
+def health_history(db):
+    """The longest line there is: what the province pays for health, with the forecasts marked."""
+    rows = provincial_health(db)
+    if not rows:
+        return None
+    forecasts = [row["year_start"] for row in rows if row["is_forecast"]]
+    block = time_series(
+        [("health", "Health", "ontario", {row["year_start"]: row["amount"] for row in rows})],
+        "year",
+        "cad",
+        [db.ref("ontario.cihi_health", extra=sp.real_caveat(db, "ontario"))],
+        db,
+        partial_after=min(forecasts, default=None),
+        partial_label="Forecast",
+    )
+    return titled(block, say.per_person_trend(block, "health", "Ontario's health spending", years=len(rows)))
+
+
 NOTES = {
     "federal": [
-        note(
-            "Two ways of counting",
-            "The monthly total counts costs when they arise and includes Employment Insurance and benefits "
-            "paid through the tax system. Department figures count money as it is spent and leave those out, so they add up to "
-            "tens of billions less. Both are right for what they measure.",
-            "budget_vs_actual",
-        ),
         note(
             "Transfers",
             "Large amounts go to provinces and people. They count as federal spending here, and again as the "
@@ -598,47 +645,18 @@ NOTES = {
     ],
     "ontario": [
         note(
-            "A break in the figures",
-            "From 2024–25 the quarterly figures take in hospitals, school boards, colleges and agencies. "
-            "The jump that year is mostly this change, not new spending, so the line is cut there.",
-            "spending_timeline",
-        ),
-        note(
-            "Two sets of figures",
-            "The quarterly figures are early and unaudited. The yearly accounts are audited but use a different "
-            "grouping of ministries. They cannot be joined into one line.",
-            "annual_accounts",
-        ),
-        note(
             "Long-term care",
-            "Since that change, offsets between the province and the bodies it funds are booked under “Other "
-            "Programs” in some ministries, with negative amounts. Long-Term Care is the largest case.",
+            "Offsets between the province and the bodies it funds are booked under “Other Programs” in some ministries, with "
+            "negative amounts. Long-Term Care is the largest case, so it looks far under plan: read it together with Health.",
             "budget_vs_actual",
         ),
     ],
     "toronto": [
         note(
-            "Actual spending and the budget are counted differently",
-            "Actual spending covers every city agency and includes depreciation. "
-            "The operating budget leaves some of that out. The gap between them is not money over or under budget.",
-            "annual_accounts",
-        ),
-        note(
             "Do not add the operating and capital budgets",
             "Part of the operating budget is money set aside for capital projects, "
             "so adding the two would count it twice.",
             "spending_timeline",
-        ),
-        note(
-            "The 2022 to 2026 operating budgets look smaller than they are",
-            "From 2022 the files leave out most of what Toronto Water puts into its "
-            "reserves, about $1.0–1.2 billion a year. The line is cut there, because 2021 and 2022 cannot be compared.",
-            "spending_timeline",
-        ),
-        note(
-            "Budget totals are gross",
-            "They include charges that one division bills another.",
-            "organizations",
         ),
     ],
 }
@@ -653,5 +671,6 @@ SECTIONS = {
     "spending_by_type": {"federal": spending_by_type},
     "revenue_sources": {"toronto": revenue_sources},
     "top_suppliers": {"ontario": top_suppliers},
+    "provincial_health": {"ontario": health_history},
     "public_salaries": {"ontario": public_salaries},
 }

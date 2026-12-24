@@ -85,8 +85,11 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | A chart's title, table view, cautions and sources | `ChartFrame`, given the exported block |
 | The sentence that states a finding | `headline`, written by `export/headlines.py`; null falls back to the topic title. Never type a figure into a page |
 | Opening sentence, numbers, lead chart, section links | `PageShell`; sections link themselves |
+| How a figure is counted | `basis` on its source, from `BASES` in `export/sources.py`; `CountedAs` prints it in every `ChartFrame`, `StatCard` and opening sentence. Put what a share is of in `wholes` |
+| Why two figures for one thing differ | `differences`, made by `explain()` in `export/counts.py`; `BesideNotes` prints them beside the block. Never a note written by hand |
 | A caution about one chart | a note with `about` set to the block's field name; it is printed beside that chart |
-| A change in how something is counted | `BREAKS` in `export/config.py`; lines are cut there and no change is worked out across it |
+| A change in how something is counted | `BREAKS` in `export/config.py`, with the sentence that explains it; lines are cut there, the sentence is printed below, and no change is worked out across it |
+| Which years a source covers, or a count of affected records | `Database.coverage` and `export/facts.py`: a caveat names a `{placeholder}`. Never typed |
 | Records known to be incomplete, or a period still running | `incomplete_before` and `partial_after` on the block; partial columns are hatched |
 | A long list of records | `Browse`; one too long to embed in the page goes in its own file and is passed as `remote` |
 | A file fetched when it is needed | `LISTS` in `export/pages/__init__.py`, `FileDataMap` in `types.ts`, `loadFile` in `load.ts` |
@@ -114,6 +117,10 @@ a builder in `SECTIONS` in `export/pages/levels.py`; the page shows it when the 
 
 **A government.** Add it to `GOVERNMENTS` in `export/config.py`, to `Level` and `PageDataMap` in `types.ts`, to `src/lib/data/levels.ts`,
 and give it a colour in `palette.ts`. The menu, its page, the filters and the comparison charts follow from those.
+
+**A source of dollars.** Describe it in `SOURCES` in `export/sources.py` with a `basis`; add one to `BASES` if none fits. If it counts a government's
+whole spending, give the basis its `source` and add it to `ways` in `export/config.py`: totals, notes and the About page follow. A source that
+fills no core table also goes in `RAW_SOURCES`.
 
 **A signal.** Put its threshold in `SIGNAL_RULES` in `export/config.py` and a query in `export/queries/signal_<name>.sql`, then add an entry to
 `SIGNALS` in `export/signals.py`: name, measure, rule in words, ordinary reason, and which source it runs on. The closer-look page, its

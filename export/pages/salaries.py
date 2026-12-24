@@ -7,9 +7,8 @@ people: names are public, but ranking them says nothing about how money is manag
 from datetime import date
 
 from export import headlines as say
-from export.common import bar, cad, ranked, source_ref, stat, table, time_series, titled, year_ranges
+from export.common import bar, cad, ranked, stat, table, time_series, titled
 from export.config import PAY_BAND, PAY_TOP_CODE
-from export.sources import SOURCES
 
 SOURCE = "ontario.public_salaries"
 FIRST_YEAR = 1996
@@ -25,10 +24,7 @@ def public_salaries(db):
         return None
     db.setup("salary_sectors")
     latest, base = max(years), db.deflator.base_year
-    missing = [year for year in range(FIRST_YEAR, latest) if year not in years]
-    end = date(latest, 12, 31)
-    gaps = f" Years not loaded yet: {year_ranges(missing)}." if missing else ""
-    source = source_ref(SOURCE, end, SOURCES[SOURCE]["caveat"] + gaps)
+    source = db.ref(SOURCE)
     factor = {
         year: db.deflator.factor("ontario", day(year), date(year, 12, 31)) for year in {FIRST_YEAR, *years}
     }
@@ -159,9 +155,9 @@ def public_salaries(db):
                 for row in jobs
             ],
             [
-                source_ref(
+                db.ref(
                     SOURCE,
-                    end,
+                    None,
                     "Titles as published, so one job can appear under several spellings. Titles held "
                     "by fewer than five listed people are left out.",
                 )

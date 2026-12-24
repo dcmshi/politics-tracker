@@ -9,7 +9,7 @@ What these files must not be read as saying is carried in them, in "cautions" an
 from collections import defaultdict
 
 from export import headlines as say
-from export.common import iso, note, party_name, source_ref, stat, titled
+from export.common import answer, iso, note, party_name, stat, titled
 from export.config import GOVERNMENTS, LEVEL_LABEL
 from export.pages.politicians import vote_url
 from ingest.accountability import KINDS
@@ -28,7 +28,7 @@ def votes(db):
         (block for row in levels for period in row["periods"] if (block := period["by_party"])), None
     )
     return {
-        "answer": newest["headline"] if newest else None,
+        **answer(newest),
         "stats": [stats(db, level, page) for level, page in found.items()],
         "levels": levels or None,
         "notes": NOTES,
@@ -62,7 +62,7 @@ def stats(db, level, page):
 
 def source(db, level):
     key = GOVERNMENTS[level].ballots_source
-    return source_ref(key, db.through.get(key))
+    return db.ref(key)
 
 
 # --- How each party voted -------------------------------------------------------

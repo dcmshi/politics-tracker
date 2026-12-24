@@ -2,13 +2,14 @@
 	The first screen of every page, in one order: what it answers, up to three numbers (on a
 	phone), the lead chart. Then the folded cautions and the page's own sections.
 -->
-<script lang="ts" generics="T extends { meta: PageMeta; answer?: string | null; stats?: Stat[]; notes?: DataNote[] }">
+<script lang="ts" generics="T extends { meta: PageMeta; answer?: string | null; answer_counted?: Counted | null; stats?: Stat[]; notes?: DataNote[] }">
 	import type { Snippet } from 'svelte';
 	import type { LoadResult } from '#lib/data/load.ts';
 	import { generalNotes, providePage } from '#lib/data/page-context.ts';
-	import type { DataNote, Level, PageMeta, Stat } from '#lib/data/types.ts';
+	import type { Counted, DataNote, Level, PageMeta, Stat } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
+	import CountedAs from './CountedAs.svelte';
 	import Notes from './Notes.svelte';
 	import StatRow from './StatRow.svelte';
 
@@ -61,6 +62,7 @@
 		{#if level}<span class="key" style:background={levelCssColor(level)}></span>{/if}{title}
 	</h1>
 	<p class={{ answer }}>{answer ? fmt.keepYears(answer).replace(/\.?$/, '.') : intro}</p>
+	{#if answer && page?.answer_counted}<CountedAs {...page.answer_counted} />{/if}
 </header>
 
 {#if page}

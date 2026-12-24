@@ -79,6 +79,14 @@
 				description="The largest sectors, one at a time against the others."
 				data={d.sector_spending}
 			/>
+			{#if d.provincial_health}
+				<TimeSeriesChart
+					title="Health spending over the long run"
+					description="What the province pays for health, whichever ministry pays it. The newest years are forecasts."
+					data={d.provincial_health}
+					{level}
+				/>
+			{/if}
 		</Section>
 		<Section title="By organization">
 			<Treemap

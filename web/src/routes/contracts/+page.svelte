@@ -11,7 +11,8 @@
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import { filterRows, levelsIn } from '#lib/data/levels.ts';
-	import type { ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level } from '#lib/data/types.ts';
+	import { METHOD_LABEL } from '#lib/data/methods.ts';
+	import type { ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level, SmallContractRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
@@ -27,7 +28,7 @@
 		{
 			key: 'procurement_method',
 			label: 'How awarded',
-			map: { competitive: 'Competitive', non_competitive: 'Non-competitive', unknown: 'Not stated' }
+			map: METHOD_LABEL
 		},
 		{ key: 'number_of_bids', label: 'Bids', format: 'count' }
 	];
@@ -38,6 +39,7 @@
 		{ key: 'value', label: 'Value', format: 'cad' },
 		{ key: 'non_competitive_share', label: 'Without competition, by value', format: 'percent' },
 		{ key: 'non_competitive_share_by_count', label: 'By number', format: 'percent' },
+		{ key: 'advance_notice_share', label: 'After an advance notice, by value', format: 'percent' },
 		{ key: 'top3_vendor_share', label: 'Held by top 3 vendors', format: 'percent' },
 		{ key: 'top_vendor', label: 'Largest vendor' },
 		{ key: 'growth', label: 'Growth after award', format: 'percent' }
@@ -51,6 +53,13 @@
 		{ key: 'value', label: 'Value now', format: 'cad' },
 		{ key: 'increase', label: 'Increase', format: 'cad' },
 		{ key: 'growth', label: 'Growth', format: 'percent' }
+	];
+	const smallColumns: Column<SmallContractRow>[] = [
+		{ key: 'organization', label: 'Organization', wide: true },
+		{ key: 'fiscal_year', label: 'Year' },
+		{ key: 'contracts', label: 'Purchases', format: 'count' },
+		{ key: 'value', label: 'Value', format: 'cad' },
+		{ key: 'card_share', label: 'On acquisition cards', format: 'percent' }
 	];
 	const grantColumns: Column<GrantRow>[] = [
 		{ key: 'agreement_date', label: 'Date', format: 'date' },
@@ -93,8 +102,13 @@
 				]}
 			/>
 			<StackedAreaChart
+				title="Federal contracts by award method"
+				description="By number of contracts. After an advance notice, a supplier is named beforehand and others may object."
+				data={d.count_by_method}
+			/>
+			<StackedAreaChart
 				title="Federal contract value by award method"
-				description="“Not stated” means the publisher did not record a method."
+				description="The same contracts by value. “Not stated” means the publisher did not record a method."
 				data={d.value_by_method}
 			/>
 			<RankedBarChart
@@ -132,7 +146,7 @@
 			<RankedBarChart title="Federal grants by program" description="Total grant value." data={d.grants_by_program} />
 			<RankedBarChart title="Federal grants by type of recipient" description="Total grant value." data={d.grants_by_recipient_type} />
 		</Section>
-		<Section title="Records" intro="The filter applies to all three lists.">
+		<Section title="Records" intro="The filter applies to organizations, contracts and grants.">
 			{#snippet filters()}<LevelFilter bind:value={level} levels={levelsIn(d.contracts?.rows)} />{/snippet}
 			<Browse
 				title="Organizations"
@@ -148,6 +162,7 @@
 				columns={contractColumns}
 				searchLabel="Search vendor, organization or purpose"
 			/>
+			<Browse title="Federal purchases of $10,000 or less" data={d.small_contracts} columns={smallColumns} searchLabel="Search organization" />
 			<Browse title="Grants" data={d.grants} rows={filterRows(d.grants?.rows, level)} columns={grantColumns} searchLabel="Search recipient or program" />
 		</Section>
 	{/snippet}

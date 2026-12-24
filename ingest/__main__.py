@@ -22,6 +22,7 @@ from ingest.common import RAW_DIR, connect
 LOADER_MODULES = [
     "reference",
     "federal",
+    "public_accounts",
     "parliament",
     "ontario",
     "toronto",

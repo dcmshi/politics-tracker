@@ -47,7 +47,12 @@
 				"name": "SAMPLE of Proactive Disclosure, Grants and Contributions",
 				"url": "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013",
 				"as_of": "2026-09-30",
-				"caveat": "Made-up figures for layout only."
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
 			}
 		]
 	},
@@ -69,7 +74,7 @@
 					"fiscal_year": "2024-25",
 					"member": 0,
 					"grants": 10,
-					"value": 1623000,
+					"value": 3058000,
 					"largest_recipient": "Sample recipient 1",
 					"largest_value": 500000
 				},
@@ -77,7 +82,7 @@
 					"fiscal_year": "2025-26",
 					"member": 0,
 					"grants": 10,
-					"value": 2628000,
+					"value": 8363000,
 					"largest_recipient": "Sample recipient 1",
 					"largest_value": 500000
 				}
@@ -100,7 +105,7 @@
 					"fiscal_year": "2024-25",
 					"member": 0,
 					"grants": 20,
-					"value": 7649000,
+					"value": 4029000,
 					"largest_recipient": "Sample recipient 2",
 					"largest_value": 500000
 				},
@@ -108,7 +113,7 @@
 					"fiscal_year": "2025-26",
 					"member": 0,
 					"grants": 20,
-					"value": 7150000,
+					"value": 1913000,
 					"largest_recipient": "Sample recipient 2",
 					"largest_value": 500000
 				}
@@ -131,7 +136,7 @@
 					"fiscal_year": "2024-25",
 					"member": 0,
 					"grants": 30,
-					"value": 7192000,
+					"value": 3702000,
 					"largest_recipient": "Sample recipient 3",
 					"largest_value": 500000
 				},
@@ -139,7 +144,7 @@
 					"fiscal_year": "2025-26",
 					"member": 0,
 					"grants": 30,
-					"value": 3128000,
+					"value": 6970000,
 					"largest_recipient": "Sample recipient 3",
 					"largest_value": 500000
 				}
@@ -151,7 +156,12 @@
 			"name": "SAMPLE of Proactive Disclosure, Grants and Contributions",
 			"url": "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013",
 			"as_of": "2026-09-30",
-			"caveat": "Made-up figures for layout only."
+			"covers": "2011-12 to 2025-26",
+			"caveat": "Made-up figures for layout only.",
+			"basis": {
+				"label": "a made-up count of spending",
+				"definition": "A made-up way of counting, to show the layout."
+			}
 		}
 	],
 	"notes": [
@@ -161,5 +171,6 @@
 			"about": null
 		}
 	],
-	"answer": null
+	"answer": null,
+	"answer_counted": null
 }

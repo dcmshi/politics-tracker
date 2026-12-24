@@ -13,12 +13,20 @@ Per site:
     files:     links to save. A link to an ordinary web page is saved as .html
     skip:      links to ignore even if they match the rules above (optional)
     rewrite:   [regex, replacement] applied to links before matching (optional)
-    name_parts: how many trailing parts of a file's address to keep in its name,
-               for sites that reuse file names in different folders (default 1)
+    derive:    [regex, replacement]: for each link that matches, add the address
+               made from it, for pages that no page links (optional)
+    name_parts: name files by this many trailing parts of their own address: 1
+               is the file name alone, more is for sites that reuse file names in
+               different folders. Without it, a file found below the start page
+               is named <page>--<file>
     date_from: regex with a year and a month group, matched against the file
                name, for sites whose page date is not the report's (optional)
     immutable: true if the files never change once published, so that one
                already saved is not fetched again (optional)
+    period:    regex whose groups number the period a page or file belongs to,
+               such as a parliament and session, matched against its address.
+               Files of every period but the newest one linked are final, like
+               `immutable`. The start page must link all the periods (optional)
     save_page: true to save a followed page when nothing on it matches `files`
     documents: fixed list of {url, title, filename, date} to download, for
                files that no reachable page lists (optional)
@@ -75,6 +83,14 @@ def file_name(url, page_url=None, parts=1):
     return f"{page_slug(page_url)}--{name}" if page_url else name
 
 
+def period_of(site, *urls):
+    """The period (a tuple of numbers) that the first matching address belongs to, or None."""
+    for url in urls:
+        if match := re.search(site.get("period", r"(?!)"), url):
+            return tuple(map(int, match.groups()))
+    return None
+
+
 def same_file_key(url):
     """The address without http/https; pages mix both for the same file."""
     return url.partition("://")[2]
@@ -91,6 +107,7 @@ class ReportsSpider(TrackerSpider):
         super().__init__(*args, **kwargs)
         self.seen = set()  # (site, url) already queued for download
         self.names = {}  # (site, file name) -> url
+        self.newest = {}  # site -> newest period linked, for sites with `period`
 
     async def start(self):
         for site in self.config["sites"]:
@@ -129,15 +146,18 @@ class ReportsSpider(TrackerSpider):
             self.logger.warning("%s: %s is used twice, set name_parts", site["name"], filename)
             path = PurePosixPath(filename)
             filename = f"{path.stem}~{tag}{path.suffix}"
-        if site.get("immutable"):
-            meta["immutable"] = True
+        meta["immutable"] = bool(meta.get("immutable") or site.get("immutable"))
         return self.file_item(site["name"], url, filename=filename, title=title, **meta)
 
     def links(self, response, site):
-        """Links in the page body as {url: text}, without menus where possible."""
+        """Links on the page as {url: text}, without the site's menus.
+
+        Some pages put a report's link above <main>, so everything outside the
+        menus counts, and <nav> elements within <main> do too.
+        """
         found = {}
-        anchors = response.css("main a[href]") or response.css("a[href]")
-        for anchor in anchors:
+        menus = "ancestor::nav or ancestor::header or ancestor::footer"
+        for anchor in response.xpath(f"//a[@href][ancestor::main or not({menus})]"):
             url = urldefrag(response.urljoin(anchor.attrib["href"].strip())).url
             if not url.startswith("http"):
                 continue
@@ -148,6 +168,8 @@ class ReportsSpider(TrackerSpider):
             text = clean(anchor.css("*::text").getall())
             # The same file is often linked by a picture and again by words.
             found[url] = found.get(url) or text
+            if "derive" in site and re.search(site["derive"][0], url):
+                found.setdefault(re.sub(site["derive"][0], site["derive"][1], url), text)
         return found
 
     def parse_page(self, response, site, level, link_text):
@@ -171,11 +193,16 @@ class ReportsSpider(TrackerSpider):
         links = self.links(response, site)
         files = {u: t for u, t in links.items() if re.search(site["files"], u, re.IGNORECASE)}
 
+        periods = [self.newest.get(site["name"]), *(period_of(site, url) for url in links)]
+        self.newest[site["name"]] = newest = max(filter(None, periods), default=None)
+
         for url, text in files.items():
             key = (site["name"], same_file_key(url))
             if key in self.seen:
                 continue
             self.seen.add(key)
+            period = period_of(site, url, response.url)
+            page_url = response.url if level and "name_parts" not in site else None
             yield self.report_item(
                 site,
                 url,
@@ -184,7 +211,8 @@ class ReportsSpider(TrackerSpider):
                 link_text=text,
                 date=date,
                 found_on=response.url,
-                filename=file_name(url, response.url if level else None, parts=site.get("name_parts", 1)),
+                filename=file_name(url, page_url, parts=site.get("name_parts", 1)),
+                immutable=site.get("immutable") or (period is not None and period < newest),
             )
 
         followed = 0

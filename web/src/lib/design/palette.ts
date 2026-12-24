@@ -40,6 +40,7 @@ const SERIES_TOKEN: Record<string, string> = {
 	capital: 'pair-2',
 	non_competitive: 'mark',
 	competitive: 'pair-2',
+	advance_notice: 'pair-1',
 	unknown: 'quiet',
 	indexed: 'mark',
 	listed: 'pair-2'

@@ -205,9 +205,8 @@ def load_contracts(con):
     con.execute("DROP TABLE contract_rows; DROP TABLE contract_groups; DROP TABLE linked")
 
     # AC (advance contract award notice) names an intended supplier whom others may
-    # challenge. It is counted as non-competitive on the evidence of the rows: most
-    # cite a limited-tendering reason, none reports more than one bid, and comments
-    # that name a method mostly say "sole sourced". The code stays in method_detail.
+    # challenge. The publisher's schema lists it apart from both its competitive and its
+    # non-competitive codes, so it is a method of its own here. The code stays in method_detail.
     replace_source(
         con,
         "core.contracts",
@@ -233,7 +232,8 @@ def load_contracts(con):
             r.delivery_date AS end_date, r.contract_value AS value, a.original_value,
             r.contract_value - a.original_value AS amendment_value,
             CASE WHEN a.procedure_code IN ('TC', 'OB', 'ST') THEN 'competitive'
-                 WHEN a.procedure_code IN ('TN', 'AC') THEN 'non_competitive'
+                 WHEN a.procedure_code = 'AC' THEN 'advance_notice'
+                 WHEN a.procedure_code = 'TN' THEN 'non_competitive'
                  ELSE coalesce(a.comment_method, 'unknown') END AS procurement_method,
             CASE WHEN a.procedure_code IS NOT NULL
                     THEN a.procedure_code || coalesce('; limited tendering reason ' || nullif(a.limited_reason, '00'), '')

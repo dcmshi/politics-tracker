@@ -6,12 +6,12 @@ from datetime import date
 
 from export import headlines as say
 from export.common import (
+    answer,
     breaks,
     cad,
     iso,
     note,
     share,
-    source_ref,
     stacked,
     stat,
     table,
@@ -56,18 +56,18 @@ def politicians(db):
     spread = expense_spread(members)
     db.setup("party_sides")
     return {
-        "answer": spread[0]["measures"][0]["headline"] if spread else None,
+        **(answer(spread[0], spread[0]["measures"][0]["headline"]) if spread else answer(None)),
         "stats": stats(db, pay, quarters, sessions),
         "expense_spread": spread,
         "party_agreement": party_agreement(db),
         "dissent": dissent(db),
         "council_division": council_division(db),
-        "expenses_over_time": expenses_over_time(quarters),
+        "expenses_over_time": expenses_over_time(db, quarters),
         "people": members,
         "votes": votes(db),
         "scorecards": scorecards(db, sessions),
         "bills": bills(db),
-        "pay_rates": pay_rates(pay),
+        "pay_rates": pay_rates(db, pay),
         "mp_pay_history": mp_pay_history(db),
         "ontario_pay_rules": ontario_pay_rules(db),
         "council_expenses": council_expenses(db),
@@ -89,8 +89,8 @@ def quarter_end(day):
     return date(day.year, day.month + 2, {3: 31, 6: 30, 9: 30, 12: 31}[day.month + 2])
 
 
-def pay_ref(row, caveat=None):
-    return {**source_ref(PAY, None, caveat), "url": row["source_url"]}
+def pay_ref(db, row, caveat=None):
+    return {**db.ref(PAY, None, caveat), "url": row["source_url"]}
 
 
 def stats(db, pay, quarters, sessions):
@@ -109,7 +109,7 @@ def stats(db, pay, quarters, sessions):
                     cad(row["annual_salary"]),
                     "cad",
                     f"{'Announced for' if role == 'mpp' else 'From'} {row['effective_date']:%B} {row['effective_date'].year}",
-                    pay_ref(row),
+                    pay_ref(db, row),
                 )
             )
     years = expense_years(quarters)
@@ -123,7 +123,7 @@ def stats(db, pay, quarters, sessions):
                 cad(years[now]),
                 "cad",
                 year_label(now),
-                source_ref(EXPENSES, year_end(now)),
+                db.ref(EXPENSES, year_end(now)),
                 cad(years.get(before)),
                 year_label(before),
             )
@@ -138,13 +138,13 @@ def stats(db, pay, quarters, sessions):
                 row["spending_votes"],
                 "count",
                 f"{session_name(row['session'])}, of {row['votes']:,} recorded votes",
-                source_ref("parliament.votes", row["last_vote"]),
+                db.ref("parliament.votes", row["last_vote"]),
             )
         )
     return result
 
 
-def expenses_over_time(quarters):
+def expenses_over_time(db, quarters):
     lines = [
         (key, words, {day: amounts.get(key) for day, amounts in quarters.items()})
         for key, words in CATEGORIES
@@ -155,7 +155,7 @@ def expenses_over_time(quarters):
         lines,
         "quarter",
         [
-            source_ref(
+            db.ref(
                 EXPENSES,
                 quarter_end(max(quarters)),
                 "“Staff salaries” pays members' employees, never the members. January to March is high every year because of year-end payments.",
@@ -267,7 +267,7 @@ def party_agreement(db):
             "parties": grid["parties"],
             "pairs": pairs[level, parliament],
             "sources": [
-                source_ref(
+                db.ref(
                     GOVERNMENTS[level].ballots_source,
                     None,
                     "Recorded votes only; most routine business passes without one. A party's side is the one most of its voting "
@@ -299,7 +299,7 @@ def dissent(db):
             for (found, parliament), (against, ballots, _) in totals.items()
             if found == level
         )
-        refs.append(source_ref(GOVERNMENTS[level].ballots_source, None, words))
+        refs.append(db.ref(GOVERNMENTS[level].ballots_source, None, words))
     return table(
         [
             {
@@ -340,11 +340,10 @@ def council_division(db):
             for row in rows
         ],
         "sources": [
-            source_ref(
+            db.ref(
                 "toronto.council_votes",
                 None,
-                "City Council votes only, grouped by term because most votes before November 2022 have no date. Absent members are "
-                "not counted.",
+                "City Council votes only, grouped by term because most older votes have no date. Absent members are not counted.",
             )
         ],
     }
@@ -374,7 +373,7 @@ def people(db, pay, quarters):
                 }
             )
         refs.append(
-            source_ref(
+            db.ref(
                 EXPENSES,
                 year_end(start),
                 "Sitting members are those whose office paid staff in the newest quarter. “Own pay” is the "
@@ -403,15 +402,15 @@ def people(db, pay, quarters):
         )
     if any(row["level"] == "toronto" for row in rows):
         refs.append(
-            source_ref(
+            db.ref(
                 "toronto.council_votes",
                 None,
-                "Council members in the newest term. The City's expense files stop in 2022, so their current "
-                "expenses are not known; older years are in the council expenses table.",
+                "Council members in the newest term. The City no longer publishes their expenses as data, so current ones are not "
+                "known; older years are in the council expenses table.",
             )
         )
     if pay:
-        refs.append(pay_ref(pay.get("mp") or next(iter(pay.values()))))
+        refs.append(pay_ref(db, pay.get("mp") or next(iter(pay.values()))))
     # By name: a list sorted by dollars would read as a ranking of people.
     rows.sort(key=lambda row: (LEVELS.index(row["level"]), ROLE_ORDER.index(row["role"]), row["name"]))
     return table(rows, refs)
@@ -448,7 +447,7 @@ def add_senators(db, rows, refs):
                 "total_expenses": cad(row["total"]),
             }
         )
-    refs.append(source_ref("legislatures.senate_expenses", year_end(start)))
+    refs.append(db.ref("legislatures.senate_expenses", year_end(start)))
 
 
 def add_mpps(db, pay, rows, refs):
@@ -483,11 +482,10 @@ def add_mpps(db, pay, rows, refs):
             }
         )
     refs.append(
-        source_ref(
+        db.ref(
             "legislatures.mpp_expenses",
             year_end(start),
-            f"{SOURCES['legislatures.mpp_expenses']['caveat']} Pay is the rate announced for "
-            "February 2025; by law it follows the federal rate, so the current rate is probably higher.",
+            extra="Pay is the newest rate announced; by law it follows the federal rate, so the current one may be higher.",
         )
     )
 
@@ -502,7 +500,7 @@ def bills(db):
     refs = []
     if any(row["level"] == "federal" for row in rows):
         refs.append(
-            source_ref(
+            db.ref(
                 "parliament.bills",
                 None,
                 "The file does not name sponsors. A bill that had not passed when its session ended went no "
@@ -510,7 +508,7 @@ def bills(db):
             )
         )
     if any(row["level"] == "ontario" for row in rows):
-        refs.append(source_ref("legislatures.ola_bills"))
+        refs.append(db.ref("legislatures.ola_bills"))
     return table(
         [
             {
@@ -552,11 +550,10 @@ def mp_pay_history(db):
         "year",
         "cad",
         [
-            source_ref(
+            db.ref(
                 source,
                 None,
-                "The rate in force on July 1 of each year. Until 2000, members also received a tax-free expense "
-                "allowance on top. It ended in 2001, when base pay nearly doubled, so that jump overstates the change. Before 1954 pay depended on sitting days.",
+                "The rate in force on July 1 of each year. Before 1954 pay depended on sitting days.",
             )
         ],
         events=breaks(source),
@@ -585,12 +582,7 @@ def ontario_pay_rules(db):
     return table(
         rows,
         [
-            {
-                "name": "Ontario, Legislative Assembly Act and Executive Council Act",
-                "url": links["Legislative Assembly Act"],
-                "as_of": None,
-                "caveat": "The law sets percentages, not dollars, and we found no published table of the resulting amounts.",
-            }
+            db.ref("legislatures.ontario_pay_rules"),
         ],
     )
 
@@ -620,13 +612,13 @@ def votes(db):
             for row in rows
         ],
         [
-            source_ref(
+            db.ref(
                 "parliament.votes",
                 newest.get("federal"),
                 "“Spending vote” marks votes that decide a budget, tax or spending measure. Votes on amendments and time limits are not marked.",
             ),
-            *([source_ref("legislatures.ola_votes", newest["ontario"])] if "ontario" in newest else []),
-            source_ref("toronto.council_votes", newest.get("toronto")),
+            *([db.ref("legislatures.ola_votes", newest["ontario"])] if "ontario" in newest else []),
+            db.ref("toronto.council_votes", newest.get("toronto")),
         ],
         rows[0]["total_rows"],
     )
@@ -689,7 +681,7 @@ def scorecards(db, sessions):
             if 0 < s["with_ballots"] < s["votes"]
         ]
         refs.append(
-            source_ref(
+            db.ref(
                 "parliament.ballots",
                 federal[0]["last_vote"],
                 " ".join(
@@ -708,14 +700,14 @@ def scorecards(db, sessions):
         )
     if any(row["level"] == "ontario" for row in found):
         refs.append(
-            source_ref(
+            db.ref(
                 "legislatures.ola_votes",
                 None,
                 "Participation and voting with the party are worked out the same way as for the House of Commons. The "
                 "Speaker does not normally vote, and presiding members may miss votes.",
             )
         )
-        refs.append(source_ref("legislatures.ola_members"))
+        refs.append(db.ref("legislatures.ola_members"))
     council = db.rows("scorecards_council")
     for row in council:
         rows.append(
@@ -736,17 +728,17 @@ def scorecards(db, sessions):
         )
     if council:
         refs.append(
-            source_ref(
+            db.ref(
                 "toronto.council_votes",
                 None,
-                "City Council votes only, by term, because most votes before November 2022 have no date. "
+                "City Council votes only, by term, because most older votes have no date. "
                 "Declared conflicts of interest are not counted as missed votes.",
             )
         )
     return table(rows, refs)
 
 
-def pay_rates(pay):
+def pay_rates(db, pay):
     def words(role):
         if role in ROLES:
             text = ROLES[role]
@@ -770,7 +762,7 @@ def pay_rates(pay):
         }
         for role, row in pay.items()
     ]
-    return table(rows, [pay_ref(next(iter(pay.values())))]) if rows else None
+    return table(rows, [pay_ref(db, next(iter(pay.values())))]) if rows else None
 
 
 def council_expenses(db):
@@ -785,22 +777,21 @@ def council_expenses(db):
             for row in rows
         ],
         [
-            source_ref("toronto.council_travel"),
-            source_ref(
+            db.ref("toronto.council_travel"),
+            db.ref(
                 "toronto.office_expenses",
                 None,
-                "Published as data for 2008 to March 2016 only. The 2013 file does not name councillors. Ward numbers changed in 2018.",
+                extra="Ward numbers changed in 2018.",
             ),
         ],
     )
 
 
 def officials_expenses(db):
-    rows = db.rows("officials_expenses")
+    rows = db.rows("officials_expenses", {"last_day": db.last_day})
     if not rows:
         return None
-    # Trips are published weeks late, and a few are dated ahead, so no single "as of" fits.
-    refs = [source_ref("parliament.travel_expenses"), source_ref("parliament.hospitality_expenses")]
+    refs = [db.ref("parliament.travel_expenses"), db.ref("parliament.hospitality_expenses")]
     return table(
         [
             {

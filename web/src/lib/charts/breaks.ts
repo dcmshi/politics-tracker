@@ -14,11 +14,14 @@ export function segments(points: Point[], cuts: string[]): Point[][] {
 	return parts;
 }
 
-/** Breaks and incomplete periods in words, for charts too small to label them. */
-export function countingNotes(data: TimeSeriesData): string[] {
+/** Breaks and unusual periods of a block in words. Every chart prints them; one without any gives []. */
+export function countingNotes(block: unknown): string[] {
+	const { events = [], incomplete_before: before, partial_after: after, partial_label: label } = (block ?? {}) as Partial<TimeSeriesData>;
+	const year = (date: string) => date.slice(0, 4);
 	return [
-		...data.events.filter((e) => e.kind === 'break').map((e) => `Line cut in ${e.date.slice(0, 4)}: ${e.label.charAt(0).toLowerCase()}${e.label.slice(1)}.`),
-		...(data.incomplete_before ? [`Records before ${data.incomplete_before.slice(0, 4)} are incomplete.`] : []),
-		...(data.partial_after ? [`From ${data.partial_after.slice(0, 4)} the period is not finished.`] : [])
+		// Several lines can be cut by one change.
+		...new Set(events.filter((e) => e.kind === 'break').map((e) => e.text)),
+		...(before ? [`Records before ${year(before)} are incomplete.`] : []),
+		...(after && label ? [`${label} from ${year(after)}.`] : [])
 	];
 }
