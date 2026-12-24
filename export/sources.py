@@ -41,6 +41,15 @@ SOURCES = {
         OGL_CANADA,
         "Values are commitments that can run for many years. Publication before about 2018 is incomplete.",
     ),
+    "federal.infrastructure_projects": _source(
+        "Housing, Infrastructure and Communities Canada, project list",
+        OPEN_CANADA + "beee0771-dab9-4be8-9b80-f8e8b3fdfd9d",
+        "Per project",
+        OGL_CANADA,
+        "The cost is the part eligible for federal money, which can be less than the whole project's; the federal "
+        "contribution is a share of it. No status is published: ours is read from which construction dates are filled in. "
+        "No locations are published beyond the municipality. A project paid for by two programs has a row for each.",
+    ),
     "federal.infobase_org": _source(
         "GC InfoBase, authorities and expenditures",
         OPEN_CANADA + "a35cf382-690c-4221-a971-cf0fd189a46f",

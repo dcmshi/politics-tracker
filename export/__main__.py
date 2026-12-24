@@ -21,7 +21,7 @@ from pathlib import Path
 
 from export.bundles import BUNDLES
 from export.common import ROOT, Database
-from export.pages import PAGES
+from export.pages import LISTS, PAGES
 
 
 def without_time(text):
@@ -46,7 +46,7 @@ def write_if_changed(path, page):
 
 
 def write_bundle(folder, pages, meta):
-    """Write a bundle's files (see export/bundles/) and delete the ones it no longer makes."""
+    """Write a folder of files (export/bundles/, or a page's LISTS) and delete the ones it no longer makes."""
     statuses, total = [], 0
     for name, page in pages.items():
         path = folder / f"{name}.json"
@@ -91,6 +91,10 @@ def main():
             else:
                 page = {"meta": db.meta(), **PAGES[name](db)}
                 status, size = write_if_changed(out / f"{name}.json", page)
+                if name in LISTS:
+                    lists_status, lists_size = write_bundle(out / name, LISTS[name](db), db.meta())
+                    status = "written" if "written" in (status, lists_status) else status
+                    size += lists_size
         except Exception as error:  # one bad page must not stop the others
             failed.append(name)
             print(f"FAILED    {name}: {type(error).__name__}: {error}", file=sys.stderr)

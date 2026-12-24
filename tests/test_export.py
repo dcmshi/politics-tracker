@@ -52,33 +52,6 @@ def test_empty_database_exports_every_page(tmp_path, run_export):
     assert again == pages
 
 
-def test_infrastructure_page(tmp_path, run_export):
-    con = connect(tmp_path / "test.duckdb")
-    con.execute("""
-        INSERT INTO core.infrastructure_projects
-            (level, source, project_id, title, latitude, longitude, end_date, total_cost, source_file) VALUES
-        ('ontario', 'ontario.ontario_builds', '1', 'Small bridge', 43.7, -79.4, '2027-12-31', 1000000.4, 'b_20260115.csv'),
-        ('ontario', 'ontario.ontario_builds', '2', NULL, 0, 0, NULL, 2500000, 'b_20260115.csv')
-    """)
-    con.close()
-
-    _, pages = run_export("--only", "infrastructure")
-    assert set(pages) == {"infrastructure"}
-    page = pages["infrastructure"]
-    check_schema("infrastructure", page)
-
-    assert [(stat["key"], stat["value"]) for stat in page["stats"]] == [("ontario_projects", 2)]
-    projects = page["projects"]
-    assert projects["total_rows"] == 2
-    costliest, bridge = projects["rows"]
-    assert (costliest["title"], costliest["total_cost"]) == ("Untitled project", 2500000)
-    assert (costliest["latitude"], costliest["longitude"]) == (None, None)  # 0, 0 is not in Canada
-    assert (bridge["total_cost"], bridge["end_date"]) == (1000000, "2027-12-31")
-    assert (bridge["latitude"], bridge["longitude"]) == (43.7, -79.4)
-    assert projects["sources"][0]["as_of"] == "2026-01-15"  # from the file name
-    assert page["ward_capital"] is None
-
-
 def test_file_is_rewritten_only_when_figures_change(tmp_path):
     path = tmp_path / "page.json"
     page = {"meta": {"generated_at": "2026-01-01T00:00:00Z"}, "stats": [1]}

@@ -1,74 +1,196 @@
-"""infrastructure.json"""
+"""infrastructure.json, and infrastructure/<government>.json with each government's list.
+
+Every government with rows in core.infrastructure_projects gets its own totals, bars and
+list. Governments pay for the same projects, so their figures are never added together.
+"""
 
 import json
 from datetime import date
 
 from export import headlines as say
-from export.common import ROOT, any_source_ref, bar, cad, iso, ranked, source_ref, stat, table, titled
-from export.config import LEVEL_LABEL, TOP_PROJECTS
+from export.common import (
+    ROOT,
+    any_source_ref,
+    bar,
+    cad,
+    iso,
+    note,
+    ranked,
+    share,
+    source_ref,
+    stat,
+    table,
+    titled,
+)
+from export.config import GOVERNMENTS, LEVEL_LABEL, LEVELS, MAP_POINTS, PROJECT_ROWS, TOP_PROJECTS
 
 CAPITAL = "toronto.capital_budget"
 
 
 def infrastructure(db):
-    projects = db.rows("projects") if db.has("core.infrastructure_projects") else []
+    projects, refs = project_rows(db)
     wards = db.rows("ward_capital") if db.has("raw.toronto_capital_by_ward") else []
-    top = top_projects(db, projects)
+    totals = project_totals(db, refs)
+    top = [block for level, rows in projects.items() if (block := top_projects(level, rows, refs[level]))]
     return {
-        "answer": top["headline"] if top else None,
-        "stats": stats(db, projects, wards),
-        "top_projects": top,
-        "projects": project_table(db, projects),
+        "answer": say.costliest_projects(top),
+        "stats": stats(totals, refs, wards),
+        "top_projects": top or None,
+        "project_totals": totals,
+        "project_map": project_map(db, totals),
         "ward_capital": ward_bars(wards),
-        "notes": [],
+        "notes": notes(totals),
     }
 
 
-def project_refs(db):
-    found = db.con.execute(
-        "SELECT source, max(try_strptime(regexp_extract(source_file, '(20\\d{6})', 1), '%Y%m%d')::DATE) "
-        "FROM core.infrastructure_projects GROUP BY source ORDER BY source"
-    ).fetchall()
-    return [any_source_ref(name, published) for name, published in found]
+def project_lists(db):
+    """One file per government, named by level. Too long to embed in the page."""
+    projects, refs = project_rows(db)
+    counts = {row["level"]: row["projects"] for row in db.rows("projects_totals")} if projects else {}
+    return {
+        level: {"projects": project_table(rows, refs[level], counts[level])}
+        for level, rows in projects.items()
+    }
 
 
-def top_projects(db, projects):
-    """The costliest projects, including those the map cannot show."""
+def project_rows(db):
+    """({level: its costliest projects}, {level: its sources}) in the usual order of governments."""
+    if not db.has("core.infrastructure_projects"):
+        return {}, {}
+    db.setup("projects")
+    projects, refs = {}, {}
+    for row in db.rows("projects", {"limit": PROJECT_ROWS}):
+        projects.setdefault(row["level"], []).append(row)
+    for row in db.rows("projects_sources"):
+        refs.setdefault(row["level"], []).append(any_source_ref(row["source"], row["as_of"]))
+    return {level: projects[level] for level in LEVELS if level in projects}, refs
+
+
+def all_refs(refs):
+    return [ref for level in LEVELS for ref in refs.get(level, [])]
+
+
+def project_totals(db, refs):
+    if not refs:
+        return None
+    rows = [
+        {
+            **row,
+            "total_cost": cad(row["total_cost"]),
+            "government_contribution": cad(row["government_contribution"]),
+            "located_share": share(row["located"], row["projects"]),
+            "listed": min(row["projects"], PROJECT_ROWS),
+        }
+        for row in sorted(db.rows("projects_totals"), key=lambda row: LEVELS.index(row["level"]))
+    ]
+    block = {"headline": None, "rows": rows, "sources": all_refs(refs)}
+    return titled(block, say.project_status(block))
+
+
+def top_projects(level, projects, refs):
+    """A government's costliest projects, including those the map cannot show."""
     rows = [row for row in projects if row["total_cost"]][:TOP_PROJECTS]
+    titles = [row["title"] for row in rows]
+    # Worth saying only where most of the list has locations.
+    some_located = any(row["located"] for row in projects)
+
+    def remark(row):
+        parts = [row["program"]] if row["program"] and titles.count(row["title"]) > 1 else []
+        if some_located and not row["located"]:
+            parts.append("No published location, so not on the map")
+        return "; ".join(parts) or None
+
     block = ranked(
-        [
-            bar(
-                row["title"],
-                cad(row["total_cost"]),
-                None,
-                None if row["latitude"] is not None else "No published location, so not on the map",
-            )
-            for row in rows
-        ],
+        [bar(row["title"], cad(row["total_cost"]), None, remark(row)) for row in rows],
         "cad",
         "Newest list",
-        project_refs(db) if rows else [],
+        refs,
     )
+    if not block:
+        return None
+    block = {"level": level, **block}
     return titled(block, say.top_projects(block))
 
 
-def stats(db, projects, wards):
+def project_map(db, totals):
+    """Only projects with a location. Empty, not missing, when no list publishes any."""
+    if not totals:
+        return None
+    rows = [
+        {**row, "total_cost": cad(row["total_cost"])}
+        for row in db.rows("projects_map", {"limit": MAP_POINTS})
+    ]
+    rows.sort(key=lambda row: LEVELS.index(row["level"]))
+    return {"headline": say.project_locations(totals), "rows": rows, "sources": totals["sources"]}
+
+
+def project_table(projects, refs, total):
+    keys = [
+        "project_id",
+        "title",
+        "category",
+        "municipality",
+        "province",
+        "recipient",
+        "status",
+    ]
+    return table(
+        [
+            {
+                **{key: row[key] for key in keys},
+                "start_date": iso(row["start_date"]),
+                "end_date": iso(row["end_date"]),
+                "total_cost": cad(row["total_cost"]),
+                "government_contribution": cad(row["government_contribution"]),
+            }
+            for row in projects
+        ],
+        refs,
+        total,
+    )
+
+
+def notes(totals):
+    rows = totals["rows"] if totals else []
+    if len(rows) < 2:
+        return []
+    shared = [
+        f"{row['named_elsewhere']:,} {GOVERNMENTS[row['level']].mid_name}"
+        for row in rows
+        if row["named_elsewhere"]
+    ]
+    found = (
+        f" {' and '.join(shared)} projects have the same name and municipality as one on another government's list. "
+        "Other shared projects go by different names, so the real overlap is probably larger. Names are too "
+        "inconsistent to pair every project, so none has been removed."
+        if shared
+        else ""
+    )
+    return [
+        note(
+            "Do not add the lists together",
+            f"Governments often pay for the same project, and each lists it with its own count of the cost.{found}",
+            "project_totals",
+        )
+    ]
+
+
+def stats(totals, refs, wards):
     result = []
-    if projects:
-        ref = project_refs(db)[0]
-        counts = db.con.execute(
-            "SELECT level, count(*) FROM core.infrastructure_projects GROUP BY level ORDER BY level"
-        ).fetchall()
+    for row in totals["rows"] if totals else []:
+        level, label, ref = row["level"], LEVEL_LABEL[row["level"]], refs[row["level"]][0]
         result += [
             stat(
-                f"{level}_projects",
-                f"{LEVEL_LABEL[level]} projects listed",
-                count,
-                "count",
-                "Newest list",
+                f"{level}_projects", f"{label} projects listed", row["projects"], "count", "Newest list", ref
+            ),
+            stat(
+                f"{level}_cost",
+                f"{label} projects, total published cost",
+                row["total_cost"],
+                "cad",
+                "Newest list, all years",
                 ref,
-            )
-            for level, count in counts
+            ),
         ]
     if wards:
         year = wards[0]["plan_year"]
@@ -87,36 +209,6 @@ def stats(db, projects, wards):
             ),
         ]
     return result
-
-
-def project_table(db, projects):
-    if not projects:
-        return None
-    refs = project_refs(db)
-    if not any(row["level"] == "federal" for row in projects):
-        refs[0]["caveat"] = (
-            f"{refs[0]['caveat'] or ''} The federal project list could not be downloaded, so federal projects are missing.".strip()
-        )
-    if projects[0]["total_rows"] > len(projects):
-        refs[0]["caveat"] = (
-            f"{refs[0]['caveat'] or ''} The map and table hold the {len(projects):,} projects with the highest published cost; the other "
-            f"{projects[0]['total_rows'] - len(projects):,} cost less or publish no cost."
-        ).strip()
-    keys = ["level", "project_id", "title", "category", "municipality", "latitude", "longitude", "status"]
-    return table(
-        [
-            {
-                **{key: row[key] for key in keys},
-                "start_date": iso(row["start_date"]),
-                "end_date": iso(row["end_date"]),
-                "total_cost": cad(row["total_cost"]),
-                "government_contribution": cad(row["government_contribution"]),
-            }
-            for row in projects
-        ],
-        refs,
-        projects[0]["total_rows"],
-    )
 
 
 def ward_bars(wards):

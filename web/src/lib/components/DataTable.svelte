@@ -12,6 +12,8 @@
 		custom?: boolean;
 		/** Let long text use more width. */
 		wide?: boolean;
+		/** Leave the column out when no row has a value. */
+		optional?: boolean;
 		/** Turn a stored code into words, for display, search and CSV. */
 		map?: Record<string, string>;
 	}
@@ -54,7 +56,7 @@
 		cell?: Snippet<[Row, Column<Row>]>;
 	}
 	let {
-		columns,
+		columns: offered,
 		rows,
 		caption,
 		totalRows,
@@ -63,6 +65,8 @@
 		searchLabel = 'Search this table',
 		cell
 	}: Props = $props();
+
+	const columns = $derived(offered.filter((c) => !c.optional || rows?.some((r) => r[c.key] !== null)));
 
 	const NUMERIC = new Set(['cad', 'cad_compact', 'percent', 'count']);
 	const isNumeric = (c: Column<Row>) => NUMERIC.has(c.format ?? 'text');

@@ -470,17 +470,39 @@ def targets_by_department(block):
 
 
 def top_projects(block):
-    if not block:
+    if not block or not block["rows"]:
         return None
-    unmapped = sum(row["note"] is not None for row in block["rows"])
-    text = (
-        f"The costliest project listed is {block['rows'][0]['label']}, at {money(block['rows'][0]['value'])}"
-    )
+    top = block["rows"][0]
     return (
-        f"{text}; {unmapped} of the {len(block['rows'])} largest have no published location"
-        if unmapped
-        else text
+        f"The costliest {GOVERNMENTS[block['level']].mid_name} project listed is {top['label']}, "
+        f"at {money(top['value'])}"
     )
+
+
+def costliest_projects(blocks):
+    """The first project of each government's list. Stated side by side, not added."""
+    if not blocks or len(blocks) == 1:
+        return blocks[0]["headline"] if blocks else None
+    parts = [
+        f"{LEVEL_LABEL[block['level']]}, {block['rows'][0]['label']} ({money(block['rows'][0]['value'])})"
+        for block in blocks
+    ]
+    return f"Costliest project on each list: {'; '.join(parts)}"
+
+
+def _of_projects(totals, key):
+    return "; ".join(
+        f"{LEVEL_LABEL[row['level']]}, {pct(row[key] / row['projects']) if row[key] else 'none'}"
+        for row in totals["rows"]
+    )
+
+
+def project_status(totals):
+    return f"Projects marked complete: {_of_projects(totals, 'complete')}" if totals else None
+
+
+def project_locations(totals):
+    return f"Projects with a published location: {_of_projects(totals, 'located')}" if totals else None
 
 
 def wards(block):

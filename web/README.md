@@ -38,7 +38,7 @@ The export step (`uv run python -m export` in the project root) writes one file 
 | `/contracts` | `contracts.json` |
 | `/politicians` | `politicians.json` |
 | `/flags` | `flags.json` |
-| `/infrastructure` | `infrastructure.json` |
+| `/infrastructure` | `infrastructure.json`, and `infrastructure/<level>.json` for each government's list |
 | `/about` | `about.json` |
 
 `src/lib/data/types.ts` is the contract for these files: read its header first.
@@ -83,7 +83,8 @@ than the screen. Use the same `BASE_PATH` for both commands.
 | A caution about one chart | a note with `about` set to the block's field name; it is printed beside that chart |
 | A change in how something is counted | `BREAKS` in `export/config.py`; lines are cut there and no change is worked out across it |
 | Records known to be incomplete, or a period still running | `incomplete_before` and `partial_after` on the block; partial columns are hatched |
-| A long list of records | `Browse` |
+| A long list of records | `Browse`; one too long to embed in the page goes in its own file (`LISTS` in `export/pages/__init__.py`, `ListDataMap` in `types.ts`) and is passed as `remote` |
+| Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it |
 | Colour | `seriesCssColor(key)` or `seriesColor(theme, key)` |
 

@@ -1,6 +1,6 @@
 import { assets } from '$app/manifest';
 import { asset } from '$app/paths';
-import type { PageDataMap, PageName } from './types.ts';
+import type { ListDataMap, PageDataMap, PageName } from './types.ts';
 
 export type LoadResult<T> =
 	/** The exported file loaded. */
@@ -52,3 +52,10 @@ export async function loadPage<P extends PageName>(
 		? { status: 'missing', data: null, problem: problem ?? sample }
 		: { status: 'sample', data: sample, problem };
 }
+
+/**
+ * Fetches `data/<page>/<name>.json`, a list too long to embed in its page, or its sample when
+ * the page itself shows sample figures. Never throws: a string says what went wrong.
+ */
+export const loadList = <P extends keyof ListDataMap>(page: P, name: string, sample: boolean): Promise<ListDataMap[P] | string> =>
+	read<ListDataMap[P]>(fetch, `data/${sample ? 'sample/' : ''}${page}/${name}.json`);

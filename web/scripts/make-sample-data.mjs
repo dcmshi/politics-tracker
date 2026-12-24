@@ -608,6 +608,8 @@ const projects = Array.from({ length: 120 }, (_, i) => {
 		municipality,
 		latitude: located ? Number((lat + between(-near * 0.5, near)).toFixed(4)) : null,
 		longitude: located ? Number((lng + between(-near * 2, near * 2)).toFixed(4)) : null,
+		province: level === 'federal' ? pick(['ON', 'QC', 'BC', 'NS']) : null,
+		recipient: level === 'federal' ? `Sample recipient ${i + 1}` : null,
 		status: pick(['Planning', 'Under construction', 'Complete']),
 		start_date: day(2019, 2025),
 		end_date: day(2026, 2031),
@@ -615,19 +617,51 @@ const projects = Array.from({ length: 120 }, (_, i) => {
 		government_contribution: round(total * between(0.2, 0.9), 1000)
 	};
 }).sort((a, b) => b.total_cost - a.total_cost);
+const only = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k]]));
+const byLevel = LEVELS.map((level) => [level, projects.filter((p) => p.level === level)]).filter(([, rows]) => rows.length);
+const having = (rows, status) => rows.filter((p) => p.status === status).length;
+const sum = (rows, key) => rows.reduce((a, p) => a + p[key], 0);
+for (const [level, rows] of byLevel) {
+	const keys = ['project_id', 'title', 'category', 'municipality', 'province', 'recipient', 'status', 'start_date', 'end_date', 'total_cost', 'government_contribution'];
+	writeSample(`infrastructure/${level}`, { meta, projects: table(rows.map((p) => only(p, keys)), [SRC.infra]) });
+}
 write('infrastructure', {
 	meta,
 	stats: [
-		stat('projects', 'Projects listed', 120, 'count', 'Dec 2026', null, null, SRC.infra),
-		stat('cost', 'Combined cost', projects.reduce((a, p) => a + p.total_cost, 0), 'cad', 'All listed projects', null, null, SRC.infra),
+		...byLevel.map(([level, rows]) => stat(`${level}_projects`, `Sample ${level} projects listed`, rows.length, 'count', 'Dec 2026', null, null, SRC.infra)),
 		stat('ward', 'Toronto capital plan', 59.6e9, 'cad', '2026-2035', 57.1e9, '2025-2034', SRC.toronto)
 	],
-	projects: table(projects, [SRC.infra]),
-	top_projects: {
+	top_projects: byLevel.map(([level, rows]) => ({
+		level,
 		unit: 'cad',
 		period_label: 'Newest list',
 		apart: null,
-		rows: projects.slice(0, 20).map((p) => ({ label: p.title, value: p.total_cost, level: null, note: p.latitude === null ? 'No published location' : null })),
+		rows: rows.slice(0, 20).map((p) => ({ label: p.title, value: p.total_cost, level: null, note: p.latitude === null ? 'No published location' : null })),
+		sources: [SRC.infra]
+	})),
+	project_totals: {
+		rows: byLevel.map(([level, rows]) => {
+			const located = rows.filter((p) => p.latitude !== null).length;
+			return {
+				level,
+				projects: rows.length,
+				with_cost: rows.length,
+				total_cost: sum(rows, 'total_cost'),
+				government_contribution: sum(rows, 'government_contribution'),
+				located,
+				located_share: Number((located / rows.length).toFixed(4)),
+				complete: having(rows, 'Complete'),
+				under_construction: having(rows, 'Under construction'),
+				planning: having(rows, 'Planning'),
+				other_status: 0,
+				named_elsewhere: 0,
+				listed: rows.length
+			};
+		}),
+		sources: [SRC.infra]
+	},
+	project_map: {
+		rows: byLevel.flatMap(([, rows]) => rows.filter((p) => p.latitude !== null)).map((p) => only(p, ['level', 'title', 'category', 'municipality', 'status', 'latitude', 'longitude', 'total_cost'])),
 		sources: [SRC.infra]
 	},
 	ward_capital: {
@@ -675,5 +709,12 @@ function withoutFindings(value) {
 
 function write(page, data) {
 	const answer = page === 'about' ? {} : { answer: null };
-	writeFileSync(new URL(`${page}.json`, out), JSON.stringify({ ...withoutFindings(data), ...answer }, null, '\t') + '\n');
+	writeSample(page, { ...withoutFindings(data), ...answer });
+}
+
+/** @param path without .json; may name a folder, for a list kept out of its page */
+function writeSample(path, data) {
+	const file = new URL(`${path}.json`, out);
+	mkdirSync(new URL('.', file), { recursive: true });
+	writeFileSync(file, JSON.stringify(data, null, '\t') + '\n');
 }

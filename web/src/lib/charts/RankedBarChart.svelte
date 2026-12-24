@@ -1,5 +1,6 @@
 <!-- Plain HTML bars: long names wrap, and screen readers get a real list. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import type { RankedBarData, RankedBarRow } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
@@ -11,8 +12,9 @@
 		title: string;
 		description: string;
 		data: RankedBarData | null | undefined;
+		controls?: Snippet;
 	}
-	let { title, description, data }: Props = $props();
+	let { title, description, data, controls }: Props = $props();
 
 	const rows = $derived(data?.rows ?? []);
 	/** The bar outside the comparison comes first, hatched. */
@@ -35,6 +37,7 @@
 	block={data}
 	empty={!rows.length}
 	table={{ columns, rows: bars }}
+	{controls}
 >
 	{#if levels.length > 1}
 		<ul class="legend">

@@ -144,7 +144,7 @@ uv run python -m export                      # every page
 uv run python -m export --only contracts     # one page
 ```
 
-Each page of the site reads one JSON file from `web/static/data/`. The queries behind each file are in `export/`, and the shape of each file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
+Each page of the site reads one JSON file from `web/static/data/`; lists too long for a page are in a folder of the same name. The queries behind each file are in `export/`, and the shape of each file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
 
 ## Development
 

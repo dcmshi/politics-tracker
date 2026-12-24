@@ -17,7 +17,8 @@
  *   The key itself must still be present.
  * - Arrays are already sorted as described on each type. Dates ascend.
  * - Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,
- *   and cut long tables to the top rows, putting the full count in `total_rows`.
+ *   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that
+ *   would still be too long go in files of their own: see `ListDataMap`.
  * - Topic titles and explanations live in the pages. The files carry data, sources,
  *   caveats, and the sentences that state a figure (`headline`, `answer`): those are
  *   built by export/headlines.py from the same numbers, never typed by hand.
@@ -1068,35 +1069,96 @@ export interface FlagsData {
 // infrastructure.json
 // ---------------------------------------------------------------------------
 
-/** From core.infrastructure_projects. */
-export interface ProjectRow {
+/**
+ * What one government's list holds. Never add governments together: they pay for the
+ * same projects and count the cost differently.
+ */
+export interface ProjectTotalsRow {
 	level: Level;
-	project_id: string | null;
+	projects: number;
+	/** Projects that publish a cost; total_cost covers only these. */
+	with_cost: number;
+	total_cost: number | null;
+	/** This government's own share. Null when it is not published. */
+	government_contribution: number | null;
+	/** Projects with a published location, which are the only ones a map can show. */
+	located: number;
+	located_share: number;
+	/** Projects by status; the four add up to `projects`. */
+	complete: number;
+	under_construction: number;
+	planning: number;
+	other_status: number;
+	/** Projects whose name and municipality are also on another government's list. */
+	named_elsewhere: number;
+	/** Rows in this government's list file, which keeps the costliest. */
+	listed: number;
+}
+export interface ProjectTotalsData extends ChartBlock {
+	/** Only governments with projects, in the usual order. */
+	rows: ProjectTotalsRow[];
+}
+
+/** One government's 20 largest published costs. `note` tells same-named rows apart and says when a project is missing from the map. */
+export interface ProjectRanking extends RankedBarData {
+	level: Level;
+}
+
+export interface ProjectPoint {
+	level: Level;
 	title: string;
 	category: string | null;
 	municipality: string | null;
-	/** WGS84. Null leaves the project off the map but in the table. */
-	latitude: number | null;
-	longitude: number | null;
 	status: string | null;
-	start_date: IsoDate | null;
-	end_date: IsoDate | null;
+	/** WGS84. */
+	latitude: number;
+	longitude: number;
 	total_cost: number | null;
-	/** This level's own share. */
-	government_contribution: number | null;
+}
+export interface ProjectMapData extends ChartBlock {
+	/**
+	 * Only projects with a location; empty when no list publishes any. Largest total_cost first
+	 * within a government. Up to 6,000, shared evenly by the governments that have locations.
+	 */
+	rows: ProjectPoint[];
 }
 
 export interface InfrastructureData {
 	meta: PageMeta;
 	answer: string | null;
 	stats: Stat[];
-	/** The 20 largest published costs. `note` says when a project has no published location. */
-	top_projects: RankedBarData | null;
-	/** Largest total_cost first. Up to 5,000 rows. */
-	projects: TableData<ProjectRow> | null;
+	/** One per government with published costs, in the usual order. */
+	top_projects: ProjectRanking[] | null;
+	project_totals: ProjectTotalsData | null;
+	project_map: ProjectMapData | null;
 	/** Toronto's approved capital plan by ward. `apart` is the part not tied to a ward. */
 	ward_capital: RankedBarData | null;
 	notes: DataNote[];
+}
+
+/** One row of a government's list, from core.infrastructure_projects. */
+export interface ProjectRow {
+	project_id: string | null;
+	title: string;
+	category: string | null;
+	municipality: string | null;
+	/** Two-letter code. Null when the list covers one province. */
+	province: string | null;
+	/** Who receives the money. */
+	recipient: string | null;
+	status: string | null;
+	start_date: IsoDate | null;
+	end_date: IsoDate | null;
+	total_cost: number | null;
+	/** This government's own share. */
+	government_contribution: number | null;
+}
+
+/** infrastructure/<level>.json */
+export interface ProjectListData {
+	meta: PageMeta;
+	/** Largest total_cost first. Up to 5,000 rows. */
+	projects: TableData<ProjectRow>;
 }
 
 // ---------------------------------------------------------------------------
@@ -1157,3 +1219,11 @@ export interface PageDataMap {
 	about: AboutData;
 }
 export type PageName = keyof PageDataMap;
+
+/**
+ * Lists too long to embed in a page: each key is a folder of files, `<page>/<name>.json`.
+ * The site fetches one when a reader opens it (`loadList`).
+ */
+export interface ListDataMap {
+	infrastructure: ProjectListData;
+}

@@ -120,6 +120,8 @@ SIZE_BANDS = (25e3, 100e3, 1e6, 10e6, 100e6)
 # Targets with an outcome a department needs before its share is shown.
 MIN_TARGETS = 10
 TOP_PROJECTS = 20
+# Projects kept for each government's list, and points kept for the map over all governments.
+PROJECT_ROWS, MAP_POINTS = 5_000, 6_000
 PAY_BAND, PAY_TOP_CODE = 10_000, 300_000
 
 # --- People ---

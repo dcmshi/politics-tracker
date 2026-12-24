@@ -1,4 +1,7 @@
-<!-- A long table folded behind one line. Every record list on the site uses this. -->
+<!--
+	A long table folded behind one line. Every record list on the site uses this. Its rows come
+	with the page (`data`), or from a file of their own fetched when it is opened (`remote`).
+-->
 <script lang="ts" generics="Row extends object">
 	import type { Snippet } from 'svelte';
 	import type { TableData } from '#lib/data/types.ts';
@@ -9,29 +12,43 @@
 	interface Props {
 		/** Names the records, e.g. "Contracts". Also the table's caption and CSV file name. */
 		title: string;
-		data: TableData<Row> | null | undefined;
+		data?: TableData<Row> | null;
+		/** A list in its own file (see `loadList`); `count` is the number of rows in it. */
+		remote?: { count: number; load: () => Promise<TableData<Row> | string> };
 		/** Rows to show when a filter applies; otherwise data.rows. */
 		rows?: Row[];
 		columns: Column<Row>[];
 		searchLabel?: string;
 		cell?: Snippet<[Row, Column<Row>]>;
 	}
-	let { title, data, rows, columns, searchLabel, cell }: Props = $props();
-	const shown = $derived(rows ?? data?.rows ?? []);
+	let { title, data, remote, rows, columns, searchLabel, cell }: Props = $props();
+	const count = $derived(remote?.count ?? (rows ?? data?.rows ?? []).length);
 	let open = $state(false);
 </script>
+
+{#snippet records(list: TableData<Row>)}
+	<BesideNotes block={list} />
+	<!-- Without a filter, the total says how many records were left out of the file. -->
+	<DataTable caption={title} {columns} rows={rows ?? list.rows} totalRows={rows ? undefined : list.total_rows} sources={list.sources} {searchLabel} {cell} />
+{/snippet}
 
 <details bind:open>
 	<summary>
 		<strong>{title}</strong>
-		<span>{data ? `Browse ${shown.length.toLocaleString('en-CA')} ${shown.length === 1 ? 'record' : 'records'}` : 'Not loaded yet'}</span>
+		<span>{data || remote ? `Browse ${count.toLocaleString('en-CA')} ${count === 1 ? 'record' : 'records'}` : 'Not loaded yet'}</span>
 	</summary>
-	{#if !data}
+	{#if remote}
+		{#if open}
+			{#await remote.load()}
+				<p role="status">Loading the list…</p>
+			{:then list}
+				{#if typeof list === 'string'}<p role="alert">The list did not load: {list}. Try reloading the page.</p>{:else}{@render records(list)}{/if}
+			{/await}
+		{/if}
+	{:else if !data}
 		<EmptyState kind="missing" />
 	{:else if open}
-		<BesideNotes block={data} />
-		<!-- Without a filter, the total says how many records were left out of the file. -->
-		<DataTable caption={title} {columns} rows={shown} totalRows={rows ? undefined : data.total_rows} sources={data.sources} {searchLabel} {cell} />
+		{@render records(data)}
 	{/if}
 </details>
 
