@@ -1,0 +1,109 @@
+"""Run the whole project, or one step of it.
+
+    uv run python pipeline.py            # every step, in order
+    uv run python pipeline.py pull       # download source files (all spiders)
+    uv run python pipeline.py browser    # browser downloads for robots-blocked files
+    uv run python pipeline.py ingest     # load raw files into data/tracker.duckdb
+    uv run python pipeline.py export     # write the site's JSON from the database
+    uv run python pipeline.py inventory  # refresh inventory/ (list of source files)
+    uv run python pipeline.py site       # build the static site into web/build
+
+Several steps can be named: `pipeline.py ingest export site`.
+`--only a,b` is passed to pull (spider names), ingest (loader names) and
+export (page names). `--force` re-runs ingest loaders whose inputs are unchanged.
+
+Every step is incremental: files the publisher has not changed are not
+downloaded again, loaders whose inputs are unchanged are skipped, and JSON
+files are rewritten only when their content changes. A failed step does not
+stop the later ones, because each works with whatever is already on disk; the
+exit code is non-zero if any step failed.
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+STEPS = ["pull", "browser", "ingest", "export", "inventory", "site"]
+
+
+def run(command, cwd=ROOT):
+    print(f"\n$ {' '.join(str(part) for part in command)}", flush=True)
+    return subprocess.run(command, cwd=cwd).returncode
+
+
+def python(*args):
+    return [sys.executable, *args]
+
+
+def pull(only, force):
+    listed = subprocess.run(python("-m", "scrapy", "list"), cwd=ROOT, capture_output=True, text=True)
+    spiders = [name for name in listed.stdout.split() if not only or name in only]
+    logs = ROOT / "data" / "raw" / "_logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    # One spider at a time: several share a site and its requested delay.
+    codes = [run(python("-m", "scrapy", "crawl", name, "-s", f"LOG_FILE={logs / (name + '.log')}"))
+             for name in spiders]
+    return max(codes, default=0)
+
+
+def browser(only, force):
+    lists = sorted((ROOT / "data" / "raw" / "_blocked").glob("*.json"))
+    codes = [run(python("-m", "tracker_scrapers.browser_fetch", str(path))) for path in lists]
+    return max(codes, default=0)
+
+
+def ingest(only, force):
+    command = python("-m", "ingest")
+    if only:
+        command += ["--only", ",".join(only)]
+    if force:
+        command.append("--force")
+    return run(command)
+
+
+def export(only, force):
+    command = python("-m", "export")
+    if only:
+        command += ["--only", ",".join(only)]
+    return run(command)
+
+
+def inventory(only, force):
+    return run(python("inventory.py"))
+
+
+def site(only, force):
+    npm = shutil.which("npm")
+    if not npm:
+        print("npm not found: install Node.js to build the site")
+        return 1
+    web = ROOT / "web"
+    if not (web / "node_modules").exists() and run([npm, "install"], cwd=web):
+        return 1
+    return run([npm, "run", "build"], cwd=web)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("steps", nargs="*", help=f"steps to run (default: all): {', '.join(STEPS)}")
+    parser.add_argument("--only", default="", help="comma-separated names for pull, ingest or export")
+    parser.add_argument("--force", action="store_true", help="re-run unchanged ingest loaders")
+    args = parser.parse_args()
+
+    unknown = [step for step in args.steps if step not in STEPS]
+    if unknown:
+        parser.error(f"unknown step: {', '.join(unknown)}")
+    only = [name.strip() for name in args.only.split(",") if name.strip()]
+    failed = []
+    for step in [s for s in STEPS if not args.steps or s in args.steps]:
+        if globals()[step](only, args.force):
+            failed.append(step)
+    print("\nfailed steps: " + ", ".join(failed) if failed else "\nall steps finished")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

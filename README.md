@@ -1,23 +1,166 @@
 # politics-tracker
 
-Aggregates public spending data for the Government of Canada, the Government of Ontario and the City of Toronto, to show where tax dollars go, what politicians are paid and expense, and where spending looks inefficient.
+Tracks public money for the **Government of Canada**, the **Government of Ontario** and the **City of Toronto**, using only published open data:
 
-Status: early. One source is wired up (Ontario Sunshine List, 2021 onward).
+- where tax dollars go, by sector and over time
+- what politicians are paid and what they expense
+- signals worth a closer look (sole-source contracts, contracts that grow after award, unspent or overspent budgets, year-end spending spikes)
 
-- `DESIGN.md` — goals, data sources (with verification status) and pipeline plan
-- `TODO.md` — manual checks and build phases
+Flags are prompts for a closer look, not proof of waste.
+
+## How it works
+
+```
+spiders ──► data/raw/ ──► loaders ──► data/tracker.duckdb ──► export ──► web/static/data/*.json ──► static site
+(Scrapy)   (source files)  (ingest/)   (standard tables)      (export/)                              (web/)
+```
+
+Every step is **incremental** and can be re-run at any time:
+
+| Step | Skips work when |
+|---|---|
+| Download | the publisher has not changed the file (publisher's last-modified stamp, HTTP ETag, or a file marked as never changing) |
+| Load | a loader's code and the raw folders it reads are unchanged |
+| Export | a page's JSON content is unchanged |
+
+Nothing downstream is hand-edited, so deleting `data/tracker.duckdb` or `web/static/data/` and re-running rebuilds them from the raw files.
 
 ## Setup
 
+Requirements: [uv](https://docs.astral.sh/uv/) (Python 3.12+), Node.js 20+ for the site, about 6 GB of free disk for the raw files.
+
 ```
+git clone https://github.com/dcmshi/politics-tracker
+cd politics-tracker
 uv sync
+uv run playwright install chromium     # only needed for the "browser" step below
+cd web && npm install && cd ..
 ```
 
-## Pulling data
+## Re-create everything
 
 ```
-uv run scrapy list
-uv run scrapy crawl ontario_sunshine -a years=2025
+uv run python pipeline.py
 ```
 
-Files are saved under `data/raw/` (not committed).
+That runs these steps in order. Each can be run alone, and several can be named together (`pipeline.py ingest export site`):
+
+| Command | What it does | First run | Re-run |
+|---|---|---|---|
+| `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | 1–2 hours (two portals ask for 10–20 s between requests) | minutes |
+| `uv run python pipeline.py browser` | Downloads the files a site's robots.txt keeps from the spiders, using a real browser | 2 minutes | seconds |
+| `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb` | 3–5 minutes | seconds |
+| `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
+| `uv run python pipeline.py inventory` | Refreshes `inventory/` (the list of every source file) | 1 minute | seconds |
+| `uv run python pipeline.py site` | Builds the static site into `web/build/` | 1 minute | 1 minute |
+
+Options: `--only a,b` limits `pull` to those spiders, `ingest` to those loaders and `export` to those pages. `--force` re-runs loaders whose inputs have not changed.
+
+To view the site while working on it:
+
+```
+cd web
+npm run dev
+```
+
+## Downloading the data (crawlers)
+
+Spiders live in `tracker_scrapers/spiders/`. What each one pulls is listed in [`sources.yaml`](sources.yaml); add a dataset there rather than in code.
+
+```
+uv run scrapy list                                        # all spiders
+uv run scrapy crawl toronto_open_data                     # one spider
+uv run scrapy crawl canada_open_data -a only=contracts    # one dataset of one spider
+uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be fetched, download nothing
+```
+
+| Spider | Source |
+|---|---|
+| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, travel and hospitality expenses |
+| `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, municipal returns, Sunshine List 1996–2020 |
+| `ontario_sunshine` | ontario.ca: Sunshine List 2021 onward |
+| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants |
+| `statcan` | Statistics Canada tables: monthly federal finances, spending by function, CPI, population |
+| `parliament` | Bills (LEGISinfo) and House of Commons votes; `-a ballots=1` adds how each MP voted |
+| `commons_expenses` | MPs' quarterly expense summaries; `-a details=1` adds line items |
+| `senate_expenses` | Senators' expense disclosures |
+| `pbo` | Parliamentary Budget Officer publications |
+| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents |
+| `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, CIHI, municipal returns |
+
+How the spiders behave:
+
+- They obey each site's `robots.txt` and requested delay, and identify themselves as a bot.
+- Files are saved unchanged under `data/raw/<spider>/<source>/`. Files of 200 MB or more are streamed to disk.
+- State for incremental runs is kept under `data/raw/_state/`; per-run logs under `data/raw/_logs/` and `data/raw/_pulls/`.
+- Files that only a browser can reach are listed in `data/raw/_blocked/` and fetched by `tracker_scrapers/browser_fetch.py` (the `browser` step).
+
+The raw files are not committed (about 5 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
+
+Sources we could not fetch, and open questions about data we did fetch, are in [`ACCESS_LOG.md`](ACCESS_LOG.md).
+
+## Loading the database (ingestion)
+
+```
+uv run python -m ingest --list                 # every loader
+uv run python -m ingest                        # run all (skips unchanged)
+uv run python -m ingest --only toronto         # one level
+uv run python -m ingest --only federal.contracts --force
+```
+
+- Loaders are in `ingest/<level>.py`; each reads one source and writes to the standard tables defined in [`ingest/schema.sql`](ingest/schema.sql).
+- Schema `core` holds the standard tables; schema `raw` keeps wider as-published tables for detail.
+- Amounts are Canadian dollars. Every row keeps the loader (`source`) and file it came from.
+- Sectors are assigned from [`ingest/seeds/sector_map.csv`](ingest/seeds/sector_map.csv); edit that file and re-run to change the mapping. `uv run python -m ingest.sectors` lists the largest unmapped organizations.
+
+| Table | One row is |
+|---|---|
+| `core.spending` | money planned or spent by a government body in a period (month, quarter or year) |
+| `core.contracts` | one contract, at its latest value |
+| `core.grants` | one grant or contribution agreement |
+| `core.payments` | a payment to a named payee without contract detail |
+| `core.public_salaries` | one person on a public-sector salary disclosure for a year |
+| `core.expenses` | an expense claimed by or for a named person or office |
+| `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
+| `core.infrastructure_projects` | one infrastructure project |
+| `core.reference_series` | consumer price index and population, for real per-capita figures |
+
+Query it directly with the DuckDB CLI or Python:
+
+```
+uv run python -c "import duckdb; print(duckdb.connect('data/tracker.duckdb', read_only=True).sql('select level, count(*) from core.contracts group by 1'))"
+```
+
+Rules that keep the numbers honest (see [`DESIGN.md`](DESIGN.md)):
+
+- In `core.spending`, use one `source`, one `measure` and one `grain` per query. Different sources describe the same money at different breakdowns and must not be added together.
+- Contract and grant values are multi-year commitments, not annual spending.
+- Federal and Ontario figures cannot be summed: transfers between governments are counted by both.
+
+## Exporting the aggregates
+
+```
+uv run python -m export                      # every page
+uv run python -m export --only contracts     # one page
+```
+
+Each page of the site reads one JSON file from `web/static/data/`. The queries behind each file are in `export/`, and the shape of each file is defined in `web/src/lib/data/types.ts`. These JSON files are committed, so the site can be built without the database.
+
+## Project files
+
+| Path | Contents |
+|---|---|
+| `DESIGN.md` | goals, constraints, source survey, planned outputs |
+| `ACCESS_LOG.md` | blocked or partial sources; data-quality questions |
+| `TODO.md` | manual checks and build phases |
+| `sources.yaml` | every dataset the spiders pull |
+| `tracker_scrapers/` | Scrapy project |
+| `ingest/` | loaders, schema, sector mapping |
+| `export/` | queries that produce the site's JSON |
+| `web/` | static site (SvelteKit, ECharts, MapLibre) |
+| `inventory/` | list of every source file with URL and checksum |
+| `pipeline.py` | runs the steps above |
+
+## Licences of the data
+
+Most sources are published under the Open Government Licence of Canada, Ontario or Toronto. Ontario's Public Accounts files are under the Ontario.ca terms of use instead. This project republishes aggregates with attribution and links to each source.
