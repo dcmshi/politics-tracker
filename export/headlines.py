@@ -329,6 +329,43 @@ def largest_part(nodes, kind, whole, year):
     )
 
 
+def against_plan(amount, planned):
+    """'$1.0 billion above plan', or None when the plan has not moved."""
+    gap = amount - planned
+    if abs(gap) < 0.5e6:
+        return None
+    return f"{money(abs(gap))} {'above' if gap > 0 else 'below'} plan"
+
+
+def outlook(total, planned, year):
+    """'Ontario expects to spend $244.3 billion in 2026-27, $140 million above plan'."""
+    gap = against_plan(total, planned)
+    return f"Ontario expects to spend {money(total)} in {year}, {gap or 'as planned'}"
+
+
+def staff_trend(block, name):
+    """'Full-time equivalents at X rose 12% between 2015-16 and 2025-26, to 9,138'."""
+    found = long_run(block, "actual", real=False)
+    if not found:
+        return None
+    (start, before), (end, now) = found
+    verb = change(now, before)
+    to = "at" if verb.startswith("stayed") else "to"
+    return (
+        f"Full-time equivalents at {name} {verb} between {period(start, 'year')} and {period(end, 'year')}, "
+        f"{to} {now:,.0f}"
+    )
+
+
+def staff_cost(block, name):
+    """'Personnel spending at X was $132,068 for each full-time equivalent in 2025-26'."""
+    points = points_of(block, "cost")
+    if not points:
+        return None
+    day, value = points[-1]
+    return f"Personnel spending at {name} was ${value:,.0f} for each full-time equivalent in {period(day, 'year')}"
+
+
 def top_bar(block, text):
     """``text`` holds {name}, {value} and {period}. For organizations, never for people."""
     if not block or not block["rows"]:

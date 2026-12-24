@@ -162,6 +162,39 @@
 					],
 					"description": "Toronto only: where the operating budget's money comes from. Null hides the chart."
 				},
+				"city_revenue": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto only: all its income in the newest yearly accounts, by kind. Null hides the chart."
+				},
+				"development_charges": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto only: charges collected from developers, by year. Null hides the chart."
+				},
+				"outlook": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only: its forecast for the year under way, by ministry. Null hides the chart, as when the year is over."
+				},
 				"annual_accounts": {
 					"anyOf": [
 						{
@@ -248,6 +281,9 @@
 				"results_by_department",
 				"spending_by_type",
 				"revenue_sources",
+				"city_revenue",
+				"development_charges",
+				"outlook",
 				"annual_accounts",
 				"top_suppliers",
 				"payees",

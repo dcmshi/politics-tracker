@@ -14,7 +14,8 @@ export (page names). `--force` re-runs ingest loaders whose inputs are unchanged
 
 Every step is incremental: files the publisher has not changed are not
 downloaded again, loaders whose inputs are unchanged are skipped, and JSON
-files are rewritten only when their content changes. A failed step does not
+files are rewritten only when their content changes. The ingest step also takes
+the space left by replaced rows out of the database file. A failed step does not
 stop the later ones, because each works with whatever is already on disk; the
 exit code is non-zero if any step failed.
 """
@@ -80,7 +81,8 @@ def ingest(only, force):
         command += ["--only", ",".join(only)]
     if force:
         command.append("--force")
-    return run(command)
+    # Replaced rows leave unused space in the file. After a failure it stays as it is, to be looked at.
+    return run(command) or run(python("-m", "ingest", "--compact"))
 
 
 def export(only, force):

@@ -86,16 +86,24 @@
 							},
 							"source": {
 								"$ref": "#/definitions/SourceRef"
+							},
+							"by": {
+								"type": [
+									"string",
+									"null"
+								]
 							}
 						},
 						"required": [
 							"key",
 							"label",
 							"note",
-							"source"
+							"source",
+							"by"
 						],
 						"additionalProperties": false
-					}
+					},
+					"description": "`by` is set for payments that have files of their own, with every year, program and largest payees: see ExplorePayeesData. It names what they are sorted by, e.g. \"type of service\"."
 				},
 				"plan_sources": {
 					"type": "array",
@@ -120,6 +128,17 @@
 						"additionalProperties": false
 					}
 				},
+				"staff_source": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SourceRef"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Where staff figures come from. Null when the government publishes none by organization."
+				},
 				"missing": {
 					"type": "array",
 					"items": {
@@ -137,6 +156,10 @@
 									{
 										"type": "string",
 										"const": "minister"
+									},
+									{
+										"type": "string",
+										"const": "staff"
 									}
 								]
 							},
@@ -372,6 +395,7 @@
 				"steps",
 				"record_kinds",
 				"plan_sources",
+				"staff_source",
 				"missing",
 				"years",
 				"organizations",

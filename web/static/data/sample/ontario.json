@@ -3525,6 +3525,41 @@
 	},
 	"spending_by_type": null,
 	"revenue_sources": null,
+	"outlook": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2024-25",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample Ministry A",
+				"value": 9000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample Ministry B",
+				"value": 4500000000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"city_revenue": null,
+	"development_charges": null,
 	"annual_accounts": {
 		"timeline": {
 			"headline": null,

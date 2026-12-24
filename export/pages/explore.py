@@ -9,6 +9,7 @@ declared in EXPLORERS: which source each step reads, and what a government does 
     explore/<level>/years/<fiscal year>.json    sectors and the organizations inside them
     explore/<level>/organizations/<id>.json     one organization, every year: programs, types
                                                 of spending, and the largest records
+    explore/<level>/payees/<id>.json            who one organization paid, by payment program
     explore/<level>/separate/<key>.json         accounts that count differently, never mixed in
 """
 
@@ -38,6 +39,8 @@ from export.common import (
 )
 from export.counts import difference
 from export.pages.governments import government_block, governments_by_level, in_office
+from export.pages.payees import PayeeLists, payee_page
+from export.pages.staff import Staff
 from export.signals import SIGNALS, initiatives
 from export.sources import BASES, SOURCES
 
@@ -55,6 +58,7 @@ class Plans:
     label: str
     query: str = "explore_plans"
     needs: str = "core.spending"  # the table the query reads
+    fills_gaps: bool = False  # used only for years the plans listed before it do not cover
 
 
 @dataclass(frozen=True)
@@ -65,7 +69,14 @@ class Records:
     label: str
     note: str
     source: str
-    query: str
+    query: str = ""
+    # For payments listed under programs of their own: they get a file with every year, program
+    # and largest payees (export/pages/payees.py) in place of a query for the largest records.
+    # ``by`` and ``parts`` are one and several of what they are sorted by, and ``noun`` names the
+    # payments in a sentence.
+    by: str = ""
+    parts: str = ""
+    noun: str = ""
 
 
 @dataclass(frozen=True)
@@ -83,6 +94,7 @@ class Explorer:
     program_categories: str
     records: tuple[Records, ...]
     plans: tuple[Plans, ...] = ()
+    staff: str | None = None  # full-time equivalents, in core.staffing
     # Complete accounts counted another way: (key, basis, label, why they are apart).
     separate: tuple[tuple[str, str, str, str], ...] = ()
     # What a reader may expect and not find, by step. {years} is the years there are figures for,
@@ -111,7 +123,28 @@ EXPLORERS = {
             Plans("federal.infobase_org", "Approved by the end of the year"),
             Plans("federal.infobase_program", "Planned before the year began"),
         ),
+        staff="federal.infobase_staff",
         records=(
+            Records(
+                "transfers",
+                "Transfer payments, by recipient",
+                "Cash paid in the year to people, provinces and organizations, as the Public Accounts list it. It is already inside "
+                "the department's spending, but under other program names, so it is not a step of it.",
+                "public_accounts.transfer_payments",
+                by="payment program",
+                parts="payment programs",
+                noun="transfer payments",
+            ),
+            Records(
+                "services",
+                "Professional services, by supplier",
+                "Cash paid in the year to consultants, engineers, lawyers and other suppliers, as the Public Accounts list it. It is "
+                "already inside the department's spending, not on top of it.",
+                "public_accounts.professional_services",
+                by="type of service",
+                parts="types of service",
+                noun="professional services",
+            ),
             CONTRACTS,
             Records(
                 "grants",
@@ -124,7 +157,16 @@ EXPLORERS = {
         missing=(
             ("program", "Program figures cover {years}. The two security agencies publish none."),
             ("category", "What each program spent its money on is published for {program_category}."),
-            ("records", "Contracts and grants name the department, not the program."),
+            (
+                "records",
+                "Contracts and grants name the department, not the program. Transfer payments are listed under programs of the "
+                "Public Accounts, which are not the ones above.",
+            ),
+            (
+                "staff",
+                "Staff figures cover {years}. Some organizations publish none, among them the security agencies, Parliament and "
+                "most Crown corporations.",
+            ),
         ),
     ),
     "ontario": Explorer(
@@ -136,7 +178,15 @@ EXPLORERS = {
         programs="ontario.ministry_statements",
         categories="ontario.ministry_statements",
         program_categories="ontario.ministry_statements",
-        plans=(Plans("ontario.fao_spending", "Planned before the year began"),),
+        plans=(
+            Plans("ontario.fao_spending", "Planned before the year began"),
+            Plans(
+                "ontario.estimates",
+                "Put to the legislature at the start of the year",
+                "explore_estimates",
+                fills_gaps=True,
+            ),
+        ),
         records=(
             Records(
                 "payments",
@@ -149,8 +199,9 @@ EXPLORERS = {
         missing=(
             (
                 "plan",
-                "Plans come from the Financial Accountability Office, for {years}. It counts differently from the ministry "
-                "accounts, so a plan is shown only beside that office's own actual figure.",
+                "Plans cover {years}. Where they come from the Financial Accountability Office, the actual figure beside them is "
+                "that office's own, because it counts differently from the ministry accounts. For earlier years they are the "
+                "Estimates put to the legislature, which count as the accounts do.",
             ),
             (
                 "records",
@@ -265,6 +316,10 @@ def explorer_files(db):
                 pages[f"{level}/years/{year_label(start)}"] = tree.year_page(start)
             for organization_id in sorted(tree.organizations):
                 pages[f"{level}/organizations/{organization_id}"] = tree.organization_page(organization_id)
+                name = tree.organizations[organization_id]["name"]
+                paid = payee_page(level, organization_id, name, tree.payees.values())
+                if paid:
+                    pages[f"{level}/payees/{organization_id}"] = paid
             for key, basis, label, why in config.separate:
                 pages[f"{level}/separate/{key}"] = separate_page(db, level, basis, label, why)
     return pages
@@ -329,7 +384,10 @@ class LevelTree:
         for plan in config.plans:
             if not db.has(plan.needs):
                 continue
+            covered = {start for years in self.plans.values() for start in years} if plan.fills_gaps else ()
             for row in db.rows(plan.query, {"source": plan.source}):
+                if row["year_start"] in covered:
+                    continue
                 program = slug(row["program"]) if row["program"] else None
                 self.plan_names[row["organization_id"], program] = row["program"]
                 entry = self.plans[row["organization_id"]][row["year_start"]].setdefault(
@@ -340,7 +398,13 @@ class LevelTree:
         self.ministers = defaultdict(list)
         for row in db.rows("explore_ministers", {"level": level}):
             self.ministers[row["organization_id"]].append(row)
+        self.payees = {
+            kind.key: PayeeLists(db, level, kind) for kind in config.records if kind.by
+        }  # {kind of record: its lists}
         self.records = self.load_records()
+        self.staff = (
+            Staff(db, level, config.staff, self.categories, config.categories) if config.staff else None
+        )
         self.governments = governments_by_level(db)[level]
         self.signals = defaultdict(list)
         for row in db.once(initiatives) or []:
@@ -362,7 +426,13 @@ class LevelTree:
 
     def load_records(self):
         records = nested(dict)
+        for key, lists in self.payees.items():
+            for organization_id, years in lists.years.items():
+                for start in years:
+                    records[organization_id][start][key] = lists.summary(organization_id, start)
         for kind in self.config.records:
+            if kind.by:
+                continue
             rows = self.db.rows(kind.query, {"level": self.level, "shown": RECORDS_SHOWN})
             for (organization_id, start), group in groupby(
                 rows, key=lambda row: (row["organization_id"], row["year_start"])
@@ -563,6 +633,10 @@ class LevelTree:
             "name": info["name"],
             "kind": info["kind"],
             **self.history(organization_id),
+            "payee_kinds": [key for key, lists in self.payees.items() if organization_id in lists.years],
+            "staff": self.staff.block(organization_id, info["name"], self.break_events(organization_id))
+            if self.staff
+            else None,
             "signals": [
                 {
                     "id": row["id"],
@@ -577,6 +651,19 @@ class LevelTree:
             ],
             "years": [self.organization_year(organization_id, start) for start in sorted(by_year)],
         }
+
+    def break_events(self, organization_id):
+        """The years an organization does not compare across, as breaks in a line."""
+        return [
+            {
+                "date": f"{event['fiscal_year'][:4]}-{self.years[0]:%m-%d}",
+                "label": "Not comparable",
+                "text": f"{(event['note'] or 'The organization changed').rstrip('.')}.",
+                "kind": "break",
+            }
+            for event in self.events.get(organization_id, ())
+            if event["kind"] == "not_comparable"
+        ]
 
     def history(self, organization_id):
         events = self.events.get(organization_id, [])
@@ -817,6 +904,7 @@ def level_index(db, level, config, tree):
             "label": kind.label,
             "note": kind.note,
             "source": db.ref(kind.source),
+            "by": kind.by or None,
         }
         for kind in config.records
     ]
@@ -835,6 +923,7 @@ def level_index(db, level, config, tree):
             }
             for plan in config.plans
         ],
+        "staff_source": db.ref(config.staff, money=False) if config.staff else None,
         "missing": missing_words(config, tree),
         "years": None,
         "organizations": None,
@@ -890,7 +979,16 @@ def missing_words(config, tree):
         )
 
     known = {"program_category": years(tree.cells)} if tree else {}
-    steps = {"program": tree.programs, "category": tree.categories, "plan": tree.plans} if tree else {}
+    steps = (
+        {
+            "program": tree.programs,
+            "category": tree.categories,
+            "plan": tree.plans,
+            "staff": tree.staff.years if tree.staff else {},
+        }
+        if tree
+        else {}
+    )
     result = []
     for step, text in config.missing:
         found = {**known, "years": years(steps[step]) if step in steps else ""}

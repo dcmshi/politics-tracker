@@ -7,11 +7,10 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 ## Needs the owner
 
 - [ ] **Confirm the PDF extraction formats** in `DESIGN.md` ("PDF analysis"): the two record shapes, dollars or millions, and which model. Then put `OPENROUTER_API_KEY` in `.env`. This blocks every PDF item under "Not yet built". No `prompts/`, `data/extracted/` or `.env` exists yet.
-- [ ] **CanadaBuys** (28 files): fetch with a browser, or leave out? Low priority; it overlaps the contracts already loaded.
+- [ ] **CanadaBuys** is fetched and loaded in raw only, because about half of it repeats the disclosed contracts. Is a separate chart wanted: the share of the central buying department's own awards made without competition, by count, since 2009? It would stand alone and never be added to the disclosed contracts.
 - [ ] **Toronto meeting system**: ask the City Clerk for agenda attachments, to complete the variance and remuneration reports.
 - [ ] **Toronto councillor expenses after March 2016**: open the routine disclosure page in a browser, or ask clksupp@toronto.ca for the data.
 - [ ] **Public Accounts volumes before 2023**: read and accept the archive's terms, or rely on the open data tables, which are loaded from 2002-03.
-- [ ] **Two more Toronto datasets** (development charge revenue; the City's yearly return to the Province): fetch with a browser? The portal's robots.txt keeps the spider from them.
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
 - [ ] **Which new sources to add** (see the last section).
 
@@ -34,16 +33,17 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 ### Pull and load
 
-- [ ] Ontario Estimates (534 pages) and quarterly finances (20 pages): saved, not loaded.
+- [ ] Ontario Supplementary Estimates (asked for during a year), and the standard accounts inside the Estimates pages: saved, not read. The revenue tables of the quarterly finances are not read either.
 - [ ] Ontario municipal returns: only Toronto's rows are loaded from the yearly files, which hold every municipality. The provincial summaries (276 files) and Toronto workbooks (17) are not read.
 
 ### Loaded but not on the site
 
-- [ ] Public Accounts of Canada: payments by recipient and by supplier (`core.payments`), spending by type from 2002-03 to 2010-11 (`core.spending`, source `public_accounts.standard_objects`), transfers by province (`raw.federal_transfers_by_province`). They need entries in `export/sources.py`.
+- [ ] Public Accounts of Canada: spending by type from 2002-03 to 2010-11 (`core.spending`, source `public_accounts.standard_objects`) and transfers by province (`raw.federal_transfers_by_province`).
 - [ ] Ontario bills and votes from 1995 to June 2022.
 - [ ] Toronto capital project pipeline, open solicitations and police spending by division (`raw.toronto_capital_pipeline`, `raw.toronto_open_solicitations`, `raw.toronto_police_divisions`).
 - [ ] Senate line items and contracts (April 2019 on); House of Commons line items (July 2020 on, first full pull running on 2026-12-24).
-- [ ] GC InfoBase: staffing, transfer payments, and departments' own explanations for being over or under plan (`raw.infobase_plan_explanations`, useful beside the "over plan" signal).
+- [ ] GC InfoBase: staff by program (`core.staffing`; the explorer shows organizations), and departments' own explanations for being over or under plan (`raw.infobase_plan_explanations`, useful beside the "over plan" signal).
+- [ ] Ontario Estimates for 2026-27 by ministry and program (`core.spending`, source `ontario.estimates`): the explorer has no year for them until the accounts come out.
 - [ ] Toronto incentive recipients (82 rows) and municipal finance (10-10-0020).
 - [ ] Police budgets for 2024 to 2026 exist, but actual spending stops at 2023.
 

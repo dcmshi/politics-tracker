@@ -92,6 +92,24 @@
 					},
 					"description": "Years whose change is not shown, and why."
 				},
+				"payee_kinds": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "Kinds of record with a list in explore/<level>/payees/<id>.json. Empty when there is no such file."
+				},
+				"staff": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/ExploreStaff"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Null when none is published."
+				},
 				"signals": {
 					"type": "array",
 					"items": {
@@ -154,6 +172,8 @@
 				"names",
 				"formed_from",
 				"not_comparable",
+				"payee_kinds",
+				"staff",
 				"signals",
 				"years"
 			],
@@ -193,6 +213,359 @@
 				"ontario",
 				"toronto"
 			]
+		},
+		"ExploreStaff": {
+			"type": "object",
+			"properties": {
+				"people": {
+					"$ref": "#/definitions/TimeSeriesData",
+					"description": "Series \"actual\" and \"planned\"."
+				},
+				"cost": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Personnel spending divided by full-time equivalents, as published dollars."
+				},
+				"cost_note": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Why years are left out of `cost`. Null when none is, or they were too small to divide."
+				}
+			},
+			"required": [
+				"people",
+				"cost",
+				"cost_note"
+			],
+			"additionalProperties": false,
+			"description": "Staff in full-time equivalents: two people who each work half the time are one."
+		},
+		"TimeSeriesData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"grain": {
+					"$ref": "#/definitions/Grain"
+				},
+				"unit": {
+					"$ref": "#/definitions/Unit"
+				},
+				"nominal": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Series"
+					},
+					"description": "Values as published."
+				},
+				"real_per_capita": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/Series"
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The same series (same keys) adjusted for inflation and divided by population, in dollars per person. When present, the chart offers a switch and opens on this view. Null when it does not apply."
+				},
+				"real_base_year": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Year whose dollars `real_per_capita` is in, e.g. 2025. Null with it."
+				},
+				"events": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/EventMarker"
+					},
+					"description": "Usually []. Who governed when is drawn by the site itself, from governments.json."
+				},
+				"incomplete_before": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
+				},
+				"partial_after": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Periods starting on or after this date are not finished: shaded and labelled. Null when all are."
+				},
+				"partial_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "What those periods are, e.g. \"Not finished\" or \"Forecast\". Null with partial_after."
+				}
+			},
+			"required": [
+				"events",
+				"grain",
+				"headline",
+				"incomplete_before",
+				"nominal",
+				"partial_after",
+				"partial_label",
+				"real_base_year",
+				"real_per_capita",
+				"sources",
+				"unit"
+			],
+			"additionalProperties": false,
+			"description": "Lines over time. At most 8 series."
+		},
+		"SourceRef": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Publisher and dataset, e.g. \"Statistics Canada, table 10-10-0133\"."
+				},
+				"url": {
+					"type": "string",
+					"description": "Public page a reader can open to check the figure."
+				},
+				"as_of": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Date of the newest data in the block, or of the download if that is all we know."
+				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Years the source covers, read from the data, e.g. \"2016 to 2022\". Null for a single year or list."
+				},
+				"caveat": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "One or two plain sentences on limits or method. Null if there are none."
+				},
+				"basis": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Basis"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How it counts money. Null when the block shows no dollars from it."
+				}
+			},
+			"required": [
+				"name",
+				"url",
+				"as_of",
+				"covers",
+				"caveat",
+				"basis"
+			],
+			"additionalProperties": false,
+			"description": "Shown under every chart."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"Whole": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set where a block shows several governments."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "The amount that shares are part of, or that a per-person figure is worked out from."
+		},
+		"Grain": {
+			"type": "string",
+			"enum": [
+				"month",
+				"quarter",
+				"year"
+			]
+		},
+		"Unit": {
+			"type": "string",
+			"enum": [
+				"cad",
+				"percent",
+				"count"
+			],
+			"description": "cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+		},
+		"Series": {
+			"type": "object",
+			"properties": {
+				"key": {
+					"type": "string",
+					"description": "Stable id. Use a SectorKey or a Level when the series is one of those: the site gives each its own fixed colour. Otherwise any snake_case id."
+				},
+				"label": {
+					"type": "string",
+					"description": "Reader-facing name, e.g. \"Health\"."
+				},
+				"points": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Point"
+					},
+					"description": "Ascending by date. Leave no gaps: write [date, null] for a missing period."
+				}
+			},
+			"required": [
+				"key",
+				"label",
+				"points"
+			],
+			"additionalProperties": false
+		},
+		"Point": {
+			"type": "array",
+			"minItems": 2,
+			"items": [
+				{
+					"$ref": "#/definitions/IsoDate"
+				},
+				{
+					"type": [
+						"number",
+						"null"
+					]
+				}
+			],
+			"maxItems": 2,
+			"description": "[first day of the period, value]. For the federal and Ontario fiscal year 2024-25 the date is '2024-04-01'; for a Toronto budget year it is '2024-01-01'."
+		},
+		"EventMarker": {
+			"type": "object",
+			"properties": {
+				"date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"label": {
+					"type": "string",
+					"description": "Short, e.g. \"Count widened\"."
+				},
+				"text": {
+					"type": "string",
+					"description": "What changed, in a sentence. Printed below the chart."
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"break",
+						"other"
+					],
+					"description": "break: the way of counting changed on this date. The line stops before it and a new one starts, and no change is worked out across it."
+				},
+				"series_key": {
+					"type": "string",
+					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				}
+			},
+			"required": [
+				"date",
+				"label",
+				"text",
+				"kind"
+			],
+			"additionalProperties": false
 		},
 		"ExploreOrganizationYear": {
 			"type": "object",
@@ -378,7 +751,7 @@
 						],
 						"additionalProperties": false
 					},
-					"description": "A different measure: never part of `amount`. The largest of `total_count` are in `rows`."
+					"description": "A different measure: never part of `amount`. The largest of `total_count` are in `rows`, which is empty for a kind with `by`."
 				}
 			},
 			"required": [
@@ -436,7 +809,7 @@
 				"gap_share"
 			],
 			"additionalProperties": false,
-			"description": "Planned or approved money beside actual spending, both from the same source."
+			"description": "Planned or approved money beside actual spending, both counted the same way."
 		},
 		"Minister": {
 			"type": "object",
@@ -487,10 +860,6 @@
 				"end_date"
 			],
 			"additionalProperties": false
-		},
-		"IsoDate": {
-			"type": "string",
-			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
 		},
 		"ExploreNode": {
 			"type": "object",

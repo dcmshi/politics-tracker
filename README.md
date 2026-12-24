@@ -14,7 +14,7 @@ Signals are prompts for a closer look, not proof of waste.
 |---|---|
 | Overview | where each $100 goes, and the federal balance |
 | Federal, Ontario, Toronto | one government's spending, budgets and accounts |
-| Explore | from a whole government to a sector, organization, program, type of spending and single records, for any year, with who was in office |
+| Explore | from a whole government to a sector, organization, program, type of spending and single records, for any year, with who was in office; federal departments also with their staff and with who they paid, since 2002-03 |
 | Sectors, Contracts and grants, Infrastructure | one subject across the governments |
 | Worth a closer look | programs, organizations and contracts that match a fixed rule, with the threshold and the ordinary reason |
 | Politicians | pay, expenses and voting |
@@ -41,7 +41,7 @@ Nothing downstream is hand-edited, so deleting `data/tracker.duckdb` or `web/sta
 
 ## Setup
 
-Requirements: [uv](https://docs.astral.sh/uv/) (Python 3.12+), Node.js 20+ for the site, about 12 GB of free disk for the raw files and the database.
+Requirements: [uv](https://docs.astral.sh/uv/) (Python 3.12+), Node.js 20+ for the site, about 15 GB of free disk for the raw files and the database.
 
 ```
 git clone https://github.com/dcmshi/politics-tracker
@@ -63,7 +63,7 @@ That runs these steps in order. Each can be run alone, and several can be named 
 |---|---|---|---|
 | `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 15 hours, half of it for MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
 | `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 2 minutes | seconds |
-| `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb` | 3–5 minutes | seconds |
+| `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb`, then takes the space left by replaced rows out of the file | 3–5 minutes | seconds |
 | `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
 | `uv run python pipeline.py inventory` | Refreshes `inventory/` (the list of every source file) | 1 minute | seconds |
 | `uv run python pipeline.py site` | Builds the static site into `web/build/` | 1 minute | 1 minute |
@@ -90,16 +90,16 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 
 | Spider | Source |
 |---|---|
-| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Public Accounts tables (payments by recipient and supplier since 2002-03), travel and hospitality expenses |
+| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Public Accounts tables (payments by recipient and supplier since 2002-03), travel and hospitality expenses, CanadaBuys (listed here, fetched by the browser step) |
 | `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, municipal returns, Sunshine List 1996–2020 |
 | `ontario_sunshine` | ontario.ca: Sunshine List 2021 onward |
-| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending |
+| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending, development charges |
 | `statcan` | Statistics Canada tables: monthly federal finances, spending by function, CPI, population |
 | `parliament` | Bills (LEGISinfo), House of Commons votes and how each MP voted |
 | `commons_expenses` | MPs' quarterly expense summaries and line items |
 | `senate_expenses` | Senators' expense disclosures and line items |
 | `pbo` | Parliamentary Budget Officer publications |
-| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario bills, votes and members since 1995 |
+| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario Estimates and quarterly finances; Ontario bills, votes and members since 1995 |
 | `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, CIHI, municipal returns |
 
 **A normal pull keeps everything current.** `pipeline.py pull` passes no arguments, so what a spider fetches is decided in `sources.yaml`:
@@ -123,7 +123,7 @@ How the spiders behave:
 - If a site's firewall starts sending web pages in place of PDFs, nothing more is requested from it in that run.
 - Files that robots.txt keeps from them are only listed, in `data/raw/_blocked/`. The `browser` step (`tracker_scrapers/browser_fetch.py`) fetches those whose dataset has `browser: true` in `sources.yaml`, and leaves the rest. It skips unchanged files the same way the spiders do.
 
-The raw files are not committed (over 9 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
+The raw files are not committed (over 11 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
 
 Sources we could not fetch, and open questions about data we did fetch, are in [`ACCESS_LOG.md`](ACCESS_LOG.md).
 
@@ -134,9 +134,10 @@ uv run python -m ingest --list                 # every loader
 uv run python -m ingest                        # run all (skips unchanged)
 uv run python -m ingest --only toronto         # one level
 uv run python -m ingest --only federal.contracts --force
+uv run python -m ingest --compact              # only reclaim unused space (part of pipeline.py ingest)
 ```
 
-- Loaders are in `ingest/<level>.py`; each reads one source and writes to the standard tables defined in [`ingest/schema.sql`](ingest/schema.sql).
+- Loaders are in the modules of `ingest/`, by level or publisher; each reads one source and writes to the standard tables defined in [`ingest/schema.sql`](ingest/schema.sql).
 - Schema `core` holds the standard tables; schema `raw` keeps wider as-published tables for detail.
 - Amounts are Canadian dollars. Every row keeps the loader (`source`) and file it came from.
 - Sectors are assigned from [`ingest/seeds/sector_map.csv`](ingest/seeds/sector_map.csv); edit that file and re-run to change the mapping. `uv run python -m ingest.sectors` lists the largest unmapped organizations.
@@ -147,6 +148,7 @@ uv run python -m ingest --only federal.contracts --force
 | `core.contracts` | one contract, at its latest value |
 | `core.grants` | one grant or contribution agreement |
 | `core.payments` | a payment to a named payee without contract detail |
+| `core.staffing` | full-time equivalents of a program in a year, actual or planned |
 | `core.public_salaries` | one person on a public-sector salary disclosure for a year |
 | `core.expenses` | an expense claimed by or for a named person or office |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
@@ -163,6 +165,7 @@ Rules that keep the numbers honest (see [`DESIGN.md`](DESIGN.md)):
 
 - In `core.spending`, use one `source`, one `measure` and one `grain` per query. Different sources describe the same money at different breakdowns and must not be added together.
 - Every way of counting a government's spending is defined once, in `export/sources.py`, and set side by side on the About page.
+- CanadaBuys contracts stay in schema `raw`: departments report many of the same contracts themselves, and nothing tells dependably which.
 - Contract and grant values are multi-year commitments, not annual spending.
 - Federal and Ontario figures cannot be summed: transfers between governments are counted by both.
 

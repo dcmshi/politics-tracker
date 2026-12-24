@@ -72,19 +72,6 @@
 				"government_contribution": 67035000
 			},
 			{
-				"project_id": "SAMPLE-P-8",
-				"title": "Sample transit line 8",
-				"category": "Transit",
-				"municipality": "Windsor",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2024-02-12",
-				"end_date": "2027-04-22",
-				"total_cost": 258306000,
-				"government_contribution": 204239000
-			},
-			{
 				"project_id": "SAMPLE-P-93",
 				"title": "Sample transit line 93",
 				"category": "Health care",
@@ -96,6 +83,19 @@
 				"end_date": "2026-04-12",
 				"total_cost": 195069000,
 				"government_contribution": 140384000
+			},
+			{
+				"project_id": "SAMPLE-P-8",
+				"title": "Sample transit line 8",
+				"category": "Roads and bridges",
+				"municipality": "Windsor",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2024-01-10",
+				"end_date": "2030-03-24",
+				"total_cost": 183874000,
+				"government_contribution": 142275000
 			},
 			{
 				"project_id": "SAMPLE-P-30",
@@ -150,19 +150,6 @@
 				"government_contribution": 30049000
 			},
 			{
-				"project_id": "SAMPLE-P-11",
-				"title": "Sample water main 11",
-				"category": "Transit",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Planning",
-				"start_date": "2019-03-04",
-				"end_date": "2026-01-04",
-				"total_cost": 80036000,
-				"government_contribution": 50345000
-			},
-			{
 				"project_id": "SAMPLE-P-35",
 				"title": "Sample hospital wing 35",
 				"category": "Education",
@@ -200,19 +187,6 @@
 				"end_date": "2028-12-27",
 				"total_cost": 50697000,
 				"government_contribution": 28223000
-			},
-			{
-				"project_id": "SAMPLE-P-2",
-				"title": "Sample bridge repair 2",
-				"category": "Water",
-				"municipality": "Sudbury",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2019-03-24",
-				"end_date": "2031-08-09",
-				"total_cost": 50652000,
-				"government_contribution": 11049000
 			},
 			{
 				"project_id": "SAMPLE-P-46",
@@ -293,6 +267,19 @@
 				"government_contribution": 10853000
 			},
 			{
+				"project_id": "SAMPLE-P-14",
+				"title": "Sample water main 14",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2022-08-07",
+				"end_date": "2029-08-26",
+				"total_cost": 24069000,
+				"government_contribution": 10421000
+			},
+			{
 				"project_id": "SAMPLE-P-33",
 				"title": "Sample community centre 33",
 				"category": "Education",
@@ -319,6 +306,19 @@
 				"government_contribution": 20301000
 			},
 			{
+				"project_id": "SAMPLE-P-11",
+				"title": "Sample transit line 11",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2019-02-18",
+				"end_date": "2031-05-07",
+				"total_cost": 15008000,
+				"government_contribution": 6916000
+			},
+			{
 				"project_id": "SAMPLE-P-79",
 				"title": "Sample bridge repair 79",
 				"category": "Water",
@@ -330,19 +330,6 @@
 				"end_date": "2028-09-23",
 				"total_cost": 14418000,
 				"government_contribution": 5397000
-			},
-			{
-				"project_id": "SAMPLE-P-18",
-				"title": "Sample community centre 18",
-				"category": "Roads and bridges",
-				"municipality": "Kingston",
-				"province": null,
-				"recipient": null,
-				"status": "Planning",
-				"start_date": "2020-08-24",
-				"end_date": "2030-06-01",
-				"total_cost": 12201000,
-				"government_contribution": 2909000
 			},
 			{
 				"project_id": "SAMPLE-P-77",
@@ -436,19 +423,6 @@
 				"government_contribution": 2130000
 			},
 			{
-				"project_id": "SAMPLE-P-5",
-				"title": "Sample school addition 5",
-				"category": "Transit",
-				"municipality": "Windsor",
-				"province": null,
-				"recipient": null,
-				"status": "Under construction",
-				"start_date": "2025-01-22",
-				"end_date": "2026-10-09",
-				"total_cost": 1463000,
-				"government_contribution": 475000
-			},
-			{
 				"project_id": "SAMPLE-P-92",
 				"title": "Sample community centre 92",
 				"category": "Water",
@@ -462,6 +436,19 @@
 				"government_contribution": 424000
 			},
 			{
+				"project_id": "SAMPLE-P-6",
+				"title": "Sample hospital wing 6",
+				"category": "Transit",
+				"municipality": "Ottawa",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2019-08-04",
+				"end_date": "2027-07-02",
+				"total_cost": 1420000,
+				"government_contribution": 1142000
+			},
+			{
 				"project_id": "SAMPLE-P-44",
 				"title": "Sample hospital wing 44",
 				"category": "Communities",
@@ -473,32 +460,6 @@
 				"end_date": "2027-05-12",
 				"total_cost": 1027000,
 				"government_contribution": 751000
-			},
-			{
-				"project_id": "SAMPLE-P-15",
-				"title": "Sample water main 15",
-				"category": "Transit",
-				"municipality": "Kingston",
-				"province": null,
-				"recipient": null,
-				"status": "Planning",
-				"start_date": "2023-12-10",
-				"end_date": "2026-06-13",
-				"total_cost": 829000,
-				"government_contribution": 362000
-			},
-			{
-				"project_id": "SAMPLE-P-16",
-				"title": "Sample community centre 16",
-				"category": "Water",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Under construction",
-				"start_date": "2022-03-20",
-				"end_date": "2026-07-15",
-				"total_cost": 795000,
-				"government_contribution": 285000
 			},
 			{
 				"project_id": "SAMPLE-P-83",
@@ -540,7 +501,7 @@
 				"government_contribution": 406000
 			}
 		],
-		"total_rows": 41,
+		"total_rows": 38,
 		"sources": [
 			{
 				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",

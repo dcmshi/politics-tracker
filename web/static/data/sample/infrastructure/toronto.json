@@ -7,6 +7,19 @@
 	"projects": {
 		"rows": [
 			{
+				"project_id": "SAMPLE-P-13",
+				"title": "Sample school addition 13",
+				"category": "Roads and bridges",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Under construction",
+				"start_date": "2023-09-27",
+				"end_date": "2028-02-26",
+				"total_cost": 1250742000,
+				"government_contribution": 937360000
+			},
+			{
 				"project_id": "SAMPLE-P-113",
 				"title": "Sample water main 113",
 				"category": "Health care",
@@ -83,6 +96,19 @@
 				"end_date": "2028-07-24",
 				"total_cost": 578132000,
 				"government_contribution": 303220000
+			},
+			{
+				"project_id": "SAMPLE-P-16",
+				"title": "Sample water main 16",
+				"category": "Health care",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Under construction",
+				"start_date": "2022-06-06",
+				"end_date": "2030-02-16",
+				"total_cost": 512633000,
+				"government_contribution": 287446000
 			},
 			{
 				"project_id": "SAMPLE-P-59",
@@ -267,6 +293,19 @@
 				"government_contribution": 22910000
 			},
 			{
+				"project_id": "SAMPLE-P-4",
+				"title": "Sample water main 4",
+				"category": "Communities",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2021-08-22",
+				"end_date": "2028-02-22",
+				"total_cost": 36370000,
+				"government_contribution": 8223000
+			},
+			{
 				"project_id": "SAMPLE-P-56",
 				"title": "Sample bridge repair 56",
 				"category": "Health care",
@@ -278,6 +317,19 @@
 				"end_date": "2030-10-18",
 				"total_cost": 36091000,
 				"government_contribution": 13327000
+			},
+			{
+				"project_id": "SAMPLE-P-5",
+				"title": "Sample community centre 5",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2021-03-05",
+				"end_date": "2030-03-28",
+				"total_cost": 32895000,
+				"government_contribution": 25390000
 			},
 			{
 				"project_id": "SAMPLE-P-96",
@@ -293,6 +345,19 @@
 				"government_contribution": 6758000
 			},
 			{
+				"project_id": "SAMPLE-P-9",
+				"title": "Sample transit line 9",
+				"category": "Water",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2019-02-01",
+				"end_date": "2030-06-04",
+				"total_cost": 24012000,
+				"government_contribution": 20681000
+			},
+			{
 				"project_id": "SAMPLE-P-22",
 				"title": "Sample hospital wing 22",
 				"category": "Transit",
@@ -306,17 +371,17 @@
 				"government_contribution": 12276000
 			},
 			{
-				"project_id": "SAMPLE-P-14",
-				"title": "Sample transit line 14",
-				"category": "Water",
+				"project_id": "SAMPLE-P-12",
+				"title": "Sample community centre 12",
+				"category": "Communities",
 				"municipality": "Toronto",
 				"province": null,
 				"recipient": null,
-				"status": "Planning",
-				"start_date": "2019-06-27",
-				"end_date": "2028-08-07",
-				"total_cost": 7206000,
-				"government_contribution": 4003000
+				"status": "Complete",
+				"start_date": "2024-10-03",
+				"end_date": "2026-04-23",
+				"total_cost": 5885000,
+				"government_contribution": 2572000
 			},
 			{
 				"project_id": "SAMPLE-P-87",
@@ -356,19 +421,6 @@
 				"end_date": "2029-10-15",
 				"total_cost": 4581000,
 				"government_contribution": 1567000
-			},
-			{
-				"project_id": "SAMPLE-P-12",
-				"title": "Sample bridge repair 12",
-				"category": "Communities",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2025-02-01",
-				"end_date": "2030-09-23",
-				"total_cost": 2847000,
-				"government_contribution": 753000
 			},
 			{
 				"project_id": "SAMPLE-P-50",
@@ -449,17 +501,17 @@
 				"government_contribution": 1090000
 			},
 			{
-				"project_id": "SAMPLE-P-10",
-				"title": "Sample community centre 10",
+				"project_id": "SAMPLE-P-3",
+				"title": "Sample school addition 3",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
 				"recipient": null,
 				"status": "Planning",
-				"start_date": "2024-07-01",
-				"end_date": "2026-03-10",
-				"total_cost": 1203000,
-				"government_contribution": 742000
+				"start_date": "2023-10-04",
+				"end_date": "2027-04-15",
+				"total_cost": 1107000,
+				"government_contribution": 593000
 			},
 			{
 				"project_id": "SAMPLE-P-57",
@@ -501,7 +553,7 @@
 				"government_contribution": 186000
 			}
 		],
-		"total_rows": 38,
+		"total_rows": 42,
 		"sources": [
 			{
 				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",

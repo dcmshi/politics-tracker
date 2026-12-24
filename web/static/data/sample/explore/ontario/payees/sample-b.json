@@ -1,0 +1,112 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"level": "ontario",
+	"id": "sample-b",
+	"name": "Sample Ministry B",
+	"payees": [
+		"Sample Recipient 1"
+	],
+	"kinds": [
+		{
+			"key": "transfers",
+			"trend": {
+				"headline": null,
+				"grain": "year",
+				"unit": "cad",
+				"nominal": [
+					{
+						"key": "transfers",
+						"label": "Sample payments",
+						"points": [
+							[
+								"2024-04-01",
+								3000000
+							],
+							[
+								"2025-04-01",
+								3000000
+							]
+						]
+					}
+				],
+				"real_per_capita": null,
+				"real_base_year": null,
+				"events": [],
+				"incomplete_before": null,
+				"partial_after": null,
+				"partial_label": null,
+				"sources": [
+					{
+						"name": "SAMPLE of Public Accounts of Ontario",
+						"url": "https://data.ontario.ca/",
+						"as_of": "2026-09-30",
+						"covers": "2011-12 to 2025-26",
+						"caveat": "Made-up figures for layout only.",
+						"basis": {
+							"label": "a made-up count of spending",
+							"definition": "A made-up way of counting, to show the layout."
+						}
+					}
+				]
+			},
+			"programs": [
+				{
+					"id": "sample-payment-program",
+					"name": "Sample payment program"
+				}
+			],
+			"years": [
+				{
+					"fiscal_year": "2024-25",
+					"amount": 3000000,
+					"change_real": null,
+					"change_status": "first_year",
+					"unnamed": 1000000,
+					"payee_count": 1,
+					"headline": null,
+					"programs": [
+						{
+							"program": 0,
+							"amount": 3000000,
+							"unnamed": 1000000,
+							"payee_count": 1,
+							"payees": [
+								[
+									0,
+									2000000
+								]
+							]
+						}
+					]
+				},
+				{
+					"fiscal_year": "2025-26",
+					"amount": 3000000,
+					"change_real": 0.0059,
+					"change_status": "ok",
+					"unnamed": 1000000,
+					"payee_count": 1,
+					"headline": null,
+					"programs": [
+						{
+							"program": 0,
+							"amount": 3000000,
+							"unnamed": 1000000,
+							"payee_count": 1,
+							"payees": [
+								[
+									0,
+									2000000
+								]
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

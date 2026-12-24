@@ -351,6 +351,8 @@ def test_a_cut_can_apply_to_one_line_only():
 
 def test_known_breaks_are_configured():
     assert {source: [found.day.year for found in cuts] for source, cuts in BREAKS.items()} == {
+        "public_accounts.transfer_payments": [2009],
+        "public_accounts.professional_services": [2009],
         "ontario.fao_spending": [2024],
         "toronto.operating_budget": [2022],
         "legislatures.fir_toronto": [2013, 2023],
@@ -378,3 +380,70 @@ def test_money_in_words(amount, words):
 def test_small_shares_do_not_read_as_nothing():
     assert say.pct(0.003) == "0.3%"
     assert say.change(100.5, 100) == "stayed about the same"
+
+
+# --- Income and forecasts ---------------------------------------------------------------
+
+CITY_INCOME = """
+    INSERT INTO core.spending
+        (level, source, fiscal_year, period_start, period_end, grain, organization, program, measure, amount)
+    SELECT 'toronto', 'legislatures.fir_toronto', '2024', DATE '2024-01-01', DATE '2024-12-31', 'year', line, kind, 'revenue', amount
+    FROM (VALUES ('Taxation', 'Property taxation', 600e6), ('Ontario grants', 'Conditional grants', 300e6),
+        ('Investment income', 'Other revenue', 95e6), ('Donations', 'Other revenue', 4e6), ('Other - Others', 'Other revenue', 1e6)
+    ) AS t(line, kind, amount)"""
+
+
+def test_city_income_names_property_tax_and_adds_up(page):
+    block = page("toronto", CITY_INCOME)["city_revenue"]
+    assert [(row["label"], row["value"]) for row in block["rows"]] == [
+        ("Property taxation", 600_000_000),
+        ("Grants from Ontario and Ottawa", 300_000_000),
+        ("Investment income", 95_000_000),
+        ("Other revenue", 5_000_000),
+    ]
+    assert block["wholes"][0]["amount"] == 1_000_000_000
+    assert block["headline"] == "Property taxation made up 60% of the City's revenue in 2024"
+    assert block["sources"][0]["basis"]["label"] == "all revenue in the City's yearly accounts"
+
+
+def test_development_charges_by_year_are_not_city_spending(page):
+    toronto = page(
+        "toronto",
+        """INSERT INTO core.spending (level, source, fiscal_year, period_start, period_end, grain, category, measure, amount)
+           SELECT 'toronto', 'toronto.development_charges', year(day)::VARCHAR, day::DATE, last_day(day::DATE), 'month',
+               'Development charges', 'revenue', CASE year(day) WHEN 2021 THEN 10e6 ELSE 5e6 END
+           FROM range(DATE '2021-01-01', DATE '2023-01-01', INTERVAL 1 MONTH) AS t(day)""",
+    )
+    block = toronto["development_charges"]
+    assert block["nominal"][0]["points"] == [["2021-01-01", 120_000_000], ["2022-01-01", 60_000_000]]
+    assert block["headline"] == (
+        "Developers paid the City $60 million in development charges in 2022, down 50% from 2021"
+    )
+    assert block["sources"][0]["covers"] == "2021 to 2022"
+    assert toronto["annual_spending"] is None
+    assert toronto["stats"] == []
+
+
+FORECAST = """
+    CREATE TABLE raw.ontario_quarterly_finances AS SELECT * FROM (VALUES
+        ('2025-26', 3, 'Health', 90.0, 95.0), ('2026-27', 1, 'Health', 100.0, 130.0), ('2026-27', 1, 'Interest on Debt', 20.0, 20.0)
+    ) AS t(fiscal_year, quarter, organization, plan, outlook)"""
+
+
+def test_forecast_covers_the_year_under_way(page):
+    block = page("ontario", FORECAST)["outlook"]
+    assert [(row["label"], row["value"], row["note"]) for row in block["rows"]] == [
+        ("Health", 130_000_000, "$30 million above plan"),
+        ("Interest on Debt", 20_000_000, None),
+    ]
+    assert block["headline"] == "Ontario expects to spend $150 million in 2026-27, $30 million above plan"
+    assert block["sources"][0]["as_of"] == "2026-06-30"
+
+
+def test_forecast_goes_once_the_year_is_known(page):
+    spent = """
+        INSERT INTO core.spending
+            (level, source, fiscal_year, period_start, period_end, grain, organization, measure, amount)
+        VALUES ('ontario', 'ontario.fao_spending', '2026-27', DATE '2027-01-01', DATE '2027-03-31', 'quarter', 'Health',
+            'actual', 1e6)"""
+    assert page("ontario", FORECAST, spent)["outlook"] is None

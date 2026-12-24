@@ -8,7 +8,7 @@
 		{
 			"key": "federal_projects",
 			"label": "Sample federal projects listed",
-			"value": 41,
+			"value": 40,
 			"unit": "count",
 			"period_label": "Dec 2026",
 			"prior_value": null,
@@ -29,7 +29,7 @@
 		{
 			"key": "ontario_projects",
 			"label": "Sample ontario projects listed",
-			"value": 41,
+			"value": 38,
 			"unit": "count",
 			"period_label": "Dec 2026",
 			"prior_value": null,
@@ -50,7 +50,7 @@
 		{
 			"key": "toronto_projects",
 			"label": "Sample toronto projects listed",
-			"value": 38,
+			"value": 42,
 			"unit": "count",
 			"period_label": "Dec 2026",
 			"prior_value": null,
@@ -99,14 +99,26 @@
 			"apart": null,
 			"rows": [
 				{
-					"label": "Sample school addition 6",
-					"value": 1165780000,
+					"label": "Sample water main 2",
+					"value": 1193053000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample bridge repair 18",
+					"value": 1179278000,
 					"level": null,
 					"note": null
 				},
 				{
 					"label": "Sample school addition 82",
 					"value": 1116181000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample community centre 1",
+					"value": 802318000,
 					"level": null,
 					"note": null
 				},
@@ -135,8 +147,8 @@
 					"note": null
 				},
 				{
-					"label": "Sample transit line 7",
-					"value": 431189000,
+					"label": "Sample transit line 15",
+					"value": 414283000,
 					"level": null,
 					"note": "No published location"
 				},
@@ -149,12 +161,6 @@
 				{
 					"label": "Sample school addition 94",
 					"value": 213561000,
-					"level": null,
-					"note": null
-				},
-				{
-					"label": "Sample hospital wing 1",
-					"value": 168332000,
 					"level": null,
 					"note": null
 				},
@@ -211,12 +217,6 @@
 					"value": 32668000,
 					"level": null,
 					"note": null
-				},
-				{
-					"label": "Sample water main 58",
-					"value": 29902000,
-					"level": null,
-					"note": null
 				}
 			],
 			"sources": [
@@ -271,14 +271,14 @@
 					"note": null
 				},
 				{
-					"label": "Sample transit line 8",
-					"value": 258306000,
+					"label": "Sample transit line 93",
+					"value": 195069000,
 					"level": null,
 					"note": null
 				},
 				{
-					"label": "Sample transit line 93",
-					"value": 195069000,
+					"label": "Sample transit line 8",
+					"value": 183874000,
 					"level": null,
 					"note": null
 				},
@@ -307,12 +307,6 @@
 					"note": null
 				},
 				{
-					"label": "Sample water main 11",
-					"value": 80036000,
-					"level": null,
-					"note": null
-				},
-				{
 					"label": "Sample hospital wing 35",
 					"value": 57758000,
 					"level": null,
@@ -327,12 +321,6 @@
 				{
 					"label": "Sample hospital wing 107",
 					"value": 50697000,
-					"level": null,
-					"note": null
-				},
-				{
-					"label": "Sample bridge repair 2",
-					"value": 50652000,
 					"level": null,
 					"note": null
 				},
@@ -359,6 +347,18 @@
 					"value": 30858000,
 					"level": null,
 					"note": null
+				},
+				{
+					"label": "Sample transit line 105",
+					"value": 29056000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample hospital wing 53",
+					"value": 28116000,
+					"level": null,
+					"note": null
 				}
 			],
 			"sources": [
@@ -382,6 +382,12 @@
 			"period_label": "Newest list",
 			"apart": null,
 			"rows": [
+				{
+					"label": "Sample school addition 13",
+					"value": 1250742000,
+					"level": null,
+					"note": null
+				},
 				{
 					"label": "Sample water main 113",
 					"value": 1139230000,
@@ -417,6 +423,12 @@
 					"value": 578132000,
 					"level": null,
 					"note": null
+				},
+				{
+					"label": "Sample water main 16",
+					"value": 512633000,
+					"level": null,
+					"note": "No published location"
 				},
 				{
 					"label": "Sample hospital wing 59",
@@ -489,18 +501,6 @@
 					"value": 51508000,
 					"level": null,
 					"note": null
-				},
-				{
-					"label": "Sample hospital wing 49",
-					"value": 48912000,
-					"level": null,
-					"note": null
-				},
-				{
-					"label": "Sample water main 76",
-					"value": 43777000,
-					"level": null,
-					"note": null
 				}
 			],
 			"sources": [
@@ -523,48 +523,48 @@
 		"rows": [
 			{
 				"level": "federal",
-				"projects": 41,
-				"with_cost": 41,
-				"total_cost": 6387107000,
-				"government_contribution": 2775088000,
-				"located": 39,
-				"located_share": 0.9512,
-				"complete": 11,
+				"projects": 40,
+				"with_cost": 40,
+				"total_cost": 8191561000,
+				"government_contribution": 3786952000,
+				"located": 37,
+				"located_share": 0.925,
+				"complete": 12,
 				"under_construction": 16,
-				"planning": 14,
+				"planning": 12,
 				"other_status": 0,
 				"named_elsewhere": 0,
-				"listed": 41
+				"listed": 40
 			},
 			{
 				"level": "ontario",
-				"projects": 41,
-				"with_cost": 41,
-				"total_cost": 4307077000,
-				"government_contribution": 2058674000,
-				"located": 40,
-				"located_share": 0.9756,
-				"complete": 14,
-				"under_construction": 13,
-				"planning": 14,
-				"other_status": 0,
-				"named_elsewhere": 0,
-				"listed": 41
-			},
-			{
-				"level": "toronto",
 				"projects": 38,
 				"with_cost": 38,
-				"total_cost": 6737043000,
-				"government_contribution": 3150923000,
+				"total_cost": 4127166000,
+				"government_contribution": 1949764000,
 				"located": 37,
 				"located_share": 0.9737,
-				"complete": 13,
-				"under_construction": 7,
-				"planning": 18,
+				"complete": 14,
+				"under_construction": 11,
+				"planning": 13,
 				"other_status": 0,
 				"named_elsewhere": 0,
 				"listed": 38
+			},
+			{
+				"level": "toronto",
+				"projects": 42,
+				"with_cost": 42,
+				"total_cost": 8589431000,
+				"government_contribution": 4427690000,
+				"located": 40,
+				"located_share": 0.9524,
+				"complete": 16,
+				"under_construction": 9,
+				"planning": 17,
+				"other_status": 0,
+				"named_elsewhere": 0,
+				"listed": 42
 			}
 		],
 		"sources": [
@@ -586,13 +586,23 @@
 		"rows": [
 			{
 				"level": "federal",
-				"title": "Sample school addition 6",
-				"category": "Roads and bridges",
-				"municipality": "Winnipeg",
+				"title": "Sample water main 2",
+				"category": "Health care",
+				"municipality": "Hamilton",
+				"status": "Under construction",
+				"latitude": 43.2269,
+				"longitude": -79.9278,
+				"total_cost": 1193053000
+			},
+			{
+				"level": "federal",
+				"title": "Sample bridge repair 18",
+				"category": "Communities",
+				"municipality": "Sudbury",
 				"status": "Planning",
-				"latitude": 49.8844,
-				"longitude": -97.1033,
-				"total_cost": 1165780000
+				"latitude": 46.4937,
+				"longitude": -80.9249,
+				"total_cost": 1179278000
 			},
 			{
 				"level": "federal",
@@ -603,6 +613,16 @@
 				"latitude": 44.2321,
 				"longitude": -76.4821,
 				"total_cost": 1116181000
+			},
+			{
+				"level": "federal",
+				"title": "Sample community centre 1",
+				"category": "Education",
+				"municipality": "Calgary",
+				"status": "Under construction",
+				"latitude": 51.0715,
+				"longitude": -113.9775,
+				"total_cost": 802318000
 			},
 			{
 				"level": "federal",
@@ -663,16 +683,6 @@
 				"latitude": 45.3839,
 				"longitude": -75.7969,
 				"total_cost": 213561000
-			},
-			{
-				"level": "federal",
-				"title": "Sample hospital wing 1",
-				"category": "Roads and bridges",
-				"municipality": "Hamilton",
-				"status": "Planning",
-				"latitude": 43.2728,
-				"longitude": -79.8362,
-				"total_cost": 168332000
 			},
 			{
 				"level": "federal",
@@ -796,16 +806,6 @@
 			},
 			{
 				"level": "federal",
-				"title": "Sample bridge repair 3",
-				"category": "Health care",
-				"municipality": "Kingston",
-				"status": "Complete",
-				"latitude": 44.2545,
-				"longitude": -76.4127,
-				"total_cost": 14763000
-			},
-			{
-				"level": "federal",
 				"title": "Sample hospital wing 101",
 				"category": "Transit",
 				"municipality": "Vancouver",
@@ -843,16 +843,6 @@
 				"latitude": 42.9756,
 				"longitude": -81.2194,
 				"total_cost": 7630000
-			},
-			{
-				"level": "federal",
-				"title": "Sample school addition 13",
-				"category": "Communities",
-				"municipality": "London",
-				"status": "Under construction",
-				"latitude": 43.0299,
-				"longitude": -81.2026,
-				"total_cost": 7106000
 			},
 			{
 				"level": "federal",
@@ -916,33 +906,13 @@
 			},
 			{
 				"level": "federal",
-				"title": "Sample school addition 9",
+				"title": "Sample transit line 17",
 				"category": "Education",
-				"municipality": "Sudbury",
-				"status": "Planning",
-				"latitude": 46.5332,
-				"longitude": -80.9431,
-				"total_cost": 2151000
-			},
-			{
-				"level": "federal",
-				"title": "Sample school addition 17",
-				"category": "Water",
-				"municipality": "Calgary",
-				"status": "Planning",
-				"latitude": 51.0375,
-				"longitude": -114.0919,
-				"total_cost": 1597000
-			},
-			{
-				"level": "federal",
-				"title": "Sample hospital wing 4",
-				"category": "Health care",
-				"municipality": "Vancouver",
-				"status": "Under construction",
-				"latitude": 49.2628,
-				"longitude": -123.1041,
-				"total_cost": 1388000
+				"municipality": "Toronto",
+				"status": "Complete",
+				"latitude": 43.7343,
+				"longitude": -79.4933,
+				"total_cost": 1650000
 			},
 			{
 				"level": "federal",
@@ -963,6 +933,16 @@
 				"latitude": 51.038,
 				"longitude": -114.0423,
 				"total_cost": 851000
+			},
+			{
+				"level": "federal",
+				"title": "Sample bridge repair 7",
+				"category": "Roads and bridges",
+				"municipality": "Sudbury",
+				"status": "Planning",
+				"latitude": 46.4995,
+				"longitude": -81.0702,
+				"total_cost": 770000
 			},
 			{
 				"level": "federal",
@@ -1026,16 +1006,6 @@
 			},
 			{
 				"level": "ontario",
-				"title": "Sample transit line 8",
-				"category": "Transit",
-				"municipality": "Windsor",
-				"status": "Complete",
-				"latitude": 42.316,
-				"longitude": -82.9457,
-				"total_cost": 258306000
-			},
-			{
-				"level": "ontario",
 				"title": "Sample transit line 93",
 				"category": "Health care",
 				"municipality": "Toronto",
@@ -1043,6 +1013,16 @@
 				"latitude": 43.6862,
 				"longitude": -79.4379,
 				"total_cost": 195069000
+			},
+			{
+				"level": "ontario",
+				"title": "Sample transit line 8",
+				"category": "Roads and bridges",
+				"municipality": "Windsor",
+				"status": "Complete",
+				"latitude": 42.2988,
+				"longitude": -83.0497,
+				"total_cost": 183874000
 			},
 			{
 				"level": "ontario",
@@ -1086,16 +1066,6 @@
 			},
 			{
 				"level": "ontario",
-				"title": "Sample water main 11",
-				"category": "Transit",
-				"municipality": "Toronto",
-				"status": "Planning",
-				"latitude": 43.7145,
-				"longitude": -79.4184,
-				"total_cost": 80036000
-			},
-			{
-				"level": "ontario",
 				"title": "Sample hospital wing 35",
 				"category": "Education",
 				"municipality": "Windsor",
@@ -1123,16 +1093,6 @@
 				"latitude": 46.5249,
 				"longitude": -81.0217,
 				"total_cost": 50697000
-			},
-			{
-				"level": "ontario",
-				"title": "Sample bridge repair 2",
-				"category": "Water",
-				"municipality": "Sudbury",
-				"status": "Complete",
-				"latitude": 46.5336,
-				"longitude": -80.9342,
-				"total_cost": 50652000
 			},
 			{
 				"level": "ontario",
@@ -1196,6 +1156,16 @@
 			},
 			{
 				"level": "ontario",
+				"title": "Sample water main 14",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"status": "Complete",
+				"latitude": 43.6727,
+				"longitude": -79.4219,
+				"total_cost": 24069000
+			},
+			{
+				"level": "ontario",
 				"title": "Sample community centre 33",
 				"category": "Education",
 				"municipality": "Sudbury",
@@ -1216,6 +1186,16 @@
 			},
 			{
 				"level": "ontario",
+				"title": "Sample transit line 11",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"status": "Planning",
+				"latitude": 43.6844,
+				"longitude": -79.5027,
+				"total_cost": 15008000
+			},
+			{
+				"level": "ontario",
 				"title": "Sample bridge repair 79",
 				"category": "Water",
 				"municipality": "Kingston",
@@ -1223,16 +1203,6 @@
 				"latitude": 44.2308,
 				"longitude": -76.5673,
 				"total_cost": 14418000
-			},
-			{
-				"level": "ontario",
-				"title": "Sample community centre 18",
-				"category": "Roads and bridges",
-				"municipality": "Kingston",
-				"status": "Planning",
-				"latitude": 44.2707,
-				"longitude": -76.4436,
-				"total_cost": 12201000
 			},
 			{
 				"level": "ontario",
@@ -1306,16 +1276,6 @@
 			},
 			{
 				"level": "ontario",
-				"title": "Sample school addition 5",
-				"category": "Transit",
-				"municipality": "Windsor",
-				"status": "Under construction",
-				"latitude": 42.3295,
-				"longitude": -82.9508,
-				"total_cost": 1463000
-			},
-			{
-				"level": "ontario",
 				"title": "Sample community centre 92",
 				"category": "Water",
 				"municipality": "Sudbury",
@@ -1326,6 +1286,16 @@
 			},
 			{
 				"level": "ontario",
+				"title": "Sample hospital wing 6",
+				"category": "Transit",
+				"municipality": "Ottawa",
+				"status": "Planning",
+				"latitude": 45.4013,
+				"longitude": -75.6327,
+				"total_cost": 1420000
+			},
+			{
+				"level": "ontario",
 				"title": "Sample hospital wing 44",
 				"category": "Communities",
 				"municipality": "Ottawa",
@@ -1333,26 +1303,6 @@
 				"latitude": 45.388,
 				"longitude": -75.7194,
 				"total_cost": 1027000
-			},
-			{
-				"level": "ontario",
-				"title": "Sample water main 15",
-				"category": "Transit",
-				"municipality": "Kingston",
-				"status": "Planning",
-				"latitude": 44.2694,
-				"longitude": -76.5902,
-				"total_cost": 829000
-			},
-			{
-				"level": "ontario",
-				"title": "Sample community centre 16",
-				"category": "Water",
-				"municipality": "Toronto",
-				"status": "Under construction",
-				"latitude": 43.6899,
-				"longitude": -79.4272,
-				"total_cost": 795000
 			},
 			{
 				"level": "ontario",
@@ -1373,6 +1323,16 @@
 				"latitude": 43.2316,
 				"longitude": -79.7922,
 				"total_cost": 618000
+			},
+			{
+				"level": "toronto",
+				"title": "Sample school addition 13",
+				"category": "Roads and bridges",
+				"municipality": "Toronto",
+				"status": "Under construction",
+				"latitude": 43.7246,
+				"longitude": -79.3352,
+				"total_cost": 1250742000
 			},
 			{
 				"level": "toronto",
@@ -1566,6 +1526,16 @@
 			},
 			{
 				"level": "toronto",
+				"title": "Sample water main 4",
+				"category": "Communities",
+				"municipality": "Toronto",
+				"status": "Complete",
+				"latitude": 43.7065,
+				"longitude": -79.4852,
+				"total_cost": 36370000
+			},
+			{
+				"level": "toronto",
 				"title": "Sample bridge repair 56",
 				"category": "Health care",
 				"municipality": "Toronto",
@@ -1573,6 +1543,16 @@
 				"latitude": 43.7438,
 				"longitude": -79.35,
 				"total_cost": 36091000
+			},
+			{
+				"level": "toronto",
+				"title": "Sample community centre 5",
+				"category": "Transit",
+				"municipality": "Toronto",
+				"status": "Complete",
+				"latitude": 43.7473,
+				"longitude": -79.5196,
+				"total_cost": 32895000
 			},
 			{
 				"level": "toronto",
@@ -1586,6 +1566,16 @@
 			},
 			{
 				"level": "toronto",
+				"title": "Sample transit line 9",
+				"category": "Water",
+				"municipality": "Toronto",
+				"status": "Complete",
+				"latitude": 43.6912,
+				"longitude": -79.3846,
+				"total_cost": 24012000
+			},
+			{
+				"level": "toronto",
 				"title": "Sample hospital wing 22",
 				"category": "Transit",
 				"municipality": "Toronto",
@@ -1596,13 +1586,13 @@
 			},
 			{
 				"level": "toronto",
-				"title": "Sample transit line 14",
-				"category": "Water",
+				"title": "Sample community centre 12",
+				"category": "Communities",
 				"municipality": "Toronto",
-				"status": "Planning",
-				"latitude": 43.7169,
-				"longitude": -79.3812,
-				"total_cost": 7206000
+				"status": "Complete",
+				"latitude": 43.6757,
+				"longitude": -79.5371,
+				"total_cost": 5885000
 			},
 			{
 				"level": "toronto",
@@ -1633,16 +1623,6 @@
 				"latitude": 43.6764,
 				"longitude": -79.3824,
 				"total_cost": 4581000
-			},
-			{
-				"level": "toronto",
-				"title": "Sample bridge repair 12",
-				"category": "Communities",
-				"municipality": "Toronto",
-				"status": "Complete",
-				"latitude": 43.749,
-				"longitude": -79.4519,
-				"total_cost": 2847000
 			},
 			{
 				"level": "toronto",
@@ -1706,13 +1686,13 @@
 			},
 			{
 				"level": "toronto",
-				"title": "Sample community centre 10",
+				"title": "Sample school addition 3",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"status": "Planning",
-				"latitude": 43.6893,
-				"longitude": -79.531,
-				"total_cost": 1203000
+				"latitude": 43.756,
+				"longitude": -79.3698,
+				"total_cost": 1107000
 			},
 			{
 				"level": "toronto",

@@ -115,9 +115,28 @@
 					"label": "a made-up count of spending",
 					"definition": "A made-up way of counting, to show the layout."
 				}
-			}
+			},
+			"by": null
+		},
+		{
+			"key": "transfers",
+			"label": "Sample payments, by recipient",
+			"note": "Made-up payments.",
+			"source": {
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"by": "payment program"
 		}
 	],
+	"staff_source": null,
 	"plan_sources": [],
 	"missing": [
 		{
@@ -153,7 +172,7 @@
 			"start_date": "2025-04-01",
 			"end_date": "2026-03-31",
 			"amount": 205000000000,
-			"change_real": 0.0101,
+			"change_real": -0.0844,
 			"change_status": "ok",
 			"governments": [
 				{

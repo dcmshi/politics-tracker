@@ -71,6 +71,16 @@ BASES = {
         "Spending by ministry and program as recorded during the year, before the audit, with the plan beside it.",
         "ontario.fao_spending",
     ),
+    "ontario_estimates": Basis(
+        "spending put to the legislature",
+        "What ministries asked the legislature for at the start of the year, counted as in their audited accounts. Money added or "
+        "moved during the year is not in it.",
+    ),
+    "ontario_outlook": Basis(
+        "the finance ministry's forecast for the year",
+        "What Ontario expects to have spent by the end of the year, interest included, as last revised. A forecast, not money spent. It "
+        "takes in hospitals, school boards and colleges, which the ministries' own accounts do not.",
+    ),
     "city_spending": Basis(
         "actual city spending, without depreciation",
         "What the City and its agencies spent, including the TTC, police and public housing. Leaves out depreciation and shows interest on "
@@ -91,6 +101,15 @@ BASES = {
         "budget",
     ),
     # --- A part of it, or another measure ---
+    "city_revenue": Basis(
+        "all revenue in the City's yearly accounts",
+        "Everything the City and its agencies took in during the year, for services and for building projects, as filed with the Province.",
+    ),
+    "development_charges": Basis(
+        "development charges when collected",
+        "What developers paid the City in the year, less refunds. The money is set aside for building projects, and the City's yearly "
+        "accounts count it as revenue only when it is used.",
+    ),
     "city_capital": Basis(
         "the approved capital plan",
         "What council approved for building projects. The operating budget already contains money set aside for them.",
@@ -143,6 +162,11 @@ BASES = {
     ),
     "expenses": Basis(
         "expenses as disclosed", "Costs published under each member's or official's name or office."
+    ),
+    "staff_cost": Basis(
+        "personnel spending per full-time equivalent",
+        "All spending on an organization's own people in the year (pay, pension and benefit contributions, overtime, severance), "
+        "divided by its full-time equivalents. Not an average salary.",
     ),
     "card_purchases": Basis("card purchases", "What staff bought on city purchasing cards."),
 }
@@ -204,6 +228,25 @@ SOURCES = {
         basis="grants",
         always="{duplicates}",
     ),
+    "canadabuys.contract_history": _source(
+        "federal",
+        "CanadaBuys, contract history",
+        OPEN_CANADA + "4fe645a1-ffcd-40c1-9385-2c771be956a4",
+        "Per contract and amendment, awarded by the central buying department",
+        OGL_CANADA,
+        "Not used in any figure: departments report many of the same contracts in their own disclosure, and the two lists share no "
+        "dependable number to tell which.",
+        basis="contracts",
+    ),
+    "canadabuys.award_notices": _source(
+        "federal",
+        "CanadaBuys, award notices",
+        OPEN_CANADA + "a1acb126-9ce8-40a9-b889-5da2b1dd20cb",
+        "Per notice",
+        OGL_CANADA,
+        "Not used in any figure, for the same reason as the CanadaBuys contract history.",
+        basis="contracts",
+    ),
     "federal.infrastructure_projects": _source(
         "federal",
         "Housing, Infrastructure and Communities Canada, project list",
@@ -232,6 +275,15 @@ SOURCES = {
         OGL_CANADA,
         "The same dollars as the department figures, sorted by type of expense.",
         basis="federal_departments",
+    ),
+    "federal.infobase_staff": _source(
+        "federal",
+        "GC InfoBase, full-time equivalents by program",
+        OPEN_CANADA + "a35cf382-690c-4221-a971-cf0fd189a46f",
+        "Yearly, per program",
+        OGL_CANADA,
+        "Two people who each work half the time are one full-time equivalent, so this is not a head count. National Defence "
+        "includes the military.",
     ),
     "public_accounts.standard_objects": _source(
         "federal",
@@ -348,6 +400,24 @@ SOURCES = {
         None,
         basis="ontario_monitor",
     ),
+    "ontario.estimates": _source(
+        "ontario",
+        "Ontario, Expenditure Estimates",
+        "https://www.ontario.ca/page/expenditure-estimates",
+        "Yearly, per ministry and program",
+        None,
+        "Amounts asked for in the Estimates of each year. Supplementary Estimates, asked for during a year, are not in it.",
+        basis="ontario_estimates",
+    ),
+    "ontario.quarterly_finances": _source(
+        "ontario",
+        "Ontario, Quarterly Finances",
+        "https://www.ontario.ca/page/ontario-quarterly-finances",
+        "Yearly forecast per ministry, revised each quarter",
+        None,
+        "The newest edition of each year. A plan is restated when ministries or accounting rules change during the year.",
+        basis="ontario_outlook",
+    ),
     "ontario.public_salaries": _source(
         "ontario",
         "Ontario, Public Sector Salary Disclosure",
@@ -409,6 +479,24 @@ SOURCES = {
         None,
         "The newest return may still be revised.",
         basis="city_spending",
+    ),
+    "toronto.fir_return": _source(
+        "toronto",
+        "City of Toronto, revenues and expenses in its yearly return",
+        OPEN_TORONTO + "revenues-and-expenses/",
+        "Yearly, per line of the return",
+        OGL_TORONTO,
+        "The City's own copy of its return to the Province, used here only to check the Province's: the totals agree.",
+        basis="city_revenue",
+    ),
+    "toronto.development_charges": _source(
+        "toronto",
+        "City of Toronto, development charge revenues",
+        OPEN_TORONTO + "development-charge-revenues/",
+        "Monthly",
+        OGL_TORONTO,
+        "The City notes that amounts can be adjusted during the year.",
+        basis="development_charges",
     ),
     "legislatures.ola_bills": _source(
         "ontario",

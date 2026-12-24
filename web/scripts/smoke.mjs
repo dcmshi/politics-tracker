@@ -24,7 +24,13 @@ const VIEWS = [];
 for (const { level, last_year } of read('explore')?.levels ?? []) {
 	const index = read(`explore/${level}/index`);
 	const org = index.organizations[0].id;
-	const program = read(`explore/${level}/organizations/${org}`).years.at(-1).programs[0]?.id;
+	const { years, payee_kinds } = read(`explore/${level}/organizations/${org}`);
+	const program = years.at(-1).programs[0]?.id;
+	// Who was paid: every kind of payment, in its first year and, for one program, in its last.
+	for (const { key: paid, years, programs } of payee_kinds.length ? read(`explore/${level}/payees/${org}`).kinds : []) {
+		const { fiscal_year, programs: newest } = years.at(-1);
+		VIEWS.push(view('explore', { gov: level, year: years[0].fiscal_year, org, paid }), view('explore', { gov: level, year: fiscal_year, org, paid, to: programs[newest[0].program].id }));
+	}
 	VIEWS.push(view('explore', { gov: level, sector: index.organizations[0].sector }), view('explore', { gov: level, year: last_year, org }));
 	if (program) VIEWS.push(view('explore', { gov: level, year: last_year, org, program }));
 	for (const { key } of index.separate_measures) VIEWS.push(view('explore', { gov: level, apart: key }));

@@ -51,6 +51,7 @@ Portal API bases:
 | CanadaBuys award notices (`a1acb126-9ce8-40a9-b889-5da2b1dd20cb`) | Award notices 2022-08 onward, legacy file before | Daily | CSV | API |
 | CanadaBuys contract history (`4fe645a1-ffcd-40c1-9385-2c771be956a4`) | Contract history 2023-06 onward, legacy file from 2009 | Monthly | CSV | API |
 | Infrastructure Canada Projects (`beee0771-dab9-4be8-9b80-f8e8b3fdfd9d`) | Project list with federal contribution | Per project | CSV/JSON | API; last modified 2025-07, may be stale |
+| GC InfoBase, `programs_ftes.csv` | Full-time equivalents by program, actual and planned, 2011-12 to 2026-27 | Annual | CSV | API |
 | Public Accounts of Canada | Payments by recipient and supplier, spending by type, 2002-03 to 2025-26; printed volumes | Annual | CSV, PDF | API |
 | House of Commons Members' Summary of Expenditures | Per MP: Salaries, Travel, Hospitality, Contracts columns | Quarterly | CSV link on each quarter's page | Page + CSV link found |
 | House of Commons detailed travel / hospitality / contract reports | Line items per MP | Quarterly | CSV | Search |
@@ -72,6 +73,8 @@ Note: the CanadaBuys datasets were restructured in March–April 2026; check cur
 |---|---|---|---|---|
 | Public Accounts: Detailed Schedule of Payments | Ministry payments to vendors and transfer recipients, 2014-15 to 2025-26 | Annual | CSV | API |
 | Public Accounts: Ministry Statements and Schedules | Spending, revenue, assets by ministry and program (84 files) | Annual | CSV | API |
+| Expenditure Estimates | What each ministry asks the legislature for, by program, 2016-17 to 2026-27; counts as the ministry statements do | Annual | HTML | Scrapy |
+| Quarterly finances | Plan and newest forecast for the year under way, by ministry | Quarterly | HTML | Scrapy |
 | FAO Expenditure Monitor | Unaudited spending vs. plan by ministry and program | Quarterly | PDF; spreadsheet download unconfirmed | Page; Hand for spreadsheet |
 | Ontario Builds: key infrastructure projects | Projects by category | Quarterly updates | CSV | API |
 | Public sector salary disclosure ("Sunshine List") | Everyone paid $100K+ | Annual, 1996–2020 on data.ontario.ca; 2021–2025 on ontario.ca via manifest | CSV/JSON | API to 2020; 2025 downloaded (404,922 rows) |
@@ -100,6 +103,7 @@ FAO scope widened in 2024-25 to include the broader public sector; earlier years
 | PCard Expenditures | Purchasing-card transactions | Monthly | CSV/JSON | API |
 | Toronto Police Budget / Budget By Command | Police budget | Annual | CSV/JSON | API |
 | Community Grants Allocations; incentive program recipients | Who receives grants and incentives | Annual / quarterly | CSV/JSON | API |
+| Development charge revenues | Collected from developers less refunds, 2017 to 2022. Revenue, never spending | Monthly | XLSX | Browser |
 | Toronto Auditor General reports | Audit findings | Per report | HTML/PDF | Page |
 
 ### 3.4 Cross-level

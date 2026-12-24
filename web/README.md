@@ -35,7 +35,7 @@ site is built, and folders of files the site fetches when a reader gets to them.
 | `/federal` | `federal.json` |
 | `/ontario` | `ontario.json` |
 | `/toronto` | `toronto.json` |
-| `/explore` | `explore.json`, and `explore/<level>/`: `index`, `years/<year>`, `organizations/<id>`, `separate/<key>` |
+| `/explore` | `explore.json`, and `explore/<level>/`: `index`, `years/<year>`, `organizations/<id>`, `payees/<id>`, `separate/<key>` |
 | `/sectors` | `sectors.json` |
 | `/contracts` | `contracts.json` |
 | `/infrastructure` | `infrastructure.json`, and `infrastructure/<level>.json` for each government's list |
@@ -128,7 +128,8 @@ filters and the explorer pick it up from the data; the site has no list of its o
 `ingest/seeds/signal_exclusions.csv`.
 
 **A step, source or kind of record in the explorer.** Change the government's entry in `EXPLORERS` in `export/pages/explore.py`. What a
-government does not publish goes in `missing`, under the step where a reader would look for it.
+government does not publish goes in `missing`, under the step where a reader would look for it. Payments listed under programs of their own
+take `by`, `parts` and `noun` in place of a query, and get a file of their own (`export/pages/payees.py`); a source of staff goes in `staff`.
 
 **A kind of money bill.** Add its pattern in `ingest/accountability.py` (`KINDS` and the rules below it).
 

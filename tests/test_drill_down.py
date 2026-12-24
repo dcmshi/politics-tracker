@@ -360,3 +360,149 @@ def test_thresholds_in_words():
 def test_no_change_without_a_year_to_compare():
     assert real_change(None, "federal", 5, None, date(2024, 4, 1)) is None
     assert real_change(None, "federal", 5, -1, date(2024, 4, 1)) is None
+
+
+# --- Staff and payees ----------------------------------------------------------------
+
+
+@pytest.fixture
+def staffed_government(tmp_path, small_government):
+    """The same, with staff for three organizations and the payments of one, before and after 2009."""
+    con = connect(tmp_path / "test.duckdb")
+    con.execute("""
+        INSERT INTO core.staffing
+        SELECT 'federal', 'federal.infobase_staff', y || '-' || right((y + 1)::VARCHAR, 2), make_date(y, 4, 1),
+            make_date(y + 1, 3, 31), organization, program, measure, fte, 'x'
+        FROM (VALUES
+            (2023, 'Department of Ports', 'Docks', 'actual', 7000), (2024, 'Department of Ports', 'Docks', 'actual', 8000),
+            (2024, 'Department of Ports', 'Dredging', 'actual', 3000), (2024, 'Department of Ports', 'Docks', 'planned', 9000),
+            (2024, 'Judges', 'Courts', 'actual', 20), (2024, 'Small Office', 'All', 'actual', 100)
+        ) AS t(y, organization, program, measure, fte)""")
+    con.execute("""
+        INSERT INTO core.spending
+            (level, source, fiscal_year, period_start, period_end, grain, organization, category, measure, amount)
+        SELECT 'federal', source, '2024-25', DATE '2024-04-01', DATE '2025-03-31', 'year', organization, category, 'actual', amount
+        FROM (VALUES ('federal.infobase_org', NULL), ('federal.infobase_object', 'Personnel')) AS s(source, category),
+            (VALUES ('Judges', 20e6), ('Small Office', 12e6)) AS o(organization, amount)""")
+    con.execute("""
+        INSERT INTO core.organizations VALUES ('federal', '3', 'Judges', NULL), ('federal', '4', 'Small Office', NULL)""")
+    con.execute("""
+        INSERT INTO core.organization_names (level, published_name, name_key, organization_id, relation) VALUES
+            ('federal', 'Judges', 'judges', '3', 'same'), ('federal', 'Small Office', 'small office', '4', 'same')""")
+    con.execute("""
+        INSERT INTO core.payments
+        SELECT 'federal', 'public_accounts.transfer_payments', y || '-' || lpad(((y + 1) % 100)::VARCHAR, 2, '0'),
+            make_date(y, 4, 1), make_date(y + 1, 3, 31), 'Ports Canada', program, payee, 'transfer', amount, 'x'
+        FROM (VALUES
+            (2007, 'Harbour Grants', 'Port A', 1e6), (2008, 'Harbour grants', 'Port A', 2e6),
+            (2024, 'Harbour Grants', 'Port A', 3e6), (2024, 'Harbour grants', 'Port B', 4e6),
+            (2024, 'Harbour Grants', 'Accounts under $100,000', 5e6), (2024, 'Fish', 'Port A', 1e6)
+        ) AS t(y, program, payee, amount)
+        UNION ALL SELECT 'federal', 'public_accounts.transfer_payments', '2024-25', DATE '2024-04-01', DATE '2025-03-31',
+            'Ports Canada', 'Boats', 'Boat ' || i, 'transfer', 1000, 'x' FROM range(12) AS t(i)""")
+    con.close()
+
+
+def test_staff_and_what_each_costs(staffed_government, export_pages):
+    _, pages = export_pages()
+    staff = pages["explore/federal/organizations/1"]["staff"]
+    lines = {line["key"]: line["points"] for line in staff["people"]["nominal"]}
+    assert lines == {
+        "actual": [["2023-04-01", 7000], ["2024-04-01", 11000]],
+        "planned": [["2024-04-01", 9000]],
+    }
+    # $1.1 billion of personnel spending; 2023-24 has none published.
+    assert staff["cost"]["nominal"][0]["points"] == [["2024-04-01", 100_000]]
+    assert {ref["basis"]["label"] for ref in staff["cost"]["sources"]} == {
+        "personnel spending per full-time equivalent"
+    }
+    assert staff["people"]["sources"][0]["basis"] is None  # people are not dollars
+    assert staff["cost_note"] is None
+
+
+def test_no_cost_for_each_where_the_money_pays_others(staffed_government, export_pages):
+    _, pages = export_pages()
+    judges = pages["explore/federal/organizations/3"]["staff"]
+    assert judges["people"]["nominal"][0]["points"] == [["2024-04-01", 20]]
+    assert judges["cost"] is None
+    assert "judges" in judges["cost_note"]
+    assert pages["explore/federal/organizations/2"]["staff"] is None
+    missing = {row["step"]: row["text"] for row in pages["explore/federal/index"]["missing"]}
+    assert missing["staff"].startswith("Staff figures cover 2023-24 to 2024-25.")
+
+
+def test_payees_add_up_program_by_program(staffed_government, export_pages):
+    _, pages = export_pages()
+    page = pages["explore/federal/payees/1"]
+    (kind,) = page["kinds"]
+    assert [year["fiscal_year"] for year in kind["years"]] == ["2007-08", "2008-09", "2024-25"]
+    year = kind["years"][-1]
+    assert year["amount"] == 13_012_000 == sum(row["amount"] for row in year["programs"])
+    # Port A is paid under two programs and counts once.
+    assert (year["payee_count"], year["unnamed"]) == (14, 5_000_000)
+    harbour, fish, boats = year["programs"]
+    # Two spellings of a program are one, called by its newest name.
+    assert kind["programs"][harbour["program"]] == {"id": "harbour-grants", "name": "Harbour grants"}
+    assert (harbour["amount"], harbour["unnamed"], harbour["payee_count"]) == (12_000_000, 5_000_000, 2)
+    assert [(page["payees"][who], amount) for who, amount in harbour["payees"]] == [
+        ("Port B", 4_000_000),
+        ("Port A", 3_000_000),
+    ]
+    assert fish["unnamed"] is None
+    assert (boats["payee_count"], len(boats["payees"])) == (12, 10)
+
+
+def test_payment_lists_say_which_years_leave_out_small_payments(staffed_government, export_pages):
+    _, pages = export_pages()
+    (kind,) = pages["explore/federal/payees/1"]["kinds"]
+    assert kind["trend"]["incomplete_before"] == "2009-04-01"
+    assert "only payments of $100,000 or more" in kind["trend"]["events"][0]["text"]
+
+
+def test_payments_are_summed_up_beside_the_spending(staffed_government, export_pages):
+    _, pages = export_pages()
+    ports = pages["explore/federal/organizations/1"]
+    assert ports["payee_kinds"] == ["transfers"]
+    assert ports["years"][-1]["records"][0] == {
+        "kind": "transfers",
+        "total_count": 14,
+        "total_amount": 13_012_000,
+        "rows": [],
+    }
+    assert ports["years"][-1]["amount"] == 1_000_000_000  # nothing is added to it
+    assert pages["explore/federal/organizations/2"]["payee_kinds"] == []
+    assert "explore/federal/payees/2" not in pages
+
+
+def test_older_ontario_plans_are_the_estimates(tmp_path, export_pages):
+    con = connect(tmp_path / "test.duckdb")
+    con.execute(accountability.TABLES)
+    con.execute("""
+        INSERT INTO core.spending
+            (level, source, fiscal_year, period_start, period_end, grain, organization, program, measure, amount)
+        SELECT 'ontario', source, y || '-' || right((y + 1)::VARCHAR, 2), make_date(y, 4, 1), make_date(y + 1, 3, 31), grain,
+            'Ministry of Farms', program, measure, amount
+        FROM (VALUES
+            ('ontario.ministry_statements', 2019, 'year', 'Crops', 'actual', 90e6),
+            ('ontario.ministry_statements', 2019, 'year', NULL, 'actual', 20e6),
+            ('ontario.ministry_statements', 2020, 'year', 'Crops', 'actual', 95e6),
+            ('ontario.estimates', 2019, 'year', 'CROPS', 'budget', 100e6),
+            ('ontario.estimates', 2020, 'year', 'Crops', 'budget', 1e6),
+            ('ontario.fao_spending', 2020, 'year', 'Crops', 'budget', 80e6)
+        ) AS t(source, y, grain, program, measure, amount)
+        UNION ALL
+        SELECT 'ontario', 'ontario.fao_spending', '2020-21', make_date(2020, 4, 1) + to_months(3 * q::INTEGER),
+            make_date(2020, 7, 1) + to_months(3 * q::INTEGER) - INTERVAL 1 DAY, 'quarter', 'Ministry of Farms', 'Crops',
+            'actual', 21e6 FROM range(4) AS t(q)""")
+    con.execute("INSERT INTO core.organizations VALUES ('ontario', 'farms', 'Farms', NULL)")
+    con.execute("""
+        INSERT INTO core.organization_names (level, published_name, name_key, organization_id, relation)
+        VALUES ('ontario', 'Ministry of Farms', 'farms', 'farms', 'same')""")
+    con.close()
+    _, pages = export_pages()
+    before, after = pages["explore/ontario/organizations/farms"]["years"]
+    # The whole ministry counts, with what the accounts give no program. Spelling does not matter.
+    assert (before["plan"]["plan"], before["plan"]["actual"]) == (100_000_000, 110_000_000)
+    assert before["programs"][0]["plan"]["gap"] == -10_000_000
+    # A year with the accountability office's plan keeps that, beside the office's own count.
+    assert (after["plan"]["plan"], after["plan"]["actual"]) == (80_000_000, 84_000_000)

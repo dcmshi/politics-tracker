@@ -6,6 +6,7 @@ Older datasets are Excel workbooks (.xls and .xlsx) whose layout changes from
 year to year; those are read in Python and passed to DuckDB as plain rows.
 """
 
+import calendar
 import csv
 import io
 import re
@@ -1261,6 +1262,92 @@ def load_police_statistics(con):
         """)
 
 
+MONTHS = [calendar.month_name[number] for number in range(1, 13)]
+
+
+def load_development_charges(con):
+    """Development charges collected from developers, by month: core.spending, measure revenue.
+
+    One workbook a year, 2017 to 2022. The amount is what was collected less what was refunded.
+    The City holds the money in reserves until it builds something, and its yearly accounts count
+    it as revenue only then, so this must not be added to their figures.
+    """
+    rows = []
+    for path in csv_files("development_charge_revenues", "dc-revenues-*.xlsx"):
+        workbook = open_workbook(path.read_bytes())
+        for sheet in workbook.sheets_metadata:
+            if sheet.visible != SheetVisibleEnum.Visible:
+                continue  # one stray line of another report
+            found, printed = [], None
+            for year, month, gross, refunds, net in (row[:5] for row in sheet_rows(workbook, sheet.name)):
+                if month in MONTHS:
+                    found.append((int(year), MONTHS.index(month) + 1, gross, refunds or 0, net, path.name))
+                elif not year and not month and isinstance(net, float):
+                    printed = net
+            if printed is None or abs(sum(row[4] for row in found) - printed) >= 1:
+                raise ValueError(f"{path.name}: the months do not add up to the total on the sheet")
+            rows += found
+    if not rows:
+        return
+    money = dict.fromkeys(("gross", "refunds", "net"), "DECIMAL(18, 2)")
+    columns = {"year": "INTEGER", "month": "INTEGER", **money, "source_file": "VARCHAR"}
+    table_from_rows(con, "raw.toronto_development_charges", columns, rows)
+    replace_source(
+        con,
+        "core.spending",
+        "toronto.development_charges",
+        """
+        SELECT 'toronto' AS level, year::VARCHAR AS fiscal_year, make_date(year, month, 1) AS period_start,
+            last_day(make_date(year, month, 1)) AS period_end, 'month' AS grain,
+            'Development charges' AS category, 'revenue' AS measure, net AS amount, source_file
+        FROM raw.toronto_development_charges
+    """,
+    )
+
+
+def load_fir_return(con):
+    """The City's own copy of its yearly return to the Province: schedules 10 and 40, 2024 on.
+
+    Kept in raw only. The Province's file for every municipality (legislatures.fir_toronto) holds
+    the same lines for more years and fills core.spending; this copy is there to check it.
+    """
+    rows = []
+    for path in csv_files("fir_revenues_and_expenses", "*.xlsx"):
+        year = int(first_match(r"20\d\d", path.name))
+        workbook = open_workbook(path.read_bytes())
+        for sheet, schedule in (("Revenue", "10"), ("Expenses", "40")):
+            columns = None  # {place in the row: column number of the return}
+            for row in sheet_rows(workbook, sheet):
+                cells = [text(cell) for cell in row]
+                codes = {
+                    place: int(float(cell))
+                    for place, cell in enumerate(cells)
+                    if re.fullmatch(r"\d{1,2}(\.0)?", cell)
+                }
+                line = next((place for place, cell in enumerate(cells) if re.fullmatch(r"\d{4}", cell)), None)
+                if columns is None and codes and line is None:
+                    columns = codes
+                elif columns and line is not None:
+                    words = [cell for cell in cells[line + 1 : min(columns)] if cell]
+                    rows += [
+                        (year, schedule, cells[line], " - ".join(words), column, row[place], path.name)
+                        for place, column in columns.items()
+                        if isinstance(row[place], (int, float))
+                    ]
+    if not rows:
+        return
+    columns = {
+        "year": "INTEGER",
+        "schedule": "VARCHAR",
+        "line": "VARCHAR",
+        "label": "VARCHAR",
+        "column_number": "INTEGER",
+        "amount": "DECIMAL(18, 2)",
+        "source_file": "VARCHAR",
+    }
+    table_from_rows(con, "raw.toronto_fir_return", columns, rows)
+
+
 LOADERS = {
     "council_votes": load_council_votes,
     "office_expenses": load_office_expenses,
@@ -1277,4 +1364,6 @@ LOADERS = {
     "capital_pipeline": load_capital_pipeline,
     "open_solicitations": load_open_solicitations,
     "police_statistics": load_police_statistics,
+    "development_charges": load_development_charges,
+    "fir_return": load_fir_return,
 }

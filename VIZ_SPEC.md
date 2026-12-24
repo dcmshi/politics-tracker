@@ -77,6 +77,13 @@ Rules:
 - A year selector applies to the whole path. The path is in the URL so a view can be shared.
 - Where a level does not exist for a government (for example Toronto actuals by program), the explorer says so instead of showing a different measure in its place.
 
+Beside the steps, a federal organization also has (added 2026-12-24):
+
+- **Staff**: full-time equivalents, actual and planned, and personnel spending for each one. Total spending is never divided by staff, since most of it can be money passed on. Years in which an organization pays people outside its own count are left out, and the page says so.
+- **Who was paid**: transfer payments and professional services from the Public Accounts, by their own program or type of service, then the ten largest payees, with the other named payees and the unnamed ones as one bar each, so the bars add up. It is reached from the records, has its own years (from 2002-03) and is never a step of the spending. A year before 2009-10 always says that it lists only payments of $100,000 or more.
+
+Ontario's plans for 2016-17 to 2019-20 are the Estimates, set beside the audited accounts, which count the same way. Later years keep the accountability office's plan beside its own actual figure.
+
 ### Over-budget and waste investigation
 
 A "Worth a closer look" view that ranks initiatives, not people, and always shows the ordinary explanation beside the signal:
@@ -123,6 +130,7 @@ What must not be implied:
 | `explore/<level>/index.json` | which steps exist in which years, what is missing, every organization with its former names |
 | `explore/<level>/years/<year>.json` | steps 1 and 2, with the governments of that year and each organization's ministers |
 | `explore/<level>/organizations/<id>.json` | steps 3 to 5 for every year of one organization, and its signals |
+| `explore/<level>/payees/<id>.json` | who one organization paid, by payment program and year (federal) |
 | `explore/<level>/separate/<key>.json` | accounts that count differently (Toronto's actual spending by service) |
 | `flags.json` | every initiative with a signal, and the rule, amounts and ordinary reason for each |
 | `votes.json` | how each party voted on public money, by fiscal year or council term |

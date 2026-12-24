@@ -2,13 +2,15 @@
 	The drill-down, the same for every government: sector, organization, program, what it was spent
 	on, then single records. Each step is a part of the one above it, from one source, for one year.
 	Which steps exist, and what to say where one does not, comes with the data. The path is in the
-	address, so any view can be shared: ?gov, year, sector, org, program, apart.
+	address, so any view can be shared: ?gov, year, sector, org, program, apart. Beside the steps,
+	?org with paid (a kind of payment) and to (a payment program) goes down to who was paid.
 -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ChartFrame from '#lib/charts/ChartFrame.svelte';
+	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import Bars from '#lib/charts/marks/Bars.svelte';
 	import { loadFile } from '#lib/data/load.ts';
 	import { usePage } from '#lib/data/page-context.ts';
@@ -20,6 +22,7 @@
 		ExploreLevelData,
 		ExploreNode,
 		ExploreOrganizationData,
+		ExplorePayeesData,
 		ExploreRecord,
 		ExploreSeparateData,
 		ExploreYearData,
@@ -57,11 +60,12 @@
 		year: ExploreYearData;
 		org: ExploreOrganizationData | null;
 		apart: ExploreSeparateData | null;
+		payees: ExplorePayeesData | null;
 	}
 	const level: Level = $derived(levels?.find((l) => l.level === query.get('gov'))?.level ?? levels?.[0]?.level ?? 'federal');
 
 	/** Null when a file did not load; `problem` then says why. */
-	let files = $state.raw<Files | null>(untrack(() => (first ? { ...first, org: null, apart: null } : null)));
+	let files = $state.raw<Files | null>(untrack(() => (first ? { ...first, org: null, apart: null, payees: null } : null)));
 	let problem = $state<string | null>(null);
 	let heading = $state.raw<HTMLElement>();
 	let followed = false;
@@ -69,7 +73,7 @@
 		followed = navigation.type === 'link' && navigation.to?.url.pathname === navigation.from?.url.pathname;
 	});
 
-	async function read(level: Level, year: string | null, org: string | null, apart: string | null): Promise<Files | string> {
+	async function read(level: Level, year: string | null, org: string | null, apart: string | null, paid: string | null): Promise<Files | string> {
 		const from = { sample: page.sample() };
 		const index = await loadFile(from, 'explore/*/index', level);
 		if (typeof index === 'string') return index;
@@ -81,12 +85,15 @@
 			apart && index.separate_measures.some((m) => m.key === apart) ? loadFile(from, 'explore/*/separate/*', level, apart) : null
 		]);
 		for (const file of [yearFile, orgFile, apartFile]) if (typeof file === 'string') return file;
-		return { index, year: yearFile as ExploreYearData, org: orgFile as Files['org'], apart: apartFile as Files['apart'] };
+		const found = orgFile as Files['org'];
+		const payees = found && paid && found.payee_kinds.includes(paid) ? await loadFile(from, 'explore/*/payees/*', level, found.id) : null;
+		if (typeof payees === 'string') return payees;
+		return { index, year: yearFile as ExploreYearData, org: found, apart: apartFile as Files['apart'], payees };
 	}
 	$effect(() => {
 		if (!query.live) return;
 		let stale = false;
-		void read(level, query.get('year'), query.get('org'), query.get('apart')).then(async (found) => {
+		void read(level, query.get('year'), query.get('org'), query.get('apart'), query.get('paid')).then(async (found) => {
 			if (stale) return;
 			problem = typeof found === 'string' ? found : null;
 			if (typeof found !== 'string') files = found;
@@ -110,7 +117,17 @@
 	const apart = $derived(files?.apart ?? null);
 	const summary = $derived(index?.years?.find((y) => y.fiscal_year === year?.fiscal_year));
 	const orgYear = $derived(org?.years.find((y) => y.fiscal_year === year?.fiscal_year) ?? null);
-	const asked = $derived(org ? query.get('program') : null);
+	/** Who was paid: its own list of programs and years, which begin before the steps do. */
+	const paid = $derived(files?.payees?.kinds.find((k) => k.key === query.get('paid')) ?? null);
+	const paidKind = $derived(paid ? index?.record_kinds.find((k) => k.key === paid.key) : undefined);
+	const paidYear = $derived(paid?.years.find((y) => y.fiscal_year === query.get('year')) ?? paid?.years.at(-1));
+	const paidTo = $derived(paid?.programs.findIndex((p) => p.id === query.get('to')) ?? -1);
+	const paidProgram = $derived(paidYear?.programs.find((p) => p.program === paidTo) ?? null);
+	/** Said beside a year from before the list was complete. */
+	const paidCaution = $derived(paid?.trend.events.find((e) => e.kind === 'break' && paidYear && e.date.slice(0, 4) > paidYear.fiscal_year.slice(0, 4))?.text);
+	/** The year on screen. */
+	const shownYear = $derived(paidYear?.fiscal_year ?? year?.fiscal_year);
+	const asked = $derived(org && !paid ? query.get('program') : null);
 	const program = $derived(orgYear?.programs.find((p) => p.id === asked) ?? null);
 	const sector = $derived(org || apart ? null : (year?.sectors.find((s) => s.id === query.get('sector')) ?? null));
 	/** The sector to go back to: the one on the path, or the organization's own. */
@@ -121,7 +138,9 @@
 	const label = $derived(index ? LEVELS[index.level].label : '');
 	const missing = (step: string) => index?.missing.filter((m) => m.step === step).map((m) => m.text).join(' ') || undefined;
 	const at = $derived({ gov: index?.level, year: year?.fiscal_year });
-	const go = (path: Record<string, string | null>) => query.href({ ...at, sector: null, org: null, program: null, apart: null, ...path });
+	const TOP = { sector: null, org: null, program: null, apart: null, paid: null, to: null };
+	const go = (path: Record<string, string | null>) => query.href({ ...at, year: shownYear, ...TOP, ...path });
+	const goPaid = (path: Record<string, string | null>) => go({ sector: query.get('sector'), org: org!.id, ...path });
 
 	const crumbs = $derived.by(() => {
 		if (!index || !year) return [];
@@ -131,6 +150,8 @@
 		if (inSector) list.push({ text: inSector.name, href: go({ sector: inSector.id }) });
 		if (org) list.push({ text: orgYear?.name ?? org.name, href: go({ sector: query.get('sector'), org: org.id }) });
 		if (program) list.push({ text: program.name, href: '' });
+		if (paid && paidKind) list.push({ text: `${paidKind.label}, ${shownYear}`, href: goPaid({ paid: paid.key }) });
+		if (paid && paidProgram) list.push({ text: paid.programs[paidTo].name, href: '' });
 		return list;
 	});
 
@@ -162,11 +183,45 @@
 		title: string;
 		description: string;
 		headline: string | null;
-		nodes: (ExploreNode & { href?: string; ministers?: { name: string }[] })[];
+		nodes: (ExploreNode & { href?: string; ministers?: { name: string }[]; note?: string; rest?: boolean })[];
 		/** What to say when the step has nothing for this year. */
 		none: string | undefined;
 		source: SourceRef | null | undefined;
 	}
+	/** A part of a year's payments, as a bar. Payments are not compared by program from year to year. */
+	const payment = (id: string, name: string, amount: number, whole: number, note: string, rest = false) =>
+		({ id, name, sector: null, amount, share: whole > 0 ? amount / whole : null, change_real: null, change_status: 'not_comparable', plan: null, note, rest }) as const;
+	const count = (n: number, one: string, many: string) => `${n.toLocaleString('en-CA')} ${n === 1 ? one : many}`;
+	function paidParts(list: NonNullable<typeof paid>, kind: NonNullable<typeof paidKind>, of: NonNullable<typeof paidYear>): Parts {
+		const shared = (amount: number, whole: number) => (whole > 0 ? `${fmt.percent(amount / whole)}` : '');
+		if (!paidProgram)
+			return {
+				title: `By ${kind.by}`,
+				description: `${org!.name}, ${of.fiscal_year}. Choose one to see who was paid.`,
+				headline: of.headline,
+				nodes: of.programs.map((p) => ({
+					...payment(list.programs[p.program].id, list.programs[p.program].name, p.amount, of.amount, [shared(p.amount, of.amount), count(p.payee_count, 'named payee', 'named payees')].filter(Boolean).join(' · ')),
+					href: goPaid({ paid: list.key, to: list.programs[p.program].id })
+				})),
+				none: undefined,
+				source: kind.source
+			};
+		const { amount, unnamed, payee_count, payees } = paidProgram;
+		const others = amount - (unnamed ?? 0) - payees.reduce((sum, [, paidOut]) => sum + paidOut, 0);
+		return {
+			title: 'Who was paid',
+			description: `${list.programs[paidTo].name}, ${of.fiscal_year}. The largest named payees, spelled as published.`,
+			headline: null,
+			nodes: [
+				...payees.map(([who, paidOut], i) => payment(`${i}`, files!.payees!.payees[who], paidOut, amount, shared(paidOut, amount))),
+				...(payee_count > payees.length ? [payment('others', count(payee_count - payees.length, 'other named payee', 'other named payees'), others, amount, shared(others, amount), true)] : []),
+				...(unnamed === null ? [] : [payment('unnamed', 'Payees too small to be named', unnamed, amount, shared(unnamed, amount), true)])
+			],
+			none: undefined,
+			source: kind.source
+		};
+	}
+
 	const step = (key: string) => index?.steps.find((s) => s.key === key);
 	const parts = $derived.by((): Parts | null => {
 		if (!index || !year) return null;
@@ -179,6 +234,7 @@
 				none: undefined,
 				source: apart.source
 			};
+		if (paid && paidKind && paidYear) return paidParts(paid, paidKind, paidYear);
 		if (program)
 			return {
 				title: 'What it was spent on',
@@ -225,7 +281,8 @@
 		};
 	});
 	const anyPlan = $derived(!!parts?.nodes.some((n) => n.plan));
-	const noteOf = (n: ExploreNode) =>
+	const noteOf = (n: ExploreNode & { note?: string }) =>
+		n.note ??
 		[
 			...(n.share === null ? [] : [fmt.percent(n.share)]),
 			change(n),
@@ -240,9 +297,9 @@
 		{ key: 'name', label: 'Name', wide: true },
 		{ key: 'amount', label: money, format: 'cad' },
 		{ key: 'share', label: 'Share of the step above', format: 'percent' },
-		{ key: 'change_real', label: 'Change after inflation', format: 'percent' },
+		{ key: 'change_real', label: 'Change after inflation', format: 'percent', optional: true },
 		{ key: 'planned', label: 'Planned or approved', format: 'cad', optional: true },
-		{ key: 'planned_actual', label: 'Actual, same source as the plan', format: 'cad', optional: true },
+		{ key: 'planned_actual', label: 'Actual, counted as the plan is', format: 'cad', optional: true },
 		{ key: 'gap', label: 'Above or below plan', format: 'percent', optional: true },
 		{ key: 'who', label: 'Responsible minister', wide: true, optional: true }
 	]);
@@ -250,6 +307,12 @@
 	/** The figure the whole step is about. */
 	const now = $derived.by(() => {
 		if (apart) return apartYear ? { name: apart.label, amount: apartYear.amount, share: null, of: '', plan: null, ...pick(apartYear) } : null;
+		if (paid && paidKind && paidYear) {
+			const whole = `${paidKind.label.split(',')[0].toLowerCase()} by ${org!.name}`;
+			return paidProgram
+				? { name: paid.programs[paidTo].name, amount: paidProgram.amount, share: paidYear.amount > 0 ? paidProgram.amount / paidYear.amount : null, of: whole, plan: null, change_real: null, change_status: 'ok' as const }
+				: { name: `${paidKind.label}: ${org!.name}`, amount: paidYear.amount, share: null, of: '', plan: null, ...pick(paidYear) };
+		}
 		if (program) return { name: program.name, amount: program.amount, share: program.share, of: orgYear!.name, plan: program.plan, ...pick(program) };
 		if (org) return orgYear ? { name: orgYear.name, amount: orgYear.amount, share: summary ? orgYear.amount / summary.amount : null, of: `all ${label} ${money.toLowerCase()}`, plan: orgYear.plan, ...pick(orgYear) } : null;
 		if (sector) return { name: sector.name, amount: sector.amount, share: sector.share, of: `all ${label} ${money.toLowerCase()}`, plan: null, ...pick(sector) };
@@ -260,7 +323,7 @@
 	const block = $derived(
 		parts && {
 			headline: parts.headline,
-			wholes: now && year ? [{ level: null, period_label: (apart && apartYear?.fiscal_year) || year.fiscal_year, amount: now.amount }] : [],
+			wholes: now && year ? [{ level: null, period_label: (apart && apartYear?.fiscal_year) || shownYear!, amount: now.amount }] : [],
 			sources: [...(parts.source ? [parts.source] : []), ...(anyPlan ? (index?.plan_sources ?? []).map((p) => p.source).filter((s) => s.name !== parts.source?.name) : [])]
 		}
 	);
@@ -269,10 +332,10 @@
 		const found = apart || org ? null : sector ? sector.difference : year?.difference;
 		return found ? [found] : [];
 	});
-	const signals = $derived(org ? signalsOn(program?.id ?? null) : []);
-	const notComparable = $derived(org?.not_comparable.find((n) => n.fiscal_year === year?.fiscal_year)?.note);
+	const signals = $derived(org && !paid ? signalsOn(program?.id ?? null) : []);
+	const notComparable = $derived(paid ? undefined : org?.not_comparable.find((n) => n.fiscal_year === year?.fiscal_year)?.note);
 
-	const years = $derived([...(index?.years ?? [])].reverse());
+	const years = $derived([...(paid?.years ?? index?.years ?? [])].reverse());
 	const recordColumns: Column<ExploreRecord>[] = [
 		{ key: 'name', label: 'Paid to or project', wide: true },
 		{ key: 'description', label: 'For', wide: true, optional: true },
@@ -297,11 +360,11 @@
 			<LevelFilter
 				all={false}
 				levels={levels.map((l) => l.level)}
-				bind:value={() => index.level, (v) => query.set({ gov: v, year: null, sector: null, org: null, program: null, apart: null })}
+				bind:value={() => index.level, (v) => query.set({ gov: v, year: null, ...TOP })}
 			/>
 			<Select
 				label="Year"
-				bind:value={() => year.fiscal_year, (v) => query.set({ gov: index.level, year: v })}
+				bind:value={() => shownYear!, (v) => query.set({ gov: index.level, year: v })}
 				options={years.map((y) => ({ value: y.fiscal_year, label: y.fiscal_year }))}
 			/>
 			<label class="find" for="{id}-find">
@@ -314,7 +377,7 @@
 					onchange={(e) => {
 						const hit = found(e.currentTarget.value);
 						if (hit) {
-							query.set({ ...at, sector: null, program: null, apart: null, org: hit.id });
+							query.set({ ...at, ...TOP, org: hit.id });
 							e.currentTarget.value = '';
 						}
 					}}
@@ -341,15 +404,20 @@
 			{#if now}
 				<p class="amount">
 					<strong title={fmt.cadFull(now.amount)}>{fmt.cadCompact(now.amount)}</strong>
-					{#if apart}spent{:else}{money.toLowerCase()}{/if} in {(apart && apartYear?.fiscal_year) || year.fiscal_year}{#if now.share !== null}, {fmt.percent(now.share)} of {now.of}{/if}{#if change(now)}; {change(now)}{#if now.change_real !== null}{' '}from the year before, after inflation{/if}{/if}.
+					{#if apart}spent{:else if paid}paid{:else}{money.toLowerCase()}{/if} in {(apart && apartYear?.fiscal_year) || shownYear}{#if now.share !== null}, {fmt.percent(now.share)} of {now.of}{/if}{#if change(now)}; {change(now)}{#if now.change_real !== null}{' '}from the year before, after inflation{/if}{/if}.
 				</p>
 				{#if parts?.source}<CountedAs bases={[parts.source.basis]} />{/if}
 				{#if notComparable}<p>{notComparable}.</p>{/if}
+				{#if paid && paidKind}
+					<p>{paidKind.note}</p>
+					{#if paidCaution}<p><strong>{shownYear} is incomplete.</strong> {paidCaution}</p>{/if}
+					{#if query.get('to') && !paidProgram}<p>Nothing was paid in {shownYear} under the name in this address, so every one is shown.</p>{/if}
+				{/if}
 				{#if now.plan}
 					<p>
-						{planWord[now.plan.measure]}: {fmt.cadCompact(now.plan.plan)}. Spent by the same source’s count: {fmt.cadCompact(now.plan.actual)}{#if Math.abs(now.plan.gap_share ?? 0) >= 0.0005}, {fromPlan(now.plan)}{/if}.
+						{planWord[now.plan.measure]}: {fmt.cadCompact(now.plan.plan)}. Spent, counted the same way: {fmt.cadCompact(now.plan.actual)}{#if Math.abs(now.plan.gap_share ?? 0) >= 0.0005}, {fromPlan(now.plan)}{/if}.
 					</p>
-				{:else if (org || program) && missing('plan')}
+				{:else if org && !paid && missing('plan')}
 					<p>No plan is published beside this figure. {missing('plan')}</p>
 				{/if}
 			{:else if org}
@@ -358,7 +426,7 @@
 			{#if asked && orgYear && !program}
 				<p>The program in this address is not in the {year.fiscal_year} list, so the whole organization is shown. Programs are renamed often, and plans can come from a source that names them differently.</p>
 			{/if}
-			{#if summary && !apart}
+			{#if summary && !apart && summary.fiscal_year === shownYear}
 				<InOffice year={summary} ministers={org ? (orgYear?.ministers ?? []) : undefined} noMinisters={missing('minister')} />
 				{#if summary.money_items}
 					<p>
@@ -377,7 +445,7 @@
 		{#if parts && (now || !org)}
 			<ChartFrame title={parts.title} description={parts.description} headline={parts.headline} {block} {differences} bases={[parts.source?.basis ?? null]} table={{ columns, rows }}>
 				{#snippet controls()}
-					{#if org && !program}
+					{#if org && !program && !paid}
 						<Segmented
 							legend="Break down by"
 							bind:value={by}
@@ -389,12 +457,16 @@
 					{/if}
 				{/snippet}
 				{#if parts.nodes.length}
-					<Bars limit={SHOWN} bars={parts.nodes.map((n) => ({ label: n.name, value: n.amount, text: fmt.cadCompact(n.amount), note: noteOf(n), href: n.href, apart: n.id === REST }))} />
-					<p class="note">Shares are of the step above. Changes are from the year before, after inflation.</p>
+					<Bars limit={SHOWN} bars={parts.nodes.map((n) => ({ label: n.name, value: n.amount, text: fmt.cadCompact(n.amount), note: noteOf(n), href: n.href, apart: n.rest || n.id === REST }))} />
+					<p class="note">Shares are of the step above.{#if !paid}{' '}Changes are from the year before, after inflation.{/if}</p>
 				{:else}
 					<p>Not published for {year.fiscal_year}. {parts.none ?? ''}</p>
 				{/if}
 			</ChartFrame>
+		{/if}
+
+		{#if paid && !paidProgram}
+			<TimeSeriesChart title="Paid each year" description="{org!.name}, {paidKind?.label.toLowerCase()}. Dollars as published, not adjusted for inflation." data={paid.trend} level={index.level} />
 		{/if}
 
 		{#if !org && !sector && !apart}
@@ -403,7 +475,9 @@
 			{/each}
 		{/if}
 
-		{#if program}
+		{#if paid}
+			<p><a href={goPaid({})} data-sveltekit-reset={false}>Back to the spending of {org!.name}</a>.</p>
+		{:else if program}
 			<p>{missing('records')} <a href={go({ sector: query.get('sector'), org: org!.id })} data-sveltekit-reset={false}>See the records of {orgYear!.name}</a>.</p>
 		{:else if orgYear}
 			{#if orgYear.other_plans.length}
@@ -418,16 +492,37 @@
 					]}
 				/>
 			{/if}
+			{#if index.staff_source}
+				<section aria-labelledby="{id}-staff">
+					<h2 id="{id}-staff">Staff</h2>
+					{#if org!.staff}
+						<TimeSeriesChart title="Full-time equivalents" description="{org!.name}, by fiscal year. Two people who each work half the time are one." data={org!.staff.people} level={index.level} />
+						{#if org!.staff.cost}
+							<TimeSeriesChart
+								title="Personnel spending per full-time equivalent"
+								description="{org!.name}, by fiscal year, not adjusted for inflation. Only spending on its own people is divided: total spending also holds money passed on to others."
+								data={org!.staff.cost}
+								level={index.level}
+							/>
+						{/if}
+						{#if org!.staff.cost_note}<p>{org!.staff.cost_note}</p>{/if}
+					{:else}
+						<p>None published for {org!.name}. {missing('staff')}</p>
+					{/if}
+				</section>
+			{/if}
 			<section aria-labelledby="{id}-records">
 				<h2 id="{id}-records">Records: a different measure</h2>
 				{#each index.record_kinds as kind (kind.key)}
 					{const list = $derived(orgYear.records.find((r) => r.kind === kind.key))}
 					<p>
 						<strong>{kind.label}.</strong>
-						{#if list}{list.total_count.toLocaleString('en-CA')} in {year.fiscal_year}, {fmt.cadCompact(list.total_amount)} in all.{:else}None in {year.fiscal_year} under this name.{/if}
+						{#if list}{list.total_count.toLocaleString('en-CA')}{#if kind.by}{' '}named payees{/if} in {year.fiscal_year}, {fmt.cadCompact(list.total_amount)} in all.{:else}None in {year.fiscal_year} under this name.{/if}
 						{kind.note}
 					</p>
-					{#if list}<Browse title={kind.label} data={{ rows: list.rows, total_rows: list.total_count, sources: [kind.source] }} columns={recordColumns} />{/if}
+					{#if kind.by && org!.payee_kinds.includes(kind.key)}
+						<p><a href={goPaid({ paid: kind.key })} data-sveltekit-reset={false}>See who was paid, by {kind.by} and year</a></p>
+					{:else if list}<Browse title={kind.label} data={{ rows: list.rows, total_rows: list.total_count, sources: [kind.source] }} columns={recordColumns} />{/if}
 				{/each}
 				{#if missing('records')}<p>{missing('records')}</p>{/if}
 			</section>

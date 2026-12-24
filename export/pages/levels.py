@@ -12,6 +12,7 @@ from export.common import (
     compared_stat,
     missing_years,
     note,
+    period_end,
     ranked,
     share,
     stacked,
@@ -587,6 +588,71 @@ def revenue_sources(db):
     return titled(block, say.top_share(block, "the operating budget's money"))
 
 
+def city_revenue(db):
+    """All the City's income in its yearly return, with property tax on its own line."""
+    rows = db.rows("toronto_revenue_actual")
+    if not rows:
+        return None
+    year = rows[0]["fiscal_year"]
+    names = {
+        "Conditional grants": "Grants from Ontario and Ottawa",
+        "Municipal Land Transfer Tax (City of Toronto Act,2006)": "Land transfer tax",
+    }
+    block = ranked(
+        [bar(names.get(row["label"], row["label"]), cad(row["amount"])) for row in rows if row["amount"] > 0],
+        "cad",
+        year,
+        [db.ref("legislatures.fir_toronto", rows[0]["period_end"], basis="city_revenue")],
+    )
+    block["wholes"] = [whole(rows[0]["whole"], year, "toronto")]
+    return titled(block, say.top_share(block, "the City's revenue"))
+
+
+def development_charges(db):
+    rows = db.rows("development_charges")
+    block = time_series(
+        [
+            (
+                "development_charges",
+                "Development charges",
+                "toronto",
+                {row["year_start"]: row["amount"] for row in rows},
+            )
+        ],
+        "year",
+        "cad",
+        [db.ref("toronto.development_charges")],
+    )
+    text = "Developers paid the City {value} in development charges in {period}"
+    return titled(block, say.year_on_year(block, "development_charges", text))
+
+
+def outlook(db):
+    """Ontario's own forecast for the year under way, which no other source covers yet."""
+    if not db.has("raw.ontario_quarterly_finances"):
+        return None
+    rows = db.rows("ontario_outlook")
+    year, quarter = rows[0]["fiscal_year"], rows[0]["quarter"]
+    start = date(int(year[:4]), GOVERNMENTS["ontario"].first_month, 1)
+    revised = period_end(date(start.year, 3 * quarter + 1, 1), "quarter")
+    if db.newest("ontario.fao_spending") and db.newest("ontario.fao_spending") >= year_end(start):
+        return None  # the year is over, and what was spent is known
+    block = ranked(
+        [
+            bar(
+                row["organization"], cad(row["outlook"]), remark=say.against_plan(row["outlook"], row["plan"])
+            )
+            for row in rows[: say.FULL_CHART]
+        ],
+        "cad",
+        f"{year}, forecast after quarter {quarter}",
+        [db.ref("ontario.quarterly_finances", revised)],
+    )
+    total, planned = (sum(row[column] for row in rows) for column in ("outlook", "plan"))
+    block["wholes"] = [whole(total, year, "ontario")]
+    return titled(block, say.outlook(total, planned, year))
+
+
 def payees(db, level):
     rows = db.rows("payees", {"level": level})
     if not rows:
@@ -670,6 +736,9 @@ SECTIONS = {
     "results_by_department": {"federal": results_by_department},
     "spending_by_type": {"federal": spending_by_type},
     "revenue_sources": {"toronto": revenue_sources},
+    "city_revenue": {"toronto": city_revenue},
+    "development_charges": {"toronto": development_charges},
+    "outlook": {"ontario": outlook},
     "top_suppliers": {"ontario": top_suppliers},
     "provincial_health": {"ontario": health_history},
     "public_salaries": {"ontario": public_salaries},

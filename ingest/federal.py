@@ -510,13 +510,18 @@ INFOBASE_RAW = {
 }
 
 
-def _annual_columns(start_year):
-    """level, grain, fiscal_year and period columns for an April-start year."""
+def _year_columns(start_year):
+    """level, fiscal_year and period columns for an April-start year."""
     start = f"make_date({start_year}, 4, 1)"
     return (
-        f"'federal' AS level, 'year' AS grain, {_fiscal_year(start)} AS fiscal_year, "
+        f"'federal' AS level, {_fiscal_year(start)} AS fiscal_year, "
         f"{start} AS period_start, make_date({start_year} + 1, 3, 31) AS period_end"
     )
+
+
+def _annual_columns(start_year):
+    """The same for core.spending, which also names the length of the period."""
+    return f"'year' AS grain, {_year_columns(start_year)}"
 
 
 def load_infobase(con):
@@ -534,6 +539,8 @@ def load_infobase(con):
     - federal.infobase_program: actual and planned per program, from
       programs_spending.csv. CSIS and CSE publish no programs, so it totals
       slightly less than the other two.
+    - federal.infobase_staff, in core.staffing: full-time equivalents per program,
+      from programs_ftes.csv.
     """
     present = {f.name: f for f in raw_files(PORTAL, "gc_infobase", "*.csv")}
     missing = sorted(set(INFOBASE_RAW.values()) - set(present))
@@ -619,6 +626,36 @@ def load_infobase(con):
         LEFT JOIN raw.infobase_programs p
             ON p.id = a.program_id AND p.year = a.year AND p.type = 'program'
         WHERE a.amount IS NOT NULL
+    """,
+    )
+    _load_staff(con)
+
+
+def _load_staff(con):
+    """Full-time equivalents per program, from the raw tables load_infobase has just made.
+
+    2010-11 holds four organizations only and is left out. Plans are each year's own; the
+    newest year has nothing but a plan until its results are reported.
+    """
+    replace_source(
+        con,
+        "core.staffing",
+        "federal.infobase_staff",
+        f"""
+        WITH names AS (
+            SELECT org_id, trim(max(org_name)) AS org_name FROM raw.infobase_votes GROUP BY org_id
+        ), staff AS (
+            UNPIVOT (SELECT year, organization_id, program_id, program_code, fte AS actual, fte_planned_1 AS planned
+                     FROM raw.infobase_programs_ftes WHERE year >= 2011)
+            ON actual, planned INTO NAME measure VALUE fte
+        )
+        SELECT {_year_columns("s.year")}, n.org_name AS organization,
+            coalesce(trim(p.name_en), s.program_code) AS program, s.measure, s.fte,
+            'programs_ftes.csv' AS source_file
+        FROM staff s
+        JOIN names n ON n.org_id = s.organization_id
+        LEFT JOIN raw.infobase_programs p
+            ON p.id = s.program_id AND p.year = s.year AND p.type = 'program'
     """,
     )
 

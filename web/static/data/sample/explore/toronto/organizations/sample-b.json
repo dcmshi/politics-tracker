@@ -17,6 +17,10 @@
 	],
 	"formed_from": [],
 	"not_comparable": [],
+	"payee_kinds": [
+		"transfers"
+	],
+	"staff": null,
 	"signals": [],
 	"years": [
 		{
@@ -92,6 +96,12 @@
 			"other_plans": [],
 			"records": [
 				{
+					"kind": "transfers",
+					"total_count": 1,
+					"total_amount": 3000000,
+					"rows": []
+				},
+				{
 					"kind": "contracts",
 					"total_count": 1,
 					"total_amount": 5000000,
@@ -114,7 +124,7 @@
 			"fiscal_year": "2025",
 			"name": "Sample Division B",
 			"amount": 4250000000,
-			"change_real": -0.0146,
+			"change_real": 0.0744,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [],
@@ -126,7 +136,7 @@
 					"sector": "education",
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0081,
+					"change_real": -0.0512,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -136,7 +146,7 @@
 					"sector": "education",
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0376,
+					"change_real": 0.0558,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -149,7 +159,7 @@
 					"sector": null,
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0572,
+					"change_real": -0.0486,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -159,7 +169,7 @@
 					"sector": null,
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": -0.0468,
+					"change_real": 0.0841,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -182,6 +192,12 @@
 			],
 			"other_plans": [],
 			"records": [
+				{
+					"kind": "transfers",
+					"total_count": 1,
+					"total_amount": 3000000,
+					"rows": []
+				},
 				{
 					"kind": "contracts",
 					"total_count": 1,

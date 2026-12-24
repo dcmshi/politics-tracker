@@ -122,8 +122,19 @@ class Break:
     sectors: tuple[str, ...] | None = None
 
 
+SMALL_PAYMENTS_ADDED = (
+    Break(
+        date(2009, 4, 1),
+        "Small payments added",
+        "Until 2008–09 only payments of $100,000 or more are listed. Totals for those years leave out everything smaller, "
+        "so they are too low and cannot be compared with later ones.",
+    ),
+)
+
 # Every chart drawn from the source stops its line there, and no change is worked out across it.
 BREAKS = {
+    "public_accounts.transfer_payments": SMALL_PAYMENTS_ADDED,
+    "public_accounts.professional_services": SMALL_PAYMENTS_ADDED,
     "ontario.fao_spending": (
         Break(
             date(2024, 4, 1),
@@ -163,7 +174,11 @@ BREAKS = {
     ),
 }
 # Records before this day are known to be incomplete.
-INCOMPLETE_BEFORE = {"federal.grants": date(2018, 4, 1)}
+INCOMPLETE_BEFORE = {
+    "federal.grants": date(2018, 4, 1),
+    "public_accounts.transfer_payments": date(2009, 4, 1),
+    "public_accounts.professional_services": date(2009, 4, 1),
+}
 
 # The day a record is dated, by table. A record dated after the data was loaded is a typing error
 # at the source or something agreed ahead: it never moves a "data through" date or a newest year.
@@ -180,6 +195,17 @@ RECORD_DAYS = {
 RAW_SOURCES = {
     "federal.small_contracts": ("raw.federal_small_contracts", "year", "year IS NOT NULL"),
     "ontario.cihi_health": ("raw.cihi_ontario_health_spending", "year", "NOT is_forecast"),
+    "canadabuys.contract_history": (
+        "raw.canadabuys_contract_history",
+        "year(contract_award_date)",
+        "contract_award_date IS NOT NULL",
+    ),
+    "canadabuys.award_notices": (
+        "raw.canadabuys_award_notices",
+        "year(publication_date)",
+        "publication_date IS NOT NULL",
+    ),
+    "toronto.fir_return": ("raw.toronto_fir_return", "year", "true"),
     "reference.cofog_consolidated": ("raw.cofog", "ref_year", "table_id = '10-10-0005'"),
 }
 
@@ -195,6 +221,13 @@ WINDOW = 5
 MIN_ORIGINAL, MIN_INCREASE = 100_000, 1_000_000
 # Upper edges of the contract size bands; the last band is open.
 SIZE_BANDS = (25e3, 100e3, 1e6, 10e6, 100e6)
+
+# --- Staff ---
+# The type of spending that pays an organization's own people.
+STAFF_COST_TYPE = "Personnel"
+# Spending per full-time equivalent is worked out from this many up. Above this many times the
+# year's middle organization, the money pays people who are not in the staff count.
+STAFF_MINIMUM, STAFF_COST_LIMIT = 10, 2
 
 # --- Results, projects and pay ---
 # Targets with an outcome a department needs before its share is shown.

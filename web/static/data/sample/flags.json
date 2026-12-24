@@ -92,46 +92,31 @@
 	],
 	"initiatives": [
 		{
-			"id": "federal/sample-b",
+			"id": "federal/sample-a/sample-program-1",
 			"level": "federal",
-			"organization_id": "sample-b",
-			"organization": "Sample Department B",
-			"program": null,
-			"program_id": null,
-			"sector": "education",
+			"organization_id": "sample-a",
+			"organization": "Sample Department A",
+			"program": "Sample program 1",
+			"program_id": "sample-program-1",
+			"sector": "health",
 			"signals": [
 				{
-					"signal": "contract_growth",
+					"signal": "over_plan",
 					"metric": 0.4,
-					"amount": 363795000,
+					"amount": 299766000,
 					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
 							"metric": 0.4,
-							"amount": 363795000,
-							"base_amount": 1091385000,
+							"amount": 299766000,
+							"base_amount": 899298000,
 							"count": null,
 							"base_count": null
 						}
 					],
-					"cases": [
-						{
-							"name": "Sample Vendor 1 Inc.",
-							"detail": "Sample contract",
-							"metric": 0.4,
-							"amount": 363795000,
-							"original_amount": 5000000,
-							"award_year": "2020-21",
-							"years": [
-								{
-									"fiscal_year": "2024-25",
-									"amount": 363795000
-								}
-							]
-						}
-					],
-					"cases_total": 1
+					"cases": [],
+					"cases_total": 0
 				}
 			]
 		},
@@ -147,87 +132,14 @@
 				{
 					"signal": "over_plan",
 					"metric": 0.4,
-					"amount": 315712000,
+					"amount": 270819000,
 					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024",
 							"metric": 0.4,
-							"amount": 315712000,
-							"base_amount": 947136000,
-							"count": null,
-							"base_count": null
-						}
-					],
-					"cases": [],
-					"cases_total": 0
-				}
-			]
-		},
-		{
-			"id": "toronto/sample-b",
-			"level": "toronto",
-			"organization_id": "sample-b",
-			"organization": "Sample Division B",
-			"program": null,
-			"program_id": null,
-			"sector": "education",
-			"signals": [
-				{
-					"signal": "contract_growth",
-					"metric": 0.4,
-					"amount": 156041000,
-					"other": null,
-					"years": [
-						{
-							"fiscal_year": "2024",
-							"metric": 0.4,
-							"amount": 156041000,
-							"base_amount": 468123000,
-							"count": null,
-							"base_count": null
-						}
-					],
-					"cases": [
-						{
-							"name": "Sample Vendor 1 Inc.",
-							"detail": "Sample contract",
-							"metric": 0.4,
-							"amount": 156041000,
-							"original_amount": 5000000,
-							"award_year": "2020",
-							"years": [
-								{
-									"fiscal_year": "2024",
-									"amount": 156041000
-								}
-							]
-						}
-					],
-					"cases_total": 1
-				}
-			]
-		},
-		{
-			"id": "federal/sample-a/sample-program-1",
-			"level": "federal",
-			"organization_id": "sample-a",
-			"organization": "Sample Department A",
-			"program": "Sample program 1",
-			"program_id": "sample-program-1",
-			"sector": "health",
-			"signals": [
-				{
-					"signal": "over_plan",
-					"metric": 0.4,
-					"amount": 145270000,
-					"other": null,
-					"years": [
-						{
-							"fiscal_year": "2024-25",
-							"metric": 0.4,
-							"amount": 145270000,
-							"base_amount": 435810000,
+							"amount": 270819000,
+							"base_amount": 812457000,
 							"count": null,
 							"base_count": null
 						}
@@ -249,14 +161,14 @@
 				{
 					"signal": "contract_growth",
 					"metric": 0.4,
-					"amount": 136662000,
+					"amount": 258728000,
 					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
 							"metric": 0.4,
-							"amount": 136662000,
-							"base_amount": 409986000,
+							"amount": 258728000,
+							"base_amount": 776184000,
 							"count": null,
 							"base_count": null
 						}
@@ -266,13 +178,13 @@
 							"name": "Sample Vendor 1 Inc.",
 							"detail": "Sample contract",
 							"metric": 0.4,
-							"amount": 136662000,
+							"amount": 258728000,
 							"original_amount": 5000000,
 							"award_year": "2020-21",
 							"years": [
 								{
 									"fiscal_year": "2024-25",
-									"amount": 136662000
+									"amount": 258728000
 								}
 							]
 						}
@@ -293,20 +205,108 @@
 				{
 					"signal": "over_plan",
 					"metric": 0.4,
-					"amount": 58441000,
+					"amount": 159705000,
 					"other": null,
 					"years": [
 						{
 							"fiscal_year": "2024-25",
 							"metric": 0.4,
-							"amount": 58441000,
-							"base_amount": 175323000,
+							"amount": 159705000,
+							"base_amount": 479115000,
 							"count": null,
 							"base_count": null
 						}
 					],
 					"cases": [],
 					"cases_total": 0
+				}
+			]
+		},
+		{
+			"id": "federal/sample-b",
+			"level": "federal",
+			"organization_id": "sample-b",
+			"organization": "Sample Department B",
+			"program": null,
+			"program_id": null,
+			"sector": "education",
+			"signals": [
+				{
+					"signal": "contract_growth",
+					"metric": 0.4,
+					"amount": 139601000,
+					"other": null,
+					"years": [
+						{
+							"fiscal_year": "2024-25",
+							"metric": 0.4,
+							"amount": 139601000,
+							"base_amount": 418803000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [
+						{
+							"name": "Sample Vendor 1 Inc.",
+							"detail": "Sample contract",
+							"metric": 0.4,
+							"amount": 139601000,
+							"original_amount": 5000000,
+							"award_year": "2020-21",
+							"years": [
+								{
+									"fiscal_year": "2024-25",
+									"amount": 139601000
+								}
+							]
+						}
+					],
+					"cases_total": 1
+				}
+			]
+		},
+		{
+			"id": "toronto/sample-b",
+			"level": "toronto",
+			"organization_id": "sample-b",
+			"organization": "Sample Division B",
+			"program": null,
+			"program_id": null,
+			"sector": "education",
+			"signals": [
+				{
+					"signal": "contract_growth",
+					"metric": 0.4,
+					"amount": 131390000,
+					"other": null,
+					"years": [
+						{
+							"fiscal_year": "2024",
+							"metric": 0.4,
+							"amount": 131390000,
+							"base_amount": 394170000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [
+						{
+							"name": "Sample Vendor 1 Inc.",
+							"detail": "Sample contract",
+							"metric": 0.4,
+							"amount": 131390000,
+							"original_amount": 5000000,
+							"award_year": "2020",
+							"years": [
+								{
+									"fiscal_year": "2024",
+									"amount": 131390000
+								}
+							]
+						}
+					],
+					"cases_total": 1
 				}
 			]
 		},

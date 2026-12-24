@@ -17,6 +17,92 @@
 	],
 	"formed_from": [],
 	"not_comparable": [],
+	"payee_kinds": [
+		"transfers"
+	],
+	"staff": {
+		"people": {
+			"headline": null,
+			"grain": "year",
+			"unit": "count",
+			"nominal": [
+				{
+					"key": "actual",
+					"label": "Actual",
+					"points": [
+						[
+							"2024-04-01",
+							5000
+						],
+						[
+							"2025-04-01",
+							5000
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"cost": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "cost",
+					"label": "Sample cost of each",
+					"points": [
+						[
+							"2024-04-01",
+							120000
+						],
+						[
+							"2025-04-01",
+							120000
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"cost_note": null
+	},
 	"signals": [],
 	"years": [
 		{
@@ -101,6 +187,12 @@
 			"other_plans": [],
 			"records": [
 				{
+					"kind": "transfers",
+					"total_count": 1,
+					"total_amount": 3000000,
+					"rows": []
+				},
+				{
 					"kind": "contracts",
 					"total_count": 1,
 					"total_amount": 5000000,
@@ -123,7 +215,7 @@
 			"fiscal_year": "2025-26",
 			"name": "Sample Department C",
 			"amount": 125000000000,
-			"change_real": -0.0236,
+			"change_real": -0.0654,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [
@@ -144,7 +236,7 @@
 					"sector": "social_services_and_housing",
 					"amount": 62500000000,
 					"share": 0.5,
-					"change_real": -0.0023,
+					"change_real": -0.0913,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -154,7 +246,7 @@
 					"sector": "social_services_and_housing",
 					"amount": 62500000000,
 					"share": 0.5,
-					"change_real": -0.0654,
+					"change_real": 0.0282,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -167,7 +259,7 @@
 					"sector": null,
 					"amount": 62500000000,
 					"share": 0.5,
-					"change_real": -0.0913,
+					"change_real": 0.0101,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -177,7 +269,7 @@
 					"sector": null,
 					"amount": 62500000000,
 					"share": 0.5,
-					"change_real": 0.0282,
+					"change_real": 0.0652,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -200,6 +292,12 @@
 			],
 			"other_plans": [],
 			"records": [
+				{
+					"kind": "transfers",
+					"total_count": 1,
+					"total_amount": 3000000,
+					"rows": []
+				},
 				{
 					"kind": "contracts",
 					"total_count": 1,

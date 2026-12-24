@@ -99,6 +99,7 @@ def test_compact_shrinks_the_file_and_keeps_the_rows(tmp_path):
     con.close()
     before, after = common.compact(path)
     assert after < before
+    assert common.compact(path) == (after, after)  # nothing left to reclaim, so it is not copied again
     con = common.connect(path)
     assert con.execute("SELECT count(*), sum(amount) = 4999950000 FROM core.payments").fetchone() == (
         100000,

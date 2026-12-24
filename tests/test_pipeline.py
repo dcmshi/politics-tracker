@@ -70,7 +70,27 @@ def test_commands_built_for_ingest_and_export(monkeypatch):
     monkeypatch.setattr(pipeline, "run", lambda command, **_: commands.append(command[1:]) or 0)
     pipeline.ingest(["federal", "toronto"], True)
     pipeline.export([], False)
-    assert commands == [["-m", "ingest", "--only", "federal,toronto", "--force"], ["-m", "export"]]
+    assert commands == [
+        ["-m", "ingest", "--only", "federal,toronto", "--force"],
+        ["-m", "ingest", "--compact"],
+        ["-m", "export"],
+    ]
+
+
+def test_database_is_compacted_only_after_a_good_ingest(monkeypatch):
+    commands = []
+    codes = {"--force": 1, "--compact": 0}
+
+    def run(command, **_):
+        commands.append(command[-1])
+        return codes.get(command[-1], 0)
+
+    monkeypatch.setattr(pipeline, "run", run)
+    assert pipeline.ingest([], True) == 1
+    assert commands == ["--force"]
+    codes["--compact"] = 1  # for example, another program has the file open
+    assert pipeline.ingest([], False) == 1
+    assert commands == ["--force", "ingest", "--compact"]
 
 
 def test_pull_says_what_each_spider_missed(monkeypatch, tmp_path, capsys):

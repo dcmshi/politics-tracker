@@ -28,8 +28,8 @@ canada_open_data:
     - {name: public_accounts_professional_services, id: ac597ff8-ee13-48c3-b315-42e528090af2, formats: [CSV]}
     - {name: public_accounts_standard_objects, id: 9c4bcc95-bd73-4476-b86f-03553d489a45, formats: [CSV]}
     - {name: public_accounts_transfers_by_province, id: fcf3e4d7-054c-4165-ac34-b8809b2ae0cd, formats: [CSV]}
-    - {name: canadabuys_award_notices, id: a1acb126-9ce8-40a9-b889-5da2b1dd20cb, formats: [CSV]}
-    - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV]}
+    - {name: canadabuys_award_notices, id: a1acb126-9ce8-40a9-b889-5da2b1dd20cb, formats: [CSV], robots_blocked: true, browser: true}
+    - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV], robots_blocked: true, browser: true}
     # infrastructure.gc.ca disallows /alt-format/, but drops Scrapy's connection
     # before it can read that.
     - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true, browser: true}
@@ -67,10 +67,10 @@ toronto_open_data:
     # Projects to be tendered soon, as a price range and not a cost. The portal's
     # "procurement-pipeline" dataset is an empty copy of it.
     - {name: capital_project_pipeline, id: capital-project-pipeline, formats: [CSV]}
-    - {name: development_charge_revenues, id: development-charge-revenues}
+    - {name: development_charge_revenues, id: development-charge-revenues, browser: true}
     - {name: open_solicitations, id: tobids-all-open-solicitations}
     # The City's yearly return to the Province: schedules 10 (revenue) and 40 (spending).
-    - {name: fir_revenues_and_expenses, id: revenues-and-expenses}
+    - {name: fir_revenues_and_expenses, id: revenues-and-expenses, browser: true}
     - {name: police_operating_budget_by_feature, id: police-annual-statistical-report-gross-operating-budget}
     - {name: police_expenditures_by_division, id: police-annual-statistical-report-gross-expenditures-by-division}
     - {name: imit_incentives, id: imagination-manufacturing-innovation-and-technology-imit-program-recipients}

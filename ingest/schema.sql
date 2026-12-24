@@ -79,6 +79,21 @@ CREATE TABLE IF NOT EXISTS core.payments (
     source_file   VARCHAR
 );
 
+-- Staff of a government body in a year, in full-time equivalents: two people who each work half
+-- the time are one. Not a count of people, and not money.
+CREATE TABLE IF NOT EXISTS core.staffing (
+    level         VARCHAR NOT NULL,
+    source        VARCHAR NOT NULL,
+    fiscal_year   VARCHAR,
+    period_start  DATE NOT NULL,
+    period_end    DATE NOT NULL,
+    organization  VARCHAR,
+    program       VARCHAR,
+    measure       VARCHAR NOT NULL CHECK (measure IN ('actual', 'planned')),
+    fte           DECIMAL(12, 2),
+    source_file   VARCHAR
+);
+
 -- Public-sector salary disclosure (Ontario "Sunshine List").
 CREATE TABLE IF NOT EXISTS core.public_salaries (
     level        VARCHAR NOT NULL,

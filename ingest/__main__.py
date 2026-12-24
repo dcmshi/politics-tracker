@@ -5,7 +5,8 @@ exposes ``LOADERS``, a dict of short name -> function taking a connection.
 
 Runs are incremental: a loader is skipped when neither its code nor the raw
 folders it read last time have changed. ``--force`` runs everything selected.
-``--compact`` runs no loader; it rewrites the file without unused space.
+``--compact`` runs no loader; it rewrites the file without unused space, if
+there is enough of it to matter. ``pipeline.py ingest`` does both.
 """
 
 import argparse
@@ -23,8 +24,10 @@ LOADER_MODULES = [
     "reference",
     "federal",
     "public_accounts",
+    "canadabuys",
     "parliament",
     "ontario",
+    "ontario_pages",
     "toronto",
     "legislatures",
     "accountability",
@@ -102,7 +105,11 @@ def main():
 
     if args.compact:
         before, after = common.compact(args.db)
-        print(f"compacted {before / 1e6:,.0f} MB to {after / 1e6:,.0f} MB")
+        print(
+            f"compacted {before / 1e6:,.0f} MB to {after / 1e6:,.0f} MB"
+            if after != before
+            else "nothing to reclaim"
+        )
         return 0
     loaders = collect()
     if args.list:

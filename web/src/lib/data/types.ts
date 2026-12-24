@@ -606,6 +606,12 @@ export interface LevelPageData {
 	spending_by_type: RankedBarData | null;
 	/** Toronto only: where the operating budget's money comes from. Null hides the chart. */
 	revenue_sources: RankedBarData | null;
+	/** Toronto only: all its income in the newest yearly accounts, by kind. Null hides the chart. */
+	city_revenue: RankedBarData | null;
+	/** Toronto only: charges collected from developers, by year. Null hides the chart. */
+	development_charges: TimeSeriesData | null;
+	/** Ontario only: its forecast for the year under way, by ministry. Null hides the chart, as when the year is over. */
+	outlook: RankedBarData | null;
 	/** Ontario and Toronto only. Null hides the section. */
 	annual_accounts: AnnualAccountsData | null;
 	/** Ontario only: largest suppliers by amount paid. Null hides the chart. */
@@ -1353,7 +1359,7 @@ export interface RealChange {
 	change_status: 'ok' | 'first_year' | 'new' | 'not_comparable';
 }
 
-/** Planned or approved money beside actual spending, both from the same source. */
+/** Planned or approved money beside actual spending, both counted the same way. */
 export interface PlanGap {
 	measure: 'authority' | 'budget' | 'planned';
 	plan: number;
@@ -1408,10 +1414,16 @@ export interface ExploreLevelData {
 	real_base_year: number | null;
 	/** `source` is null for records, whose kinds have their own. */
 	steps: { key: ExploreStep; number: number; label: string; years: string[]; source: SourceRef | null }[];
-	record_kinds: { key: string; label: string; note: string; source: SourceRef }[];
+	/**
+	 * `by` is set for payments that have files of their own, with every year, program and largest
+	 * payees: see ExplorePayeesData. It names what they are sorted by, e.g. "type of service".
+	 */
+	record_kinds: { key: string; label: string; note: string; source: SourceRef; by: string | null }[];
 	plan_sources: { key: string; label: string; source: SourceRef }[];
+	/** Where staff figures come from. Null when the government publishes none by organization. */
+	staff_source: SourceRef | null;
 	/** What this government does not publish, said where a reader would look for it. */
-	missing: { step: ExploreStep | 'plan' | 'minister'; text: string }[];
+	missing: { step: ExploreStep | 'plan' | 'minister' | 'staff'; text: string }[];
 	/** Oldest first. `money_items` counts the year's bills and motions on public money. */
 	years: (ExploreYearSummary & { money_items: number })[] | null;
 	/** Largest first. */
@@ -1475,8 +1487,64 @@ export interface ExploreOrganizationYear extends RealChange {
 	program_categories: [number, number, number, number | null, number | null][];
 	/** Plans of a source that names its programs differently, so they fit no node. */
 	other_plans: (PlanGap & { name: string; source: string })[];
-	/** A different measure: never part of `amount`. The largest of `total_count` are in `rows`. */
+	/** A different measure: never part of `amount`. The largest of `total_count` are in `rows`, which is empty for a kind with `by`. */
 	records: { kind: string; total_count: number; total_amount: number | null; rows: ExploreRecord[] }[];
+}
+
+/** Staff in full-time equivalents: two people who each work half the time are one. */
+export interface ExploreStaff {
+	/** Series "actual" and "planned". */
+	people: TimeSeriesData;
+	/** Personnel spending divided by full-time equivalents, as published dollars. */
+	cost: TimeSeriesData | null;
+	/** Why years are left out of `cost`. Null when none is, or they were too small to divide. */
+	cost_note: string | null;
+}
+
+/** One payment program, or type of service, in one year. */
+export interface ExplorePayeeProgram {
+	/** Place in the kind's `programs`. */
+	program: number;
+	amount: number;
+	/** The part of `amount` paid to payees too small to be named. Null when the source has no such line. */
+	unnamed: number | null;
+	/** Named payees. */
+	payee_count: number;
+	/** The largest named payees: [place in the file's `payees`, dollars]. */
+	payees: [number, number][];
+}
+
+export interface ExplorePayeeYear extends RealChange {
+	fiscal_year: string;
+	amount: number;
+	unnamed: number;
+	/** Different named payees, in any program. */
+	payee_count: number;
+	headline: string | null;
+	/** Largest first; they add up to `amount`. */
+	programs: ExplorePayeeProgram[];
+}
+
+/**
+ * explore/<level>/payees/<id>.json: who an organization paid. The payment programs are the
+ * payment list's own, and match no program in the steps. Years go back further than the steps do.
+ */
+export interface ExplorePayeesData {
+	meta: PageMeta;
+	level: Level;
+	id: string;
+	name: string;
+	/** Every payee named in the file. */
+	payees: string[];
+	/** In the order of record_kinds in index.json. */
+	kinds: {
+		key: string;
+		/** What was paid each year. */
+		trend: TimeSeriesData;
+		programs: { id: string; name: string }[];
+		/** Oldest first. */
+		years: ExplorePayeeYear[];
+	}[];
 }
 
 /** explore/<level>/organizations/<id>.json: steps 3 to 5 for every year. */
@@ -1494,6 +1562,10 @@ export interface ExploreOrganizationData {
 	formed_from: { id: string; name: string }[];
 	/** Years whose change is not shown, and why. */
 	not_comparable: { fiscal_year: string; note: string | null }[];
+	/** Kinds of record with a list in explore/<level>/payees/<id>.json. Empty when there is no such file. */
+	payee_kinds: string[];
+	/** Null when none is published. */
+	staff: ExploreStaff | null;
 	/** Signals on the organization (program_id null) and on its programs. `id` is Initiative.id. */
 	signals: { id: string; program_id: string | null; signal: string; label: string; amount: number | null; years: string[] }[];
 	/** Oldest first. */
@@ -1739,5 +1811,6 @@ export interface FileDataMap {
 	'explore/*/index': ExploreLevelData;
 	'explore/*/years/*': ExploreYearData;
 	'explore/*/organizations/*': ExploreOrganizationData;
+	'explore/*/payees/*': ExplorePayeesData;
 	'explore/*/separate/*': ExploreSeparateData;
 }

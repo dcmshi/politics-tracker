@@ -77,16 +77,24 @@ def update_checks(con):
         raise
 
 
+WORTH_COMPACTING = 0.05  # share of the file that is unused
+
+
 def compact(db_path=None):
     """Rewrite the database file without the space left by replaced rows.
 
     Returns the size before and after, in bytes. The copy replaces the
-    original only once it holds the same number of rows in every table.
+    original only once it holds the same number of rows in every table. A file
+    with little unused space is left as it is.
     """
     path = Path(db_path) if db_path else DEFAULT_DB
     copy = path.with_suffix(".compact")
     copy.unlink(missing_ok=True)
     before = path.stat().st_size
+    with duckdb.connect(str(path), read_only=True) as con:
+        used = con.execute("SELECT total_blocks, free_blocks FROM pragma_database_size()").fetchone()
+    if used and used[1] < WORTH_COMPACTING * used[0]:
+        return before, before
     with duckdb.connect() as con:
         con.execute(f"ATTACH {sql_path(path)} AS old; ATTACH {sql_path(copy)} AS new")
         con.execute("COPY FROM DATABASE old TO new")

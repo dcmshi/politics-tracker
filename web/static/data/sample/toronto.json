@@ -3207,6 +3207,138 @@
 			}
 		]
 	},
+	"outlook": null,
+	"city_revenue": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Taxes",
+				"value": 9000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Grants",
+				"value": 4500000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "User fees",
+				"value": 3000000000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"development_charges": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "development_charges",
+				"label": "Sample charges",
+				"points": [
+					[
+						"2011-01-01",
+						500000000
+					],
+					[
+						"2012-01-01",
+						500000000
+					],
+					[
+						"2013-01-01",
+						500000000
+					],
+					[
+						"2014-01-01",
+						500000000
+					],
+					[
+						"2015-01-01",
+						500000000
+					],
+					[
+						"2016-01-01",
+						500000000
+					],
+					[
+						"2017-01-01",
+						500000000
+					],
+					[
+						"2018-01-01",
+						500000000
+					],
+					[
+						"2019-01-01",
+						500000000
+					],
+					[
+						"2020-01-01",
+						500000000
+					],
+					[
+						"2021-01-01",
+						500000000
+					],
+					[
+						"2022-01-01",
+						500000000
+					],
+					[
+						"2023-01-01",
+						500000000
+					],
+					[
+						"2024-01-01",
+						500000000
+					],
+					[
+						"2025-01-01",
+						500000000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
 	"annual_accounts": {
 		"timeline": {
 			"headline": null,

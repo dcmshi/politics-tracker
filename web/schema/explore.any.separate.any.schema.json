@@ -324,7 +324,7 @@
 				"gap_share"
 			],
 			"additionalProperties": false,
-			"description": "Planned or approved money beside actual spending, both from the same source."
+			"description": "Planned or approved money beside actual spending, both counted the same way."
 		}
 	}
 }

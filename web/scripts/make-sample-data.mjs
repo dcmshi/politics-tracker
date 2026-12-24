@@ -289,6 +289,9 @@ for (const level of LEVELS) {
 		programs: table(programs.sort((a, b) => b.actual - a.actual), [levelSrc[level]]),
 		spending_by_type: level === 'federal' ? bars('cad', fy, ['Transfers', 'Salaries', 'Equipment'], 250e9, levelSrc[level]) : null,
 		revenue_sources: level === 'toronto' ? bars('cad', fy, ['Taxes', 'Subsidies', 'User fees'], 9e9, levelSrc[level]) : null,
+		outlook: level === 'ontario' ? bars('cad', fy, ['Sample Ministry A', 'Sample Ministry B'], 9e9, levelSrc[level]) : null,
+		city_revenue: level === 'toronto' ? bars('cad', fy, ['Taxes', 'Grants', 'User fees'], 9e9, levelSrc[level]) : null,
+		development_charges: level === 'toronto' ? { headline: null, ...nominalOnly('cad', [{ key: 'development_charges', label: 'Sample charges', points: YEARS.map((y) => [`${y}-01-01`, 5e8]) }], levelSrc[level]) } : null,
 		annual_accounts:
 			level === 'federal'
 				? null
@@ -595,6 +598,7 @@ for (const level of LEVELS) {
 		...realChange(!i),
 		governments: [{ ...leader(level), days_in_year: 365 }]
 	}));
+	const nominalYears = (unit, key, label, value) => ({ headline: null, ...nominalOnly(unit, [{ key, label, points: EXPLORE_YEARS.map((y) => [yearDate(level, y), value]) }], levelSrc[level]) });
 	const labels = years.map((y) => y.fiscal_year);
 	writeSample(`explore/${level}/index`, {
 		meta,
@@ -603,7 +607,8 @@ for (const level of LEVELS) {
 		measure: level === 'toronto' ? 'budget' : 'actual',
 		real_base_year: 2025,
 		steps: [['sector', 'Sector'], ['organization', 'Organization'], ['program', 'Program'], ['category', 'What it was spent on'], ['records', 'Records']].map(([key, label], i) => ({ key, number: i + 1, label, years: labels, source: key === 'records' ? null : levelSrc[level] })),
-		record_kinds: [{ key: 'contracts', label: 'Contracts signed in the year', note: 'Made-up contracts.', source: SRC.contracts }],
+		record_kinds: [{ key: 'contracts', label: 'Contracts signed in the year', note: 'Made-up contracts.', source: SRC.contracts, by: null }, { key: 'transfers', label: 'Sample payments, by recipient', note: 'Made-up payments.', source: levelSrc[level], by: 'payment program' }],
+		staff_source: level === 'federal' ? levelSrc[level] : null,
 		plan_sources: [],
 		missing: [{ step: 'records', text: 'Sample records name no program.' }],
 		years: years.map((y) => ({ ...y, money_items: 1 })),
@@ -631,6 +636,8 @@ for (const level of LEVELS) {
 			names: [{ name: b.name, first_year: labels[0], last_year: labels[1] }],
 			formed_from: [],
 			not_comparable: [],
+			payee_kinds: ['transfers'],
+			staff: level === 'federal' ? { people: nominalYears('count', 'actual', 'Actual', 5000), cost: nominalYears('cad', 'cost', 'Sample cost of each', 120000), cost_note: null } : null,
 			signals: b === bodies[0] ? [{ id: `${level}/${b.id}/sample-program-1`, program_id: 'sample-program-1', signal: SAMPLE_SIGNAL, label: 'Sample signal', amount: 60e6, years: labels }] : [],
 			years: years.map((y, i) => ({
 				fiscal_year: y.fiscal_year,
@@ -645,8 +652,21 @@ for (const level of LEVELS) {
 				categories: ['Sample salaries', 'Sample transfers'].map((name) => node(name.toLowerCase().replace(' ', '-'), name, null, b.amount / 2, b.amount, !i)),
 				program_categories: [[0, 0, b.amount / 2, 1, null], [1, 1, b.amount / 2, 1, null]],
 				other_plans: [],
-				records: [{ kind: 'contracts', total_count: 1, total_amount: 5e6, rows: [{ date: y.start_date, name: 'Sample Vendor 1 Inc.', description: 'Sample purchase', amount: 5e6, original_amount: 4e6, end_date: null, detail: 'competitive', reference: 'SAMPLE-1' }] }]
+				records: [{ kind: 'transfers', total_count: 1, total_amount: 3e6, rows: [] }, { kind: 'contracts', total_count: 1, total_amount: 5e6, rows: [{ date: y.start_date, name: 'Sample Vendor 1 Inc.', description: 'Sample purchase', amount: 5e6, original_amount: 4e6, end_date: null, detail: 'competitive', reference: 'SAMPLE-1' }] }]
 			}))
+		});
+		writeSample(`explore/${level}/payees/${b.id}`, {
+			meta,
+			level,
+			id: b.id,
+			name: b.name,
+			payees: ['Sample Recipient 1'],
+			kinds: [{
+				key: 'transfers',
+				trend: nominalYears('cad', 'transfers', 'Sample payments', 3e6),
+				programs: [{ id: 'sample-payment-program', name: 'Sample payment program' }],
+				years: years.map((y, i) => ({ fiscal_year: y.fiscal_year, amount: 3e6, ...realChange(!i), unnamed: 1e6, payee_count: 1, headline: null, programs: [{ program: 0, amount: 3e6, unnamed: 1e6, payee_count: 1, payees: [[0, 2e6]] }] }))
+			}]
 		});
 	}
 }

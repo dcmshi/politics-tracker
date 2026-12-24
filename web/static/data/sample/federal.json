@@ -4304,6 +4304,9 @@
 		]
 	},
 	"revenue_sources": null,
+	"outlook": null,
+	"city_revenue": null,
+	"development_charges": null,
 	"annual_accounts": null,
 	"top_suppliers": null,
 	"payees": null,

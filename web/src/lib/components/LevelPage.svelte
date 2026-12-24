@@ -137,6 +137,13 @@
 				data={d.spending_timeline}
 				{level}
 			/>
+			{#if d.outlook}
+				<RankedBarChart
+					title="The year under way, by ministry"
+					description="The largest ministries: what each is expected to have spent by the end of the year, and how far that has moved from its budget."
+					data={d.outlook}
+				/>
+			{/if}
 		</Section>
 		{#if d.annual_accounts}
 			<Section title="Yearly accounts">
@@ -146,6 +153,21 @@
 					data={d.annual_accounts.timeline}
 					{level}
 				/>
+				{#if d.city_revenue}
+					<RankedBarChart
+						title="Where the City’s money came from"
+						description="All revenue in the yearly accounts, for services and for building projects."
+						data={d.city_revenue}
+					/>
+				{/if}
+				{#if d.development_charges}
+					<TimeSeriesChart
+						title="What developers paid the City"
+						description="Development charges collected each year less refunds, not adjusted for inflation."
+						data={d.development_charges}
+						{level}
+					/>
+				{/if}
 				<Browse
 					title="Actual spending by year"
 					data={d.annual_accounts.rows}

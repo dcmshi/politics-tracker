@@ -162,9 +162,12 @@ def test_only_datasets_marked_browser_are_opted_in():
     assert not browser_fetch.is_opted_in(item(source="other"), approved)
 
 
-def test_canadabuys_is_not_opted_in():
-    # That site bars nearly every bot; the owner has not decided to use a browser there.
-    assert not {name for _, name in browser_datasets(load_sources()) if name.startswith("canadabuys")}
+def test_canadabuys_is_opted_in():
+    # That site bars nearly every bot. The owner approved using a browser there on 2026-12-24.
+    assert {name for _, name in browser_datasets(load_sources()) if name.startswith("canadabuys")} == {
+        "canadabuys_award_notices",
+        "canadabuys_contract_history",
+    }
 
 
 def write_list(store, name, *entries):

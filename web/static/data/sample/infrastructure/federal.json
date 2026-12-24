@@ -7,17 +7,30 @@
 	"projects": {
 		"rows": [
 			{
-				"project_id": "SAMPLE-P-6",
-				"title": "Sample school addition 6",
-				"category": "Roads and bridges",
-				"municipality": "Winnipeg",
-				"province": "ON",
-				"recipient": "Sample recipient 6",
+				"project_id": "SAMPLE-P-2",
+				"title": "Sample water main 2",
+				"category": "Health care",
+				"municipality": "Hamilton",
+				"province": "BC",
+				"recipient": "Sample recipient 2",
+				"status": "Under construction",
+				"start_date": "2022-05-10",
+				"end_date": "2029-12-18",
+				"total_cost": 1193053000,
+				"government_contribution": 829096000
+			},
+			{
+				"project_id": "SAMPLE-P-18",
+				"title": "Sample bridge repair 18",
+				"category": "Communities",
+				"municipality": "Sudbury",
+				"province": "NS",
+				"recipient": "Sample recipient 18",
 				"status": "Planning",
-				"start_date": "2019-05-24",
-				"end_date": "2027-01-17",
-				"total_cost": 1165780000,
-				"government_contribution": 327764000
+				"start_date": "2020-08-24",
+				"end_date": "2030-06-01",
+				"total_cost": 1179278000,
+				"government_contribution": 281169000
 			},
 			{
 				"project_id": "SAMPLE-P-82",
@@ -31,6 +44,19 @@
 				"end_date": "2029-01-18",
 				"total_cost": 1116181000,
 				"government_contribution": 385257000
+			},
+			{
+				"project_id": "SAMPLE-P-1",
+				"title": "Sample community centre 1",
+				"category": "Education",
+				"municipality": "Calgary",
+				"province": "QC",
+				"recipient": "Sample recipient 1",
+				"status": "Under construction",
+				"start_date": "2025-08-14",
+				"end_date": "2029-11-24",
+				"total_cost": 802318000,
+				"government_contribution": 585203000
 			},
 			{
 				"project_id": "SAMPLE-P-112",
@@ -85,17 +111,17 @@
 				"government_contribution": 192092000
 			},
 			{
-				"project_id": "SAMPLE-P-7",
-				"title": "Sample transit line 7",
-				"category": "Roads and bridges",
+				"project_id": "SAMPLE-P-15",
+				"title": "Sample transit line 15",
+				"category": "Transit",
 				"municipality": "Kingston",
 				"province": "BC",
-				"recipient": "Sample recipient 7",
-				"status": "Planning",
-				"start_date": "2022-05-13",
-				"end_date": "2026-10-05",
-				"total_cost": 431189000,
-				"government_contribution": 295039000
+				"recipient": "Sample recipient 15",
+				"status": "Complete",
+				"start_date": "2021-01-14",
+				"end_date": "2028-05-12",
+				"total_cost": 414283000,
+				"government_contribution": 94668000
 			},
 			{
 				"project_id": "SAMPLE-P-88",
@@ -122,19 +148,6 @@
 				"end_date": "2027-02-24",
 				"total_cost": 213561000,
 				"government_contribution": 123017000
-			},
-			{
-				"project_id": "SAMPLE-P-1",
-				"title": "Sample hospital wing 1",
-				"category": "Roads and bridges",
-				"municipality": "Hamilton",
-				"province": "QC",
-				"recipient": "Sample recipient 1",
-				"status": "Planning",
-				"start_date": "2024-05-27",
-				"end_date": "2031-09-18",
-				"total_cost": 168332000,
-				"government_contribution": 147060000
 			},
 			{
 				"project_id": "SAMPLE-P-115",
@@ -306,19 +319,6 @@
 				"government_contribution": 5784000
 			},
 			{
-				"project_id": "SAMPLE-P-3",
-				"title": "Sample bridge repair 3",
-				"category": "Health care",
-				"municipality": "Kingston",
-				"province": "BC",
-				"recipient": "Sample recipient 3",
-				"status": "Complete",
-				"start_date": "2025-02-03",
-				"end_date": "2030-02-25",
-				"total_cost": 14763000,
-				"government_contribution": 9235000
-			},
-			{
 				"project_id": "SAMPLE-P-101",
 				"title": "Sample hospital wing 101",
 				"category": "Transit",
@@ -371,19 +371,6 @@
 				"government_contribution": 2527000
 			},
 			{
-				"project_id": "SAMPLE-P-13",
-				"title": "Sample school addition 13",
-				"category": "Communities",
-				"municipality": "London",
-				"province": "QC",
-				"recipient": "Sample recipient 13",
-				"status": "Under construction",
-				"start_date": "2024-05-19",
-				"end_date": "2030-12-13",
-				"total_cost": 7106000,
-				"government_contribution": 1994000
-			},
-			{
 				"project_id": "SAMPLE-P-106",
 				"title": "Sample community centre 106",
 				"category": "Education",
@@ -395,6 +382,19 @@
 				"end_date": "2027-05-19",
 				"total_cost": 7029000,
 				"government_contribution": 2791000
+			},
+			{
+				"project_id": "SAMPLE-P-10",
+				"title": "Sample community centre 10",
+				"category": "Water",
+				"municipality": "London",
+				"province": "ON",
+				"recipient": "Sample recipient 10",
+				"status": "Planning",
+				"start_date": "2020-05-17",
+				"end_date": "2029-01-09",
+				"total_cost": 5408000,
+				"government_contribution": 3535000
 			},
 			{
 				"project_id": "SAMPLE-P-45",
@@ -462,43 +462,17 @@
 				"government_contribution": 1785000
 			},
 			{
-				"project_id": "SAMPLE-P-9",
-				"title": "Sample school addition 9",
-				"category": "Education",
-				"municipality": "Sudbury",
-				"province": "QC",
-				"recipient": "Sample recipient 9",
-				"status": "Planning",
-				"start_date": "2023-03-16",
-				"end_date": "2030-02-04",
-				"total_cost": 2151000,
-				"government_contribution": 459000
-			},
-			{
 				"project_id": "SAMPLE-P-17",
-				"title": "Sample school addition 17",
-				"category": "Water",
-				"municipality": "Calgary",
-				"province": "BC",
+				"title": "Sample transit line 17",
+				"category": "Education",
+				"municipality": "Toronto",
+				"province": "QC",
 				"recipient": "Sample recipient 17",
-				"status": "Planning",
-				"start_date": "2019-03-24",
-				"end_date": "2029-02-09",
-				"total_cost": 1597000,
-				"government_contribution": 489000
-			},
-			{
-				"project_id": "SAMPLE-P-4",
-				"title": "Sample hospital wing 4",
-				"category": "Health care",
-				"municipality": "Vancouver",
-				"province": "BC",
-				"recipient": "Sample recipient 4",
-				"status": "Under construction",
-				"start_date": "2022-07-25",
-				"end_date": "2028-03-24",
-				"total_cost": 1388000,
-				"government_contribution": 662000
+				"status": "Complete",
+				"start_date": "2021-01-06",
+				"end_date": "2031-07-03",
+				"total_cost": 1650000,
+				"government_contribution": 661000
 			},
 			{
 				"project_id": "SAMPLE-P-39",
@@ -527,6 +501,19 @@
 				"government_contribution": 713000
 			},
 			{
+				"project_id": "SAMPLE-P-7",
+				"title": "Sample bridge repair 7",
+				"category": "Roads and bridges",
+				"municipality": "Sudbury",
+				"province": "NS",
+				"recipient": "Sample recipient 7",
+				"status": "Planning",
+				"start_date": "2023-08-24",
+				"end_date": "2027-10-05",
+				"total_cost": 770000,
+				"government_contribution": 234000
+			},
+			{
 				"project_id": "SAMPLE-P-66",
 				"title": "Sample hospital wing 66",
 				"category": "Communities",
@@ -540,7 +527,7 @@
 				"government_contribution": 460000
 			}
 		],
-		"total_rows": 41,
+		"total_rows": 40,
 		"sources": [
 			{
 				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",

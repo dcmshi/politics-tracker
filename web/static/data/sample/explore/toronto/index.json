@@ -115,9 +115,28 @@
 					"label": "a made-up count of spending",
 					"definition": "A made-up way of counting, to show the layout."
 				}
-			}
+			},
+			"by": null
+		},
+		{
+			"key": "transfers",
+			"label": "Sample payments, by recipient",
+			"note": "Made-up payments.",
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"by": "payment program"
 		}
 	],
+	"staff_source": null,
 	"plan_sources": [],
 	"missing": [
 		{
@@ -153,7 +172,7 @@
 			"start_date": "2025-01-01",
 			"end_date": "2025-12-31",
 			"amount": 17000000000,
-			"change_real": -0.0636,
+			"change_real": 0.0292,
 			"change_status": "ok",
 			"governments": [
 				{
