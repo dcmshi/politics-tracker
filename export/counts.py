@@ -7,10 +7,19 @@ export/config.py) and that says, beside a figure, how it compares with the other
 totals from here too, so a figure and its explanation cannot disagree.
 """
 
+import re
 from collections import defaultdict
 
-from export.common import basis_block, cad, share, year_end, year_label
-from export.config import DISCLOSED_ABOVE, GOVERNMENTS, LEVELS
+from export.common import basis_block, cad, cited, share, year_end, year_label
+from export.config import (
+    ACCOUNT_LINES,
+    BALANCE_GAPS,
+    DISCLOSED_ABOVE,
+    FINAL_ACCOUNTS,
+    GOVERNMENTS,
+    LEVELS,
+    REVENUE_KINDS,
+)
 from export.headlines import lower_first
 from export.sources import BASES, SOURCES
 
@@ -148,6 +157,104 @@ def difference(db, level, about, here, start=None, sector=None, shown=None):
         return None
     topic = {None: "in total", DEBT: "on interest"}.get(sector) or f"on {lower_first(sector)}"
     return {"about": about, "level": level, "subject": f"{government.name} spending {topic}", "rows": rows}
+
+
+# --- Why two results of one year differ --------------------------------------------
+
+PROGRAMS, INTEREST = "Program spending", "Interest on debt"
+
+
+def revenue_kind(item):
+    """The kind a line of revenue belongs to. A total that is not split has none."""
+    if item is None or item == "Revenues":
+        return "Revenue"
+    return next(name for name, pattern in REVENUE_KINDS if re.search(pattern, item, re.IGNORECASE))
+
+
+def result_parts(db, basis, level):
+    """{year start: {part: dollars}}: what a government took in, and below zero what it spent, by one way of counting.
+
+    The parts of a year add up to its result. A year without revenue or spending is left out.
+    """
+    if basis == FINAL_ACCOUNTS:
+        rows = db.rows(
+            "balance_revenue_final",
+            {
+                "source": "government_finances.reference_tables",
+                "report": "ontario_finances.annual_report",
+                "level": level,
+                "total": ACCOUNT_LINES[level]["revenue"],
+            },
+        )
+    else:
+        rows = db.rows("balance_revenue", {"source": BASES[basis].source, "level": level})
+    years = defaultdict(lambda: defaultdict(float))
+    for row in rows:
+        years[row["year_start"]][revenue_kind(row["item"])] += row["amount"]
+    spent = db.once(counts).get((basis, level), {})
+    for start in set(years) & set(spent):
+        for sector, amount in spent[start].items():
+            years[start][INTEREST if sector == DEBT else PROGRAMS] -= amount
+    return {start: dict(parts) for start, parts in sorted(years.items()) if start in spent}
+
+
+def result_changes(db, level):
+    """{year start: (result by the other count, result in the final accounts, {part: change})}, or {} when a count is missing."""
+    gap = BALANCE_GAPS.get(level)
+    if not gap or not db.has("core.finances"):
+        return {}
+    other, final = (result_parts(db, basis, level) for basis in (gap.other, FINAL_ACCOUNTS))
+    found = {}
+    for start in sorted(set(other) & set(final)):
+        before, after = other[start], final[start]
+        if "Revenue" in before or "Revenue" in after:  # one of them does not split its revenue
+            before, after = (
+                {
+                    "Revenue": sum(
+                        amount for part, amount in parts.items() if part not in (PROGRAMS, INTEREST)
+                    ),
+                    PROGRAMS: parts.get(PROGRAMS, 0),
+                    INTEREST: parts.get(INTEREST, 0),
+                }
+                for parts in (before, after)
+            )
+        changes = {
+            part: after.get(part, 0) - before.get(part, 0) for part in dict.fromkeys([*after, *before])
+        }
+        found[start] = (sum(before.values()), sum(after.values()), changes)
+    return found
+
+
+def result_difference(db, level, about, here):
+    """A government's result of the newest year by both counts, and what takes one to the other.
+
+    ``here`` is the way used by the block ``about``. None when only one count is loaded.
+    """
+    changes = result_changes(db, level)
+    if not changes:
+        return None
+    start = max(changes)
+    before, after, parts = changes[start]
+    gap = BALANCE_GAPS[level]
+    rows = [counted_row(gap.other, start, before), counted_row(FINAL_ACCOUNTS, start, after)]
+    rows = [{**row, "here": row["basis"]["label"] == BASES[here].label} for row in rows]
+    return {
+        "about": about,
+        "level": level,
+        "subject": f"{GOVERNMENTS[level].name} revenue less spending",
+        "rows": sorted(rows, key=lambda row: not row["here"]),
+        "steps": {
+            "from": cad(before),
+            "to": cad(after),
+            "parts": [
+                {"label": part, "amount": cad(amount)}
+                for part, amount in sorted(parts.items(), key=lambda item: (-abs(item[1]), item[0]))
+                if abs(amount) >= 1e6
+            ],
+        },
+        "why": gap.why,
+        **cited(gap.source),
+    }
 
 
 def telling_sectors(db, level):

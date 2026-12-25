@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 
 from export.common import Database
-from export.config import SIGNAL_RULES
+from export.config import MIN_TRIPS, SIGNAL_RULES
 from export.pages.transport import place_name
 from export.signals import SIGNALS, signal_rows
 from ingest import reports
@@ -83,7 +83,9 @@ def test_a_page_without_data_has_nulls_and_no_figures(site, name):
     page = site(name)
     assert page["answer"] is None and page["stats"] == []
     blocks = {
-        key: value for key, value in page.items() if key not in {"meta", "marked_years", "stats", "notes"}
+        key: value
+        for key, value in page.items()
+        if key not in {"meta", "marked_years", "stats", "notes", "record_lists"}
     }
     assert all(value in (None, []) for value in blocks.values()), blocks
 
@@ -259,39 +261,83 @@ def raised(site, signal_id):
     return {row["year_start"].year: row for row in signal_rows(db, signal)}
 
 
-def test_signal_cost_per_trip(site):
-    years = SIGNAL_RULES["trip_cost_years"]
-    rise = 1 + SIGNAL_RULES["trip_cost_rise"]
+def test_signal_fares_below_their_own_past(site):
+    margin = SIGNAL_RULES["fare_share_fall"] * 1000
+    many = MIN_TRIPS
     site.fill(
         NAMES,
         TRANSIT,
-        transit(2025 - years, 200, 100, 100),  # $1 a trip beyond fares
-        transit(2024 - years, 200, 100, 100),
-        transit(2025, 100 + 200 * rise, 100, 100),  # prices doubled, so $2 would be the same
-        transit(2024, 100 + 200 * rise - 1, 100, 100),
-        *prices({2025 - years: 50, 2024 - years: 50, 2025: 100, 2024: 100}),
+        *(transit(year, 1000, 600, many) for year in range(2015, 2020)),  # fares pay 60%
+        transit(2024, 1000, 600 - margin + 1, many),
+        transit(2025, 1000, 600 - margin - 1, many),
     )
-    found = raised(site, "transit_cost_per_trip")
+    found = raised(site, "fares_below_past")
     assert list(found) == [2025]
-    assert found[2025]["metric"] == pytest.approx(SIGNAL_RULES["trip_cost_rise"])
-    assert (found[2025]["amount"], found[2025]["base_amount"]) == (200 * rise, 100 + 200 * rise)
+    assert found[2025]["metric"] == pytest.approx(SIGNAL_RULES["fare_share_fall"] + 0.001)
+    assert found[2025]["amount"] == pytest.approx(margin + 1)
 
 
-def test_signal_fare_share(site):
-    line = SIGNAL_RULES["fare_share"]
+def test_a_service_with_few_years_before_the_pandemic_has_no_past_to_fall_below(site):
     site.fill(
-        NAMES, TRANSIT, transit(2024, 1000, 1000 * line, 100), transit(2025, 1000, 1000 * line - 1, 100)
+        NAMES,
+        TRANSIT,
+        *(transit(year, 1000, 600, MIN_TRIPS) for year in (2018, 2019)),
+        transit(2025, 1000, 100, MIN_TRIPS),
     )
-    found = raised(site, "low_fare_share")
-    assert list(found) == [2025]
-    assert found[2025]["metric"] == pytest.approx(1 - line + 0.001)
+    assert raised(site, "fares_below_past") == {}
+
+
+def peers(year, ours):
+    """Four services at $1 to $4 a trip beyond fares, and Toronto at ``ours``. The highest quarter begins at $4 or at ours."""
+    others = [
+        transit(year, (n + 1) * MIN_TRIPS, MIN_TRIPS, MIN_TRIPS, str(n), f"Town {n} T") for n in range(1, 5)
+    ]
+    small = transit(year, 90 * MIN_TRIPS, 0, MIN_TRIPS - 1, "9", "Small Tp")
+    return [*others, small, transit(year, (ours + 1) * MIN_TRIPS, MIN_TRIPS, MIN_TRIPS)]
+
+
+def test_signal_trips_above_their_peers(site):
+    site.fill(NAMES, TRANSIT, *peers(2024, 4), *peers(2025, 4.5))
+    found = raised(site, "trips_above_peers")
+    assert list(found) == [2025]  # in 2024 it shares the highest cost, where the quarter begins
+    assert found[2025]["metric"] == pytest.approx(0.5)  # $4.50 against $3
+    assert found[2025]["amount"] == pytest.approx(1.5 * MIN_TRIPS)
+
+
+def test_both_tests_are_shown_for_each_service(site):
+    past = [transit(year, 1000, 600, MIN_TRIPS) for year in range(2015, 2020)]
+    page = site("transportation", NAMES, TRANSIT, *past, *peers(2025, 0.5), LOADED)
+    rows = {row["municipality"]: row for row in page["transit_tests"]["rows"]}
+    assert list(rows) == ["Toronto", "Town 1", "Town 2", "Town 3", "Town 4"]
+    toronto = rows["Toronto"]
+    assert (toronto["fare_share"], toronto["fare_share_before"], toronto["below_past"]) == (
+        0.6667,
+        0.6,
+        False,
+    )
+    assert (rows["Town 4"]["above_peers"], rows["Town 3"]["above_peers"], rows["Town 4"]["below_past"]) == (
+        True,
+        False,
+        None,
+    )
+    assert (
+        "Fares paid 67% of the TTC’s running cost in 2025, against 60% on average"
+        in page["ttc_against_past"]["headline"]
+    )
+    notes = {note["title"]: note["text"] for note in page["notes"]}
+    assert (
+        "0 of 4 changes" in notes["How unusual the fall is"]
+        and "0 of 1 services" in notes["How unusual the fall is"]
+    )
+    assert notes["Where the line is"].endswith("The signal is raised above that: Town 4.")
 
 
 def test_transit_signals_say_why_in_ordinary_words():
-    for signal in SIGNALS:
-        if signal.id in {"transit_cost_per_trip", "low_fare_share"}:
-            assert "waste" not in f"{signal.label} {signal.measure} {signal.rule}".lower()
-            assert signal.ordinary_reason and "Tested: the TTC" in signal.rule
+    found = [signal for signal in SIGNALS if signal.id in {"fares_below_past", "trips_above_peers"}]
+    assert len(found) == 2
+    for signal in found:
+        assert "waste" not in f"{signal.label} {signal.measure} {signal.rule}".lower()
+        assert signal.ordinary_reason and "Tested: every Ontario transit service" in signal.rule
 
 
 # --- Other transport -----------------------------------------------------------------------------

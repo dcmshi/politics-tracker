@@ -4,10 +4,12 @@
 	import { WAYS_OF_COUNTING } from '#lib/data/counting.ts';
 	import type { CountedRow, Difference } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
+	import Cited from './Cited.svelte';
 
 	let { differences }: { differences: Difference[] } = $props();
 	/** Shares differ where the subject is a part of the spending; otherwise the totals do. */
 	const figure = (r: CountedRow) => (r.share === null ? fmt.cadCompact(r.amount) : `${fmt.percent(r.share, 0)}, or ${fmt.cadCompact(r.amount)}`);
+	const signed = (v: number) => `${v > 0 ? '+' : ''}${fmt.cadCompact(v)}`;
 	/** The other figures for the first subject, so a reader recognizes the one they saw. Not for several governments at once. */
 	const others = $derived(
 		new Set(differences.map((d) => d.level)).size === 1
@@ -26,6 +28,10 @@
 					<li><b>{figure(r)}</b> in {r.period_label}: {r.basis.label}{#if r.here}{' '}(used here){/if}. {r.basis.definition}</li>
 				{/each}
 			</ul>
+			{#if d.steps}
+				<p>From {fmt.cadCompact(d.steps.from)} to {fmt.cadCompact(d.steps.to)}: {d.steps.parts.map((part) => `${part.label.toLowerCase()} ${signed(part.amount)}`).join(', ')}. Below zero makes the result worse.</p>
+			{/if}
+			{#if d.why}<p><Cited text={d.why} source={d.source} /></p>{/if}
 		{/each}
 		<p><a href="{resolve('/about')}#{WAYS_OF_COUNTING}">Every way of counting, side by side</a></p>
 	</details>
@@ -44,6 +50,7 @@
 	}
 	p {
 		margin-top: var(--s2);
+		max-width: 80ch;
 	}
 	ul {
 		padding-left: 1.1rem;

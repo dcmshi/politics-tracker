@@ -6,7 +6,11 @@ from pathlib import Path
 import scrapy
 import yaml
 
+from tracker_scrapers.held import is_held
+
 ROOT = Path(__file__).resolve().parent.parent
+
+BLOCKED = "Forbidden by robots.txt"  # Scrapy's own wording
 
 # Files at or above this size are streamed to disk instead of being held in
 # memory by Scrapy (the federal grants file alone is about 2.5 GB).
@@ -55,7 +59,12 @@ class TrackerSpider(scrapy.Spider):
         return str(given).lower() not in ("0", "false", "no")
 
     def wanted(self, name):
-        return not self.only or name in self.only
+        """Whether to fetch a dataset in this run. A held one (tracker_scrapers/held.py) has to be named,
+        so that a normal pull does not go back to a site whose terms ask for consent first."""
+        if self.only or not is_held(self.name, name):
+            return not self.only or name in self.only
+        self.logger.info("%s: held, so it is fetched only when named with -a only=", name)
+        return False
 
     def page_failed(self, failure):
         """Errback of every page: count one that could not be read, whose files this run misses."""
@@ -93,6 +102,18 @@ class TrackerSpider(scrapy.Spider):
             item["stream_url"] = url
         else:
             item["file_urls"] = [url]
+        return item
+
+    def listed_only(self, item, dataset):
+        """The item as it is; or, if its dataset is marked ``robots_blocked``, not to be requested.
+
+        That puts the file on the blocked list, from which the browser step takes it.
+        """
+        if dataset.get("robots_blocked") and not self.dry_run:
+            item.pop("file_urls", None)
+            item.pop("stream_url", None)
+            item["not_downloaded"] = BLOCKED
+            self.logger.warning("Not downloaded (%s): %s", BLOCKED, item["url"])
         return item
 
     def page_item(self, subdir, response, filename, **meta):

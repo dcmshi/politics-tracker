@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from export.common import ROOT
-from export.config import LEVELS
+from export.config import FARE_BASE_YEARS, LEVELS
 
 CONFIG = ROOT / "web" / "src" / "lib" / "config.ts"
 
@@ -34,7 +34,8 @@ class Section:
     ``field`` is its place in the file, with a dot for a block inside a block. ``columns`` are
     (key, label, unit) for a block of plain rows; other shapes are recognized. ``newest`` keeps the first
     entry for each government, of a list that has one per Parliament. ``named_in`` is the field that
-    holds what raises each signal, of which the first few are named.
+    holds what raises each signal, of which the first few are named. ``each`` is the key by whose values a long list
+    is divided, a file for each, once the page's summary is split.
     """
 
     field: str
@@ -43,6 +44,7 @@ class Section:
     columns: tuple[tuple[str, str, str], ...] = ()
     newest: bool = False
     named_in: str = ""
+    each: str = ""
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,21 @@ class Page:
     sections: tuple[Section, ...] = ()
     # Fields of the file that are lists of records: {field: what one list holds}. Too long for a summary.
     lists: tuple[tuple[str, str], ...] = ()
+    # Pages about the rest of the same thing: keys of PAGES.
+    see_also: tuple[str, ...] = ()
+
+
+# Blocks that hold several sections, with a heading for all of them together.
+GROUPS = {
+    "debt": "Debt and interest",
+    "uncollected": "Money not collected",
+    "tax_measures": "What tax measures cost",
+    "crown_corporations": "Crown corporations",
+    "city_finances": "Property tax, debt, reserves and staff",
+    "school_boards": "School boards",
+    "mid_year_requests": "What was asked for during the year",
+    "public_salaries": "Public salaries",
+}
 
 
 def government_page(level, title, about):
@@ -68,7 +85,6 @@ def government_page(level, title, about):
             Section("organizations", "By organization"),
             Section("budget_vs_actual", "Budget and actual spending"),
             Section("spending_by_type", "What departments spend on"),
-            Section("revenue_sources", "Where the operating budget’s money comes from"),
             Section(
                 "results_by_year",
                 "Targets departments set themselves",
@@ -91,24 +107,56 @@ def government_page(level, title, about):
                     ("share_met", "Share met", "percent"),
                 ),
             ),
-            Section(
-                "plan_by_type",
-                "The plan and what was spent, by type",
-                "The plan is the Main Estimates. Money approved during the year comes on top, so spending above it is not overspending.",
-            ),
             Section("spending_timeline", "Spending at the finest detail published"),
             Section("outlook", "The year under way, by ministry", "A forecast, not money spent."),
-            Section("annual_accounts.timeline", "Spending and revenue in the yearly accounts"),
-            Section("city_revenue", "Where the City’s money came from"),
-            Section("development_charges", "What developers paid the City"),
+            Section("school_boards.total", "What school boards planned and spent"),
+            Section("school_boards.funded", "Whether more money came in for it"),
+            Section("school_boards.largest", "The largest school boards against their plans"),
+            Section("social_assistance", "Cases on social assistance", "A number of cases, not of dollars."),
+            Section("top_suppliers", "Largest suppliers"),
+        ),
+        (
+            ("programs", "programs, with budget and actual"),
+            ("accounts_by_year", "organizations by year in the yearly accounts"),
+            ("payees", "payments to named payees"),
+        ),
+        (f"{level}_finances",),
+    )
+
+
+def finances_page(level, title, about):
+    return Page(
+        f"/{level}/finances/",
+        title,
+        about,
+        (
             Section(
                 "whole_accounts",
                 "Revenue and spending of the whole government",
-                "From the audited accounts. Another count than the other totals on this page.",
+                "From the audited accounts: another count than the totals on the page about its spending.",
             ),
+            Section(
+                "balance_changes",
+                "How the federal result changed once the year was closed",
+                "The change is the final result less the monthly one. More revenue makes a result better, more spending makes it worse.",
+                columns=(
+                    ("fiscal_year", "Year", "text"),
+                    ("monthly", "Result in the monthly accounts", "cad"),
+                    ("final", "Result in the final accounts", "cad"),
+                    ("change", "Change", "cad"),
+                    ("revenue", "More revenue", "cad"),
+                    ("program_spending", "More program spending", "cad"),
+                    ("interest", "More interest", "cad"),
+                    ("restated", "Final accounts corrected later", "yes_no"),
+                ),
+            ),
+            Section("annual_accounts", "Spending and revenue in the yearly accounts"),
             Section("money_flow", "Where federal money comes from and goes"),
+            Section("city_revenue", "Where the City’s money came from"),
             Section("revenue_by_kind", "What each kind of revenue brings in"),
             Section("businesses", "What Ontario’s own businesses bring in", "Forecasts, not results."),
+            Section("revenue_sources", "Where the operating budget’s money comes from"),
+            Section("development_charges", "What developers paid the City"),
             Section("debt.owed", "What the government owes"),
             Section("debt.owed_to_gdp", "What is owed beside the size of the economy"),
             Section("debt.owed_to_revenue", "What is owed beside a year’s revenue"),
@@ -120,6 +168,12 @@ def government_page(level, title, about):
                 "Interest rates of the day",
                 "What new borrowing costs, not what the government pays on its debt. Never set one against the other as cause and effect.",
             ),
+            Section("city_finances.tax_levy", "Property tax billed"),
+            Section("city_finances.tax_by_class", "Who pays the property tax"),
+            Section("city_finances.debt", "What the City owes"),
+            Section("city_finances.debt_by_purpose", "What the City borrowed for"),
+            Section("city_finances.reserves", "What the City has set aside"),
+            Section("city_finances.companies", "The companies the City owns"),
             Section(
                 "uncollected.taxes_owed",
                 "Taxes owed and not yet paid",
@@ -137,33 +191,26 @@ def government_page(level, title, about):
             Section("tax_measures.over_time", "The largest tax measures over the years"),
             Section("crown_corporations.largest", "The largest Crown corporations"),
             Section("crown_corporations.results", "Net income of the largest"),
-            Section("school_boards.total", "What school boards planned and spent"),
-            Section("school_boards.largest", "The largest school boards against their plans"),
+            Section(
+                "plan_by_type",
+                "The plan and what was spent, by type",
+                "The plan is the Main Estimates. Money approved during the year comes on top, so spending above it is not overspending.",
+            ),
             Section("mid_year_requests.by_year", "Money asked for during the year"),
-            Section("social_assistance", "Cases on social assistance", "A number of cases, not of dollars."),
-            Section("city_finances.tax_levy", "Property tax billed"),
-            Section("city_finances.tax_by_class", "Who pays the property tax"),
-            Section("city_finances.debt", "What the City owes"),
-            Section("city_finances.debt_by_purpose", "What the City borrowed for"),
-            Section("city_finances.reserves", "What the City has set aside"),
-            Section("city_finances.companies", "The companies the City owns"),
             Section("city_finances.staff", "Positions by service"),
             Section("city_finances.police", "Police staff"),
-            Section("top_suppliers", "Largest suppliers"),
             Section("public_salaries.headcount", "People on the list"),
             Section("public_salaries.headcount_by_sector", "People on the list by sector"),
             Section("public_salaries.top_employers", "Employers with the most people listed"),
         ),
         (
-            ("programs", "programs, with budget and actual"),
-            ("annual_accounts.rows", "organizations by year in the accounts"),
-            ("payees", "payments to named payees"),
             ("mid_year_requests.rows", "amounts asked for during the year, by ministry and program"),
             ("public_salaries.pay_distribution", "people on the salary list in each pay band, by year"),
             ("public_salaries.by_sector", "salary list by sector and year"),
             ("public_salaries.employers", "salary list by employer"),
             ("public_salaries.job_titles", "salary list by job title"),
         ),
+        (level,),
     )
 
 
@@ -180,12 +227,14 @@ PAGES = {
             Section(
                 "federal_balance",
                 "Federal revenue minus spending",
-                "Below zero is a deficit. Dollars of each year, not adjusted for inflation.",
+                "By the unaudited monthly accounts, before year-end changes; the last figure of each year is from the final accounts. Below zero "
+                "is a deficit. Dollars of each year, not adjusted for inflation.",
                 columns=(
                     ("fiscal_year", "Year", "text"),
                     ("revenue", "Revenue", "cad"),
                     ("spending", "Spending", "cad"),
                     ("balance", "Revenue minus spending", "cad"),
+                    ("final_balance", "In the final accounts", "cad"),
                     ("partial_label", "If not a full year", "text"),
                 ),
             ),
@@ -218,12 +267,27 @@ PAGES = {
     "ontario": government_page(
         "ontario",
         "Ontario",
-        "Provincial spending by quarter, sector and ministry, plans, suppliers and the public salary list.",
+        "Provincial spending by quarter, sector and ministry, plans, school boards and suppliers.",
     ),
     "toronto": government_page(
         "toronto",
         "City of Toronto",
-        "What the City spends, the budgets it approves and where its money comes from.",
+        "What the City spends each year by sector and service, and the budgets it approves.",
+    ),
+    "federal_finances": finances_page(
+        "federal",
+        "Federal finances",
+        "Federal revenue, debt and interest, taxes not collected, tax measures and Crown corporations.",
+    ),
+    "ontario_finances": finances_page(
+        "ontario",
+        "Ontario’s finances",
+        "Ontario's revenue, debt and interest, money asked for during the year, and the public salary list.",
+    ),
+    "toronto_finances": finances_page(
+        "toronto",
+        "Toronto’s finances",
+        "The City's revenue, property tax, debt, reserves, companies and staff.",
     ),
     "explore": Page(
         "/explore/",
@@ -314,6 +378,23 @@ PAGES = {
             Section("consulting", "Toronto spending on consultants"),
             Section("grants_by_year", "Grants agreed each year", NOT_SPENDING),
             Section("top_recipients", "Largest federal grant recipients", NOT_SPENDING),
+            Section(
+                "batch_reports",
+                "Paid to many recipients in one entry (batch reports)",
+                "Federal grants reported as one amount for everyone a program paid. They are in every total of grants, and in no ranking of "
+                "recipients.",
+            ),
+            Section(
+                "batch_programs",
+                "Batch reports by program",
+                columns=(
+                    ("program", "Program", "text"),
+                    ("organization", "Department", "text"),
+                    ("value", "Value", "cad"),
+                    ("entries", "Entries", "count"),
+                    ("years", "Years", "text"),
+                ),
+            ),
             Section("grants_by_organization", "Federal grants by department", NOT_SPENDING),
             Section("grants_by_program", "Federal grants by program", NOT_SPENDING),
             Section("grants_by_recipient_type", "Federal grants by type of recipient", NOT_SPENDING),
@@ -358,7 +439,7 @@ PAGES = {
     "transportation": Page(
         "/transportation/",
         "Transportation",
-        "What the TTC costs and who pays, GO's subsidy, transit trips, projects finished late, highways and gas tax.",
+        "What the TTC costs and who pays, GO's subsidy, transit trips, federal funds for cities, projects finished late, highways and gas tax.",
         (
             Section(
                 "ttc_who_pays",
@@ -392,6 +473,30 @@ PAGES = {
                 "ttc_building_funding",
                 "Each government’s part of the TTC: building",
                 "Dollars for each resident of Toronto. What the City paid itself is not published by service.",
+            ),
+            Section(
+                "ttc_against_past",
+                "The TTC against its own past",
+                "The part of the running cost that fares pay, each year.",
+            ),
+            Section(
+                "transit_tests",
+                "Both tests for each larger Ontario service",
+                "Newest year. Against its own past: the part of the cost fares pay is further below its average than the signal's margin. Against "
+                "the others: a trip's cost beyond fares is in the highest quarter.",
+                columns=(
+                    ("municipality", "Service", "text"),
+                    ("fare_share", "Cost paid by fares", "percent"),
+                    (
+                        "fare_share_before",
+                        f"Average, {FARE_BASE_YEARS[0]} to {FARE_BASE_YEARS[1]}",
+                        "percent",
+                    ),
+                    ("below_past", "Further below its past than usual", "yes_no"),
+                    ("net_cost_per_trip", "Cost of a trip beyond fares", "cad_each"),
+                    ("above_peers", "In the highest quarter", "yes_no"),
+                    ("trips", "Trips", "count"),
+                ),
             ),
             Section(
                 "transit_compared",
@@ -430,6 +535,24 @@ PAGES = {
                 ),
             ),
             Section(
+                "ttc_long_run", "TTC trips since 1985", "The TTC's own count, then the City's yearly return."
+            ),
+            Section(
+                "city_fund",
+                "Toronto’s part of the federal fund for cities",
+                "The same money from both ends: what Ottawa sets aside, and what the City counts as income from it. Never add the two.",
+            ),
+            Section(
+                "fund_cities",
+                "The federal fund for cities, by municipality",
+                "Money set aside, not spent. It is already in the cities' income and in Ottawa's transfers: add it to neither.",
+            ),
+            Section(
+                "transit_fund",
+                "The federal transit fund over ten years",
+                "Money set aside for ten years, by transit service. Never compare it with a single year.",
+            ),
+            Section(
                 "trips_monthly",
                 "Transit trips by month",
                 "All transit in Canada takes in the other two: never add them.",
@@ -453,6 +576,10 @@ PAGES = {
             ("ttc_contracts", "City contracts that name the TTC"),
             ("late_project_list", "federal transport projects finished a year or more late"),
             ("gas_tax", "municipalities, with their provincial gas tax money for transit"),
+            (
+                "transit_fund_list",
+                "transit services in Canada, with their ten-year part of the federal transit fund",
+            ),
         ),
     ),
     "health": Page(
@@ -507,6 +634,13 @@ PAGES = {
                 "Ambulances that arrived in time in Toronto",
                 "Against the City's own target. Other services set other targets, so do not compare them.",
             ),
+            Section("ambulance_trend", "Urgent calls reached in time in Toronto, over the years"),
+            Section("ambulance_calls", "Emergency calls to Toronto’s ambulances"),
+            Section(
+                "ambulance_wait",
+                "How long the most urgent calls wait in Toronto",
+                "Minutes within which nine of ten life-threatening calls were reached.",
+            ),
             Section("older_people", "Older people in Ontario"),
         ),
         (
@@ -527,6 +661,7 @@ PAGES = {
                 "file. Name one only together with its rule and the ordinary reason. Signals can be about the same dollars: never add their "
                 "amounts.",
                 named_in="initiatives",
+                each="id",
             ),
             Section("year_end", "Records by month of the fiscal year"),
         ),
@@ -612,7 +747,7 @@ PAGES = {
     "politics_money": Page(
         "/money-in-politics/",
         "Money in politics",
-        "Contributions to federal parties, candidates and riding associations, what the public pays towards them, and what is not published.",
+        "Contributions to federal parties and candidates and in Toronto’s 2018 election, what the public pays towards parties, and who lobbies whom in Toronto.",
         (
             Section(
                 "party_ranking",
@@ -648,6 +783,57 @@ PAGES = {
                 "tax_credit", "What the tax credit costs", "Tax not collected: an estimate, not spending."
             ),
             Section("ontario_support", "What Ontario pays its parties"),
+            Section(
+                "city_offices",
+                "Contributions to Toronto’s candidates in 2018, by office",
+                "Private money, not public spending. The only election the City publishes as data.",
+            ),
+            Section("city_mayor", "Contributions to candidates for mayor of Toronto"),
+            Section(
+                "city_gift_sizes",
+                "How large the contributions to Toronto’s candidates were",
+                "Without what candidates and their spouses gave themselves.",
+                columns=(
+                    ("office", "Office", "text"),
+                    ("up_to_200", "$200 or less", "cad"),
+                    ("up_to_500", "Above $200, to $500", "cad"),
+                    ("up_to_1000", "Above $500, to $1,000", "cad"),
+                    ("above_1000", "Above $1,000", "cad"),
+                ),
+            ),
+            Section(
+                "city_contacts",
+                "Contacts that lobbyists reported in Toronto",
+                "A contact is one office-holder contacted on one day about one registration, by e-mail as well as in person. It does not show what "
+                "was said or what came of it: never set it beside a contract or a vote as if one led to the other.",
+            ),
+            Section("city_contacted", "Offices that lobbyists contacted most in Toronto"),
+            Section(
+                "city_members",
+                "Lobbyists’ contacts with each member of Toronto’s council",
+                "Lobbyists decide whom to contact. The number says nothing about how a member acted.",
+                columns=(
+                    ("member", "Member", "text"),
+                    ("contacts", "Contacts, with staff", "count"),
+                    ("in_person", "With the member", "count"),
+                    ("before", "The year before", "count"),
+                ),
+            ),
+            Section(
+                "city_subjects",
+                "What lobbyists contacted Toronto about",
+                "A contact can count under up to three subjects: never add them.",
+            ),
+            Section(
+                "city_clients",
+                "Whom lobbyists worked for in Toronto",
+                "Only clients that are plainly organizations are named. Lobbyists are not named.",
+            ),
+            Section(
+                "city_funding",
+                "Lobbying clients in Toronto that say they get government money",
+                "The registry's own question, without amounts. It does not connect the money with the lobbying.",
+            ),
             Section(
                 "lobbying", "Active lobbying registrations in Ontario", "A registration is not a meeting."
             ),
@@ -708,6 +894,7 @@ PAGES = {
                     ("licence", "Licence", "text"),
                     ("caveat", "Limits", "text"),
                 ),
+                each="level",
             ),
             Section(
                 "licences",
@@ -719,6 +906,28 @@ PAGES = {
                     ("attribution", "Attribution asked for", "text"),
                     ("read", "Read on the publisher's page", "yes_no"),
                     ("checked", "Checked", "text"),
+                ),
+            ),
+            Section(
+                "held",
+                "Held, not published",
+                "Data whose publisher asks for written consent before it is reused. No figure from it is on this site until the publisher agrees.",
+                columns=(
+                    ("publisher", "Publisher", "text"),
+                    ("name", "What it is", "text"),
+                    ("level", "Government", "level"),
+                    ("needs", "Awaiting", "text"),
+                ),
+            ),
+            Section(
+                "consents",
+                "Consents given",
+                "Publishers whose terms ask for written consent, and who gave it.",
+                columns=(
+                    ("publisher", "Publisher", "text"),
+                    ("date", "Date", "text"),
+                    ("given_by", "Given by", "text"),
+                    ("covers", "What it allows", "text"),
                 ),
             ),
             Section(
@@ -776,28 +985,28 @@ FILES = (
         (("level", "`level` in `project_totals.rows` of /data/infrastructure.json"),),
     ),
     Files(
-        "federal/written_off",
+        "federal_finances/written_off",
         "Debts the federal government gave up",
         "Each organization's debts written off, forgiven, remitted or waived, by law and year. No person is named.",
-        "federal",
+        "federal_finances",
     ),
     Files(
-        "federal/losses",
+        "federal_finances/losses",
         "Losses of federal money and property",
         "Each organization's losses by kind and year, and what became of them.",
-        "federal",
+        "federal_finances",
     ),
     Files(
-        "federal/tax_measures",
+        "federal_finances/tax_measures",
         "What each federal tax measure costs",
         "The newest estimate and the newest projection for each. They cannot be added up.",
-        "federal",
+        "federal_finances",
     ),
     Files(
-        "federal/crown_corporations",
+        "federal_finances/crown_corporations",
         "Federal Crown corporations",
         "Each corporation's income, costs, result and dividends by year.",
-        "federal",
+        "federal_finances",
     ),
     Files(
         "ontario/school_boards",
@@ -847,6 +1056,24 @@ FILES = (
         "What their office spent on by year, the largest lines of their reports, and what they declared to the ethics commissioner.",
         "politicians",
         (("member", "`file` in `people.rows` of /data/politicians.json"),),
+    ),
+    Files(
+        "transportation/community_building_fund",
+        "The federal fund for cities, by recipient",
+        "What the Canada Community-Building Fund sets aside for each municipality: newest year, the year before, and all years.",
+        "transportation",
+    ),
+    Files(
+        "politics_money/city_candidates",
+        "Contributions to Toronto’s candidates in 2018",
+        "What each candidate for council or a school board received. Those with fewer than five contributions are left out.",
+        "politics_money",
+    ),
+    Files(
+        "politics_money/city_clients",
+        "Whom lobbyists work for in Toronto",
+        "Organizations with a recent contact or an active registration in the City's registry.",
+        "politics_money",
     ),
     Files(
         "politics_money/ridings",

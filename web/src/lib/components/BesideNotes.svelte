@@ -3,6 +3,7 @@
 	import { usePage } from '#lib/data/page-context.ts';
 	import { countingNotes } from '#lib/charts/breaks.ts';
 	import type { Difference } from '#lib/data/types.ts';
+	import Cited from './Cited.svelte';
 	import WhyDiffer from './WhyDiffer.svelte';
 
 	/** `differences` replaces what the page says about the block, for one made from fetched files. */
@@ -13,9 +14,9 @@
 </script>
 
 {#each notes as n (n.title)}
-	<p><strong>{n.title}.</strong> {n.text}</p>
+	<p><strong>{n.title}.</strong> <Cited text={n.text} source={n.source} /></p>
 {/each}
-{#each counting as n (n)}<p>{n}</p>{/each}
+{#each counting as n (n.text)}<p><Cited {...n} /></p>{/each}
 <WhyDiffer differences={differences ?? page.differencesAbout(block)} />
 
 <style>

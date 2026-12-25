@@ -153,7 +153,8 @@ def test_ontario_contributions(con, raw_dir, rows):
     files = {
         "CS": [
             row("Example Party", "Party", 2024, "Final", "$1,910.00"),
-            row("Roe", "Candidate", 2025, "As Submitted", "$150.00"),
+            row("Example Party", "Party", 2025, "As Submitted", "$150.00"),
+            row("Roe", "Candidate", 2026, "As Submitted", "$75.00"),  # a by-election
         ],
         "RTD": [
             row("Example Party", "Party", 2025, "RTD", "$150.00", "May 01, 2025"),
@@ -166,11 +167,15 @@ def test_ontario_contributions(con, raw_dir, rows):
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr("contributions.csv", "\r\n".join([header, *lines, ""]))
     donations.load_elections_ontario(con)
-    final, submitted, early = rows(con, "SELECT * FROM core.donations ORDER BY year")
+    assert rows(con, "SELECT * FROM core.donations") == []  # held: see test_held.py
+    final, submitted, candidate, early = rows(
+        con, "SELECT * FROM held.donations ORDER BY year, return_status"
+    )
     assert (final["amount"], final["return_status"]) == (Decimal("1910.00"), "reviewed")
     assert (final["district"], final["donor_class"]) == ("Ajax--Pickering", "unknown")
-    assert (submitted["recipient_type"], submitted["return_status"]) == ("candidate", "filed")
-    # Early reports count only for years without filed returns.
+    assert (submitted["recipient_type"], submitted["return_status"]) == ("party", "filed")
+    assert (candidate["recipient_type"], candidate["amount"]) == ("candidate", Decimal("75.00"))
+    # Early reports count only for years in which no recipient of that kind has filed.
     assert (early["year"], early["return_status"], early["donation_date"]) == (
         2026,
         "interim",

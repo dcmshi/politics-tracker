@@ -17,6 +17,7 @@ from export.common import (
     cents,
     compared_stat,
     iso,
+    named,
     note,
     ranked,
     share,
@@ -30,6 +31,7 @@ from export.common import (
     year_label,
 )
 from export.config import (
+    FARE_BASE_YEARS,
     GOVERNMENTS,
     LARGE_HIGHWAY,
     MIN_TRIPS,
@@ -44,7 +46,8 @@ from export.counts import counted_row, way_ref
 from export.pages.flags import marked_years, signal_entry
 from export.pages.salaries import SOURCE as SALARY_LIST
 from export.pages.spending import real_caveat
-from export.signals import SIGNALS, TRANSIT_NAMES, initiatives
+from export.pages.transit_funds import fund_blocks, fund_notes
+from export.signals import SIGNALS, TRANSIT_NAMES, initiatives, rules
 from export.sources import BASES, SOURCES
 
 RETURN = "transport.municipal_transit"
@@ -75,7 +78,9 @@ def transportation(db):
         "ttc_trips_index": trips_index(db, years),
         "ttc_net_cost": net_cost(db, years),
         **funding(db),
+        "ttc_against_past": against_past(db, years),
         "transit_compared": compared(db),
+        "transit_tests": tests_table(db),
         "ttc_budget": budget(db),
         "ttc_budget_changes": budget_changes(db, years),
         "ttc_capital": capital(db),
@@ -91,6 +96,7 @@ def transportation(db):
         **late_projects(db),
         "highways": highways(db),
         "gas_tax": gas_tax(db),
+        **fund_blocks(db),
     }
     page["ttc_cost_index"] = titled(
         page["ttc_cost_index"], say.cost_and_trips(page["ttc_cost_index"], page["ttc_trips_index"])
@@ -299,6 +305,98 @@ def compared(db):
     )
 
 
+def signal_tests(db):
+    """Both transit tests for every service of the newest year, as the two signals apply them."""
+    if not db.has("raw.ontario_municipal_transit"):
+        return []
+    db.setup("transit_tests")
+    newest = db.con.execute(
+        "SELECT max(year) FROM transit_tests WHERE municipality_id = ?", [TRANSIT[CITY]]
+    ).fetchone()[0]
+    rows = db.rows("transit_tests", {"year": newest, **rules("fare_share_fall")})
+    return [{**row, "name": place_name(row["municipality"])} for row in rows]
+
+
+FARE_YEARS = f"{FARE_BASE_YEARS[0]} to {FARE_BASE_YEARS[1]}"
+
+
+def against_past(db, years):
+    """The part of the TTC's cost that fares pay, beside its average before the pandemic and the middle of the others."""
+    ours = next((row for row in db.once(signal_tests) if row["municipality_id"] == TRANSIT[CITY]), None)
+    if not ours or ours["base_share"] is None:
+        return None
+    middle = {
+        date(year, 1, 1): value
+        for year, value in db.con.execute("SELECT DISTINCT year, middle_share FROM transit_tests").fetchall()
+        if year <= ours["year"]
+    }
+    found = {start: row["share_from_fares"] for start, row in years.items() if row["share_from_fares"]}
+    block = time_series(
+        [
+            ("toronto", "TTC", CITY, found),
+            ("average", f"TTC average, {FARE_YEARS}", CITY, dict.fromkeys(found, ours["base_share"])),
+            ("middle", "Middle of the larger Ontario services", CITY, middle),
+        ],
+        "year",
+        "percent",
+        [return_ref(db, year_end(max(found)), LEFT_OUT)],
+    )
+    block["wholes"] = [whole(ours["operating_cost"], str(ours["year"]), CITY)]
+    return titled(block, say.against_past(block, FARE_YEARS))
+
+
+def tests_table(db):
+    rows = db.once(signal_tests)
+    return table(
+        [
+            {
+                "municipality": row["name"],
+                "trips": round(row["trips"]),
+                "fare_share": share(row["share_from_fares"]),
+                "fare_share_before": share(row["base_share"]),
+                "fall": share(row["fall"]),
+                "below_past": row["below_past"],
+                "net_cost_per_trip": cents(row["net_cost_per_trip"]),
+                "above_peers": row["above_peers"],
+            }
+            for row in rows
+        ],
+        [return_ref(db, year_end(date(rows[0]["year"], 1, 1)), LEFT_OUT)] if rows else [],
+    )
+
+
+def signal_notes(db):
+    """Where the lines of the two transit signals come from, and how many services are past them."""
+    rows = db.once(signal_tests)
+    if not rows:
+        return []
+    before = db.rows("transit_fare_changes", {**rules("fare_share_fall"), "base_last": FARE_BASE_YEARS[1]})[0]
+    held = [row for row in rows if row["base_share"] is not None]
+    below = [row for row in held if row["below_past"]]
+    above = [row["name"] for row in rows if row["above_peers"]]
+    year = rows[0]["year"]
+    furthest = max(below, key=lambda row: row["fall"], default={})
+    ours = f"In {year}, {len(below)} of {len(held)} services were that far below their average"
+    if len(below) > 1 and furthest.get("municipality_id") == TRANSIT[CITY]:
+        ours += ", the TTC the furthest"
+    return [
+        note(
+            "How unusual the fall is",
+            f"The signal is raised by a fall of more than {RULES['fare_share_fall'] * 100:.1f} percentage points below a service’s own average. "
+            f"From {before['first_year']} to {before['last_year']}, {before['large_falls']} of {before['changes']} changes from one year to the "
+            f"next were falls that large. {ours}.",
+            "ttc_against_past",
+        ),
+        note(
+            "Where the line is",
+            f"In {year} a trip cost {say.each(rows[0]['middle_net_cost'])} beyond fares in the middle service, and the highest quarter began at "
+            f"{say.each(rows[0]['high_net_cost'])}. The signal is raised above that"
+            + (f": {say.and_list(above)}." if above else "; no service is."),
+            "transit_compared",
+        ),
+    ]
+
+
 # --- The TTC in the City's budgets --------------------------------------------------------
 
 
@@ -485,9 +583,21 @@ def ttc_signals(db):
 
 
 def contracts(db):
-    rows = db.rows("transport_ttc_contracts") if db.has("core.contracts") else []
+    if not db.has("core.contracts"):
+        return None
+    db.setup("named")
     return table(
-        [{**row, "contract_date": iso(row["contract_date"]), "value": cad(row["value"])} for row in rows],
+        [
+            {
+                "contract_date": iso(row["contract_date"]),
+                **named(row, "organization"),
+                **named(row, "vendor"),
+                "description": row["description"],
+                "value": cad(row["value"]),
+                "procurement_method": row["procurement_method"],
+            }
+            for row in db.rows("transport_ttc_contracts")
+        ],
         [db.ref("toronto.awarded_contracts"), db.ref("toronto.non_competitive_contracts")],
     )
 
@@ -869,6 +979,8 @@ def notes(db):
             f"{row['name']} ({reasons[row['status']]})" for row in sorted(others, key=lambda row: row["name"])
         )
         found.append(note("Left out", f"{listed}.", "transit_compared"))
+    found += signal_notes(db)
+    found += fund_notes(db)
     found.append(
         note(
             "Services differ",

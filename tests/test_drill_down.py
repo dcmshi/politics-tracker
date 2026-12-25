@@ -415,7 +415,8 @@ def staffed_government(tmp_path, small_government):
         INSERT INTO core.organization_names (level, published_name, name_key, organization_id, relation) VALUES
             ('federal', 'Judges', 'judges', '3', 'same'), ('federal', 'Small Office', 'small office', '4', 'same')""")
     con.execute("""
-        INSERT INTO core.payments
+        INSERT INTO core.payments (level, source, fiscal_year, period_start, period_end, organization, program, payee, payment_type,
+            amount, source_file)
         SELECT 'federal', 'public_accounts.transfer_payments', y || '-' || lpad(((y + 1) % 100)::VARCHAR, 2, '0'),
             make_date(y, 4, 1), make_date(y + 1, 3, 31), 'Ports Canada', program, payee, 'transfer', amount, 'x'
         FROM (VALUES

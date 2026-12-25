@@ -1,6 +1,8 @@
 <!-- One folded line at the top of a page: its general cautions and its date. Cautions about one chart sit beside that chart. -->
 <script lang="ts">
 	import type { DataNote } from '#lib/data/types.ts';
+	import Cited from './Cited.svelte';
+
 	interface Props {
 		notes: DataNote[];
 		/** e.g. "Updated Dec 24, 2026". */
@@ -9,10 +11,14 @@
 	let { notes, updated }: Props = $props();
 </script>
 
+{#if notes.length}
 <details>
 	<summary>Read this first{#if updated}<span>{updated}</span>{/if}</summary>
-	{#each notes as n (n.title)}<p><strong>{n.title}.</strong> {n.text}</p>{/each}
+	{#each notes as n (n.title)}<p><strong>{n.title}.</strong> <Cited text={n.text} source={n.source} /></p>{/each}
 </details>
+{:else if updated}
+<p>{updated}</p>
+{/if}
 
 <style>
 	details {

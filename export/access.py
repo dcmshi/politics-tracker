@@ -2,54 +2,58 @@
 
 All of it is made from the JSON files the export has just written and from export/site.py, on
 every run, so it cannot fall behind them. After `--only` it covers the pages not run again too.
+What each file is for, and how to use it, is in docs/data-access.md.
 """
 
 import json
 from xml.sax.saxutils import escape
 
-from export.config import LEVELS, NAMED_ITEMS_FULL
+from export.config import LEVELS
 from export.site import FILES, PAGES, RULES, setting
 from export.sources import SOURCES, licence_rows
-from export.summaries import data_through, licence, licence_line, link, refs_in, source_key, summary
+from export.summaries import (
+    brief,
+    data_through,
+    documents,
+    joined,
+    licence,
+    link,
+    refs_in,
+    source_key,
+)
 
-# llms-full.txt is every summary in one file. It names fewer items to stay under this, and is left out if that is not enough.
-FULL_LIMIT = 600_000
+GUIDE = "docs/data-access.md"  # in the repository
 
 
 def publish(static, write):
     """Write the files into the site's static folder. ``write(path, text)`` says "written" or "unchanged",
     and is given JSON as a dict."""
     data = {path: read(static, path) for path in PAGES if (static / "data" / f"{path}.json").exists()}
-    texts = {name: summary(name, PAGES[name], page) for name, page in data.items()}
+    texts, parts = {}, {}
+    for name, page in data.items():
+        found, parts[name] = documents(name, PAGES[name], page)
+        texts |= found
     loaded = max((page["meta"]["generated_at"] for page in data.values()), default="1970-01-01T00:00:00Z")
-    files = catalogue(static, data, loaded)
+    files = catalogue(static, data, loaded, parts)
     results = [write(static / "data" / "index.json", files)]
     results += [write(static / "summaries" / f"{name}.md", text) for name, text in texts.items()]
-    for path in (static / "summaries").glob("*.md"):
-        if path.stem not in texts:
-            path.unlink()
-            results.append("written")
-    index = llms(files, texts)
-    full = one_file(index, data)
-    has_full = full is not None
-    if full is not None:
-        results.append(write(static / "llms-full.txt", full))
-    else:
-        (static / "llms-full.txt").unlink(missing_ok=True)
-    results.append(write(static / "llms.txt", llms(files, texts, has_full)))
-    results.append(write(static / "sitemap.xml", sitemap(data)))
+    results += ["written" for _ in clear(static / "summaries", texts)]
+    results.append(write(static / "llms.txt", llms(files, parts)))
+    results.append(write(static / "llms-full.txt", overview(data, parts)))
+    results.append(write(static / "sitemap.xml", sitemap(data, texts)))
     results.append(write(static / "robots.txt", robots()))
     return "written" if "written" in results else "unchanged"
 
 
-def one_file(index, data):
-    """Every summary in one text, naming as many items as fit. None when even the fewest do not."""
-    for named in NAMED_ITEMS_FULL:
-        texts = [summary(name, PAGES[name], page, named, terms=False) for name, page in data.items()]
-        full = "\n\n---\n\n".join([index, *texts])
-        if len(full.encode()) <= FULL_LIMIT:
-            return full
-    return None
+def clear(folder, kept):
+    """Delete the summaries of an earlier run that this one did not write, and the folders left empty."""
+    stale = [path for path in folder.rglob("*.md") if path.relative_to(folder).as_posix()[:-3] not in kept]
+    for path in stale:
+        path.unlink()
+    for path in folder.iterdir() if folder.exists() else ():
+        if path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    return stale
 
 
 def read(static, path):
@@ -59,10 +63,10 @@ def read(static, path):
 # --- The catalogue -------------------------------------------------------------------
 
 
-def catalogue(static, data, loaded):
+def catalogue(static, data, loaded, parts):
     """data/index.json: every data file, or family of files, with what it holds and where it is from."""
     entries = [
-        entry(static, loaded, name, page.title, page.about, name, [data[name]])
+        entry(static, loaded, name, page.title, page.about, name, [data[name]], parts=parts[name])
         for name, page in PAGES.items()
         if name in data
     ]
@@ -114,7 +118,7 @@ def paths_of(static, pattern):
     return sorted(path.relative_to(root).as_posix()[:-5] for path in root.glob(f"{glob}.json"))
 
 
-def entry(static, loaded, path, title, about, page, held, names=(), paths=None):
+def entry(static, loaded, path, title, about, page, held, names=(), paths=None, parts=()):
     sizes = [(static / "data" / f"{each}.json").stat().st_size for each in paths or [path]]
     refs = [ref for file in held for ref in refs_in(file)]
     schema = ".".join("any" if part.startswith("{") else part for part in path.split("/"))
@@ -124,6 +128,9 @@ def entry(static, loaded, path, title, about, page, held, names=(), paths=None):
         "about": about,
         "page": PAGES[page].path if page else None,
         "summary": f"/summaries/{page}.md" if page else None,
+        "summary_parts": [
+            {"title": part.title, "path": f"/summaries/{page}/{part.name}.md"} for part in parts
+        ],
         "schema": f"/schema/{schema}.schema.json",
         "names": [{"name": name, "values": values} for name, values in names],
         "levels": levels_in(held, refs),
@@ -192,67 +199,125 @@ def size(count):
     return f"{count / 1e6:.1f} MB" if count >= 1e6 else f"{max(1, round(count / 1e3))} KB"
 
 
-def llms(files, summaries, has_full=False):
-    """llms.txt, in the form of https://llmstxt.org: a title, a summary, then lists of links."""
+def llms(files, parts):
+    """llms.txt, in the form of https://llmstxt.org: a title, a summary, then lists of links, by what a reader wants to do."""
     site, repository = setting("SITE_URL"), setting("REPOSITORY")
-    pages = [
-        f"- {link(PAGES[name].title, f'{site}/summaries/{name}.md')}: {PAGES[name].about}"
-        for name in summaries
-    ]
-    data = [
-        f"- {link(row['title'], site + row['path'])}: {row['about']} "
-        + (
+    guide = f"{repository}/blob/main/{GUIDE}"
+
+    def page_line(name):
+        split = f" In {len(parts[name])} files, listed in it." if parts[name] else ""
+        return f"- {link(PAGES[name].title, f'{site}/summaries/{name}.md')}: {PAGES[name].about}{split}"
+
+    def file_line(row):
+        held = (
             f"{row['files']:,} {'file' if row['files'] == 1 else 'files'}, {size(row['bytes'])} in all."
             if row["names"]
             else f"{size(row['bytes'])}."
         )
-        for row in files["files"]
-    ]
-    parts = [
-        f"# {setting('SITE_NAME')}",
-        f"> {setting('SITE_ABOUT')} {setting('SITE_INDEPENDENCE')}",
-        "Every page of the site has a Markdown summary and a JSON data file, made together from the same database. Read a summary "
-        "first; take the JSON when you need every row. If you quote a figure:",
-        "\n".join(f"- {text}" for text in RULES),
-        "## Summaries",
-        "\n".join(pages),
-        "## Data",
-        "\n".join(
-            [
-                f"- {link('Catalogue', f'{site}/data/index.json')}: Every data file with its contents, governments, sources, licences, ways of "
-                "counting, dates, size and JSON Schema. Start here.",
-                *data,
-            ]
-        ),
-        "A part of an address in {braces} varies. The catalogue says where its values are.",
-        "## Licences",
-        "The data belongs to its publishers. The catalogue gives the licence of each source; these are their terms in short.",
-        "\n".join(licence_line(row) for row in files["licences"]),
-        "## Contribute",
-        "\n".join(
-            [
-                f"- {link('Code', repository)}: Spiders, loaders, export and site.",
-                f"- {link('AGENTS.md', f'{repository}/blob/main/AGENTS.md')}: Commands, rules and recipes for coding agents.",
-                f"- {link('CONTRIBUTING.md', f'{repository}/blob/main/CONTRIBUTING.md')}: How to report a wrong figure or add a source.",
-                f"- {link('Issues', f'{repository}/issues')}: Wrong figures and new sources.",
-            ]
-        ),
-    ]
-    if has_full:
-        parts += [
-            "## Optional",
-            f"- {link('All summaries in one file', f'{site}/llms-full.txt')}: This file and every summary.",
+        return f"- {link(row['title'], site + row['path'])}: {row['about']} {held}"
+
+    own = {f"/data/{name}.json" for name in PAGES}
+    return joined(
+        [
+            f"# {setting('SITE_NAME')}",
+            f"> {setting('SITE_ABOUT')} {setting('SITE_INDEPENDENCE')}",
+            "To answer a question, open the summary of the page it belongs to: plain Markdown, every figure with its period, how it is counted "
+            "and its source. For what each page finds in one read, open the overview. For rows to work with, take the JSON. If you quote a figure:",
+            "\n".join(f"- {text}" for text in RULES),
+            "## Find a figure",
+            "\n".join(
+                [
+                    f"- {link('Overview of every page', f'{site}/llms-full.txt')}: Each page's finding, main figures and sections, and the ways of "
+                    "counting, in one file.",
+                    *(page_line(name) for name in parts),
+                ]
+            ),
+            "## Take the data",
+            "\n".join(
+                [
+                    f"- {link('Catalogue', f'{site}/data/index.json')}: Every data file with its contents, governments, sources, licences, ways of "
+                    "counting, dates, size and JSON Schema. Start here.",
+                    f"- {link('Guide to the files', guide)}: What each file is, address patterns, the catalogue's fields, and examples with curl "
+                    "and Python.",
+                ]
+            ),
+            f"The JSON of a page is at {site}/data/<page>.json, with the name of its summary: `overview`, `contracts` and so on. Its JSON Schema is at "
+            f"{site}/schema/<page>.schema.json. Lists too long for a page have files of their own. A part of an address in {{braces}} varies; the "
+            "catalogue says where its values are.",
+            "\n".join(file_line(row) for row in files["files"] if row["path"] not in own),
+            "## Cite it",
+            "\n".join(
+                [
+                    f"- {link('How to cite', f'{guide}#cite-a-figure')}: Name the publisher's source, the period and how the figure is counted, "
+                    f"then “via {setting('SITE_NAME')}” with a link to the page.",
+                    f"- {link('Ways of counting', f'{site}/summaries/{part_with(parts, "about", "counting")}.md')}: Why two totals for one government and "
+                    "year can both be right.",
+                    f"- {link('Licences', f'{site}/summaries/{part_with(parts, "about", "licences")}.md')}: The data belongs to its publishers. The terms of each "
+                    "in short; some allow only non-commercial use. The catalogue names the licence of each source.",
+                ]
+            ),
+            "## Contribute",
+            "\n".join(
+                [
+                    f"- {link('Code', repository)}: Spiders, loaders, export and site.",
+                    f"- {link('AGENTS.md', f'{repository}/blob/main/AGENTS.md')}: Commands, rules and recipes for coding agents.",
+                    f"- {link('CONTRIBUTING.md', f'{repository}/blob/main/CONTRIBUTING.md')}: How to report a wrong figure or add a source.",
+                    f"- {link('Issues', f'{repository}/issues')}: Wrong figures and new sources.",
+                ]
+            ),
         ]
-    return "\n\n".join(parts) + "\n"
+    )
 
 
-def sitemap(data):
+def part_with(parts, page, section):
+    """The summary that holds a section: the section's own file if the page is split."""
+    return next((f"{page}/{part.name}" for part in parts.get(page, ()) if part.name == section), page)
+
+
+def overview(data, parts):
+    """llms-full.txt: what every page finds, in one file of a few lines each. See config.OVERVIEW_LIMIT."""
     site = setting("SITE_URL")
-    rows = [
-        (address, data[name]["meta"]["generated_at"][:10])
-        for name in data
-        for address in (f"{site}{PAGES[name].path}", f"{site}/summaries/{name}.md")
+    counting = [
+        f"- {row['basis']['label'][:1].upper()}{row['basis']['label'][1:]}: {row['basis']['definition']}"
+        for row in {
+            row["basis"]["label"]: row
+            for group in (data.get("about") or {}).get("counting") or []
+            for row in [*group["ways"], *group["other_measures"]]
+        }.values()
     ]
+    return joined(
+        [
+            f"# {setting('SITE_NAME')}: every page in brief",
+            f"> {setting('SITE_ABOUT')} {setting('SITE_INDEPENDENCE')}",
+            "What each page finds, its main figures and its sections. The tables, sources and cautions of a page are in its summary, and all of its "
+            f"rows in its data file. The index of everything is {site}/llms.txt.",
+            "## Before you use these figures",
+            "\n".join(f"- {text}" for text in RULES),
+            *(
+                [
+                    "## Ways of counting",
+                    "Two figures for one government and year can both be right. These are the names used after “counted as”.",
+                    "\n".join(counting),
+                ]
+                if counting
+                else []
+            ),
+            *(text for name, page in data.items() for text in brief(name, PAGES[name], page, parts[name])),
+        ]
+    )
+
+
+def sitemap(data, texts):
+    site = setting("SITE_URL")
+    rows = []
+    for name in data:
+        day = data[name]["meta"]["generated_at"][:10]
+        rows.append((f"{site}{PAGES[name].path}", day))
+        rows += [
+            (f"{site}/summaries/{text}.md", day)
+            for text in texts
+            if text == name or text.startswith(f"{name}/")
+        ]
     urls = "".join(
         f"\t<url><loc>{escape(address)}</loc><lastmod>{day}</lastmod></url>\n" for address, day in rows
     )

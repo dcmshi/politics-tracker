@@ -28,7 +28,7 @@
 		<Section title="Surplus or deficit">
 			<BalanceChart
 				title="Federal revenue minus spending"
-				description="Below zero is a deficit. Dollars of each year, not adjusted for inflation."
+				description="By the unaudited monthly accounts, before year-end changes. Below zero is a deficit. Dollars of each year, not adjusted for inflation."
 				data={d.federal_balance}
 			/>
 			<TimeSeriesChart

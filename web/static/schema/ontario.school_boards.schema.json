@@ -199,6 +199,13 @@
 					],
 					"description": "difference / budget, a fraction."
 				},
+				"revenue_difference": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "What the board took in above what it had planned to."
+				},
 				"administration": {
 					"type": [
 						"number",
@@ -220,6 +227,7 @@
 				"spent",
 				"difference",
 				"gap_share",
+				"revenue_difference",
 				"administration",
 				"surplus"
 			],

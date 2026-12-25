@@ -5,15 +5,19 @@ writes rows into one or more ``core`` tables with :func:`replace_source`.
 Loaders must be safe to run again: each run replaces that loader's rows.
 """
 
+import csv
 import os
 import re
 import struct
 import zipfile
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import duckdb
+
+from tracker_scrapers.held import is_held
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -249,6 +253,65 @@ def zipped_csv(path):
         yield target
 
 
+def table_from_rows(con, table, columns, rows):
+    """Create a table from Python rows. ``columns`` maps names to SQL types.
+
+    The rows go through a temporary CSV file, which is far faster than
+    executemany and, unlike data frames, needs no extra packages.
+    """
+    rows = list(rows)
+    if not rows:  # DuckDB cannot read a file with nothing in it
+        fields = ", ".join(f"{name} {kind}" for name, kind in columns.items())
+        con.execute(f"CREATE OR REPLACE TABLE {table} ({fields})")
+        return
+    with TemporaryDirectory() as folder:
+        path = Path(folder) / "rows.csv"
+        with path.open("w", encoding="utf-8", newline="") as file:
+            csv.writer(file).writerows(rows)
+        types = ", ".join(f"'{name}': '{kind}'" for name, kind in columns.items())
+        con.execute(f"""
+            CREATE OR REPLACE TABLE {table} AS
+            SELECT * FROM read_csv({sql_path(path)}, header=false, delim=',', quote='"', escape='"',
+                                   nullstr='', columns={{{types}}})
+        """)
+
+
+@dataclass(frozen=True)
+class Shelf:
+    """The schemas a loader writes to: raw and core, or ``held`` in place of both."""
+
+    raw: str = "raw"
+    core: str = "core"
+
+
+def shelf(con, source, spider, name=None, raw=(), core=()):
+    """Where a loader puts a dataset: apart, in schema held, if it may not be published.
+
+    ``raw`` and ``core`` name the tables the source fills. What an earlier run left of them on the
+    other side is removed, so that the data moves when its mark in sources.yaml changes. A table of
+    schema core gets a twin of the same columns in schema held.
+    """
+    held = is_held(spider, name)
+    for table in raw:
+        con.execute(f"DROP TABLE IF EXISTS {'raw' if held else 'held'}.{table}")
+    for table in core:
+        twin = _columns(con, "held", table)
+        if twin and twin != _columns(con, "core", table):
+            con.execute(f"DROP TABLE held.{table}")  # its rows are written again by their loaders
+        con.execute(f"CREATE TABLE IF NOT EXISTS held.{table} AS FROM core.{table} LIMIT 0")
+        con.execute(f"DELETE FROM {'core' if held else 'held'}.{table} WHERE source = ?", [source])
+    con.execute(f"DELETE FROM {'core' if held else 'held'}.load_log WHERE source = ?", [source])
+    return Shelf("held", "held") if held else Shelf()
+
+
+def _columns(con, schema, table):
+    return con.execute(
+        "SELECT column_name, data_type FROM duckdb_columns() WHERE schema_name = ? AND table_name = ? "
+        "AND database_name = current_database() ORDER BY column_index",
+        [schema, table],
+    ).fetchall()
+
+
 def replace_source(con, table, source, select_sql, params=None):
     """Replace all rows a loader previously wrote to a core table.
 
@@ -265,8 +328,9 @@ def replace_source(con, table, source, select_sql, params=None):
             [source, *(params or [])],
         )
         count = con.execute(f"SELECT count(*) FROM {table} WHERE source = ?", [source]).fetchone()[0]
+        schema = table.split(".")[0]  # held or core; each has a log of its own
         con.execute(
-            "INSERT INTO core.load_log (source, core_table, row_count) VALUES (?, ?, ?)",
+            f"INSERT INTO {schema}.load_log (source, core_table, row_count) VALUES (?, ?, ?)",
             [source, table, count],
         )
         con.execute("COMMIT")

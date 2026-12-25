@@ -12,6 +12,7 @@
 	import ChartFrame from '#lib/charts/ChartFrame.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import Bars from '#lib/charts/marks/Bars.svelte';
+	import NotNamed from './NotNamed.svelte';
 	import { loadFile } from '#lib/data/load.ts';
 	import { usePage } from '#lib/data/page-context.ts';
 	import { Query, withQuery } from '#lib/data/query.svelte.ts';
@@ -188,7 +189,7 @@
 		title: string;
 		description: string;
 		headline: string | null;
-		nodes: (ExploreNode & { href?: string; ministers?: { name: string }[]; note?: string; rest?: boolean })[];
+		nodes: (ExploreNode & { href?: string; ministers?: { name: string }[]; note?: string; rest?: boolean; noName?: boolean })[];
 		/** What to say when the step has nothing for this year. */
 		none: string | undefined;
 		source: SourceRef | null | undefined;
@@ -211,17 +212,17 @@
 				none: undefined,
 				source: kind.source
 			};
-		const { amount, unnamed, withheld = null, payee_count, payees } = paidProgram;
-		const others = amount - (unnamed ?? 0) - (withheld ?? 0) - payees.reduce((sum, [, paidOut]) => sum + paidOut, 0);
+		const { amount, unnamed, not_named = [], payee_count, payees } = paidProgram;
+		const others = amount - (unnamed ?? 0) - not_named.reduce((sum, [, paidOut]) => sum + paidOut, 0) - payees.reduce((sum, [, paidOut]) => sum + paidOut, 0);
 		return {
 			title: 'Who was paid',
-			description: `${list.programs[paidTo].name}, ${of.fiscal_year}. The largest named payees, spelled as published.`,
+			description: `${list.programs[paidTo].name}, ${of.fiscal_year}. ${payees.length ? 'The largest named payees, spelled as published.' : 'The source names none of them.'}`,
 			headline: null,
 			nodes: [
 				...payees.map(([who, paidOut], i) => payment(`${i}`, files!.payees!.payees[who], paidOut, amount, shared(paidOut, amount))),
 				...(payee_count > payees.length ? [payment('others', count(payee_count - payees.length, 'other named payee', 'other named payees'), others, amount, shared(others, amount), true)] : []),
-				...(withheld === null ? [] : [payment('withheld', 'Payees whose names are withheld or left out', withheld, amount, shared(withheld, amount), true)]),
-				...(unnamed === null ? [] : [payment('unnamed', 'Payees too small to be named', unnamed, amount, shared(unnamed, amount), true)])
+				...not_named.map(([reason, paidOut]) => ({ ...payment(reason, files!.payees!.not_named_labels![reason], paidOut, amount, shared(paidOut, amount)), noName: true })),
+				...(unnamed === null ? [] : [{ ...payment('unnamed', 'Payees too small to be named', unnamed, amount, shared(unnamed, amount)), noName: true }])
 			],
 			none: undefined,
 			source: kind.source
@@ -466,7 +467,9 @@
 					{/if}
 				{/snippet}
 				{#if parts.nodes.length}
-					<Bars limit={SHOWN} bars={parts.nodes.map((n) => ({ label: n.name, value: n.amount, text: fmt.cadCompact(n.amount), note: noteOf(n), href: n.href, apart: n.rest || n.id === REST }))} />
+					{const ranked = $derived(parts.nodes.filter((n) => !n.noName))}
+					{#if ranked.length}<Bars limit={SHOWN} bars={ranked.map((n) => ({ label: n.name, value: n.amount, text: fmt.cadCompact(n.amount), note: noteOf(n), href: n.href, apart: n.rest || n.id === REST }))} />{/if}
+					<NotNamed rows={parts.nodes.filter((n) => n.noName).map((n) => ({ label: n.name, text: fmt.cadCompact(n.amount), note: n.note }))} />
 					<p class="note">Shares are of the step above.{#if !paid}{' '}Changes are from the year before, after inflation.{/if}</p>
 				{:else}
 					<p>Not published for {year.fiscal_year}. {parts.none ?? ''}</p>

@@ -5,6 +5,7 @@ import re
 from export.common import ROOT, iso, year_ranges
 from export.config import LEVELS
 from export.counts import all_ways
+from export.held import about_consents, about_held
 from export.sources import BASES, DERIVED, SOURCES, attribution, licence_rows
 
 # What each standard table holds, in a reader's words.
@@ -55,6 +56,8 @@ def about(db):
         "counting": all_ways(db),
         "sources": sources,
         "licences": licence_rows({row["licence"] for row in sources or []}) or None,
+        "held": about_held(),
+        "consents": about_consents(),
         "unavailable": access_issues(),
     }
 
@@ -96,8 +99,9 @@ def loaded_sources(db):
 def access_issues():
     """Sources still missing, from the first table of ACCESS_LOG.md.
 
-    Rows marked "workaround" are left out: that data was fetched another way. The log's "next
-    step" column holds notes to ourselves and is not published.
+    Rows marked "workaround" are left out: that data was fetched another way. So are those marked
+    "held", which have a list of their own (export/held.py). The log's "next step" column holds
+    notes to ourselves and is not published.
     """
     path = ROOT / "ACCESS_LOG.md"
     if not path.exists():
@@ -117,7 +121,7 @@ def access_issues():
             header = [cell.lower() for cell in cells]
         elif not set("".join(cells)) <= set("-: "):
             row = dict(zip(header, cells, strict=False))
-            if row.get("status", "").lower() != "workaround":
+            if row.get("status", "").lower() not in ("workaround", "held"):
                 checked = re.fullmatch(r"\d{4}-\d{2}-\d{2}", row.get("checked", ""))
                 rows.append(
                     {

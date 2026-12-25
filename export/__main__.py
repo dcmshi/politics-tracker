@@ -13,7 +13,7 @@ sections ("Data not loaded yet" on the site), which fill in on the next run afte
 it is loaded. The SQL is in export/queries/, one file per query.
 
 Each run ends by writing what programs read, from the data files: the catalogue
-(data/index.json), summaries/, llms.txt, sitemap.xml and robots.txt. See export/access.py.
+(data/index.json), summaries/, llms.txt, llms-full.txt, sitemap.xml and robots.txt. See export/access.py.
 """
 
 import argparse

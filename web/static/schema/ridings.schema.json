@@ -477,6 +477,10 @@
 						"null"
 					],
 					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page it rests on, linked after the text. Left out when the data itself says it."
 				}
 			},
 			"required": [
@@ -486,6 +490,23 @@
 			],
 			"additionalProperties": false,
 			"description": "A short plain-language caution."
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		}
 	}
 }

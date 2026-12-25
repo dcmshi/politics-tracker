@@ -56,11 +56,13 @@ def test_elections_ontario_takes_the_file_of_all_years():
         }
     ]
     response = page("https://example.org/api/bulk-data", json.dumps(listing), TextResponse)
-    (item,) = ElectionsOntarioSpider().parse(response)
+    (item,) = ElectionsOntarioSpider(only="CS").parse(response)
     assert item["url"].endswith("/bulk-data/download?downloadToken=CS-en-AllYears")
     assert (item["subdir"], item["filename"]) == ("CS", "CS-en-AllYears.zip")
     assert item["last_modified"] == "2026-12-24T06:30:02"
+    # Any other name, or none: held data has to be asked for by name.
     assert list(ElectionsOntarioSpider(only="RTD").parse(response)) == []
+    assert list(ElectionsOntarioSpider().parse(response)) == []
 
 
 def test_elections_ontario_waits_for_permission(make):
@@ -68,10 +70,11 @@ def test_elections_ontario_waits_for_permission(make):
         return [request async for request in spider.start()]
 
     spider = make(ElectionsOntarioSpider)
-    assert spider.config["permission"] is False  # set by the owner alone: see sources.yaml
-    assert asyncio.run(requests(spider)) == []
-    spider.config = {**spider.config, "permission": True}
+    # Set by the owner alone, on 2026-12-25 for fetching only: what it brings is held.
+    assert spider.config["permission"] is True and spider.config["held"] is True
     assert len(asyncio.run(requests(spider))) == 1
+    spider.config = {**spider.config, "permission": False}
+    assert asyncio.run(requests(spider)) == []
 
 
 def test_ontario_expenses_reads_the_years_from_the_script(make):

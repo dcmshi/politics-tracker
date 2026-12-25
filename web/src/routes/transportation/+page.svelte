@@ -12,7 +12,8 @@
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import { levelsIn } from '#lib/data/levels.ts';
-	import type { CityContractRow, GasTaxRow, LateProjectRow, Level, ReportRow, TransitBudgetYear } from '#lib/data/types.ts';
+	import { loadFile } from '#lib/data/load.ts';
+	import type { CityContractRow, FundRecipientRow, GasTaxRow, LateProjectRow, Level, ReportRow, TransitBudgetYear, TransitFundRow, TransitTestRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	const page = $derived(data.result.data);
@@ -53,6 +54,31 @@
 		{ key: 'months_late', label: 'Months late', format: 'count' },
 		{ key: 'total_cost', label: 'Total cost', format: 'cad' }
 	];
+	const tests: Column<TransitTestRow>[] = [
+		{ key: 'municipality', label: 'Service' },
+		{ key: 'fare_share', label: 'Cost paid by fares', format: 'percent' },
+		{ key: 'fare_share_before', label: 'Its average before the pandemic', format: 'percent' },
+		{ key: 'fall', label: 'Fall', format: 'points' },
+		{ key: 'below_past', label: 'Further below its past than usual', format: 'yes_no' },
+		{ key: 'net_cost_per_trip', label: 'Cost of a trip beyond fares', format: 'cad_each' },
+		{ key: 'above_peers', label: 'In the highest quarter', format: 'yes_no' },
+		{ key: 'trips', label: 'Trips', format: 'count' }
+	];
+	const recipients: Column<FundRecipientRow>[] = [
+		{ key: 'recipient', label: 'Recipient', wide: true },
+		{ key: 'kind', label: 'Kind' },
+		{ key: 'province', label: 'Province' },
+		{ key: 'fiscal_year', label: 'Year' },
+		{ key: 'amount', label: 'Set aside', format: 'cad' },
+		{ key: 'prior_amount', label: 'Year before', format: 'cad' },
+		{ key: 'all_years', label: 'All years', format: 'cad' },
+		{ key: 'since', label: 'Since' }
+	];
+	const transitFund: Column<TransitFundRow>[] = [
+		{ key: 'recipient', label: 'Transit service', wide: true },
+		{ key: 'province', label: 'Province' },
+		{ key: 'amount', label: 'Ten years', format: 'cad' }
+	];
 	const gasTax: Column<GasTaxRow>[] = [
 		{ key: 'municipality', label: 'Municipality' },
 		{ key: 'year', label: 'Year' },
@@ -87,10 +113,33 @@
 				]}
 			/>
 			<TimeSeriesChart
+				title="TTC trips since 1985"
+				description="Trips in each year. A ride with a transfer is one trip."
+				data={d.ttc_long_run}
+				level="toronto"
+			/>
+			<TimeSeriesChart
 				title="Cost of each TTC trip beyond what riders pay"
 				description="As published, and in the dollars of one year so that prices do not count."
 				data={d.ttc_net_cost}
 				level="toronto"
+			/>
+		</Section>
+		<Section title="The TTC against its own past, and against others" columns>
+			<div class="stack">
+				<TimeSeriesChart
+					title="The part of the TTC’s running cost that fares pay"
+					description="Each year, beside its own average before the pandemic and the middle of Ontario’s larger services."
+					data={d.ttc_against_past}
+					level="toronto"
+				/>
+				<!-- Under the shorter of the two charts, so that both findings start side by side. -->
+				<Browse title="Both tests for each larger Ontario service" data={d.transit_tests} columns={tests} searchLabel="Search municipality" />
+			</div>
+			<RankedBarChart
+				title="The TTC beside other Ontario transit"
+				description="Cost of each trip beyond what riders paid, lowest first, in the larger services."
+				data={d.transit_compared}
 			/>
 		</Section>
 		{#if d.signals && d.initiatives}
@@ -114,11 +163,6 @@
 					{ label: 'Running costs', data: d.ttc_running_funding },
 					{ label: 'Building', data: d.ttc_building_funding }
 				]}
-			/>
-			<RankedBarChart
-				title="The TTC beside other Ontario transit"
-				description="Cost of each trip beyond what riders paid, lowest first, in the larger services."
-				data={d.transit_compared}
 			/>
 		</Section>
 		<Section title="The TTC in the City’s budgets">
@@ -182,6 +226,31 @@
 				data={d.highways}
 			/>
 			<p>For every project, with a map, see <a href={resolve('/infrastructure')}>Infrastructure</a>.</p>
+		</Section>
+		<Section
+			title="What Ottawa sets aside for cities"
+			intro="Two federal funds, as announced: not what was spent. The cities count this money as income when they use it, and Ottawa counts it as a transfer, so never add it to either."
+		>
+			<TimeSeriesChart
+				title="Toronto’s part of the federal fund for cities"
+				description="The Community-Building Fund, once the Gas Tax Fund. What Ottawa sets aside for each fiscal year, and what the City counts as income from it in each calendar year: one sum from both ends."
+				data={d.city_fund}
+			/>
+			<RankedBarChart
+				title="The federal fund for cities, by municipality"
+				description="The largest amounts the Community-Building Fund sets aside in Ontario. Cities choose what to spend it on: transit, roads, water and more."
+				data={d.fund_cities}
+			/>
+			<Browse
+				title="The federal fund for cities: every recipient in Canada"
+				remote={d.record_lists.community_building_fund
+					? { count: d.record_lists.community_building_fund, load: () => loadFile({ sample: data.result.status === 'sample' }, 'transportation/community_building_fund') }
+					: undefined}
+				columns={recipients}
+				searchLabel="Search municipality or province"
+			/>
+			<RankedBarChart title="The federal transit fund over ten years" description="The steady part of the Canada Public Transit Fund, by transit service: ten years in one sum." data={d.transit_fund} />
+			<Browse title="The federal transit fund: every transit service" data={d.transit_fund_list} columns={transitFund} searchLabel="Search service or province" />
 		</Section>
 		<Section title="Who spends the transport money">
 			<RankedBarChart

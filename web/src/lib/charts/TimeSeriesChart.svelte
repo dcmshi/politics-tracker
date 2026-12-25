@@ -48,6 +48,8 @@
 		const dates = series.flatMap((s) => s.points.map((p) => p[0])).sort();
 		return dates.length ? { first: dates[0], last: dates[dates.length - 1] } : null;
 	});
+	/** Where a line ends, for telling whether another goes on after it: the year alone in a chart of years. */
+	const ends = (date = '') => (data?.grain === 'year' ? date.slice(0, 4) : date);
 	const within = (date: string) => !!span && date > span.first && date <= span.last;
 	const cuts = $derived((key: string) => cutsFor(key, data?.events ?? []));
 
@@ -179,8 +181,9 @@
 						connectNulls: false,
 						endLabel: {
 							show: named && part === parts.length - 1,
-							// A line that ends before the others would have its name on top of them.
-							offset: points[points.length - 1]?.[0] < span!.last ? [-18, -14] : [0, 0],
+							// A line that ends before the others would have its name on top of them. A year that starts in
+							// January and one that starts in April of the same year end together.
+							offset: ends(points[points.length - 1]?.[0]) < ends(span!.last) ? [-18, -14] : [0, 0],
 							formatter: s.label,
 							color: t.ink,
 							fontFamily: t.font,

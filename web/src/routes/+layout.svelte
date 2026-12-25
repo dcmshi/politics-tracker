@@ -2,7 +2,7 @@
 	import '@fontsource-variable/public-sans/wght.css';
 	import font from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
 	import '#lib/design/app.css';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import LevelFlag from '#lib/components/LevelFlag.svelte';
@@ -13,18 +13,21 @@
 	import { REPOSITORY, REPOSITORY_ISSUES, SITE_INDEPENDENCE, SITE_NAME, SITE_PLACES } from '#lib/config.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
 	import { theme, type ThemeChoice } from '#lib/design/theme.svelte.ts';
-	import { NAV } from '#lib/nav.ts';
+	import { isAt, movedTo, NAV, type NavLink } from '#lib/nav.ts';
 	import { searchBox } from '#lib/search.svelte.ts';
 
 	let { children } = $props();
 
-	const plain = (path: string) => path.replace(/\/+$/, '');
-	const samePage = (href: string) => plain(href) === plain(page.url.pathname);
-
 	/** The menu on a small screen. */
 	let open = $state(false);
 	let menu = $state.raw<HTMLButtonElement>();
-	afterNavigate(() => (open = false));
+	afterNavigate(() => {
+		open = false;
+		// A link to a section that has since moved to the page under this one.
+		const { hash, pathname } = page.url;
+		const next = hash && !document.getElementById(hash.slice(1)) && movedTo(pathname);
+		if (next) void goto(next + hash, { replaceState: true });
+	});
 
 	let choice = $state<ThemeChoice>(theme.choice);
 	$effect(() => {
@@ -37,6 +40,12 @@
 	<!-- Asked for with the page, not after its styles, so the text is drawn once. -->
 	<link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
+
+{#snippet menuLink(link: NavLink)}
+	<a href={link.href} aria-current={isAt(link.href, page.url.pathname) ? 'page' : undefined}>
+		{#if link.level}<span class="key" style:background={levelCssColor(link.level)}></span>{/if}{link.label}{#if link.level}<span class="flag"><LevelFlag level={link.level} height="0.8rem" /></span>{/if}
+	</a>
+{/snippet}
 
 <a class="skip" href="#main">Skip to content</a>
 <svelte:window
@@ -64,9 +73,12 @@
 					<ul>
 						{#each group.links as link (link.href)}
 							<li>
-								<a href={link.href} aria-current={samePage(link.href) ? 'page' : undefined}>
-									{#if link.level}<span class="key" style:background={levelCssColor(link.level)}></span>{/if}{link.label}{#if link.level}<span class="flag"><LevelFlag level={link.level} height="0.8rem" /></span>{/if}
-								</a>
+								{@render menuLink(link)}
+								{#if link.children}
+									<ul>
+										{#each link.children as child (child.href)}<li>{@render menuLink(child)}</li>{/each}
+									</ul>
+								{/if}
 							</li>
 						{/each}
 					</ul>
@@ -194,10 +206,16 @@
 		text-decoration: none;
 		font-size: var(--text-sm);
 	}
+	/* A page under another: its name begins where the other's does. */
+	nav li li a {
+		padding-left: calc(var(--s3) + 10px + var(--s2));
+		color: var(--ink-2);
+	}
 	nav li a:hover {
 		background: var(--surface-2);
 	}
 	nav li a[aria-current] {
+		color: var(--ink);
 		background: var(--surface-2);
 		font-weight: 650;
 	}

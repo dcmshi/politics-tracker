@@ -10,7 +10,7 @@ from itertools import groupby
 
 from export import headlines as say
 from export.common import breaks, breaks_of, cad, real_change, share, time_series, year_after, year_label
-from export.config import INCOMPLETE_BEFORE
+from export.config import INCOMPLETE_BEFORE, NAME_KINDS
 
 PAYEES_SHOWN = 10  # per program and year; the rest are one amount
 
@@ -22,6 +22,7 @@ class PayeeLists:
         self.db, self.level, self.kind = db, level, kind
         self.years = defaultdict(dict)  # {organization: {year: its rows, largest program first}}
         self.program_names = defaultdict(dict)  # {organization: {program id: newest name}}
+        db.setup("named")
         rows = db.rows("explore_payees", {"source": kind.source, "shown": PAYEES_SHOWN})
         for (organization_id, start), group in groupby(
             rows, key=lambda row: (row["organization_id"], row["year_start"])
@@ -94,7 +95,15 @@ class PayeeLists:
                             "program": programs[row["program_id"]],
                             "amount": cad(row["amount"]),
                             "unnamed": cad(row["unnamed"]),
-                            **({"withheld": cad(row["withheld"])} if row["withheld"] is not None else {}),
+                            **(
+                                {
+                                    "not_named": [
+                                        [kind, cad(float(amount))] for kind, amount in row["not_named"]
+                                    ]
+                                }
+                                if row["not_named"]
+                                else {}
+                            ),
                             "payee_count": row["payee_count"],
                             "payees": [
                                 [place_of(payee), cad(float(amount))] for payee, amount in row["payees"]
@@ -132,4 +141,22 @@ def payee_page(level, organization_id, name, lists):
     kinds = [found for kind in lists if (found := kind.block(organization_id, name, place_of))]
     if not kinds:
         return None
-    return {"level": level, "id": organization_id, "name": name, "payees": list(names), "kinds": kinds}
+    reasons = {
+        kind
+        for block in kinds
+        for year in block["years"]
+        for program in year["programs"]
+        for kind, _ in program.get("not_named", ())
+    }
+    return {
+        "level": level,
+        "id": organization_id,
+        "name": name,
+        "payees": list(names),
+        **(
+            {"not_named_labels": {key: kind.plural for key, kind in NAME_KINDS.items() if key in reasons}}
+            if reasons
+            else {}
+        ),
+        "kinds": kinds,
+    }

@@ -32,9 +32,12 @@ site is built, and folders of files the site fetches when a reader gets to them.
 | Page | File |
 |---|---|
 | `/` | `overview.json` |
-| `/federal` | `federal.json`, and `federal/`: `written_off`, `losses`, `tax_measures`, `crown_corporations` |
+| `/federal` | `federal.json` |
+| `/federal/finances` | `federal_finances.json`, and `federal_finances/`: `written_off`, `losses`, `tax_measures`, `crown_corporations` |
 | `/ontario` | `ontario.json`, and `ontario/school_boards.json` |
+| `/ontario/finances` | `ontario_finances.json` |
 | `/toronto` | `toronto.json` |
+| `/toronto/finances` | `toronto_finances.json` |
 | `/explore` | `explore.json`, and `explore/<level>/`: `index`, `years/<year>`, `organizations/<id>`, `payees/<id>`, `separate/<key>` |
 | `/sectors` | `sectors.json` |
 | `/contracts` | `contracts.json` |
@@ -58,8 +61,9 @@ npm run validate-data -- --schema    # also write static/schema/, which the Pyth
 npm run sample-data                  # rewrite the samples
 ```
 
-`validate-data` also checks that the catalogue and `llms.txt` match the files there are. Beside `data/`, the export writes `static/summaries/`,
-`llms.txt`, `sitemap.xml` and `robots.txt` (`export/access.py`), from the list of pages and sections in `export/site.py`.
+`validate-data` also checks that the catalogue, `llms.txt` and `llms-full.txt` match the files there are. Beside `data/`, the export writes `static/summaries/`,
+`llms.txt`, `llms-full.txt`, `sitemap.xml` and `robots.txt` (`export/access.py`), from the list of pages and sections in `export/site.py`. What each is for is in
+[`docs/data-access.md`](../docs/data-access.md).
 
 Files are read when the site is built, so rebuild after exporting. In dev, restart the server after adding a new file.
 
@@ -87,7 +91,7 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | `src/lib/charts` | One component per kind of chart, each taking `data` as exported |
 | `src/lib/charts/marks` | The drawn parts those share: named bars, columns, dot rows, 100% bars, small line panels |
 | `src/lib/components` | Page shell, sections, folded record lists, table, map, the explorer, signals, votes |
-| `src/routes` | One folder per page; `[level=level]` serves every government |
+| `src/routes` | One folder per page; `[level=level]` serves every government, and `[level=level]/finances` its finances |
 | `static/geo` | Boundaries: Toronto wards (City of Toronto, Open Government Licence), Canada and US (Natural Earth, public domain) |
 
 ## One way to do each thing
@@ -104,7 +108,8 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | Which years a source covers, or a count of affected records | `Database.coverage` and `export/facts.py`: a caveat names a `{placeholder}`. Never typed |
 | Records known to be incomplete, or a period still running | `incomplete_before` and `partial_after` on the block, with `incomplete_series` when only one line is incomplete; partial columns are hatched |
 | The day of a vote | `voteDay` in `web/src/lib/data/vote-days.ts`: the day, the meeting's days, or "Likely ..." |
-| Records without a vendor, recipient or payee | `apart` of the ranking, with "... not stated" |
+| Records without a vendor, recipient or payee | `not_named` of a ranking, one amount for each reason, which `NotNamed` lists beside the bars and never as one of them; `<field>_missing` beside an empty name in a row, which `DataTable` prints. The words are `NAME_KINDS` in `export/config.py`: never type them |
+| The official page a statement rests on | `source` of a break in `BREAKS` or of a `note()`; `Cited` links it after the text |
 | Records that may be listed twice | `possible_duplicate_of` in the row, in a column "May be the same as" |
 | A long list of records | `Browse`; one too long to embed in the page goes in its own file and is passed as `remote` |
 | Charts that only add detail to a section | `Fold`: one line that names them, drawn when opened. A section keeps one leading chart, two at most, outside it. The smoke test opens every fold |
@@ -115,7 +120,7 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | Who governed, behind a line | `level` on `TimeSeriesChart`. Bands are grey: a party's colour would read as a government or a verdict |
 | Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
-| A name from a register or an expense report (who gave, who was paid) | `organization()` in `export/private.py`, in the export: it lets a name through only when it shows an organization. The site never gets the others, and says so in the source's caveat |
+| A name from a register or an expense report (who gave, who was paid) | `organization(name, db.once(known_names))` in `export/private.py`, in the export: it lets a name through when it says it is an organization, is a well-known company (`ingest/seeds/known_organizations.csv`) or is a vendor of the governments and does not read like a person's. The site never gets the others, and says so in the source's caveat |
 | Figures that could show what one person gave | folded into "others", or left out, under `FEWEST_CONTRIBUTIONS` in `export/config.py`. Never only hidden by the page |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it. Attach `marks/roving` to the marks' parent, so the arrow keys read them one by one |
 | A small line plot, or several on one time axis | `marks/LinePanel`; bind `at` so that all of them read the same period |
@@ -128,6 +133,8 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | The site's name and address, what it covers, the line saying it is independent, or a link to the repository | `src/lib/config.ts`, the one place each is written |
 | A page in the menu | an entry in `src/lib/nav.ts`: its group, its name and one line about it. The menu, the search and, when it has a question (`ask`), the ways in on the overview follow |
 | Something a reader can look up by name | a kind in `SEARCH_KINDS` (`src/lib/data/search.ts`) and its entries in `src/routes/search.json/+server.ts`, which makes the list from the data files when the site is built. Never private people |
+| A page about part of the same thing, such as a government's finances | `children` of its entry in `nav.ts`. The menu sets it under the other, `PageShell` gives both the same tabs and names the next page at the end |
+| A section that moves to a page under this one, or changes its title | nothing for the move: a link to a section that a page lacks is followed to the page under it (`+layout.svelte`). A new title keeps the old one in `was` on `Section`. Add the old address to `MOVED` in `scripts/smoke.mjs` |
 | Opening the search from a page | `searchBox.open(text)` |
 | A headline number | `StatCard`: how it is counted is always in view, and opens to the definition, the total and the source |
 | A table wider than the screen | `ScrollArea`, which `DataTable` uses: keyboard scrolling, a shaded edge where more is hidden, headings that stay |
@@ -152,18 +159,30 @@ runs and need no measuring.
 add it to its page in `export/site.py` for the Markdown summary and to `scripts/make-sample-data.mjs`, and add a test to `tests/test_site_sections.py`. `run_export` in the tests checks every file it writes.
 
 **A section of a page.** Put a `Section` in the page. On the government pages a section that not every government can fill is
-a builder in `SECTIONS` in `export/pages/levels.py`; the page shows it when the block is not null.
+a builder in `SECTIONS` in `export/pages/levels.py` or `export/pages/finances.py`; the page shows it when the block is not null.
+
+**Two pages for each government.** Every government has the same two, whatever their length. The question a reader comes with decides
+where a section goes:
+
+| Page | The question | Holds |
+|---|---|---|
+| `/federal` and so on (`LevelPage`) | What is it spent on, through whom, who was paid, and how has that changed? | sectors, organizations and programs, results, the year as it goes, bodies it funds (school boards), how many people a program serves, who was paid |
+| `/federal/finances` and so on (`FinancesPage`) | What does it live on, owe, own and employ? | revenue by kind, debt and interest, property tax, reserves, money not collected, tax measures, companies it owns, what the legislature was asked to approve, staff and public salaries |
+
+A chart that sets revenue beside spending is about finances; a list of what each organization spent is about spending, also when both come from
+one source. A note goes with the block it is about: `notes_about()` puts it on the page that has the block.
 
 **A government.** Add it to `GOVERNMENTS` in `export/config.py`, to `Level` and `PageDataMap` in `types.ts`, to `src/lib/data/levels.ts`,
 and give it a colour in `palette.ts`. If its terms allow, add its flag to `flags.ts`. The menu, its page, the filters and the comparison charts follow from those.
 
 **A source of dollars.** Describe it in `SOURCES` in `export/sources.py` with a `basis`; add one to `BASES` if none fits. If it counts a government's
 whole spending, give the basis its `source` and add it to `ways` in `export/config.py`: totals, notes and the About page follow. A source that
-fills no core table also goes in `RAW_SOURCES`.
+fills no core table also goes in `RAW_SOURCES`, or in `RAW_LISTS` if it is one list with a day of publication.
 
-**A signal.** Put its threshold in `SIGNAL_RULES` in `export/config.py` and a query in `export/queries/signal_<name>.sql`, then add an entry to
+**A signal.** (The recipe is in `AGENTS.md`.) Put its threshold in `SIGNAL_RULES` in `export/config.py` and a query in `export/queries/signal_<name>.sql`, then add an entry to
 `SIGNALS` in `export/signals.py`: name, measure, rule in words, ordinary reason, and which source it runs on. The closer-look page, its
-filters and the explorer pick it up from the data; the site has no list of its own. A line that is not a program goes in
+filters and the explorer pick it up from the data; the site has no list of its own. A rule about a whole government returns no
+organization. For bodies the explorer lacks, `section` says where the site shows every figure tested. A line that is not a program goes in
 `ingest/seeds/signal_exclusions.csv`.
 
 **A step, source or kind of record in the explorer.** Change the government's entry in `EXPLORERS` in `export/pages/explore.py`. What a

@@ -5,10 +5,17 @@ sentence changes with the data. One that has nothing to report gives "".
 """
 
 from collections.abc import Callable
+from datetime import date
 from functools import partial
 
 from export.common import counted, dollars, percent, period_words, year_label, year_ranges
-from export.config import CONTRACTS_FROM, DISCLOSED_ABOVE, DUPLICATE_MIN_VALUE
+from export.config import (
+    CONTRACTS_FROM,
+    DISCLOSED_ABOVE,
+    DUPLICATE_MIN_VALUE,
+    NAME_KINDS,
+    SIGNAL_RULES,
+)
 from export.counts import central_contracts
 from export.headlines import money
 
@@ -58,16 +65,32 @@ def possible_duplicate_contracts(db, level):
     )
 
 
-def not_stated(db, source, table, column, amount, words):
-    """How many of a source's records give no name. ``words`` is (what the records are, what the name is of)."""
-    row = db.rows("facts_not_stated", {"source": source}, table=table, column=column, amount=amount)[0]
-    if not row["records"]:
+def names_missing(db, source, table, column, amount, words):
+    """How many of a source's records give no name, and why. ``words`` is (what the records are, what the name is of)."""
+    db.setup("named")
+    found = {
+        row["kind"]: row
+        for row in db.rows(
+            "names_missing",
+            {"source": source},
+            table=table,
+            column=column,
+            amount=amount,
+            scope="source = $source",
+        )
+    }
+    if not found:
         return ""
     record, noun = words
-    return (
-        f"{counted(row['records'], record)}, worth {money(row['amount'])}, without a {noun}'s name: the publisher withholds it or left it "
-        f"out. They are in the totals, but in no ranking or share of {noun}s."
-    )
+    parts = [
+        f"{counted(found[key]['records'], record)}, worth {money(found[key]['value'])}, {kind.in_words.format(noun=noun)}"
+        for key, kind in NAME_KINDS.items()
+        if key in found
+    ]
+    text = f"Some records name no {noun}: {'; '.join(parts)}. They are in the totals, but in no ranking or share of {noun}s."
+    if "category" in found and noun == "recipient":
+        text += " Leaving out the names of private individuals is normal practice, not a gap."
+    return text
 
 
 def method_unknown(db):
@@ -187,14 +210,14 @@ def lobbying_ontario_read(db):
     )
 
 
-VENDORS = {"table": "core.contracts", "column": "vendor", "amount": "value", "words": ("contract", "vendor")}
+VENDORS = {"table": "named_contracts", "column": "vendor", "amount": "value", "words": ("contract", "vendor")}
 RECIPIENTS = {
-    "table": "core.grants",
+    "table": "named_grants",
     "column": "recipient",
     "amount": "value",
     "words": ("grant", "recipient"),
 }
-PAYEES = {"table": "core.payments", "column": "payee", "amount": "amount", "words": ("line", "payee")}
+PAYEES = {"table": "named_payments", "column": "payee", "amount": "amount", "words": ("line", "payee")}
 
 
 def purchases_gap(db):
@@ -229,6 +252,29 @@ def senate_gap(db):
     return f"The trips listed add up to {percent(share)} of the travel in senators' quarterly totals; the rest is not itemized."
 
 
+def boards_in_year(db, start):
+    """How far Ontario's school boards were over their plans in one school year, and how much more they took in."""
+    rows = [
+        row
+        for row in db.rows("finances_school_boards")
+        if row["year_start"] == start and row["budget"] and row["spent"] is not None
+    ]
+    if not rows:
+        return ""
+    over = sum(row["spent"] / row["budget"] - 1 >= SIGNAL_RULES["board_over"] for row in rows)
+    more, extra = (
+        sum((row[done] or 0) - (row[planned] or 0) for row in rows)
+        for done, planned in (("spent", "budget"), ("revenue", "planned_revenue"))
+    )
+    earlier = sum(row["earlier_grants"] or 0 for row in rows)
+    of_it = f", of which {money(earlier)} was grants for earlier years" if earlier > 0 else ""
+    boards = f"All {len(rows)} boards" if over == len(rows) else f"{over} of the {len(rows)} boards"
+    return (
+        f"{boards} were {percent(SIGNAL_RULES['board_over'])} or more over plan that year. Together they spent {money(more)} more than planned "
+        f"and took in {money(extra)} more{of_it}."
+    )
+
+
 FACTS: dict[str, Callable[..., str]] = {
     fact.__name__: fact
     for fact in (
@@ -244,13 +290,14 @@ FACTS: dict[str, Callable[..., str]] = {
         central_overlap,
     )
 }
+FACTS["boards_2023"] = partial(boards_in_year, start=date(2023, 9, 1))
 FACTS |= {
     f"possible_duplicate_contracts_{level}": partial(possible_duplicate_contracts, level=level)
     for level in ("federal", "toronto")
 }
 FACTS |= {
     # "no_name_federal_contracts" and so on, from the source's key.
-    f"no_name_{source.replace('.', '_')}": partial(not_stated, source=source, **kind)
+    f"no_name_{source.replace('.', '_')}": partial(names_missing, source=source, **kind)
     for kind, sources in (
         (VENDORS, ("federal.contracts", "toronto.awarded_contracts", "toronto.non_competitive_contracts")),
         (RECIPIENTS, ("federal.grants", "toronto.community_grants")),
@@ -259,6 +306,7 @@ FACTS |= {
             (
                 "public_accounts.transfer_payments",
                 "public_accounts.professional_services",
+                "federal_finances.land_and_buildings",
                 "ontario.payments",
                 "toronto.consulting",
             ),

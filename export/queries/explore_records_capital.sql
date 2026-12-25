@@ -11,6 +11,7 @@ WITH projects AS (
         sum(amount) OVER (PARTITION BY organization_id, year_start) AS total_amount
     FROM projects
 )
-SELECT organization_id, year_start, total_count, total_amount, NULL AS date, coalesce(program, 'Not stated') AS name, NULL AS description,
+SELECT organization_id, year_start, total_count, total_amount, NULL AS date, coalesce(program, 'Not stated') AS name, NULL AS name_name_kind,
+    NULL AS description,
     amount, NULL AS original_amount, NULL AS end_date, NULL AS detail, NULL AS reference
 FROM ranked WHERE place <= $shown ORDER BY organization_id, year_start, place;

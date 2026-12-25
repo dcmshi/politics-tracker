@@ -1,4 +1,4 @@
-"""Transportation: transit trips and fares, transit in every municipality's return, highway work.
+"""Transportation: transit trips and fares, transit in every municipality's return, federal funds, highway work.
 
 None of it is added to core.spending, because each source repeats dollars that are already
 there or counts something else:
@@ -8,6 +8,8 @@ there or counts something else:
 - The transit lines of the Financial Information Return are, for Toronto, the same dollars as
   legislatures.fir_toronto in core.spending, set beside the fares, grants and trips of the
   same return. For other municipalities they are money the Province partly paid.
+- The two federal funds publish what is set aside for each city. The cities count the same money as
+  income in their returns, and Ottawa as transfers in its accounts.
 - The highway programs publish a range of cost per contract, never a cost.
 """
 
@@ -17,9 +19,11 @@ import re
 import zipfile
 from datetime import date
 
-from ingest.common import first_match, full_match, raw_files, replace_source
+from parsel import Selector
+from python_calamine import CalamineWorkbook
+
+from ingest.common import first_match, full_match, raw_files, replace_source, table_from_rows
 from ingest.reference import DOLLARS, statcan_table
-from ingest.toronto import table_from_rows
 
 # --- Statistics Canada: trips and fares by month --------------------------------------------
 
@@ -83,6 +87,216 @@ def load_transit_monthly(con):
               FROM raw.transit_monthly)
         WHERE place IS NOT NULL AND trips IS NOT NULL
     """,
+    )
+
+
+# --- The TTC's own count of trips -------------------------------------------------------------
+
+# Heading of each part of the sheet -> how it splits the same total.
+RIDERSHIP_VIEWS = {"WHO": "fare", "WHERE": "vehicle", "WHEN": "day"}
+RIDERSHIP_TOTAL = "SYSTEM TOTAL"
+
+
+def ttc_ridership(rows):
+    """(year, view, group, item, trips, is_total) from the TTC's sheet, which gives thousands of trips.
+
+    The sheet splits the total three times: by fare, by vehicle and by kind of day. The first word of a
+    part stands in the first column, that of a group in the second, and "N/A" is a fare that did not exist.
+    """
+    start = next(i for i, row in enumerate(rows) if "FARE MEDIA" in str(row))
+    first = next(i for i, cell in enumerate(rows[start]) if re.search(r"\d{4}", str(cell)))
+    years = [int(first_match(r"\d{4}", str(cell))) for cell in rows[start][first:]]
+    view = group = None
+    for row in rows[start + 1 :]:
+        words = [" ".join(str(cell).split()) for cell in row[:first]]
+        values = row[first:]
+        view = next((RIDERSHIP_VIEWS[word] for word in words if word in RIDERSHIP_VIEWS), view)
+        words = [word for word in words if word and word not in RIDERSHIP_VIEWS]
+        if not any(isinstance(value, float) for value in values):
+            group = words[-1] if words else group
+            continue
+        is_total = words[-1] in (RIDERSHIP_TOTAL, "SUB-TOTAL")
+        for year, value in zip(years, values, strict=True):
+            if isinstance(value, float):
+                yield (
+                    year,
+                    view,
+                    None if words[-1] == RIDERSHIP_TOTAL else group,
+                    words[-1],
+                    round(value * 1000),
+                    is_total,
+                )
+        if is_total:
+            group = None
+
+
+def load_ttc_ridership(con):
+    """The TTC's trips from 1985 to 2019, by fare, vehicle and kind of day: raw.ttc_ridership.
+
+    The yearly totals go to core.reference_series. They are those of the City's return to the Province in
+    the years both have (2014 to 2019), but for 2015, when the return adds free rides at the Pan Am Games.
+    """
+    files = raw_files("toronto_open_data", "ttc_ridership_analysis", "*.xlsx")
+    if not files:
+        print("note    transport.ttc_ridership: no file, skipped")
+        return
+    sheet = CalamineWorkbook.from_path(files[-1]).get_sheet_by_index(0).to_python()
+    rows = list(ttc_ridership(sheet))
+    totals = {}
+    for year, view, _, item, trips, _ in rows:
+        if item == RIDERSHIP_TOTAL:
+            totals.setdefault(year, {})[view] = trips
+    if any(len(found) != len(RIDERSHIP_VIEWS) or len(set(found.values())) > 1 for found in totals.values()):
+        raise ValueError(f"{files[-1].name}: the three ways of splitting the trips do not have one total")
+    table_from_rows(
+        con,
+        "raw.ttc_ridership",
+        {
+            "year": "INTEGER",
+            "view": "VARCHAR",
+            "part": "VARCHAR",
+            "item": "VARCHAR",
+            "trips": "BIGINT",
+            "is_total": "BOOLEAN",
+            "source_file": "VARCHAR",
+        },
+        [(*row, files[-1].name) for row in rows],
+    )
+    replace_source(
+        con,
+        "core.reference_series",
+        "transport.ttc_ridership",
+        f"""
+        SELECT 'transit_trips_yearly' AS series, 'TTC' AS geography, make_date(year, 12, 31) AS period_date,
+            trips::DOUBLE AS value, source_file
+        FROM raw.ttc_ridership WHERE item = '{RIDERSHIP_TOTAL}' AND view = 'fare'
+        """,
+    )
+
+
+# --- Federal money set aside for cities and towns ----------------------------------------------
+
+FUND_COLUMNS = {
+    "Province/Territory": "province",
+    "Location/Lieu": "place",
+    "Ultimate Recipient/": "recipient",
+    "Ultimate recipient Type": "recipient_type",
+}
+
+
+def fund_rows(path):
+    """One row per recipient and fiscal year of the fund's bilingual file, from its English columns."""
+    with path.open(encoding="cp1252", newline="") as handle:
+        heading, *rows = csv.reader(handle)
+    places = {
+        name: next(i for i, text in enumerate(heading) if text.startswith(start) and "(English" in text)
+        for start, name in FUND_COLUMNS.items()
+    }
+    years = {i: text for i, text in enumerate(heading) if re.fullmatch(r"\d{4}-\d{4}", text.strip())}
+    for row in rows:
+        names = [row[i].strip() or None for i in places.values()]
+        for i, year in years.items():
+            if row[i].strip():
+                label = f"{year.strip()[:4]}-{year.strip()[-2:]}"
+                yield [*names, label, row[i].replace(",", "").replace("$", "").strip(), path.name]
+
+
+def page_tables(html):
+    """The rows of each table of a page of the infrastructure department, as lists of cells."""
+    for grid in Selector(html).css("main table"):
+        yield [
+            [" ".join("".join(cell.css("::text").getall()).split()) for cell in row.css("th, td")]
+            for row in grid.css("tr")
+        ]
+
+
+def dollars(text):
+    """'$189, 201,790' -> 189201790."""
+    return int(full_match(r"\$([\d, ]+)", text)[1].replace(",", "").replace(" ", ""))
+
+
+def load_community_building_fund(con):
+    """The Canada Community-Building Fund, once the Gas Tax Fund: what is set aside for each municipality.
+
+    raw.community_building_fund: one row per recipient and fiscal year, from 2005-06 to next year's plan. The
+    doubled years, 2019-20 and 2021-22, hold one-time additions. raw.community_building_fund_provinces: what each
+    province gets, 2014-15 to 2023-24, with those additions apart (``is_top_up``); the recipients of a province
+    add up to a little less, because a part pays for running the fund or goes to associations.
+    """
+    files = raw_files("canada_open_data", "community_building_fund", "*.csv")
+    if not files:
+        print("note    transport.community_building_fund: no file, skipped")
+        return
+    table_from_rows(
+        con,
+        "raw.community_building_fund",
+        {
+            **dict.fromkeys((*FUND_COLUMNS.values(), "fiscal_year"), "VARCHAR"),
+            "amount": "DECIMAL(18, 2)",
+            "source_file": "VARCHAR",
+        },
+        fund_rows(files[-1]),
+    )
+    rows = []
+    for path in raw_files("reports", "federal_transit_allocations", "community-building-fund-*.html"):
+        for heading, *lines in page_tables(path.read_text(encoding="utf-8")):
+            for province, *amounts in lines:
+                for column, amount in zip(heading[1:], amounts, strict=True):
+                    # The last table ends with the sums over all years.
+                    if province != "Total" and not column.startswith("Total"):
+                        first, last = re.findall(r"\d{4}", column)[-2:]
+                        rows.append(
+                            [
+                                province,
+                                f"{first}-{last[-2:]}",
+                                column.startswith("Budget"),
+                                dollars(amount),
+                                path.name,
+                            ]
+                        )
+    table_from_rows(
+        con,
+        "raw.community_building_fund_provinces",
+        {
+            "province": "VARCHAR",
+            "fiscal_year": "VARCHAR",
+            "is_top_up": "BOOLEAN",
+            "amount": "DECIMAL(18, 2)",
+            "source_file": "VARCHAR",
+        },
+        rows,
+    )
+
+
+def load_public_transit_fund(con):
+    """The Canada Public Transit Fund's baseline money for ten years, by transit service: raw.public_transit_fund."""
+    files = raw_files("reports", "federal_transit_allocations", "public-transit-fund-*.html")
+    if not files:
+        print("note    transport.public_transit_fund: no page, skipped")
+        return
+    html = files[-1].read_text(encoding="utf-8")
+    changed = Selector(html).css('meta[name="dcterms.modified"]::attr(content)').get()
+    [[_, *rows]] = page_tables(html)
+    table_from_rows(
+        con,
+        "raw.public_transit_fund",
+        {
+            "recipient": "VARCHAR",
+            "province": "VARCHAR",
+            "ten_year_amount": "DECIMAL(18, 2)",
+            "published": "DATE",
+            "source_file": "VARCHAR",
+        },
+        [
+            [
+                re.sub(r"\( | \)", lambda found: found[0].strip(), recipient),
+                province,
+                dollars(amount),
+                changed,
+                files[-1].name,
+            ]
+            for recipient, province, amount in rows
+        ],
     )
 
 
@@ -260,6 +474,9 @@ def load_highway_programs(con):
 
 LOADERS = {
     "transit_monthly": load_transit_monthly,
+    "ttc_ridership": load_ttc_ridership,
+    "community_building_fund": load_community_building_fund,
+    "public_transit_fund": load_public_transit_fund,
     "municipal_transit": load_municipal_transit,
     "highway_programs": load_highway_programs,
 }

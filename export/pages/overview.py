@@ -17,7 +17,7 @@ from export.common import (
     year_label,
 )
 from export.config import GOVERNMENTS, LEVEL_LABEL, LEVELS
-from export.counts import explain, sector_years, totals
+from export.counts import explain, result_changes, result_difference, sector_years, totals
 from export.pages import finance_sections as finances
 from export.pages import spending as sp
 
@@ -42,7 +42,12 @@ def overview(db):
         "all_governments_debt": net_debt,
         "money_flow": money_flow(db, by_sector),
     }
-    return {**page, "differences": explain(db, page, ABOUT, by_purpose={"per_hundred"}), "notes": NOTES}
+    results = page["federal_balance"] and result_difference(db, "federal", "federal_balance", "federal_costs")
+    return {
+        **page,
+        "differences": explain(db, page, ABOUT, by_purpose={"per_hundred"}) + ([results] if results else []),
+        "notes": NOTES,
+    }
 
 
 NOTES = [
@@ -121,8 +126,13 @@ def per_hundred(db, by_sector):
 
 
 def federal_balance(db, months):
-    """Revenue minus spending per fiscal year, with the year still running marked as partial."""
+    """Revenue minus spending per fiscal year, with the year still running marked as partial.
+
+    The newest months are only in the monthly accounts, so every column is from them. The final result is beside each
+    year that has one.
+    """
     years = sp.by_fiscal_year(months)
+    final = {start: after for start, (_, after, _) in result_changes(db, "federal").items()}
     rows = []
     for start, found in years.items():
         if any(row["expenses"] is None or row["revenue"] is None for row in found):
@@ -140,13 +150,17 @@ def federal_balance(db, months):
                 "revenue": revenue,
                 "spending": spending,
                 "balance": revenue - spending,
+                "final_balance": cad(final.get(start)),
                 "partial_label": partial,
             }
         )
     if not rows:
         return None
     through = period_end(max(row["period_start"] for row in months), "month")
-    block = {"headline": None, "rows": rows, "sources": [db.ref(sp.MONTHLY, through)]}
+    sources = [db.ref(sp.MONTHLY, through)]
+    if final:
+        sources.append(db.ref(finances.ACCOUNTS, year_end(max(final))))
+    block = {"headline": None, "rows": rows, "sources": sources}
     return titled(block, say.balance(block))
 
 

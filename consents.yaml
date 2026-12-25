@@ -1,0 +1,15 @@
+# Written consents of publishers whose terms of use ask for one before their data is reused.
+# None has been given yet, so everything marked `held: true` in sources.yaml stays off the site.
+#
+# When one arrives, add a record here, then set `held: false` on its datasets in sources.yaml.
+# Neither alone publishes anything: see tracker_scrapers/held.py. Every field is required.
+#
+# consents:
+#   - publisher: Example Transit Agency
+#     datasets: [reports/example_reports]   # as <spider>/<name>, or <spider> for all it fetches
+#     date: 2027-01-31                      # of the letter or email
+#     given_by: Licensing office            # an office or a role, never a person's name
+#     record: https://example.org/letter    # where the consent can be read, or the file that holds it
+#     covers: Figures from the annual reports, on a non-commercial site, with the agency named
+
+consents: []

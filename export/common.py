@@ -12,12 +12,19 @@ from export.config import (
     BREAKS,
     CALENDAR_YEARS,
     DUPLICATE_MIN_VALUE,
+    FARE_BASE_YEARS,
     GOVERNMENTS,
+    MIN_TRIPS,
+    NAME_KINDS,
     PARTY_NAMES,
+    PERIOD_NOTES,
+    RAW_LISTS,
     RAW_SOURCES,
     RECORD_DAYS,
+    SIGNAL_RULES,
     WINDOW,
 )
+from export.held import Guarded, check, refuse
 from export.sources import BASES, SOURCES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,20 +32,24 @@ QUERIES = Path(__file__).with_name("queries")
 
 
 class Database:
-    """Read-only access to the DuckDB file, plus the temporary views the queries share."""
+    """Read-only access to the DuckDB file, plus the temporary views the queries share.
+
+    It cannot read data whose publisher has not agreed to its reuse: see export/held.py.
+    """
 
     def __init__(self, path):
         if not Path(path).exists():
             raise SystemExit(f"No database at {path}. Run the loaders first: uv run python -m ingest")
-        self.con = duckdb.connect(str(path), read_only=True)
+        self.con = Guarded(duckdb.connect(str(path), read_only=True))
         # One thread-independent order for text aggregates such as mode() and any_value().
         self.con.execute("SET preserve_insertion_order = true; SET threads = 1")
         self.tables = {
             f"{schema}.{name}"
             for schema, name in self.con.execute(
-                "SELECT schema_name, table_name FROM duckdb_tables()"
+                "SELECT schema_name, table_name FROM duckdb_tables() WHERE schema_name <> 'held'"
             ).fetchall()
         }
+        check(self.con, self.tables)
         self._ready = set()
         self._built = {}
 
@@ -67,6 +78,27 @@ class Database:
             if name in self._ready:
                 continue
             extra = {}
+            if name == "named":
+                extra = {
+                    "labels": " ".join(
+                        f"WHEN '{kind}' THEN '{found.label}'" for kind, found in NAME_KINDS.items()
+                    ),
+                    "contracts": self._absent(
+                        "core.contracts",
+                        {"organization_name_kind": "VARCHAR", "vendor_name_kind": "VARCHAR"},
+                    ),
+                    "grants": self._absent("core.grants", {"recipient_name_kind": "VARCHAR"}),
+                    "payments": self._absent("core.payments", {"payee_name_kind": "VARCHAR"}),
+                }
+            if name == "contracts":
+                self.setup("named")
+            if name == "transit_tests":
+                extra = {
+                    "min_trips": str(MIN_TRIPS),
+                    "base_first": str(FARE_BASE_YEARS[0]),
+                    "base_last": str(FARE_BASE_YEARS[1]),
+                    "quantile": str(SIGNAL_RULES["peer_quantile"]),
+                }
             if name == "dated_votes":
                 columns = {
                     "vote_date_end": "DATE",
@@ -104,7 +136,7 @@ class Database:
         return "".join(f", NULL::{kind} AS {name}" for name, kind in columns.items() if name not in present)
 
     def _record_tables(self):
-        """The parts of setup_record_days.sql that follow from config.RECORD_DAYS and RAW_SOURCES."""
+        """The parts of setup_record_days.sql that follow from config.RECORD_DAYS, RAW_SOURCES and RAW_LISTS."""
         parts = [
             f"SELECT source, '{table}', {'NULL' if table in CALENDAR_YEARS else 'level'}, {day}, count(*), true FROM {table} GROUP BY ALL"
             for table, day in RECORD_DAYS.items()
@@ -113,6 +145,11 @@ class Database:
             f"SELECT '{source}', '{table}', NULL, make_date({year}::INTEGER, 12, 31), count(*), false FROM {table} "
             f"WHERE {rows} AND make_date({year}::INTEGER, 12, 31) <= (SELECT last_day FROM loaded) GROUP BY ALL"
             for source, (table, year, rows) in RAW_SOURCES.items()
+            if table in self.tables
+        ]
+        parts += [
+            f"SELECT '{source}', '{table}', NULL, {day}, count(*), false FROM {table} WHERE {day} IS NOT NULL GROUP BY ALL"
+            for source, (table, day) in RAW_LISTS.items()
             if table in self.tables
         ]
         # Lines for a period, not records: a plan counts only for a source that publishes nothing else.
@@ -206,6 +243,7 @@ class Database:
         source is counted another way than usual. ``money=False``: the block shows no dollars.
         A budget for a year that is not over has no newest day: ``covers`` says which years it is for.
         """
+        refuse(source)
         info = SOURCES.get(source)  # None for a loader export/sources.py does not describe yet
         words = [caveat if caveat is not None else info["caveat"], info["always"]] if info else []
         found = BASES[basis or info["basis"]] if info and money and (basis or info["basis"]) else None
@@ -447,9 +485,26 @@ def windows(db):
 # --- Blocks -------------------------------------------------------------------
 
 
-def note(title, text, about=None):
-    """A caution. ``about`` is the block it belongs beside; None puts it at the top of the page."""
-    return {"title": title, "text": text, "about": about}
+def note(title, text, about=None, source=None):
+    """A caution. ``about`` is the block it belongs beside; None puts it at the top of the page.
+
+    ``source`` is the (name, address) of the official page it rests on.
+    """
+    return {"title": title, "text": text, "about": about, **cited(source)}
+
+
+def cited(source):
+    """The page a statement rests on, for a note or a break. Nothing when it needs none."""
+    return {"source": {"name": source[0], "url": source[1]}} if source else {}
+
+
+def named(row, field):
+    """A row's name, or null with the reason in words: {"vendor": None, "vendor_missing": "Not filled in"}.
+
+    Reads ``<field>_name_kind``, which the views of setup_named.sql always fill where there is no name.
+    """
+    kind = row[f"{field}_name_kind"]
+    return {field: row[field], **({f"{field}_missing": NAME_KINDS[kind].label} if kind else {})}
 
 
 def titled(block, headline):
@@ -501,8 +556,12 @@ def table(rows, sources, total=None):
     return {"rows": rows, "total_rows": total or len(rows), "sources": sources} if rows else None
 
 
-def ranked(rows, unit, period, sources, apart=None):
-    """Bars. ``apart`` is one bar() that is not part of the comparison, such as "Not stated"."""
+def ranked(rows, unit, period, sources, apart=None, not_named=()):
+    """Bars. ``apart`` is one bar() that is not part of the comparison, such as "Number not stated".
+
+    ``not_named`` is what goes to no name, by the reason (see unnamed_bars). The site lists it beside the
+    bars and not among them, where one such amount could be longer than any name's.
+    """
     if not rows:
         return None
     return {
@@ -510,9 +569,20 @@ def ranked(rows, unit, period, sources, apart=None):
         "unit": unit,
         "period_label": period,
         "apart": apart,
+        **({"not_named": list(not_named)} if not_named else {}),
         "rows": rows,
         "sources": sources,
     }
+
+
+def unnamed_bars(rows, noun):
+    """What the publisher names nobody for, by the reason, from rows of (kind, records, value)."""
+    found = {row["kind"]: row for row in rows if row["value"] > 0}
+    return [
+        bar(kind.label, cad(found[key]["value"]), None, counted(found[key]["records"], noun))
+        for key, kind in NAME_KINDS.items()
+        if key in found
+    ]
 
 
 def bar(label, value, level=None, remark=None):
@@ -563,13 +633,28 @@ def breaks_of(source, sector=None, level=None):
     ]
 
 
+def period_notes(db, source, about=None, level=None):
+    """config.PERIOD_NOTES of a source as cautions beside the block ``about``."""
+    return [
+        note(found.label, db.fill(found.text), about, found.source)
+        for found in PERIOD_NOTES.get(source, ())
+        if level is None or found.level in (None, level)
+    ]
+
+
 def breaks(source, series_key=None, sector=None):
     """Events that cut a line where its source changed what it counts.
 
     ``series_key`` limits the cut to one line of a chart that mixes sources or sectors.
     """
     events = [
-        {"date": iso(found.day), "label": found.label, "text": found.text, "kind": "break"}
+        {
+            "date": iso(found.day),
+            "label": found.label,
+            "text": found.text,
+            "kind": "break",
+            **cited(found.source),
+        }
         for found in breaks_of(source, sector)
     ]
     return [{**event, "series_key": series_key} for event in events] if series_key else events
@@ -621,7 +706,9 @@ def time_series(
     lines = [line for line in lines if any(value is not None for value in line[3].values())]
     if not lines:
         return None
-    convert = {"cad": cad, "cad_each": cents, "percent": share}.get(unit, lambda value: value)
+    convert = {"cad": cad, "cad_each": cents, "minutes": cents, "percent": share}.get(
+        unit, lambda value: value
+    )
     nominal = [line_series(key, label, values, grain, convert) for key, label, _, values in lines]
     real, base = None, None
     if db is not None and db.deflator.base_year:

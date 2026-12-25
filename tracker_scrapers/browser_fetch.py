@@ -47,12 +47,22 @@ def is_opted_in(item, datasets):
 
 @contextmanager
 def browser_download():
-    """A function that saves what a download link delivers to a path."""
+    """A function that saves what an address delivers to a path: a file, or a page as HTML."""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_context(accept_downloads=True).new_page()
 
+        def save_page(url, path):
+            response = page.goto(url)
+            if response is None or not response.ok:
+                raise OSError(f"the site answered HTTP {response.status if response else 'nothing'}")
+            path.write_bytes(response.body())
+
         def download(url, path):
+            # Only a page is saved as .html (followed by .part until it is whole).
+            if ".html" in path.suffixes:
+                save_page(url, path)
+                return
             with page.expect_download(timeout=180_000) as pending:
                 try:
                     page.goto(url)
@@ -61,6 +71,7 @@ def browser_download():
                     if not any(sign in error.message for sign in ("Download is starting", "ERR_ABORTED")):
                         raise
                 else:
+                    # A page in place of the file: a refusal, or the publisher moved it.
                     raise OSError(f"the site showed a web page instead of the file: {page.title()!r}")
             pending.value.save_as(path)
 

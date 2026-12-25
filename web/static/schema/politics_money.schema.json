@@ -115,10 +115,24 @@
 								"number",
 								"null"
 							]
+						},
+						"city_candidates": {
+							"type": [
+								"number",
+								"null"
+							]
+						},
+						"city_clients": {
+							"type": [
+								"number",
+								"null"
+							]
 						}
 					},
 					"required": [
-						"ridings"
+						"ridings",
+						"city_candidates",
+						"city_clients"
 					],
 					"additionalProperties": false,
 					"description": "Rows in the file of that name in politics_money/. Null when it is not there."
@@ -167,6 +181,101 @@
 					],
 					"description": "Active registrations in Ontario by who lobbies. Unit 'count'."
 				},
+				"city_offices": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Contributions to all candidates for each office in Toronto's newest published election."
+				},
+				"city_mayor": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"city_gift_sizes": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/OfficeGiftSizesData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"city_contacts": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Contacts reported in Toronto by year and by who was contacted. Unit 'count'. Series keys: 'members', 'member_staff', 'city_staff', 'boards'."
+				},
+				"city_contacted": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"city_members": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CCityMemberRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Most contacts first."
+				},
+				"city_subjects": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Never added: a contact can count under up to three subjects."
+				},
+				"city_clients": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"city_funding": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Active registrations whose client says it gets government money, by whose. Never added."
+				},
 				"missing": {
 					"anyOf": [
 						{
@@ -205,6 +314,15 @@
 				"tax_credit",
 				"ontario_support",
 				"lobbying",
+				"city_offices",
+				"city_mayor",
+				"city_gift_sizes",
+				"city_contacts",
+				"city_contacted",
+				"city_members",
+				"city_subjects",
+				"city_clients",
+				"city_funding",
 				"missing",
 				"notes"
 			],
@@ -384,10 +502,13 @@
 			"enum": [
 				"cad",
 				"cad_each",
+				"minutes",
 				"percent",
+				"points",
+				"times",
 				"count"
 			],
-			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. minutes: a length of time, 14.8 = 14 min 48 s. percent: a fraction, 0.125 = 12.5%. times: how many times another amount, 2.5 = 2.5 times. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -489,6 +610,13 @@
 						}
 					],
 					"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
+				},
+				"not_named": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/RankedBarRow"
+					},
+					"description": "What goes to no name, by the reason (\"Name withheld by the publisher\", \"Not filled in\"): listed beside the bars, never as one of them, since it can be larger than any name's. Left out when every amount has a name."
 				},
 				"period_label": {
 					"type": "string",
@@ -740,6 +868,10 @@
 				"series_key": {
 					"type": "string",
 					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so, linked after the text. Left out when it is the source of the figures."
 				}
 			},
 			"required": [
@@ -749,6 +881,23 @@
 				"kind"
 			],
 			"additionalProperties": false
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		},
 		"StackedAreaData": {
 			"type": "object",
@@ -883,6 +1032,144 @@
 			"additionalProperties": false,
 			"description": "What part of a party's money came in gifts of each size, in dollars. A gift counts at its own size, not its donor's total."
 		},
+		"OfficeGiftSizesData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/OfficeGiftSizeRow"
+					}
+				}
+			},
+			"required": [
+				"headline",
+				"period_label",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"OfficeGiftSizeRow": {
+			"type": "object",
+			"properties": {
+				"up_to_200": {
+					"type": "number",
+					"description": "$200 or less each, with the small gifts that are reported as one total."
+				},
+				"up_to_500": {
+					"type": "number"
+				},
+				"up_to_1000": {
+					"type": "number"
+				},
+				"above_1000": {
+					"type": "number"
+				},
+				"office": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"above_1000",
+				"office",
+				"up_to_1000",
+				"up_to_200",
+				"up_to_500"
+			],
+			"additionalProperties": false,
+			"description": "The sizes of contributions to all candidates for one office in Toronto's election, as in GiftSizeRow."
+		},
+		"TableData<CityMemberRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CityMemberRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"CityMemberRow": {
+			"type": "object",
+			"properties": {
+				"member": {
+					"type": "string"
+				},
+				"year": {
+					"type": "number"
+				},
+				"contacts": {
+					"type": "number"
+				},
+				"in_person": {
+					"type": "number",
+					"description": "With the member, not only with staff."
+				},
+				"before": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"member",
+				"year",
+				"contacts",
+				"in_person",
+				"before"
+			],
+			"additionalProperties": false,
+			"description": "Lobbyists' contacts with one member of Toronto's council, or with that member's staff."
+		},
 		"AccessIssueRow": {
 			"type": "object",
 			"properties": {
@@ -934,6 +1221,10 @@
 						"null"
 					],
 					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page it rests on, linked after the text. Left out when the data itself says it."
 				}
 			},
 			"required": [

@@ -133,7 +133,7 @@
 			"fiscal_year": "2025-26",
 			"name": "Sample Ministry B",
 			"amount": 51250000000,
-			"change_real": -0.0809,
+			"change_real": 0.0892,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [
@@ -154,7 +154,7 @@
 					"sector": "education",
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": 0.076,
+					"change_real": 0.0488,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -164,7 +164,7 @@
 					"sector": "education",
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": -0.0036,
+					"change_real": -0.084,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -177,7 +177,7 @@
 					"sector": null,
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": -0.0084,
+					"change_real": 0.0292,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -187,7 +187,7 @@
 					"sector": null,
 					"amount": 25625000000,
 					"share": 0.5,
-					"change_real": 0.0405,
+					"change_real": -0.0386,
 					"change_status": "ok",
 					"plan": null
 				}

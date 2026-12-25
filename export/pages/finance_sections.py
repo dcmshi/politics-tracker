@@ -5,7 +5,8 @@ They read core.finances, core.counts and core.attendance. Each chart draws one s
 because no two count alike; lines marked is_total are never added to their parts, and what is held on
 a day (a debt, a reserve) is never mixed with what is earned or spent in a year.
 
-export/pages/levels.py puts these on the pages of the governments, by the names in its SECTIONS.
+Two registries at the end say which page shows each: a government's own page (export/pages/levels.py) or its
+finances page (export/pages/finances.py).
 """
 
 from collections import defaultdict
@@ -31,7 +32,9 @@ from export.common import (
     year_end,
     year_label,
 )
-from export.config import LARGEST_BARS, LARGEST_LINES, MIN_PLAN, MIN_SESSIONS
+from export.config import ACCOUNT_LINES as LINES
+from export.config import LARGEST_BARS, LARGEST_LINES, MIN_PLAN, MIN_SESSIONS, PERIOD_NOTES
+from export.counts import INTEREST, PROGRAMS, result_changes
 from export.pages import spending as sp
 
 ACCOUNTS = "government_finances.reference_tables"
@@ -113,21 +116,6 @@ def short(label):
 
 # --- The whole government's accounts ----------------------------------------------------------
 
-# What each government's lines are called in Finance Canada's tables.
-LINES = {
-    "federal": {
-        "debt": "Net debt",
-        "interest": "Public debt charges",
-        "revenue": "Total revenues",
-        "spending": "Total expenses",
-    },
-    "ontario": {
-        "debt": "Net debt",
-        "interest": "Debt charges",
-        "revenue": "Total revenues",
-        "spending": "Total expenditures",
-    },
-}
 ALL_STATEMENTS = {
     "federal": ("Revenues", "Expenses", "Total liabilities, net debt and the accumulated deficit"),
     "ontario": ("Ontario",),
@@ -156,6 +144,34 @@ def whole_accounts(db, level):
     )
     subject = {"federal": "The federal government", "ontario": "Ontario"}[level]
     return titled(block, say.surplus_or_gap(block, subject))
+
+
+def balance_changes(db):
+    """How the federal result of each year changed between the monthly accounts to March and the final ones, and by what."""
+    found = result_changes(db, "federal")
+    if not found:
+        return None
+    restated = [note for note in PERIOD_NOTES.get(ACCOUNTS, ()) if note.level in (None, "federal")]
+    newest = max(found)
+    block = {
+        "headline": None,
+        "rows": [
+            {
+                "fiscal_year": year_label(start),
+                "monthly": cad(before),
+                "final": cad(after),
+                "change": cad(after - before),
+                "revenue": cad(parts["Revenue"]),
+                # What was spent on top: above zero makes the result worse.
+                "program_spending": cad(-parts[PROGRAMS]),
+                "interest": cad(-parts[INTEREST]),
+                "restated": any(note.first <= start <= note.last for note in restated),
+            }
+            for start, (before, after, parts) in found.items()
+        ],
+        "sources": [db.ref(ACCOUNTS, year_end(newest)), db.ref(sp.MONTHLY, year_end(newest))],
+    }
+    return titled(block, say.balance_changes(block))
 
 
 def debt(db, level):
@@ -1008,6 +1024,29 @@ def school_boards(db):
         "cad",
         [ref],
     )
+    # Boards' plans and results for a year are in one return, so both gaps are of the same boards.
+    gaps = {
+        key: grouped(
+            [
+                {
+                    "period_start": row["year_start"],
+                    "amount": row[done] - row[planned] if None not in (row[done], row[planned]) else None,
+                }
+                for row in rows
+            ],
+            lambda _: "all",
+        ).get("all", {})
+        for key, done, planned in (("spending", "spent", "budget"), ("revenue", "revenue", "planned_revenue"))
+    }
+    funded = time_series(
+        [
+            ("spending", "Spent above plan", "ontario", gaps["spending"]),
+            ("revenue", "Taken in above plan", "ontario", gaps["revenue"]),
+        ],
+        "year",
+        "cad",
+        [db.ref(BOARDS, year_end(newest))],
+    )
     largest = {
         "headline": None,
         "fiscal_year": year_label(newest),
@@ -1021,6 +1060,7 @@ def school_boards(db):
     }
     return {
         "total": titled(total, say.spent_and_planned(total, f"Ontario's {len(now)} school boards")),
+        "funded": titled(funded, say.funded(funded)),
         "largest": titled(largest, say.over_plan(largest, "largest school boards")),
         "rows": len(rows),
     }
@@ -1038,6 +1078,9 @@ def board_rows(db):
             else None,
             "gap_share": share(row["spent"] - row["budget"], row["budget"])
             if row["spent"] is not None and row["budget"] and row["budget"] >= MIN_PLAN
+            else None,
+            "revenue_difference": cad(row["revenue"] - row["planned_revenue"])
+            if None not in (row["revenue"], row["planned_revenue"])
             else None,
             "administration": cad(row["administration"]),
             "surplus": cad(row["surplus"]),
@@ -1545,9 +1588,13 @@ NOTES = {
     "federal": [
         note(
             "Unpaid is not lost",
-            "Much of what is owed is recent, and some is disputed: a tax bill that someone objects to stays here until the dispute is settled. "
-            "Writing off a debt is a step in the books after collection has failed. The debt itself can remain.",
+            "A large part of what is owed at the end of the year is not due yet, and some of it is under objection or appeal. Writing off a debt "
+            "takes it out of the books. For most kinds of write-off the Canada Revenue Agency can still collect it later.",
             "uncollected",
+            source=(
+                "Canada Revenue Agency, financial statements for 2024–25, notes 2 and 9",
+                "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/departmental-performance-reports/2024-25-departmental-results-report/2024-25-financial-statements/cra-fs-administered-activities.html",
+            ),
         ),
         note(
             "These have no total",
@@ -1563,8 +1610,9 @@ NOTES = {
     ],
     "ontario": [
         note(
-            "Why boards end above their plan",
-            "A board's plan is set before the school year starts. Grants announced later and pay settlements reached during the year come on top.",
+            "Above the plan is not a reason",
+            "A board's plan is made before the school year starts. The files do not say why one board spent more than it planned. Revenue above plan "
+            "beside it shows how much was paid for with money that came later.",
             "school_boards",
         ),
         note(
@@ -1576,9 +1624,21 @@ NOTES = {
     ],
 }
 
-# Registered by export/pages/levels.py: {field in LevelPageData: {level: builder}}.
-LEVEL_SECTIONS = {
+# {level: {page field: the source whose particular years (config.PERIOD_NOTES) are explained beside it}}.
+NOTED_PERIODS = {
+    "federal": {"balance_changes": ACCOUNTS},
+    "ontario": {"school_boards.funded": BOARDS},
+}
+
+# {page field: {level: builder}}. What is spent, by whom and on whom: the page of the government.
+SPENDING = {
+    "school_boards": {"ontario": school_boards},
+    "social_assistance": {"ontario": social_assistance},
+}
+# What comes in, what is owed and what is owned: the finances page of the government.
+FINANCES = {
     "whole_accounts": {level: lambda db, level=level: whole_accounts(db, level) for level in LINES},
+    "balance_changes": {"federal": balance_changes},
     "debt": {level: lambda db, level=level: debt(db, level) for level in LINES},
     "revenue_by_kind": {"federal": federal_revenue, "ontario": ontario_revenue},
     "money_flow": {"federal": federal_flow},
@@ -1587,13 +1647,12 @@ LEVEL_SECTIONS = {
     "tax_measures": {"federal": tax_measures},
     "crown_corporations": {"federal": crown_corporations},
     "plan_by_type": {"federal": plan_by_type},
-    "school_boards": {"ontario": school_boards},
     "mid_year_requests": {"ontario": mid_year_requests},
-    "social_assistance": {"ontario": social_assistance},
     "city_finances": {"toronto": city_finances},
 }
 # These draw shares, parts, or what is owed: a government's totals by other counts say nothing about them.
 NOT_ALL_SPENDING = {
+    "balance_changes",
     "debt",
     "revenue_by_kind",
     "plan_by_type",

@@ -385,6 +385,18 @@
 						"$ref": "#/definitions/CountedRow"
 					},
 					"description": "Two or more. The one used here comes first."
+				},
+				"steps": {
+					"$ref": "#/definitions/ResultSteps",
+					"description": "For a result (revenue less spending) of one year: what takes one count to the other. The parts add up to the gap."
+				},
+				"why": {
+					"type": "string",
+					"description": "Why they differ, for two counts of one thing. The definitions of `rows` say it for the others."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so."
 				}
 			},
 			"required": [
@@ -448,6 +460,61 @@
 			],
 			"additionalProperties": false,
 			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"ResultSteps": {
+			"type": "object",
+			"properties": {
+				"from": {
+					"type": "number"
+				},
+				"to": {
+					"type": "number"
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "string"
+							},
+							"amount": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"label",
+							"amount"
+						],
+						"additionalProperties": false
+					},
+					"description": "Largest first. Below zero makes the result worse: more was spent, or less came in."
+				}
+			},
+			"required": [
+				"from",
+				"to",
+				"parts"
+			],
+			"additionalProperties": false,
+			"description": "From one count of a government's result to another. Raw dollars."
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		},
 		"SectorKey": {
 			"type": "string",

@@ -9,6 +9,7 @@ from export import headlines as say
 from export.common import breaks, ranked, time_series, titled
 from export.config import BREAKS, INCOMPLETE_BEFORE, SIGNAL_RULES, SIZE_BANDS
 from export.signals import SIGNALS
+from export.summaries import citation
 from ingest import accountability
 from ingest.common import connect
 
@@ -290,7 +291,7 @@ def test_histogram_counts_everyone_once(page):
         for month in range(1, 13)
     )
     ontario = page(
-        "ontario",
+        "ontario_finances",
         f"INSERT INTO core.reference_series (series, geography, period_date, value, source) VALUES {prices}",
         "INSERT INTO core.public_salaries (level, source, year, sector, employer, job_title, salary) "
         "SELECT 'ontario', 'ontario.public_salaries', y, 'Universities', 'A university', 'Professor', 100000 + 997 * i "
@@ -424,6 +425,17 @@ def test_known_breaks_are_configured():
     assert breaks("toronto.operating_budget", "toronto")[0]["series_key"] == "toronto"
 
 
+def test_a_change_of_law_cites_the_page_that_says_so():
+    cuts = breaks("donations.elections_canada")
+    assert all(cut["source"]["url"].startswith("https://") and cut["source"]["name"] for cut in cuts)
+    assert "source" not in breaks("toronto.operating_budget")[0]  # the figures' own source says it
+    assert (
+        citation({"source": {"name": "An Act", "url": "https://example.org/act"}})
+        == " See [An Act](https://example.org/act)."
+    )
+    assert citation({"text": "Nothing to cite"}) == ""
+
+
 @pytest.mark.parametrize(
     ("amount", "words"),
     [
@@ -455,7 +467,7 @@ CITY_INCOME = """
 
 
 def test_city_income_names_property_tax_and_adds_up(page):
-    block = page("toronto", CITY_INCOME)["city_revenue"]
+    block = page("toronto_finances", CITY_INCOME)["city_revenue"]
     assert [(row["label"], row["value"]) for row in block["rows"]] == [
         ("Property taxation", 600_000_000),
         ("Grants from Ontario and Ottawa", 300_000_000),
@@ -469,7 +481,7 @@ def test_city_income_names_property_tax_and_adds_up(page):
 
 def test_development_charges_by_year_are_not_city_spending(page):
     toronto = page(
-        "toronto",
+        "toronto_finances",
         """INSERT INTO core.spending (level, source, fiscal_year, period_start, period_end, grain, category, measure, amount)
            SELECT 'toronto', 'toronto.development_charges', year(day)::VARCHAR, day::DATE, last_day(day::DATE), 'month',
                'Development charges', 'revenue', CASE year(day) WHEN 2021 THEN 10e6 ELSE 5e6 END
@@ -481,8 +493,10 @@ def test_development_charges_by_year_are_not_city_spending(page):
         "Developers paid the City $60 million in development charges in 2022, down 50% from 2021"
     )
     assert block["sources"][0]["covers"] == "2021 to 2022"
-    assert toronto["annual_spending"] is None
     assert toronto["stats"] == []
+    spending = page("toronto")
+    assert spending["annual_spending"] is None
+    assert spending["stats"] == []
 
 
 FORECAST = """

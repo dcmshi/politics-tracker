@@ -17,7 +17,7 @@ import openpyxl
 from ingest.common import first_match, input_folder, note_input, raw_files, replace_source, sql_path
 from ingest.government_finances import FISCAL_PERIOD
 from ingest.legislatures import _save_raw
-from ingest.names import stated_name
+from ingest.names import name_kind, stated_name
 from ingest.public_accounts import DEPARTMENT, FISCAL_YEAR, PORTAL, _files, _number, _text, _year_label
 
 # --- Tax expenditures -----------------------------------------------------------------
@@ -446,8 +446,8 @@ def load_property_and_equipment(con):
             f"""
             SELECT 'federal' AS level, fiscal_year, {FISCAL_PERIOD.removesuffix(", 'year' AS grain")}, organization,
                 'Acquisition of land, buildings and works' AS program,
-                CASE WHEN contractor LIKE 'Contracts under %' THEN 'Accounts under $250,000'
-                    WHEN contractor NOT LIKE 'Contracts for other %' THEN {stated_name("contractor")} END AS payee, 'vendor' AS payment_type,
+                CASE WHEN contractor LIKE 'Contracts under %' THEN 'Accounts under $250,000' ELSE {stated_name("contractor")} END AS payee,
+                {name_kind("contractor")} AS payee_name_kind, 'vendor' AS payment_type,
                 sum(paid_in_year) AS amount, source_file
             FROM raw.federal_land_and_buildings
             GROUP BY fiscal_year, organization, contractor, source_file HAVING sum(paid_in_year) <> 0

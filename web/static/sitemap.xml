@@ -8,28 +8,137 @@
 	<url><loc>https://public-money-tracker.onrender.com/summaries/ontario.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/toronto/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/toronto.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/federal/finances/</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/whole_accounts.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/balance_changes.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/money_flow.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/revenue_by_kind.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/debt.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/uncollected.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/tax_measures.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/crown_corporations.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/federal_finances/plan_by_type.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/ontario/finances/</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/ontario_finances.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/toronto/finances/</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/toronto_finances.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/explore/</loc><lastmod>2026-12-24</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/explore.md</loc><lastmod>2026-12-24</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/sectors/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/sectors.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/contracts/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/size_bands.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/contracts_by_year.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/non_competitive_share_by_count.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/non_competitive_share.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/count_by_method.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/value_by_method.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/bids_received.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/central_share_by_count.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/central_share.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/central_count_by_method.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/growth_chart.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/top_vendors.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/top_vendors_toronto.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/consulting.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/grants_by_year.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/top_recipients.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/batch_reports.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/batch_programs.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/grants_by_organization.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/grants_by_program.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/contracts/grants_by_recipient_type.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/infrastructure/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/infrastructure.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/transportation/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_who_pays.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_cost_index.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_trips_index.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_net_cost.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/signals.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_running_funding.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_building_funding.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_against_past.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/transit_tests.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/transit_compared.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_budget.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_budget_changes.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_capital.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_projects.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_pay.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_audits.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/ttc_long_run.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/city_fund.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/fund_cities.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/transit_fund.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/trips_monthly.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/go_subsidy.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/transit_projects.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/late_projects.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/highways.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/transportation/organizations.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/health/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/health.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/flags/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/flags.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_over_plan.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_under_plan.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_unspent.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_contract_growth.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_no_competition.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_single_bid.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_few_vendors.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_consultants.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_year_end_contracts.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_year_end_cards.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_missed_targets.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_late_projects.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_fares_below_past.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_boards_over_plan.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_crown_losses.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_debts_given_up.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/signals_interest_share.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/flags/year_end.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/politicians/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/politicians.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/money-in-politics/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/party_ranking.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/parties_over_time.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/recipient_types.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/donors_to_parties.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/donors_to_candidates.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/gift_sizes.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/top_ridings.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/public_support.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/tax_credit.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/ontario_support.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_offices.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_mayor.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_gift_sizes.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_contacts.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_contacted.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_members.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_subjects.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_clients.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/city_funding.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/lobbying.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/politics_money/missing.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/votes/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/votes.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/ridings/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/ridings.md</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/about/</loc><lastmod>2026-12-25</lastmod></url>
 	<url><loc>https://public-money-tracker.onrender.com/summaries/about.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/counting.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/sources_federal.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/sources_ontario.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/sources_toronto.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/sources_all.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/licences.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/held.md</loc><lastmod>2026-12-25</lastmod></url>
+	<url><loc>https://public-money-tracker.onrender.com/summaries/about/unavailable.md</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>

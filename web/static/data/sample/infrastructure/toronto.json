@@ -7,21 +7,8 @@
 	"projects": {
 		"rows": [
 			{
-				"project_id": "SAMPLE-P-13",
-				"title": "Sample school addition 13",
-				"category": "Roads and bridges",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Under construction",
-				"start_date": "2023-09-27",
-				"end_date": "2028-02-26",
-				"total_cost": 1250742000,
-				"government_contribution": 937360000
-			},
-			{
-				"project_id": "SAMPLE-P-113",
-				"title": "Sample water main 113",
+				"project_id": "SAMPLE-P-112",
+				"title": "Sample water main 112",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -33,8 +20,8 @@
 				"government_contribution": 490189000
 			},
 			{
-				"project_id": "SAMPLE-P-78",
-				"title": "Sample hospital wing 78",
+				"project_id": "SAMPLE-P-77",
+				"title": "Sample hospital wing 77",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"province": null,
@@ -46,8 +33,8 @@
 				"government_contribution": 311704000
 			},
 			{
-				"project_id": "SAMPLE-P-34",
-				"title": "Sample community centre 34",
+				"project_id": "SAMPLE-P-33",
+				"title": "Sample community centre 33",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -59,8 +46,8 @@
 				"government_contribution": 219916000
 			},
 			{
-				"project_id": "SAMPLE-P-55",
-				"title": "Sample water main 55",
+				"project_id": "SAMPLE-P-54",
+				"title": "Sample water main 54",
 				"category": "Water",
 				"municipality": "Toronto",
 				"province": null,
@@ -72,8 +59,8 @@
 				"government_contribution": 382251000
 			},
 			{
-				"project_id": "SAMPLE-P-118",
-				"title": "Sample hospital wing 118",
+				"project_id": "SAMPLE-P-117",
+				"title": "Sample hospital wing 117",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -85,8 +72,8 @@
 				"government_contribution": 224556000
 			},
 			{
-				"project_id": "SAMPLE-P-52",
-				"title": "Sample transit line 52",
+				"project_id": "SAMPLE-P-51",
+				"title": "Sample transit line 51",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -98,21 +85,8 @@
 				"government_contribution": 303220000
 			},
 			{
-				"project_id": "SAMPLE-P-16",
-				"title": "Sample water main 16",
-				"category": "Health care",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Under construction",
-				"start_date": "2022-06-06",
-				"end_date": "2030-02-16",
-				"total_cost": 512633000,
-				"government_contribution": 287446000
-			},
-			{
-				"project_id": "SAMPLE-P-59",
-				"title": "Sample hospital wing 59",
+				"project_id": "SAMPLE-P-58",
+				"title": "Sample hospital wing 58",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -124,8 +98,8 @@
 				"government_contribution": 234326000
 			},
 			{
-				"project_id": "SAMPLE-P-63",
-				"title": "Sample school addition 63",
+				"project_id": "SAMPLE-P-62",
+				"title": "Sample school addition 62",
 				"category": "Water",
 				"municipality": "Toronto",
 				"province": null,
@@ -137,8 +111,8 @@
 				"government_contribution": 273939000
 			},
 			{
-				"project_id": "SAMPLE-P-81",
-				"title": "Sample transit line 81",
+				"project_id": "SAMPLE-P-80",
+				"title": "Sample transit line 80",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"province": null,
@@ -150,8 +124,8 @@
 				"government_contribution": 81394000
 			},
 			{
-				"project_id": "SAMPLE-P-32",
-				"title": "Sample transit line 32",
+				"project_id": "SAMPLE-P-31",
+				"title": "Sample transit line 31",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -163,8 +137,8 @@
 				"government_contribution": 81599000
 			},
 			{
-				"project_id": "SAMPLE-P-95",
-				"title": "Sample community centre 95",
+				"project_id": "SAMPLE-P-94",
+				"title": "Sample community centre 94",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -176,8 +150,8 @@
 				"government_contribution": 85498000
 			},
 			{
-				"project_id": "SAMPLE-P-47",
-				"title": "Sample transit line 47",
+				"project_id": "SAMPLE-P-46",
+				"title": "Sample transit line 46",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -189,8 +163,8 @@
 				"government_contribution": 67223000
 			},
 			{
-				"project_id": "SAMPLE-P-67",
-				"title": "Sample bridge repair 67",
+				"project_id": "SAMPLE-P-66",
+				"title": "Sample bridge repair 66",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -202,8 +176,8 @@
 				"government_contribution": 61239000
 			},
 			{
-				"project_id": "SAMPLE-P-103",
-				"title": "Sample water main 103",
+				"project_id": "SAMPLE-P-102",
+				"title": "Sample water main 102",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -215,8 +189,8 @@
 				"government_contribution": 18260000
 			},
 			{
-				"project_id": "SAMPLE-P-60",
-				"title": "Sample transit line 60",
+				"project_id": "SAMPLE-P-59",
+				"title": "Sample transit line 59",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -228,8 +202,8 @@
 				"government_contribution": 68450000
 			},
 			{
-				"project_id": "SAMPLE-P-19",
-				"title": "Sample school addition 19",
+				"project_id": "SAMPLE-P-18",
+				"title": "Sample school addition 18",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -241,8 +215,8 @@
 				"government_contribution": 66086000
 			},
 			{
-				"project_id": "SAMPLE-P-89",
-				"title": "Sample water main 89",
+				"project_id": "SAMPLE-P-88",
+				"title": "Sample water main 88",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -254,8 +228,8 @@
 				"government_contribution": 30912000
 			},
 			{
-				"project_id": "SAMPLE-P-114",
-				"title": "Sample hospital wing 114",
+				"project_id": "SAMPLE-P-113",
+				"title": "Sample hospital wing 113",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"province": null,
@@ -267,8 +241,8 @@
 				"government_contribution": 39326000
 			},
 			{
-				"project_id": "SAMPLE-P-49",
-				"title": "Sample hospital wing 49",
+				"project_id": "SAMPLE-P-48",
+				"title": "Sample hospital wing 48",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -280,8 +254,8 @@
 				"government_contribution": 36504000
 			},
 			{
-				"project_id": "SAMPLE-P-76",
-				"title": "Sample water main 76",
+				"project_id": "SAMPLE-P-75",
+				"title": "Sample water main 75",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -293,21 +267,8 @@
 				"government_contribution": 22910000
 			},
 			{
-				"project_id": "SAMPLE-P-4",
-				"title": "Sample water main 4",
-				"category": "Communities",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2021-08-22",
-				"end_date": "2028-02-22",
-				"total_cost": 36370000,
-				"government_contribution": 8223000
-			},
-			{
-				"project_id": "SAMPLE-P-56",
-				"title": "Sample bridge repair 56",
+				"project_id": "SAMPLE-P-55",
+				"title": "Sample bridge repair 55",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -319,21 +280,8 @@
 				"government_contribution": 13327000
 			},
 			{
-				"project_id": "SAMPLE-P-5",
-				"title": "Sample community centre 5",
-				"category": "Transit",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2021-03-05",
-				"end_date": "2030-03-28",
-				"total_cost": 32895000,
-				"government_contribution": 25390000
-			},
-			{
-				"project_id": "SAMPLE-P-96",
-				"title": "Sample bridge repair 96",
+				"project_id": "SAMPLE-P-95",
+				"title": "Sample bridge repair 95",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -345,21 +293,8 @@
 				"government_contribution": 6758000
 			},
 			{
-				"project_id": "SAMPLE-P-9",
-				"title": "Sample transit line 9",
-				"category": "Water",
-				"municipality": "Toronto",
-				"province": null,
-				"recipient": null,
-				"status": "Complete",
-				"start_date": "2019-02-01",
-				"end_date": "2030-06-04",
-				"total_cost": 24012000,
-				"government_contribution": 20681000
-			},
-			{
-				"project_id": "SAMPLE-P-22",
-				"title": "Sample hospital wing 22",
+				"project_id": "SAMPLE-P-21",
+				"title": "Sample hospital wing 21",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -371,21 +306,34 @@
 				"government_contribution": 12276000
 			},
 			{
-				"project_id": "SAMPLE-P-12",
-				"title": "Sample community centre 12",
+				"project_id": "SAMPLE-P-120",
+				"title": "Sample water main 120",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"province": null,
 				"recipient": null,
-				"status": "Complete",
-				"start_date": "2024-10-03",
-				"end_date": "2026-04-23",
-				"total_cost": 5885000,
-				"government_contribution": 2572000
+				"status": "Under construction",
+				"start_date": "2022-08-08",
+				"end_date": "2031-09-17",
+				"total_cost": 22544000,
+				"government_contribution": 18714000
 			},
 			{
-				"project_id": "SAMPLE-P-87",
-				"title": "Sample bridge repair 87",
+				"project_id": "SAMPLE-P-13",
+				"title": "Sample transit line 13",
+				"category": "Water",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Planning",
+				"start_date": "2019-06-27",
+				"end_date": "2028-08-07",
+				"total_cost": 7206000,
+				"government_contribution": 4003000
+			},
+			{
+				"project_id": "SAMPLE-P-86",
+				"title": "Sample bridge repair 86",
 				"category": "Water",
 				"municipality": "Toronto",
 				"province": null,
@@ -397,8 +345,8 @@
 				"government_contribution": 2715000
 			},
 			{
-				"project_id": "SAMPLE-P-21",
-				"title": "Sample water main 21",
+				"project_id": "SAMPLE-P-20",
+				"title": "Sample water main 20",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -410,8 +358,8 @@
 				"government_contribution": 1563000
 			},
 			{
-				"project_id": "SAMPLE-P-110",
-				"title": "Sample hospital wing 110",
+				"project_id": "SAMPLE-P-109",
+				"title": "Sample hospital wing 109",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -423,8 +371,21 @@
 				"government_contribution": 1567000
 			},
 			{
-				"project_id": "SAMPLE-P-50",
-				"title": "Sample school addition 50",
+				"project_id": "SAMPLE-P-11",
+				"title": "Sample bridge repair 11",
+				"category": "Communities",
+				"municipality": "Toronto",
+				"province": null,
+				"recipient": null,
+				"status": "Complete",
+				"start_date": "2025-02-01",
+				"end_date": "2030-09-23",
+				"total_cost": 2847000,
+				"government_contribution": 753000
+			},
+			{
+				"project_id": "SAMPLE-P-49",
+				"title": "Sample school addition 49",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"province": null,
@@ -436,8 +397,8 @@
 				"government_contribution": 1527000
 			},
 			{
-				"project_id": "SAMPLE-P-43",
-				"title": "Sample water main 43",
+				"project_id": "SAMPLE-P-42",
+				"title": "Sample water main 42",
 				"category": "Education",
 				"municipality": "Toronto",
 				"province": null,
@@ -449,8 +410,8 @@
 				"government_contribution": 1205000
 			},
 			{
-				"project_id": "SAMPLE-P-42",
-				"title": "Sample transit line 42",
+				"project_id": "SAMPLE-P-41",
+				"title": "Sample transit line 41",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -462,8 +423,8 @@
 				"government_contribution": 1326000
 			},
 			{
-				"project_id": "SAMPLE-P-48",
-				"title": "Sample school addition 48",
+				"project_id": "SAMPLE-P-47",
+				"title": "Sample school addition 47",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -475,8 +436,8 @@
 				"government_contribution": 526000
 			},
 			{
-				"project_id": "SAMPLE-P-20",
-				"title": "Sample transit line 20",
+				"project_id": "SAMPLE-P-19",
+				"title": "Sample transit line 19",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"province": null,
@@ -488,8 +449,8 @@
 				"government_contribution": 655000
 			},
 			{
-				"project_id": "SAMPLE-P-51",
-				"title": "Sample hospital wing 51",
+				"project_id": "SAMPLE-P-50",
+				"title": "Sample hospital wing 50",
 				"category": "Roads and bridges",
 				"municipality": "Toronto",
 				"province": null,
@@ -501,21 +462,21 @@
 				"government_contribution": 1090000
 			},
 			{
-				"project_id": "SAMPLE-P-3",
-				"title": "Sample school addition 3",
+				"project_id": "SAMPLE-P-9",
+				"title": "Sample community centre 9",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
 				"recipient": null,
 				"status": "Planning",
-				"start_date": "2023-10-04",
-				"end_date": "2027-04-15",
-				"total_cost": 1107000,
-				"government_contribution": 593000
+				"start_date": "2024-07-01",
+				"end_date": "2026-03-10",
+				"total_cost": 1203000,
+				"government_contribution": 742000
 			},
 			{
-				"project_id": "SAMPLE-P-57",
-				"title": "Sample water main 57",
+				"project_id": "SAMPLE-P-56",
+				"title": "Sample water main 56",
 				"category": "Transit",
 				"municipality": "Toronto",
 				"province": null,
@@ -527,8 +488,8 @@
 				"government_contribution": 799000
 			},
 			{
-				"project_id": "SAMPLE-P-116",
-				"title": "Sample water main 116",
+				"project_id": "SAMPLE-P-115",
+				"title": "Sample water main 115",
 				"category": "Communities",
 				"municipality": "Toronto",
 				"province": null,
@@ -540,8 +501,8 @@
 				"government_contribution": 403000
 			},
 			{
-				"project_id": "SAMPLE-P-75",
-				"title": "Sample transit line 75",
+				"project_id": "SAMPLE-P-74",
+				"title": "Sample transit line 74",
 				"category": "Health care",
 				"municipality": "Toronto",
 				"province": null,
@@ -553,7 +514,7 @@
 				"government_contribution": 186000
 			}
 		],
-		"total_rows": 42,
+		"total_rows": 39,
 		"sources": [
 			{
 				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",

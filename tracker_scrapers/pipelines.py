@@ -23,6 +23,8 @@ from scrapy.pipelines.media import FileException
 from scrapy.utils.defer import maybe_deferred_to_future
 from twisted.internet.threads import deferToThread
 
+from tracker_scrapers.base import BLOCKED
+
 logger = logging.getLogger(__name__)
 
 # Characters Windows does not allow in a file name, and names it reserves.
@@ -32,8 +34,6 @@ RESERVED_NAMES = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\.|$)", re.IGNORECAS
 # Reason given for a "PDF" that is really a web page, as firewalls send.
 NOT_A_PDF = "the site sent something other than a PDF"
 NOT_THE_FILE = "the site sent something other than the file"  # the same for data files
-
-BLOCKED = "Forbidden by robots.txt"  # Scrapy's own wording
 
 # After this many web pages in a row in place of files, a host's firewall has
 # stopped us, and nothing more is requested from it in the same run.

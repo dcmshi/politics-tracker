@@ -31,7 +31,7 @@
 	</Fold>
 	<Browse
 		title="Every Crown corporation by year"
-		remote={{ count: data.rows, load: () => loadFile({ sample: page.sample() }, 'federal/crown_corporations') }}
+		remote={{ count: data.rows, load: () => loadFile({ sample: page.sample() }, 'federal_finances/crown_corporations') }}
 		{columns}
 		searchLabel="Search corporation or year"
 	/>

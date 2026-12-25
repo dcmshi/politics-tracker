@@ -69,13 +69,16 @@
 
 	const columns = $derived(offered.filter((c) => !c.optional || rows?.some((r) => (r[c.key] ?? null) !== null)));
 
-	const NUMERIC = new Set(['cad', 'cad_each', 'cad_compact', 'percent', 'count']);
+	const NUMERIC = new Set(['cad', 'cad_each', 'cad_compact', 'minutes', 'percent', 'points', 'times', 'count']);
 	const isNumeric = (c: Column<Row>) => NUMERIC.has(c.format ?? 'text');
+
+	/** Why a name is not there, where the file says so in `<key>_missing`. */
+	const whyMissing = (row: Row, c: Column<Row>) => (row[c.key] === null ? ((row as Record<string, unknown>)[`${c.key}_missing`] as string | undefined) : undefined);
 
 	/** What a reader sees in the cell, as text. */
 	function text(row: Row, c: Column<Row>): string {
 		const v = row[c.key];
-		if (v === null || v === undefined || v === '') return fmt.NO_VALUE;
+		if (v === null || v === undefined || v === '') return whyMissing(row, c) ?? fmt.NO_VALUE;
 		switch (c.format) {
 			case 'cad':
 				return fmt.cadFull(v as number);
@@ -85,6 +88,10 @@
 				return fmt.cadCompact(v as number);
 			case 'percent':
 				return fmt.percent(v as number);
+			case 'points':
+			case 'times':
+			case 'minutes':
+				return fmt.byUnit(v as number, c.format);
 			case 'count':
 				return fmt.number(v as number);
 			case 'date':
@@ -173,7 +180,7 @@
 			columns.map((c) => c.label),
 			matching.map((r) =>
 				columns.map((c) => {
-					const v = r.original[c.key] as CsvValue;
+					const v = (whyMissing(r.original, c) ?? r.original[c.key]) as CsvValue;
 					return c.map && typeof v === 'string' ? (c.map[v] ?? v) : v;
 				})
 			)
@@ -222,7 +229,7 @@
 						<tr>
 							{#each columns as c (c.key)}
 								{const v = $derived(r.original[c.key])}
-								<td class={{ num: isNumeric(c), wide: c.wide, long: c.wide && typeof v === 'string' && v.length > LONG, date: c.format === 'date' }} title={c.format === 'cad_compact' ? fmt.cadFull(v as number) : undefined}>
+								<td class={{ num: isNumeric(c), wide: c.wide, long: c.wide && typeof v === 'string' && v.length > LONG, date: c.format === 'date', missing: whyMissing(r.original, c) }} title={c.format === 'cad_compact' ? fmt.cadFull(v as number) : undefined}>
 									{#if c.custom && cell}
 										{@render cell(r.original, c)}
 									{:else if c.format === 'level' && v}
@@ -353,6 +360,10 @@
 		padding: var(--s2) var(--s3);
 		vertical-align: top;
 		min-width: 7rem;
+	}
+	td.missing {
+		color: var(--ink-2);
+		font-style: italic;
 	}
 	td.wide {
 		min-width: 14rem;

@@ -18,7 +18,6 @@ from urllib.parse import unquote, urlparse
 import scrapy
 
 from tracker_scrapers.base import TrackerSpider
-from tracker_scrapers.pipelines import BLOCKED
 
 DEFAULT_FORMATS = ["CSV", "XLSX", "XLS", "ZIP"]
 # On data.ontario.ca pages: "Last Updated: September 24, 2026".
@@ -154,13 +153,7 @@ class CkanSpider(TrackerSpider):
                 last_modified=stamp,
                 **_limits(dataset),
             )
-            if dataset.get("robots_blocked") and not self.dry_run:
-                # Requests nothing; only gets the file onto the blocked list.
-                item.pop("file_urls", None)
-                item.pop("stream_url", None)
-                item["not_downloaded"] = BLOCKED
-                self.logger.warning("Not downloaded (%s): %s", BLOCKED, url)
-            yield item
+            yield self.listed_only(item, dataset)
 
     def parse_dataset_page(self, response, dataset, folder):
         """Find a dataset's files from its web pages (no API).

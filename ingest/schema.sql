@@ -6,6 +6,9 @@
 
 CREATE SCHEMA IF NOT EXISTS raw;   -- source files as published, one table each
 CREATE SCHEMA IF NOT EXISTS core;  -- standard tables below
+-- Data whose publisher has not agreed to its reuse: both kinds of table, for the owner's analysis.
+-- The export refuses to read it. What belongs here is decided in sources.yaml (`held: true`).
+CREATE SCHEMA IF NOT EXISTS held;
 
 -- Money planned or spent by a government body in a period.
 CREATE TABLE IF NOT EXISTS core.spending (
@@ -30,6 +33,10 @@ CREATE TABLE IF NOT EXISTS core.contracts (
     contract_id        VARCHAR,
     organization       VARCHAR,
     vendor             VARCHAR,
+    -- Why there is no name (ingest/names.py): withheld | blank | category | many.
+    -- NULL where there is one.
+    organization_name_kind VARCHAR,
+    vendor_name_kind   VARCHAR,
     description        VARCHAR,
     contract_date      DATE,
     start_date         DATE,
@@ -52,6 +59,7 @@ CREATE TABLE IF NOT EXISTS core.grants (
     organization       VARCHAR,
     program            VARCHAR,
     recipient          VARCHAR,
+    recipient_name_kind VARCHAR,     -- as contracts.vendor_name_kind
     recipient_type     VARCHAR,
     recipient_city     VARCHAR,
     recipient_province VARCHAR,
@@ -74,6 +82,7 @@ CREATE TABLE IF NOT EXISTS core.payments (
     organization  VARCHAR,
     program       VARCHAR,
     payee         VARCHAR,
+    payee_name_kind VARCHAR,        -- as contracts.vendor_name_kind
     payment_type  VARCHAR,          -- vendor | transfer | other
     amount        DECIMAL(18, 2),
     source_file   VARCHAR
@@ -327,14 +336,17 @@ CREATE TABLE IF NOT EXISTS core.donations (
     recipient      VARCHAR,
     party          VARCHAR,
     district       VARCHAR,          -- riding or ward
+    office         VARCHAR,          -- what a municipal candidate ran for, as published
     event          VARCHAR,          -- election, contest or annual return, as published
     year           INTEGER,
     period_end     DATE,             -- end of the year, or election day
     -- small_total: one row for all contributions too small to be listed one by one
+    -- candidate: the candidate or their spouse, where a file says so
     donor_class    VARCHAR NOT NULL CHECK (donor_class IN ('individual', 'small_total', 'business', 'union',
-                       'other_organization', 'government', 'unknown')),
+                       'other_organization', 'government', 'candidate', 'unknown')),
     donation_date  DATE,
     amount         DECIMAL(18, 2),   -- money and the value of goods and services
+    returned       DECIMAL(18, 2),   -- the part of it given back, where a file says so
     return_status  VARCHAR NOT NULL CHECK (return_status IN ('reviewed', 'filed', 'interim')),
     -- true: the same money is in another row too, as when a party hands it on; leave it out of sums
     counted_elsewhere BOOLEAN NOT NULL,
@@ -348,6 +360,9 @@ CREATE TABLE IF NOT EXISTS core.lobbying_registrations (
     source          VARCHAR NOT NULL,
     registration_id VARCHAR NOT NULL,
     client          VARCHAR,         -- on whose behalf: the client, or the organization itself
+    -- what the register says the client is; NULL where it does not say. own_name: it holds the lobbyist's own name
+    client_kind     VARCHAR CHECK (client_kind IN ('corporation', 'partnership', 'sole_proprietor', 'association', 'non_profit',
+                        'own_name')),
     lobbyist_firm   VARCHAR,         -- consultant lobbyists only
     lobbyist_type   VARCHAR CHECK (lobbyist_type IN ('consultant', 'in_house_corporation', 'in_house_organization', 'voluntary')),
     status          VARCHAR CHECK (status IN ('active', 'inactive')),
@@ -376,8 +391,19 @@ CREATE TABLE IF NOT EXISTS core.lobbying_targets (
     source_file     VARCHAR
 );
 
--- Contacts that took place. Empty until the federal files can be fetched (see ACCESS_LOG.md):
--- only the federal registry publishes them by date and office-holder.
+-- Government money that a client says it got, as the register asks. Its own words, without amounts.
+CREATE TABLE IF NOT EXISTS core.lobbying_funding (
+    level           VARCHAR NOT NULL,
+    source          VARCHAR NOT NULL,
+    registration_id VARCHAR NOT NULL,
+    funder          VARCHAR NOT NULL CHECK (funder IN ('federal', 'ontario', 'toronto', 'other')),
+    government      VARCHAR,         -- as published
+    program         VARCHAR,
+    source_file     VARCHAR
+);
+
+-- Contacts that took place: one office-holder on one day about one registration. Toronto's only, until
+-- the federal files can be fetched (see ACCESS_LOG.md); Ontario publishes none.
 CREATE TABLE IF NOT EXISTS core.lobbying_communications (
     level            VARCHAR NOT NULL,
     source           VARCHAR NOT NULL,
@@ -386,8 +412,12 @@ CREATE TABLE IF NOT EXISTS core.lobbying_communications (
     client           VARCHAR,
     institution      VARCHAR,
     official_title   VARCHAR,        -- the public office-holder's title
+    official_kind    VARCHAR CHECK (official_kind IN ('member', 'member_staff', 'employee', 'board_member', 'board_staff', 'adviser')),
+    member_name      VARCHAR,        -- the elected member contacted, or whose staff was; nobody else is named
+    method           VARCHAR,        -- as published, e.g. 'E-mail;Meeting'
+    reports          INTEGER,        -- how many lobbyists reported it: the registrar counts each of them
     subject          VARCHAR,
-    contact_date     DATE,
+    contact_date     DATE,           -- NULL for some of the first years
     source_file      VARCHAR
 );
 
@@ -518,6 +548,14 @@ CREATE TABLE IF NOT EXISTS core.sector_map (
 
 -- One row per loader run, for the "data as of" notes on the dashboard.
 CREATE TABLE IF NOT EXISTS core.load_log (
+    source     VARCHAR NOT NULL,
+    core_table VARCHAR NOT NULL,
+    row_count  BIGINT,
+    loaded_at  TIMESTAMP DEFAULT current_timestamp
+);
+
+-- The same for schema held, apart so that what is published never mentions it.
+CREATE TABLE IF NOT EXISTS held.load_log (
     source     VARCHAR NOT NULL,
     core_table VARCHAR NOT NULL,
     row_count  BIGINT,

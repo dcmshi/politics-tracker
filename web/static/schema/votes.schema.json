@@ -258,10 +258,13 @@
 			"enum": [
 				"cad",
 				"cad_each",
+				"minutes",
 				"percent",
+				"points",
+				"times",
 				"count"
 			],
-			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. minutes: a length of time, 14.8 = 14 min 48 s. percent: a fraction, 0.125 = 12.5%. times: how many times another amount, 2.5 = 2.5 times. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -465,6 +468,10 @@
 						"null"
 					],
 					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page it rests on, linked after the text. Left out when the data itself says it."
 				}
 			},
 			"required": [
@@ -474,6 +481,23 @@
 			],
 			"additionalProperties": false,
 			"description": "A short plain-language caution."
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		}
 	}
 }

@@ -1,38 +1,68 @@
-"""Names that name nobody are "not stated" everywhere: in core, in rankings, in shares and in lists of payees."""
+"""Names that name nobody: which of four kinds each is, and that the site says so in rankings, shares, lists and cautions."""
 
 import pytest
 
+from export.config import NAME_KINDS
 from ingest.common import connect
-from ingest.names import stated_name, without_markup
+from ingest.names import NOT_STATED, name_kind, stated_name, without_markup
 
 CONTRACTS = "INSERT INTO core.contracts (level, source, contract_id, organization, vendor, contract_date, value, procurement_method) "
 GRANTS = "INSERT INTO core.grants (level, source, grant_id, organization, program, recipient, agreement_date, value) "
 
 
+def read(con, published):
+    """(name, kind) as a loader stores them."""
+    return con.execute(
+        f"SELECT {stated_name('name')}, {name_kind('name')} FROM (SELECT ?::VARCHAR AS name)", [published]
+    ).fetchone()
+
+
 @pytest.mark.parametrize(
-    "published",
+    ("published", "kind"),
     [
-        "REDACTED",
-        "Redacted/Caviardé",
-        "[REDACTED]",
-        "Name Redacted",
-        "Nom caviardé",
-        "Withheld / Retenu",
-        "Information withheld",
-        "Protected",
-        "Confidential",
-        "Names withheld (71,331 recipients)",
-        "NULL",
-        "n/a",
-        "Local Supplier",
-        "INDIVIDUAL X",
-        None,
+        ("REDACTED", "withheld"),
+        ("Redacted/Caviardé", "withheld"),
+        ("[REDACTED]", "withheld"),
+        ("Name Redacted", "withheld"),
+        ("Nom caviardé", "withheld"),
+        ("Withheld / Retenu", "withheld"),
+        ("Witheld", "withheld"),
+        ("Information withheld", "withheld"),
+        ("Protected", "withheld"),
+        ("Confidential", "withheld"),
+        ("Names withheld (71,331 recipients)", "withheld"),
+        ("Name(s) withheld", "withheld"),
+        ("Province of Ontario (Names Withheld - 241 Recipients)", "withheld"),
+        ("Transfer payments greater than $100,000 (3 recipients) Names withheld", "withheld"),
+        ("NULL", "blank"),
+        ("n/a", "blank"),
+        ("#NAME?", "blank"),
+        ("--", "blank"),
+        ("H", "blank"),
+        ("963", "blank"),
+        ("2012-11-01 00:00:00", "blank"),
+        ("4502918893", "blank"),  # a purchase order
+        ("103521803RT0001", "blank"),  # a tax account
+        ("W8486-173988", "blank"),  # a contract of National Defence
+        (None, "blank"),
+        ("Local Supplier", "category"),
+        ("INDIVIDUAL X", "category"),
+        ("Various", "category"),
+        ("Multiple Suppliers Gatineau Que", "category"),
+        ("Batch report", "many"),
+        ("batch report / rapport en lots", "many"),
+        ("Batch Rapport", "many"),
+        ("BATCH REPORT VICTIMS OF CRIME (PAROLE COMPONENT)", "many"),
+        ("Contracts for other government departments (252)", "many"),
+        ("Transfer payments greater than $100,000 (7 recipients)", "many"),
     ],
 )
-def test_words_in_place_of_a_name_become_null(con, published):
-    assert con.execute(
-        f"SELECT {stated_name('name')} FROM (SELECT ?::VARCHAR AS name)", [published]
-    ).fetchone() == (None,)
+def test_words_in_place_of_a_name_are_kept_as_a_kind(con, published, kind):
+    assert read(con, published) == (None, kind)
+
+
+def test_every_kind_has_words_on_the_site():
+    assert {*NOT_STATED.values()} == {*NAME_KINDS}
 
 
 @pytest.mark.parametrize(
@@ -43,14 +73,24 @@ def test_words_in_place_of_a_name_become_null(con, published):
         "Les Éditions Protégez-Vous",
         "Secretariat of the Haida Nation",
         "Multiple Sclerosis Society of Canada",
-        "9046-6095",  # a numbered company, with nothing left once the digits are gone
+        "9046-6095",  # numbered companies, with nothing left once the digits are gone
+        "3293479",
+        "1362339-4",
         "株式会社",
+        "The 519",
+        "1967",
+        "3M",
+        "WATER-TECH",
+        "ACCESS INFORMATION PROTECTED",  # stores records
+        "Justice, Ottawa, Ontario (1 payee)",
+        "Recoveries (9 recipients)",
+        "Batchewana First Nation",
+        "BatchBank Corp.",
+        "Confidential Paternity Testing Centers of Canada Ltd.",
     ],
 )
 def test_a_name_with_such_a_word_in_it_is_kept_as_published(con, published):
-    assert con.execute(f"SELECT {stated_name('name')} FROM (SELECT ? AS name)", [published]).fetchone() == (
-        published,
-    )
+    assert read(con, published) == (published, None)
 
 
 @pytest.mark.parametrize(
@@ -70,11 +110,13 @@ def test_markup_left_in_a_name_is_taken_out(published, plain):
 
 @pytest.fixture
 def pages(tmp_path, run_export):
-    """An organization with 30 contracts: ten of a redacted vendor, the largest, and twenty of others."""
+    """An organization with 30 contracts: ten without a vendor's name, the largest, and twenty with one."""
     con = connect(tmp_path / "test.duckdb")
     con.execute(
-        CONTRACTS + "SELECT 'federal', 'federal.contracts', i::VARCHAR, 'Dept', "
-        "CASE WHEN i < 10 THEN NULL WHEN i < 20 THEN 'Large Ltd.' ELSE 'Firm ' || i END, "
+        CONTRACTS.replace("vendor,", "vendor_name_kind, vendor,")
+        + "SELECT 'federal', 'federal.contracts', i::VARCHAR, 'Dept', "
+        "CASE WHEN i < 6 THEN 'withheld' WHEN i < 9 THEN 'blank' END, "  # and one from before kinds were kept
+        "CASE WHEN i < 10 THEN NULL WHEN i < 20 THEN 'Large Ltd.' ELSE 'St Joseph''S ' || i END, "
         "DATE '2024-04-01' + (i * 12)::INTEGER, CASE WHEN i < 10 THEN 5e6 WHEN i < 20 THEN 3e6 ELSE 1e6 END, 'competitive' "
         "FROM range(30) t(i)"
     )
@@ -84,8 +126,24 @@ def pages(tmp_path, run_export):
         "DATE '2025-04-01' + (i * 30)::INTEGER, 20000, 'competitive' FROM range(12) t(i)"
     )
     con.execute(
-        GRANTS + "VALUES ('federal', 'federal.grants', 'g1', 'Dept', 'Fund', NULL, DATE '2024-05-01', 9e6), "
-        "('federal', 'federal.grants', 'g2', 'Dept', 'Fund', 'A school', DATE '2024-05-01', 2e6)"
+        GRANTS.replace("recipient,", "recipient_name_kind, recipient,")
+        + "VALUES ('federal', 'federal.grants', 'g1', 'Dept', 'Fund', 'category', NULL, DATE '2024-05-01', 9e6), "
+        # Two years of batch reports with a year between them missing, larger than any named recipient.
+        "('federal', 'federal.grants', 'b1', 'Veterans', NULL, 'many', NULL, DATE '2022-04-01', 40e6), "
+        "('federal', 'federal.grants', 'b2', 'Veterans', NULL, 'many', NULL, DATE '2024-04-01', 50e6), "
+        "('federal', 'federal.grants', 'b3', 'Dept', 'Fund', 'many', NULL, DATE '2024-04-01', 10e6), "
+        "('federal', 'federal.grants', 'g2', 'Dept', 'Fund', NULL, 'A school', DATE '2024-05-01', 2e6)"
+    )
+    # A division the City calls "Confidential", and an award with no division at all.
+    con.execute(
+        CONTRACTS.replace("organization,", "organization_name_kind, organization,") + "VALUES "
+        "('toronto', 'toronto.non_competitive_contracts', 't1', 'withheld', NULL, 'Guard', DATE '2024-03-01', 4e6, 'non_competitive'), "
+        "('toronto', 'toronto.awarded_contracts', 't2', NULL, NULL, 'Paver', DATE '2024-03-01', 5e6, 'competitive')"
+    )
+    con.execute(
+        CONTRACTS
+        + "SELECT 'toronto', 'toronto.awarded_contracts', 'y' || i, NULL, 'Later', DATE '2025-01-01' + (i * 30)::INTEGER, "
+        "20000, 'competitive' FROM range(12) t(i)"
     )
     con.execute(
         "INSERT INTO core.load_log (source, core_table, row_count) VALUES ('federal.contracts', 'core.contracts', 42)"
@@ -94,26 +152,73 @@ def pages(tmp_path, run_export):
     return run_export("--only", "contracts,about")[1]
 
 
-def test_a_vendor_not_stated_is_in_totals_but_in_no_ranking(pages):
+def test_a_vendor_without_a_name_is_in_totals_but_in_no_ranking(pages):
     contracts = pages["contracts"]
     vendors = contracts["top_vendors"]
     assert vendors["rows"][0]["label"] == "Large Ltd."
-    assert vendors["apart"] == {
-        "label": "Vendor not stated",
-        "value": 50_000_000,
-        "level": None,
-        "note": "10 contracts",
-    }
-    assert contracts["top_recipients"]["apart"]["value"] == 9_000_000
-    row = contracts["organizations"]["rows"][0]
+    assert vendors["apart"] is None
+    assert [tuple(bar.values()) for bar in vendors["not_named"]] == [
+        ("Name withheld by the publisher", 30_000_000, None, "6 contracts"),
+        ("Not filled in", 20_000_000, None, "4 contracts"),
+    ]
+    recipients = contracts["top_recipients"]
+    assert [(bar["label"], bar["value"]) for bar in recipients["rows"]] == [("A school", 2_000_000)]
+    assert [(bar["label"], bar["value"]) for bar in recipients["not_named"]] == [
+        (NAME_KINDS["category"].label, 9_000_000),
+        (NAME_KINDS["many"].label, 100_000_000),
+    ]
+    row = next(row for row in contracts["organizations"]["rows"] if row["level"] == "federal")
     assert (row["value"], row["top_vendor"]) == (90_000_000, "Large Ltd.")
     # Of the $40 million whose vendor is known, not of the $90 million.
     assert row["top3_vendor_share"] == round(32 / 40, 4)
     caveat = next(row["caveat"] for row in pages["about"]["sources"] if row["source"] == "federal.contracts")
-    assert "10 contracts, worth $50 million, without a vendor's name" in caveat
+    assert "6 contracts, worth $30 million, with the vendor's name withheld by the publisher" in caveat
+    assert "4 contracts, worth $20 million, with the vendor's name not filled in" in caveat
 
 
-def test_a_payee_not_stated_is_an_amount_of_its_own(tmp_path):
+def test_batch_reports_have_a_chart_of_their_own_and_stay_in_the_totals(pages):
+    contracts = pages["contracts"]
+    chart = contracts["batch_reports"]
+    assert chart["headline"].startswith("3 batch reports stand for $100 million of federal grants")
+    assert chart["headline"].endswith("90% of it is from Veterans")
+    lines = {line["label"]: dict(map(tuple, line["points"])) for line in chart["series"]}
+    assert lines["Veterans"] == {"2022-04-01": 40e6, "2024-04-01": 50e6}
+    assert lines["Dept"]["2024-04-01"] == 10e6
+    first = contracts["batch_programs"]["rows"][0]
+    assert (first["organization"], first["entries"], first["years"]) == ("Veterans", 2, "2022-23, 2024-25")
+    assert (
+        next(
+            row["value"] for row in contracts["grants_by_organization"]["rows"] if row["label"] == "Veterans"
+        )
+        == 90e6
+    )
+    notes = {note["title"]: note for note in contracts["notes"] if note["about"] == "batch_reports"}
+    assert notes["What a batch report is"]["source"]["url"].startswith("https://www.tbs-sct.canada.ca/")
+    assert "no batch report of Veterans for 2023-24" in notes["A gap in the file"]["text"]
+
+
+def test_each_row_without_a_name_says_why(pages):
+    contracts = {row["contract_id"]: row for row in pages["contracts"]["contracts"]["rows"]}
+    assert (contracts["0"]["vendor"], contracts["0"]["vendor_missing"]) == (
+        None,
+        "Name withheld by the publisher",
+    )
+    assert contracts["9"]["vendor_missing"] == "Not filled in"
+    assert "vendor_missing" not in contracts["10"]
+    assert contracts["20"]["vendor"] == "St Joseph's 20"  # only the capital after the apostrophe changes
+    assert contracts["t2"]["organization_missing"] == "Not filled in"
+
+
+def test_a_division_the_city_withholds_is_not_a_department_of_that_name(pages):
+    (row,) = [row for row in pages["contracts"]["organizations"]["rows"] if row["level"] == "toronto"]
+    assert (row["organization"], row["organization_missing"], row["value"]) == (
+        None,
+        "Name withheld by the publisher",
+        4e6,
+    )
+
+
+def test_payees_without_a_name_are_an_amount_for_each_reason(tmp_path):
     from export.common import Database
 
     con = connect(tmp_path / "test.duckdb")
@@ -121,11 +226,15 @@ def test_a_payee_not_stated_is_an_amount_of_its_own(tmp_path):
         "CREATE TABLE core.organization_names AS SELECT 'federal' AS level, 'Dept' AS published_name, '1' AS organization_id"
     )
     con.execute(
-        "INSERT INTO core.payments (level, source, period_start, organization, program, payee, amount) VALUES "
-        "('federal', 's', DATE '2024-04-01', 'Dept', 'P', NULL, 70), ('federal', 's', DATE '2024-04-01', 'Dept', 'P', NULL, 5), "
-        "('federal', 's', DATE '2024-04-01', 'Dept', 'P', 'A', 20), ('federal', 's', DATE '2024-04-01', 'Dept', 'P', 'Accounts under $100,000', 5)"
+        "INSERT INTO core.payments (level, source, period_start, organization, program, payee_name_kind, payee, amount) VALUES "
+        "('federal', 's', DATE '2024-04-01', 'Dept', 'P', 'withheld', NULL, 60), ('federal', 's', DATE '2024-04-01', 'Dept', 'P', 'withheld', NULL, 10), "
+        "('federal', 's', DATE '2024-04-01', 'Dept', 'P', NULL, NULL, 5), "
+        "('federal', 's', DATE '2024-04-01', 'Dept', 'P', NULL, 'A', 20), ('federal', 's', DATE '2024-04-01', 'Dept', 'P', NULL, 'Accounts under $100,000', 5)"
     )
     con.close()
-    (row,) = Database(tmp_path / "test.duckdb").rows("explore_payees", {"source": "s", "shown": 10})
-    assert (row["amount"], row["withheld"], row["unnamed"], row["payee_count"]) == (100, 75, 5, 1)
+    db = Database(tmp_path / "test.duckdb")
+    db.setup("named")
+    (row,) = db.rows("explore_payees", {"source": "s", "shown": 10})
+    assert (row["amount"], row["unnamed"], row["payee_count"]) == (100, 5, 1)
+    assert [(kind, float(amount)) for kind, amount in row["not_named"]] == [("blank", 5), ("withheld", 70)]
     assert [name for name, _ in row["payees"]] == ["A"]

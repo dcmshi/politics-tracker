@@ -5,16 +5,19 @@
 	interface Props {
 		title: string;
 		intro?: string;
+		/** Former titles, or those of sections it took in: links to them still lead here. */
+		was?: string[];
 		/** Controls that apply to everything in the section. */
 		filters?: Snippet;
 		/** Side by side on wide screens. */
 		columns?: boolean;
 		children: Snippet;
 	}
-	let { title, intro, filters, columns = false, children }: Props = $props();
+	let { title, intro, was = [], filters, columns = false, children }: Props = $props();
 </script>
 
 <section id={slug(title)}>
+	{#each was as old (old)}<span id={slug(old)}></span>{/each}
 	<div class="head">
 		<h2>{title}</h2>
 		{#if intro}<p>{intro}</p>{/if}
@@ -31,6 +34,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--s4);
+	}
+	section > span {
+		position: absolute;
+		scroll-margin-top: 4rem;
 	}
 	p {
 		color: var(--ink-2);

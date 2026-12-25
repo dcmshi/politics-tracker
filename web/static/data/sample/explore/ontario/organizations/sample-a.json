@@ -145,7 +145,7 @@
 			"fiscal_year": "2025-26",
 			"name": "Sample Ministry A",
 			"amount": 102500000000,
-			"change_real": 0.0277,
+			"change_real": -0.0084,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [
@@ -166,7 +166,7 @@
 					"sector": "health",
 					"amount": 51250000000,
 					"share": 0.5,
-					"change_real": -0.0123,
+					"change_real": 0.0405,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -176,7 +176,7 @@
 					"sector": "health",
 					"amount": 51250000000,
 					"share": 0.5,
-					"change_real": 0.0304,
+					"change_real": 0.0059,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -189,7 +189,7 @@
 					"sector": null,
 					"amount": 51250000000,
 					"share": 0.5,
-					"change_real": 0.0221,
+					"change_real": -0.0636,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -199,7 +199,7 @@
 					"sector": null,
 					"amount": 51250000000,
 					"share": 0.5,
-					"change_real": 0.0519,
+					"change_real": 0.0908,
 					"change_status": "ok",
 					"plan": null
 				}

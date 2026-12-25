@@ -11,18 +11,20 @@ by someone else, so it stays in schema raw and is never added to core.spending:
 * raw.federal_major_transfers: the Canada Health Transfer and its neighbours by province, to
   next year's plan. For past years the Public Accounts give what was paid.
 
-Population by age and ambulance response times are not money. They go to core.reference_series.
+Population by age, ambulance response times and calls for an ambulance are not money. They go to
+core.reference_series and core.counts.
 """
 
 import re
+from collections import Counter
 from datetime import date
 
 import duckdb
 from parsel import Selector
+from python_calamine import CalamineWorkbook
 
-from ingest.common import full_match, raw_files, replace_source, sql_path
+from ingest.common import full_match, raw_files, replace_source, sql_path, table_from_rows
 from ingest.reference import DOLLARS, load_finance_statement, statcan_table
-from ingest.toronto import table_from_rows
 
 # "6 min 58 sec", with stray spaces in some years.
 RESPONSE_TIME = r"\s*(\d+) min (\d+) sec\s*"
@@ -142,8 +144,8 @@ def load_ambulance_response(con):
 
     raw.ontario_ambulance_response: the area's own target and the share of calls that met it.
     raw.ontario_ambulance_average: the average time. Toronto's also goes to
-    core.reference_series. The City publishes the same files, but where robots.txt keeps the
-    spider out. Areas set their own targets, so one area's share says nothing about another's.
+    core.reference_series. The City's own file of the shares, load_toronto_ambulances(), goes on to later
+    years. Areas set their own targets, so one area's share says nothing about another's.
     """
     targets = raw_files("ontario_open_data", "ambulance_response_times", "paramedic_services_response_*.csv")
     averages = raw_files("ontario_open_data", "ambulance_response_times", "population_estimates_*.csv")
@@ -198,6 +200,160 @@ def load_ambulance_response(con):
                make_date(year, 12, 31) AS period_date, average_seconds AS value, source_file
         FROM raw.ontario_ambulance_average WHERE area = 'Toronto' AND average_seconds IS NOT NULL
     """,
+    )
+
+
+# Sheet of the City's file of response times -> what is timed: the ambulance's way to the caller, or the
+# dispatcher's search for an ambulance to send.
+AMBULANCE_STAGES = {"Land Ambulance Services": "arrival", "Land Ambulance Comm. Services": "dispatch"}
+# The City's yearly figures -> item in core.counts.
+AMBULANCE_COUNTS = {
+    "Emergency Request for Service": "Emergency calls",
+    "Emergency Transport Records": "Emergency transports",
+}
+AMBULANCE_WAIT = "Arrival to Life Threatening Calls 90% of Time"
+
+
+def _sheets(path):
+    """(name, rows as dicts) of each sheet of a workbook that starts with a row of headings."""
+    book = CalamineWorkbook.from_path(path)
+    for name in book.sheet_names:
+        heading, *rows = book.get_sheet_by_name(name).to_python()
+        yield name, [dict(zip(heading, row, strict=True)) for row in rows]
+
+
+def minutes_and_seconds(clock):
+    """'00:13:39' as seconds, and '14:48:00' too: minutes and seconds typed as hours and minutes."""
+    if clock.hour and clock.second:
+        raise ValueError(f"{clock} is not a number of minutes and seconds")
+    minutes, rest = (clock.hour, clock.minute) if clock.hour else (clock.minute, clock.second)
+    return minutes * 60 + rest
+
+
+def ambulance_incidents(files):
+    """{(year, kind, priority): incidents}, each year from the newest file that has it.
+
+    The files overlap and hold one row per incident with the first half of a postal code. Only counts are kept.
+    """
+    counts, read = Counter(), {}
+    for path in reversed(files):
+        book = CalamineWorkbook.from_path(path)
+        for name in book.sheet_names:
+            if not name.isdigit() or name in read:
+                continue
+            read[name] = path.name
+            heading, *rows = book.get_sheet_by_name(name).to_python()
+            kind, priority = heading.index("Incident_Type"), heading.index("Priority_Number")
+            counts.update((int(name), row[kind], row[priority]) for row in rows)
+    return [
+        (
+            year,
+            None if kind == "-" else kind,
+            int(priority) if priority != "" else None,
+            count,
+            read[str(year)],
+        )
+        for (year, kind, priority), count in sorted(counts.items(), key=str)
+    ]
+
+
+def load_toronto_ambulances(con):
+    """The City's own figures for its ambulances: arrivals in time, calls, transports and incidents.
+
+    raw.toronto_ambulance_response: the City's target and the share of calls that met it, since 2013; empty
+    for a year not handed in yet. raw.toronto_ambulance_activity: calls and transports, and the time within
+    which 9 of 10 life-threatening calls were reached, since 2014. raw.toronto_ambulance_incidents: incidents by
+    kind and priority, since 2017. In 2025 about half of the priority 1 ("Delta") incidents are priority 4
+    ("Bravo") instead, so priorities cannot be compared across that year.
+    """
+    response = raw_files("toronto_open_data", "ambulance_response_times", "opendata*.xlsx")
+    activity = raw_files("toronto_open_data", "paramedic_performance", "opendata*.xlsx")
+    incidents = raw_files("toronto_open_data", "paramedic_incidents", "opendata*.xlsx")
+    if not response or not activity:
+        print("note    health.toronto_ambulances: no files, skipped")
+        return
+    table_from_rows(
+        con,
+        "raw.toronto_ambulance_response",
+        {
+            "year": "INTEGER",
+            "stage": "VARCHAR",
+            "severity": "VARCHAR",
+            "target_minutes": "INTEGER",
+            "planned_share": "DOUBLE",
+            "actual_share": "DOUBLE",
+            "source_file": "VARCHAR",
+        },
+        [
+            (
+                int(row["Response Time Standard Year"]),
+                AMBULANCE_STAGES[sheet],
+                row["Patient Category"],
+                int(row["Plan in Minutes"]),
+                round(row["Plan in Percentage"], 4),
+                # A year not handed in yet has no share.
+                round(row["Performance in Percentage"], 4)
+                if row["Performance in Percentage"] != ""
+                else None,
+                response[-1].name,
+            )
+            for sheet, rows in _sheets(response[-1])
+            for row in rows
+        ],
+    )
+    figures = next(_sheets(activity[-1]))[1]
+    if unknown := {row["Pre-Hospital Emergency Care Type"] for row in figures} - {
+        *AMBULANCE_COUNTS,
+        AMBULANCE_WAIT,
+    }:
+        raise ValueError(f"new figures for Toronto's ambulances: {unknown}")
+    table_from_rows(
+        con,
+        "raw.toronto_ambulance_activity",
+        {"year": "INTEGER", "item": "VARCHAR", "value": "INTEGER", "source_file": "VARCHAR"},
+        [
+            (
+                int(row["Year"]),
+                item := row["Pre-Hospital Emergency Care Type"],
+                minutes_and_seconds(row["Actual"]) if item == AMBULANCE_WAIT else int(row["Actual"]),
+                activity[-1].name,
+            )
+            for row in figures
+        ],
+    )
+    table_from_rows(
+        con,
+        "raw.toronto_ambulance_incidents",
+        {
+            "year": "INTEGER",
+            "incident_type": "VARCHAR",
+            "priority": "INTEGER",
+            "incidents": "INTEGER",
+            "source_file": "VARCHAR",
+        },
+        ambulance_incidents(incidents),
+    )
+    names = " ".join(f"WHEN '{name}' THEN '{item}'" for name, item in AMBULANCE_COUNTS.items())
+    replace_source(
+        con,
+        "core.counts",
+        "health.toronto_ambulances",
+        f"""
+        SELECT 'toronto' AS level, year::VARCHAR AS fiscal_year, make_date(year, 1, 1) AS period_start,
+            make_date(year, 12, 31) AS period_end, 'year' AS grain, 'Toronto Paramedic Services' AS organization,
+            CASE item {names} END AS item, 'cases' AS unit, false AS is_total, value, source_file
+        FROM raw.toronto_ambulance_activity WHERE item <> '{AMBULANCE_WAIT}'
+        """,
+    )
+    replace_source(
+        con,
+        "core.reference_series",
+        "health.toronto_ambulances",
+        f"""
+        SELECT 'ambulance_90th_percentile_seconds' AS series, 'Toronto (city)' AS geography,
+            make_date(year, 12, 31) AS period_date, value, source_file
+        FROM raw.toronto_ambulance_activity WHERE item = '{AMBULANCE_WAIT}'
+        """,
     )
 
 
@@ -272,5 +428,6 @@ LOADERS = {
     "residential_care": load_residential_care,
     "population_by_age": load_population_by_age,
     "ambulance_response": load_ambulance_response,
+    "toronto_ambulances": load_toronto_ambulances,
     "major_transfers": load_major_transfers,
 }

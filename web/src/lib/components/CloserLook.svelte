@@ -9,6 +9,7 @@
 	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
 	import type { FlagsData, Initiative, SectorKey } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
+	import Cited from './Cited.svelte';
 	import type { Column } from './DataTable.svelte';
 	import EmptyState from './EmptyState.svelte';
 	import InitiativeDetail from './InitiativeDetail.svelte';
@@ -142,7 +143,8 @@
 				/>
 			</MoreFilters>
 		{/snippet}
-		<p><strong>Ordinary reason:</strong> {info.ordinary_reason}</p>
+		<p><strong>Ordinary reason:</strong> <Cited text={info.ordinary_reason} source={info.reason_source} /></p>
+		{#each info.period_notes ?? [] as n (n.title)}<p><strong>{n.title}.</strong> <Cited text={n.text} source={n.source} /></p>{/each}
 		<p class="count" aria-live="polite">
 			{rows.length.toLocaleString('en-CA')}
 			{rows.length === 1 ? 'result' : 'results'}{#if hidden}; {hidden.toLocaleString('en-CA')} more raised it only in {marked.label} ({marked.years.join(', ')}){/if}. Bars show {(info.amount_label ?? info.metric_label).toLowerCase()}, added over the years listed. Open one for its years, records and other signals.

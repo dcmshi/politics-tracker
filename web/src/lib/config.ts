@@ -11,6 +11,7 @@ export const REPOSITORY = 'https://github.com/dcmshi/politics-tracker';
 export const REPOSITORY_ISSUES = `${REPOSITORY}/issues`;
 export const REPOSITORY_README = `${REPOSITORY}#readme`;
 export const REPOSITORY_CONTRIBUTING = `${REPOSITORY}/blob/main/CONTRIBUTING.md`;
+export const REPOSITORY_DATA_GUIDE = `${REPOSITORY}/blob/main/docs/data-access.md`;
 
 /** Where the site is published, without a slash at the end. The export step reads it from here for llms.txt, the sitemap and links in the summaries. */
 export const SITE_URL = 'https://public-money-tracker.onrender.com';

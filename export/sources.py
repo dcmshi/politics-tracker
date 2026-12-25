@@ -37,6 +37,9 @@ ETHICS_NOTICE = "Conflict of Interest and Ethics Commissioner, Important Notices
 INTEGRITY_NOTICE = "© Office of the Integrity Commissioner of Ontario, no terms given"
 CANADA_CA_TERMS = "Canada.ca Terms and Conditions"
 BANK_TERMS = "Bank of Canada, Terms of Use"
+METROLINX_TERMS = "Metrolinx, Website Terms and Conditions of Use"
+TTC_TERMS = "Toronto Transit Commission, Web Site Terms and Conditions of Use"
+ONTARIO_HEALTH_TERMS = "Ontario Health, Website Terms of Use"
 
 
 @dataclass(frozen=True)
@@ -170,7 +173,84 @@ LICENCES = {
         "Source: Bank of Canada. Yearly averages were worked out by this site.",
         checked="2026-12-25",
     ),
+    METROLINX_TERMS: Licence(
+        "https://www.metrolinx.com/en/terms-and-conditions",
+        "Nothing on the site may be copied, downloaded, extracted, compiled or republished without Metrolinx's prior written consent.",
+        checked="2026-12-25",
+    ),
+    TTC_TERMS: Licence(
+        "https://www.ttc.ca/transparency-and-accountability/policies/web-site-terms-and-conditions-of-use",
+        "A copy may be made for personal and non-commercial use. Republishing any substantial part, or showing any of it on another "
+        "website, needs prior written permission. The source must be named.",
+        checked="2026-12-25",
+    ),
+    ONTARIO_HEALTH_TERMS: Licence(
+        "https://www.ontariohealth.ca/terms-conditions.html",
+        "Any use or copy other than for personal use needs Ontario Health's prior authorization in writing.",
+        checked="2026-12-25",
+    ),
 }
+
+
+@dataclass(frozen=True)
+class ConsentNeeded:
+    """A publisher whose terms ask for written consent before its data is reused, and what we have of it.
+
+    What is held is not decided here but in sources.yaml and consents.yaml: see export/held.py.
+    """
+
+    publisher: str
+    level: str
+    what: str
+    needs: str  # what the consent has to allow
+    licence: str  # a key of LICENCES
+    datasets: tuple[str, ...]  # as in sources.yaml: "<spider>/<name>", or "<spider>" for all of one
+    sources: tuple[str, ...] = ()  # keys of SOURCES, for what is loaded
+
+
+CONSENT_NEEDED = (
+    ConsentNeeded(
+        "Elections Ontario",
+        "ontario",
+        "Political contributions in Ontario since 2014",
+        "Written consent to copy the two contribution files by script and to publish totals from them, without donors' names.",
+        ELECTIONS_ONTARIO_TERMS,
+        ("elections_ontario",),
+        ("donations.elections_ontario",),
+    ),
+    ConsentNeeded(
+        "Metrolinx",
+        "ontario",
+        "Annual reports, business plans, financial statements and board reports on projects",
+        "Written consent to download these reports and to publish figures from them.",
+        METROLINX_TERMS,
+        ("reports/metrolinx_reports", "reports/metrolinx_board"),
+    ),
+    ConsentNeeded(
+        "Toronto Transit Commission",
+        "toronto",
+        "Chief executive's reports, budgets, project updates, annual reports and operating statistics",
+        "Written permission to show figures from these reports and pages on another website.",
+        TTC_TERMS,
+        (
+            "reports/ttc_ceo_reports",
+            "reports/ttc_annual_reports",
+            "reports/ttc_plans_and_ridership",
+            "reports/ttc_operating_statistics",
+            "reports/ttc_board",
+        ),
+        ("transit_reports.ttc_operating_statistics",),
+    ),
+    ConsentNeeded(
+        "Ontario Health",
+        "ontario",
+        "Time spent in emergency departments, by hospital",
+        "Written authorization to copy the waiting times and to publish them with the hospitals named.",
+        ONTARIO_HEALTH_TERMS,
+        ("reports/ontario_health_emergency",),
+        ("wait_times.emergency",),
+    ),
+)
 
 
 def attribution(name, source, date):
@@ -216,9 +296,9 @@ class Basis:
 BASES = {
     # --- A whole government's spending ---
     "federal_costs": Basis(
-        "all federal costs, monthly accounts",
+        "all federal costs, unaudited monthly accounts before year-end changes",
         "Every cost in the month it arises, including Employment Insurance, benefits paid through the tax system and all interest. "
-        "Unaudited.",
+        "Not final: what is added after March, once the year is closed, is only in the audited accounts.",
         "federal.fiscal_monitor",
     ),
     "federal_departments": Basis(
@@ -384,6 +464,11 @@ BASES = {
         "spending, and too rough to add up to one figure.",
     ),
     # --- Not public money, or not money at all ---
+    "fund_allocations": Basis(
+        "money a federal fund sets aside for each city",
+        "What each recipient may get, announced ahead. It is not spending: a city counts it as income when it uses it, and Ottawa counts it among its "
+        "transfers when it pays. So it is already in both governments' accounts, and is never added to either.",
+    ),
     "donations": Basis(
         "political contributions received",
         "Private money, and the value of goods and services, given to parties, riding associations, candidates and contestants. Not "
@@ -902,9 +987,8 @@ SOURCES = {
         ELECTIONS_CANADA_NOTICE,
         "Each return is taken as Elections Canada reviewed it, or as filed until then, and the newest year of the parties from their "
         "quarterly returns. Contributions too small to be listed by name are one total. Donors' names are not shown on this site. "
-        "Rules changed in 2004 and 2007: businesses and unions could give before, and cannot now. For 2022 and 2023 the sums were checked "
-        "against the audited statements of the Conservative and New Democratic parties: they are within 0.1%, except the Conservatives’ "
-        "2023, which is 1.6% below the audited figure for a reason we have not found.",
+        "The law on who may give, and how much, changed in 2004 and 2007. The sums can differ a little from the parties' audited statements, "
+        "which are not loaded.",
         basis="donations",
         always="A contribution does not show why it was given, or that anything was done in return.",
     ),
@@ -919,6 +1003,17 @@ SOURCES = {
         basis="donations",
         always="A contribution does not show why it was given, or that anything was done in return.",
     ),
+    "donations.toronto": _source(
+        "toronto",
+        "City of Toronto, election campaign contributions",
+        OPEN_TORONTO + "elections-campaign-contributions/",
+        "Per contribution, 2018 election only",
+        OGL_TORONTO,
+        "The City says that it lists contributions of $100 or more, though some smaller ones are there too. Donors' names are not shown on "
+        "this site. The sums are those the City prints for each office, before the little that was given back.",
+        basis="donations",
+        always="A contribution does not show why it was given, or that anything was done in return.",
+    ),
     "lobbying.ontario": _source(
         "ontario",
         "Office of the Integrity Commissioner of Ontario, lobbyists registry",
@@ -927,6 +1022,16 @@ SOURCES = {
         INTEGRITY_NOTICE,
         "{lobbying_ontario_read} Ended registrations are not included. Ontario does not publish meetings or their dates.",
         always="A registration says whom someone means to contact, and about what. It does not show that they met, or what came of it.",
+    ),
+    "lobbying.toronto": _source(
+        "toronto",
+        "City of Toronto, lobbyist registry",
+        OPEN_TORONTO + "lobbyist-registry/",
+        "Per registration, and per contact with a public office-holder",
+        OGL_TORONTO,
+        "As lobbyists reported it. One office-holder contacted on one day about one registration counts once, however many lobbyists took "
+        "part; the registrar's yearly reports count each lobbyist, so their numbers are higher. E-mails count like meetings.",
+        always="A contact does not show what was said, or what came of it. Lobbying is legal, and reporting it is what the rules ask for.",
     ),
     "disclosures.federal_ethics": _source(
         "federal",
@@ -1145,6 +1250,42 @@ SOURCES = {
         basis="transit_accounts",
         always="Transit for people with disabilities is on a line of its own in some years and inside the total in others.",
     ),
+    "transport.ttc_ridership": _source(
+        "toronto",
+        "Toronto Transit Commission, analysis of ridership 1985 to 2019",
+        OPEN_TORONTO + "ttc-ridership-analysis/",
+        "Yearly, by fare, vehicle and kind of day",
+        OGL_TORONTO,
+        "Trips, not people: a ride with a transfer is one trip. For 2015 it leaves out free rides at the Pan American Games.",
+    ),
+    # Held: not on the site until the publisher agrees (CONSENT_NEEDED above).
+    "transit_reports.ttc_operating_statistics": _source(
+        "toronto",
+        "Toronto Transit Commission, operating statistics",
+        "https://www.ttc.ca/transparency-and-accountability/Operating-Statistics",
+        "Yearly, for the whole system",
+        TTC_TERMS,
+        "Trips, vehicles, routes and kilometres as the TTC printed them for that year. Later pages can revise an earlier year.",
+    ),
+    "transport.community_building_fund": _source(
+        "federal",
+        "Housing, Infrastructure and Communities Canada, Canada Community-Building Fund",
+        "https://open.canada.ca/data/en/dataset/b61755fd-824b-469d-b75c-3448e31deb89",
+        "Yearly, per municipality",
+        OGL_CANADA,
+        "It was called the Gas Tax Fund until 2021. Cities choose what to spend it on: transit, but also roads, water, waste and more. The list does "
+        "not say what they chose. 2019-20 and 2021-22 hold one-time additions, each about as large as a year.",
+        basis="fund_allocations",
+    ),
+    "transport.public_transit_fund": _source(
+        "federal",
+        "Housing, Infrastructure and Communities Canada, Canada Public Transit Fund",
+        "https://housing-infrastructure.canada.ca/cptf-ftcc/bf-fb/allocations-eng.html",
+        "Ten years in one sum, per transit service",
+        CANADA_CA_TERMS,
+        "Only the fund's steady part. Money for single projects and for agreements with large cities is decided apart. Quebec's cities are one line.",
+        basis="fund_allocations",
+    ),
     "transport.highway_programs": _source(
         "ontario",
         "Ontario, highway programs",
@@ -1196,6 +1337,23 @@ SOURCES = {
         "Yearly, per ambulance service and urgency of the call",
         OGL_ONTARIO,
         "Each service sets its own targets, so services cannot be compared. Results for 2023 are not filled in yet.",
+    ),
+    "health.toronto_ambulances": _source(
+        "toronto",
+        "City of Toronto, paramedic services",
+        OPEN_TORONTO + "land-ambulance-response-time-standard/",
+        "Yearly, for the whole city",
+        OGL_TORONTO,
+        "The City sets its own targets. The share of calls reached in time for 2025 is not handed in yet.",
+    ),
+    "wait_times.emergency": _source(
+        "ontario",
+        "Ontario Health, time spent in emergency departments",
+        "https://www.ontariohealth.ca/system/reporting/performance/time-spent-in-emergency-departments.html",
+        "Monthly for Ontario, the newest month for each hospital",
+        ONTARIO_HEALTH_TERMS,
+        "The average wait from arrival to the first assessment by a doctor, nurse practitioner or dentist. Hospitals with few patients "
+        "are not shown by the publisher.",
     ),
     "health.major_transfers": _source(
         "federal",
@@ -1426,7 +1584,8 @@ SOURCES = {
         OPEN_CANADA + "8776785b-445c-42bb-bb53-c29a1bff44dd",
         "Yearly, per contractor and project",
         OGL_CANADA,
-        "Contracts under $250,000 are one line per department, and work for other departments is a line without a payee. Years before 2009-10 are short of the total.",
+        "Contracts under $250,000 are one line per department, and work done for other departments is one line. Years before 2009-10 are short of the total. "
+        "{no_name_federal_finances_land_and_buildings}",
         basis="payments",
     ),
     "federal_finances.machinery_and_equipment": _source(

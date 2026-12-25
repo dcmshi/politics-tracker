@@ -303,5 +303,4 @@ def test_airport_screening_reports_are_found():
 def test_files_robots_txt_forbids_are_only_listed():
     datasets = {d["name"]: d for d in load_sources()["canada_open_data"]["datasets"]}
     fund = datasets["community_building_fund"]
-    assert fund["robots_blocked"]
-    assert not fund.get("browser")  # only the owner switches that on
+    assert fund["robots_blocked"]  # the browser step fetches them: tests/test_city_registers.py

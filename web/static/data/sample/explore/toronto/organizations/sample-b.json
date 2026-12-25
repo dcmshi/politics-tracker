@@ -124,7 +124,7 @@
 			"fiscal_year": "2025",
 			"name": "Sample Division B",
 			"amount": 4250000000,
-			"change_real": 0.0744,
+			"change_real": -0.0306,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [],
@@ -136,7 +136,7 @@
 					"sector": "education",
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": -0.0512,
+					"change_real": 0.0814,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -146,7 +146,7 @@
 					"sector": "education",
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0558,
+					"change_real": -0.0752,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -159,7 +159,7 @@
 					"sector": null,
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": -0.0486,
+					"change_real": -0.035,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -169,7 +169,7 @@
 					"sector": null,
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0841,
+					"change_real": 0.0568,
 					"change_status": "ok",
 					"plan": null
 				}

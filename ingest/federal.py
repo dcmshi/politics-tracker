@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 from ingest.common import raw_files, replace_source, sql_path
-from ingest.names import stated_name
+from ingest.names import name_kind, stated_name
 
 PORTAL = "canada_open_data"
 
@@ -231,6 +231,7 @@ def load_contracts(con):
             FROM reports GROUP BY contract_id
         )
         SELECT 'federal' AS level, contract_id, r.organization, {stated_name("r.vendor_name")} AS vendor,
+            {name_kind("r.vendor_name")} AS vendor_name_kind,
             r.description_en AS description, a.contract_date, a.start_date,
             r.delivery_date AS end_date, r.contract_value AS value, a.original_value,
             r.contract_value - a.original_value AS amendment_value,
@@ -505,6 +506,7 @@ def load_grants(con):
             -- the largest single amount stands for it.
             coalesce(a.main_program, g.prog_name_en) AS program,
             {stated_name("g.recipient_legal_name")} AS recipient,
+            {name_kind("g.recipient_legal_name")} AS recipient_name_kind,
             CASE g.recipient_type
                 WHEN 'A' THEN 'Indigenous recipients'
                 WHEN 'F' THEN 'For-profit organizations'

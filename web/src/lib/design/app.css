@@ -265,3 +265,11 @@ input[type='search']::placeholder {
 		animation: none !important;
 	}
 }
+
+/* One half of a two-column section that holds several things, one under the other. */
+.stack {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: var(--s5);
+}

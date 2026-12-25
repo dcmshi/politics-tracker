@@ -9,7 +9,8 @@
 		recusal: 'Stepped aside from a decision',
 		agreed_measure: 'Measure agreed to avoid a conflict',
 		order: 'Compliance order',
-		penalty: 'Penalty',
+		// The reason is part of the name: beside a member's, the word alone would read as a finding about a conflict.
+		penalty: 'Penalty for not reporting in time',
 		report: 'Report by the commissioner',
 		exemption: 'Exemption'
 	};

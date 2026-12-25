@@ -24,6 +24,13 @@
 					},
 					"description": "Every payee named in the file."
 				},
+				"not_named_labels": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string"
+					},
+					"description": "Each reason in the file why a payee has no name, in words. Absent when all have one."
+				},
 				"kinds": {
 					"type": "array",
 					"items": {
@@ -360,10 +367,13 @@
 			"enum": [
 				"cad",
 				"cad_each",
+				"minutes",
 				"percent",
+				"points",
+				"times",
 				"count"
 			],
-			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. minutes: a length of time, 14.8 = 14 min 48 s. percent: a fraction, 0.125 = 12.5%. times: how many times another amount, 2.5 = 2.5 times. count: a plain number."
 		},
 		"Series": {
 			"type": "object",
@@ -433,6 +443,10 @@
 				"series_key": {
 					"type": "string",
 					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so, linked after the text. Left out when it is the source of the figures."
 				}
 			},
 			"required": [
@@ -442,6 +456,23 @@
 				"kind"
 			],
 			"additionalProperties": false
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		},
 		"ExplorePayeeYear": {
 			"type": "object",
@@ -517,9 +548,22 @@
 					],
 					"description": "The part of `amount` paid to payees too small to be named. Null when the source has no such line."
 				},
-				"withheld": {
-					"type": "number",
-					"description": "The part paid to payees whose names the source withholds or leaves out. Absent when there is none."
+				"not_named": {
+					"type": "array",
+					"items": {
+						"type": "array",
+						"minItems": 2,
+						"items": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "number"
+							}
+						],
+						"maxItems": 2
+					},
+					"description": "The parts paid to no name: [reason, dollars], with the reason a key of the file's `not_named_labels`. Absent when there is none."
 				},
 				"payee_count": {
 					"type": "number",

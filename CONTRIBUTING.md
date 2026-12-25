@@ -59,7 +59,7 @@ After changing a page, also run `npm run smoke` in `web/`. It opens every page o
 
 ## Rules for spiders
 
-- Read the site's terms of use before the first request, not only its `robots.txt`. If they forbid scripts, stop and log it.
+- Read the site's terms of use before the first request, not only its `robots.txt`. If they forbid scripts or ask for consent, stop and log it. Only the maintainer decides to fetch such data for analysis, and then it is marked `held: true` in `sources.yaml` and nothing of it is published: see [Data that is held](README.md#data-that-is-held).
 - Obey each site's `robots.txt` and the delay it asks for. Do not turn off `ROBOTSTXT_OBEY`, and do not work around a block or a login.
 - Keep the generic user agent. Do not put a name or an email address in it.
 - A file that `robots.txt` keeps from the spiders is only listed. Fetching one with the browser step (`browser: true` in `sources.yaml`) is the maintainer's decision: ask in an issue first.

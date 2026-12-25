@@ -10,7 +10,8 @@ the columns level, organization_id (organization_key of setup_organization_of.sq
 year_start (when it occurred), award_year_start, metric, amount, base_amount, count, base_count,
 case_name, case_detail and, optionally, case_id (which joins one case's years) and
 overall_metric (the metric over every year tested), other_metric and other_amount (the same figures
-by the other reading of the rule that Signal.other_reading names).
+by the other reading of the rule that Signal.other_reading names), and sector, for a body that has none in the
+spending data. A rule about a whole government, not a part of it, returns NULL as organization_id.
 """
 
 from collections import defaultdict
@@ -19,8 +20,18 @@ from dataclasses import dataclass, field
 from itertools import groupby
 from typing import Any
 
-from export.common import cad, dollars, percent, share, slug, windows, year_label
-from export.config import GOVERNMENTS, METHOD_FROM, MIN_ORIGINAL, TRANSIT
+from export.common import breaks_of, cad, dollars, percent, share, slug, windows, year_label
+from export.config import (
+    ACCOUNT_LINES,
+    FARE_BASE_YEARS,
+    GOVERNMENTS,
+    METHOD_FROM,
+    MIN_ORIGINAL,
+    MIN_PLAN,
+    MIN_TRIPS,
+    TRANSIT,
+    WINDOW,
+)
 from export.config import SIGNAL_RULES as RULES
 
 CASES_SHOWN = 100  # per initiative and signal, largest first
@@ -35,10 +46,16 @@ class Run:
     source: str  # key of export/sources.py
     params: Mapping[str, Any] = field(default_factory=dict)
     window: Callable[..., dict] | None = None
+    setup: tuple[str, ...] = ()  # temporary tables only this query reads
 
     def applies(self, db):
         """Whether there is anything to test: a budget with no actual spending beside it is not."""
-        return db.has(self.needs) and (self.needs != "core.spending" or db.newest(self.source) is not None)
+        if not db.has(self.needs):
+            return False
+        if self.needs == "core.finances":  # one table for many sources
+            loaded = "SELECT 1 FROM core.finances WHERE source = ? LIMIT 1"
+            return db.con.execute(loaded, [self.source]).fetchone() is not None
+        return self.needs != "core.spending" or db.newest(self.source) is not None
 
 
 @dataclass(frozen=True)
@@ -49,7 +66,7 @@ class Signal:
     rule: str
     ordinary_reason: str
     metric_label: str
-    metric_unit: str  # percent | count
+    metric_unit: str  # percent | points | times | count
     amount_label: str | None
     runs: tuple[Run, ...]
     # What one metric belongs to: a year of the initiative, or one case such as a contract.
@@ -60,6 +77,10 @@ class Signal:
     metric_over: str = "highest"
     # A second way to read the rule, shown beside the metric: what the other figure includes.
     other_reading: str | None = None
+    # The official page the ordinary reason rests on, as (name, address).
+    reason_source: tuple[str, str] | None = None
+    # Where the site shows what is tested, as (path, title of the section), for bodies the explorer lacks.
+    section: tuple[str, str] | None = None
 
 
 def contract_window(level):
@@ -106,7 +127,7 @@ def contract_runs(query, params, sources, needs="core.contracts"):
 TRANSIT_NAMES = {"toronto": "Toronto Transit Commission - Conventional"}
 
 
-def transit_runs(query, *names, prices=False):
+def transit_runs(query, params):
     """One run for each government whose own transit files its costs, fares and trips."""
     source = "transport.municipal_transit"
     return tuple(
@@ -118,13 +139,37 @@ def transit_runs(query, *names, prices=False):
                 "level": level,
                 "organization": TRANSIT_NAMES[level],
                 "municipality_id": municipality,
-                **({"price_place": GOVERNMENTS[level].price_place} if prices else {}),
-                **rules(*names),
+                **params,
             },
+            setup=("transit_tests",),
         )
         for level, municipality in TRANSIT.items()
     )
 
+
+def interest_runs():
+    """One run for each government in Finance Canada's tables, from the last change in how its lines are counted."""
+    source = "government_finances.reference_tables"
+    runs = []
+    for level, found in ACCOUNT_LINES.items():
+        lines = {"interest": found["interest"], "revenue": found["revenue"]}
+        cuts = [
+            cut.day
+            for cut in breaks_of(source, level=level)
+            if not cut.items or set(cut.items) & set(lines.values())
+        ]
+        params = {"source": source, "level": level, "since": max(cuts), "rising_window": WINDOW, **lines}
+        runs.append(
+            Run("signal_interest_share", "core.finances", source, {**params, **rules("rising_years")})
+        )
+    return tuple(runs)
+
+
+FARE_YEARS = " to ".join(map(str, FARE_BASE_YEARS))
+TRANSIT_TESTED = (
+    f"Tested: every Ontario transit service with {MIN_TRIPS / 1e6:.0f} million trips or more a year. Only the TTC can be listed here, because it "
+    "belongs to a government on this site; the Transportation page gives the result for each."
+)
 
 FEDERAL_CONTRACTS = {"federal": "federal.contracts"}
 CONTRACTS = {**FEDERAL_CONTRACTS, "toronto": "toronto.awarded_contracts"}
@@ -341,32 +386,142 @@ SIGNALS = (
         metric_of="case",
     ),
     Signal(
-        id="transit_cost_per_trip",
-        label="Transit trips cost far more than before",
-        measure="What each transit trip costs beyond what riders pay, after inflation, against "
-        f"{RULES['trip_cost_years']} years earlier. Depreciation and interest are left out.",
-        rule=f"Raised when that cost rose by at least {percent(RULES['trip_cost_rise'])} in {RULES['trip_cost_years']} years. "
-        "Tested: the TTC, the only transit service of the three governments that files its costs, fares and trips each year.",
-        ordinary_reason="Most costs, such as drivers and track, stay when fewer people ride, as after the pandemic, and holding fares "
-        "down is a policy choice.",
-        metric_label="Rise per trip after inflation",
-        metric_unit="percent",
-        amount_label="Cost not covered by fares",
-        runs=transit_runs("signal_transit_cost", "trip_cost_years", "trip_cost_rise", prices=True),
+        id="fares_below_past",
+        label="Fares pay less than they used to",
+        measure="The part of a transit service's running cost that fares pay, against its own average of the last years before the "
+        f"pandemic, {FARE_YEARS}. Depreciation and interest are left out.",
+        rule=f"Raised when that part is more than {RULES['fare_share_fall'] * 100:.1f} percentage points below the average. Before the pandemic "
+        f"only 1 in 20 changes from one year to the next, in Ontario's larger services, was a fall that large. {TRANSIT_TESTED}",
+        ordinary_reason="Fewer people ride than before the pandemic, while most costs, such as drivers and track, stay. Keeping service up "
+        "and holding fares down are policy choices.",
+        metric_label=f"Below the average of {FARE_YEARS}",
+        metric_unit="points",
+        amount_label="What the lower share comes to",
+        runs=transit_runs(
+            "signal_transit_past", {**rules("fare_share_fall"), "base_last": FARE_BASE_YEARS[1]}
+        ),
         order="years",
     ),
     Signal(
-        id="low_fare_share",
-        label="Fares cover little of transit’s cost",
-        measure="The part of a transit service's running cost that fares do not cover. Depreciation and interest are left out.",
-        rule=f"Raised when fares covered less than {percent(RULES['fare_share'])} of the running cost of the year. Tested: the TTC, the only "
-        "transit service of the three governments that files its costs and fares each year.",
-        ordinary_reason="How much riders pay is a policy choice, and service that keeps running when fewer people ride lowers the share.",
-        metric_label="Not covered by fares",
+        id="trips_above_peers",
+        label="Transit trips cost more than elsewhere",
+        measure="What each transit trip costs beyond what riders pay, against other services in the same year. Depreciation and "
+        "interest are left out.",
+        rule=f"Raised when that cost is in the highest {percent(1 - RULES['peer_quantile'])} of the services compared. {TRANSIT_TESTED}",
+        ordinary_reason="Services differ: a subway, a streetcar and a bus do different work, and thinly settled places need more service for "
+        "each rider.",
+        metric_label="Above the middle service",
         metric_unit="percent",
-        amount_label="Cost not covered by fares",
-        runs=transit_runs("signal_fare_share", "fare_share"),
+        amount_label="What the difference comes to",
+        runs=transit_runs("signal_transit_peers", {}),
         order="years",
+    ),
+    Signal(
+        id="boards_over_plan",
+        label="School board over its plan again",
+        measure="What a school board spent in a school year against the plan it made before the year began.",
+        rule=f"Raised when a board spent at least {percent(RULES['board_over'])} more than planned in {RULES['board_years']} or more of the "
+        f"newest {RULES['board_window']} school years. Tested: every Ontario school board.",
+        ordinary_reason="The plan is made before the school year starts. Grants announced later, more pupils than expected and money given for one "
+        "time only can come on top of it. In some years nearly every board is over, which points to something they share.",
+        other_reading="Not covered by revenue above plan",
+        metric_label="Above plan",
+        metric_unit="percent",
+        amount_label="Spent above plan",
+        runs=(
+            Run(
+                "signal_boards_over_plan",
+                "core.finances",
+                "ontario_finances.school_board_finances",
+                {
+                    "source": "ontario_finances.school_board_finances",
+                    "min_plan": MIN_PLAN,
+                    **rules("board_over", "board_years", "board_window"),
+                },
+            ),
+        ),
+        order="years",
+        section=("/ontario/", "School boards"),
+    ),
+    Signal(
+        id="crown_losses",
+        label="Crown corporation with repeated losses",
+        measure="A Crown corporation's net result: all its revenue, money from the government included, less all its costs. So one that lives on "
+        "public money is not raised for that alone.",
+        rule=f"Raised when a corporation lost more than {dollars(RULES['min_loss'])} in {RULES['loss_years']} or more of the newest "
+        f"{RULES['loss_window']} years. Tested: every federal Crown corporation in the public accounts.",
+        ordinary_reason="It differs by kind. A central bank loses money when it pays more interest on deposits than its bonds earn, as after rates "
+        "rose. A company that must serve every address keeps most of its costs when it has less "
+        "business. A corporation that depends on Parliament has its public money set for the year, and its costs can come out higher.",
+        reason_source=(
+            "Bank of Canada, About the Bank’s interest earnings",
+            "https://www.bankofcanada.ca/2023/02/about-the-banks-interest-earnings/",
+        ),
+        metric_label="Loss against all costs",
+        metric_unit="percent",
+        amount_label="Net loss",
+        runs=(
+            Run(
+                "signal_crown_losses",
+                "core.finances",
+                "federal_finances.crown_corporations",
+                {
+                    "source": "federal_finances.crown_corporations",
+                    **rules("min_loss", "loss_years", "loss_window"),
+                },
+            ),
+        ),
+        section=("/federal/finances/", "Crown corporations"),
+    ),
+    Signal(
+        id="debts_given_up",
+        label="Far more debt given up than usual",
+        measure="Debts owed to the government that an organization wrote off, forgave, remitted or waived in a year, against its usual year: the "
+        "middle one of all its other years in the files.",
+        rule=f"Raised when an organization gave up at least {RULES['given_up_times']} times as much as in its usual year, and "
+        f"{dollars(RULES['min_given_up'])} or more. Tested: the newest {WINDOW} years of organizations with {RULES['min_other_years']} other years "
+        "or more to compare with.",
+        ordinary_reason="Writing off a debt is a step in the books after collection has failed, and the debt can remain. One year can clear the debts "
+        "of many, or what a large temporary program left behind: the public accounts say that pandemic benefits paid by mistake were written off in "
+        "2025–26. Forgiving part of a loan can be in its terms from the start.",
+        reason_source=(
+            "Public Accounts of Canada 2026, notes to the financial statements",
+            "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol1/s2/efc-cfs-eng.html",
+        ),
+        metric_label="Against a usual year",
+        metric_unit="times",
+        amount_label="Given up",
+        runs=(
+            Run(
+                "signal_debts_given_up",
+                "core.finances",
+                "federal_finances.debts_written_off",
+                {
+                    "source": "federal_finances.debts_written_off",
+                    "given_up_window": WINDOW,
+                    **rules("given_up_times", "min_given_up", "min_other_years"),
+                },
+            ),
+        ),
+        section=("/federal/finances/", "Money not collected"),
+    ),
+    Signal(
+        id="interest_share",
+        label="Interest takes a growing share of revenue",
+        measure="Interest on debt as a share of a whole government's revenue, in its audited accounts. This is about a government, not a program.",
+        rule=f"Raised when the share rose {RULES['rising_years']} years in a row. Tested: the federal government and Ontario, in the newest {WINDOW} "
+        "years. The City of Toronto's accounts do not follow the same tables.",
+        ordinary_reason="Interest rates have risen from very low levels, and debt that falls due is borrowed again at the rates of the day. More debt or less "
+        "revenue also raises the share.",
+        reason_source=(
+            "Department of Finance Canada, Annual Financial Report 2024–25",
+            "https://www.canada.ca/en/department-finance/services/publications/annual-financial-report/2025.html",
+        ),
+        metric_label=f"Rise over the {RULES['rising_years']} years",
+        metric_unit="points",
+        amount_label="What the rise comes to in the year",
+        runs=interest_runs(),
+        section=("/{level}/finances/", "Debt and interest"),
     ),
 )
 
@@ -376,6 +531,7 @@ def signal_rows(db, signal):
     rows = []
     for run in signal.runs:
         if run.applies(db):
+            db.setup(*run.setup)
             rows += db.rows(run.query, {**run.params, **(run.window(db) if run.window else {})})
     return rows
 
@@ -415,27 +571,35 @@ def initiatives(db):
     found = {}
     for signal in SIGNALS:
         rows = signal_rows(db, signal)
-        rows.sort(key=lambda row: (row["level"], row["organization_id"], row["program"] or ""))
+        rows.sort(key=lambda row: (row["level"], row["organization_id"] or "", row["program"] or ""))
         for (level, key, program), group in groupby(
             rows, key=lambda row: (row["level"], row["organization_id"], row["program"])
         ):
+            group = list(group)
             known = (level, key) in names
-            path = "/".join([level, key if known else slug(key), *([slug(program)] if program else [])])
-            sector = sectors.get((level, key, program)) or sectors.get((level, key, None))
+            parts = [key if known else slug(key)] if key else []  # none for a whole government
+            path = "/".join([level, *parts, *([slug(program)] if program else [])])
+            sector = (
+                sectors.get((level, key, program))
+                or sectors.get((level, key, None))
+                or group[0].get("sector")
+            )
             initiative = found.setdefault(
                 path,
                 {
                     "id": path,
                     "level": level,
                     "organization_id": key if known else None,
-                    "organization": names.get((level, key), key),
+                    "organization": names.get((level, key), key)
+                    if key
+                    else f"{GOVERNMENTS[level].name} government",
                     "program": program,
                     "program_id": slug(program) if program else None,
                     "sector": db.sectors.get(sector),
                     "signals": [],
                 },
             )
-            initiative["signals"].append(signal_block(signal, list(group)))
+            initiative["signals"].append(signal_block(signal, group))
     return sorted(found.values(), key=lambda row: (-amount_at_stake(row), row["id"]))
 
 
@@ -446,7 +610,9 @@ def amount_at_stake(initiative):
 
 def signal_block(signal, rows):
     def number(value):
-        return share(value) if signal.metric_unit == "percent" else value
+        if signal.metric_unit in {"percent", "points"}:
+            return share(value)
+        return round(value, 1) if signal.metric_unit == "times" and value is not None else value
 
     years = defaultdict(list)
     cases = defaultdict(list)
@@ -496,7 +662,7 @@ def signal_block(signal, rows):
             for start, group in sorted(years.items())
         ],
         "other": {"metric": number(rows[0]["other_metric"]), "amount": cad(rows[0]["other_amount"])}
-        if signal.other_reading and rows[0]["other_metric"] != rows[0]["overall_metric"]
+        if signal.other_reading and rows[0]["other_metric"] != rows[0].get("overall_metric")
         else None,
         "cases": case_blocks,
         "cases_total": len(ordered),

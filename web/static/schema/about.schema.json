@@ -50,6 +50,33 @@
 					],
 					"description": "The terms of every licence named in `sources`."
 				},
+				"held": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/HeldRow"
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Names of sources only: no figure comes from them."
+				},
+				"consents": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/ConsentRow"
+							}
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
 				"unavailable": {
 					"anyOf": [
 						{
@@ -69,6 +96,8 @@
 				"counting",
 				"sources",
 				"licences",
+				"held",
+				"consents",
 				"unavailable"
 			],
 			"additionalProperties": false
@@ -362,6 +391,72 @@
 			],
 			"additionalProperties": false,
 			"description": "The terms of one licence, in short. From LICENCES in export/sources.py."
+		},
+		"HeldRow": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"publisher": {
+					"type": "string"
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"needs": {
+					"type": "string",
+					"description": "What the consent has to allow."
+				},
+				"terms_url": {
+					"type": "string",
+					"description": "The publisher's terms of use."
+				}
+			},
+			"required": [
+				"name",
+				"publisher",
+				"level",
+				"needs",
+				"terms_url"
+			],
+			"additionalProperties": false,
+			"description": "Data that is not on the site because its publisher has not agreed yet. From CONSENT_NEEDED in export/sources.py."
+		},
+		"ConsentRow": {
+			"type": "object",
+			"properties": {
+				"publisher": {
+					"type": "string"
+				},
+				"date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"given_by": {
+					"type": "string",
+					"description": "An office or a role."
+				},
+				"covers": {
+					"type": "string",
+					"description": "What it allows."
+				},
+				"url": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Where it can be read, or null when it is not online."
+				}
+			},
+			"required": [
+				"publisher",
+				"date",
+				"given_by",
+				"covers",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "A publisher's written consent. From consents.yaml."
 		},
 		"AccessIssueRow": {
 			"type": "object",

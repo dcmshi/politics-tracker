@@ -11,6 +11,9 @@
 #   skip       regular expression of file names to leave out
 #   content    CSS selector of the text, for web pages
 #   default    false: read only when named with --only
+# A family whose folder is held in sources.yaml (`held: true`) is not sent to a model, named or not:
+# that would pass a publisher's documents to others before it has agreed. Its text can be read on
+# this machine: uv run python -m analysis text --only <family>
 
 types:
   variance_report: {output_share: 0.05}
@@ -118,6 +121,55 @@ families:
     level: federal
     type: financial_report
     folder: reports/catsa_reports
+    default: false
+
+  # Held: not sent to any model until the publisher agrees (see the top).
+  metrolinx_reports:
+    title: Annual reports, business plans and financial statements
+    publisher: Metrolinx
+    level: ontario
+    type: financial_report
+    folder: reports/metrolinx_reports
+    default: false
+
+  metrolinx_board:
+    title: Board reports on projects, operations and money
+    publisher: Metrolinx
+    level: ontario
+    type: financial_report
+    folder: reports/metrolinx_board
+    default: false
+
+  ttc_board:
+    title: Board reports on budgets, projects and purchases
+    publisher: Toronto Transit Commission
+    level: toronto
+    type: financial_report
+    folder: reports/ttc_board
+    default: false
+
+  ttc_ceo_reports:
+    title: Chief executive's reports
+    publisher: Toronto Transit Commission
+    level: toronto
+    type: financial_report
+    folder: reports/ttc_ceo_reports
+    default: false
+
+  ttc_annual_reports:
+    title: Annual reports
+    publisher: Toronto Transit Commission
+    level: toronto
+    type: financial_report
+    folder: reports/ttc_annual_reports
+    default: false
+
+  ttc_plans_and_ridership:
+    title: Capital investment plan, corporate plan and ridership tables
+    publisher: Toronto Transit Commission
+    level: toronto
+    type: financial_report
+    folder: reports/ttc_plans_and_ridership
     default: false
 
   # Web pages, not PDFs. Every bill since 1995; most say nothing about money.

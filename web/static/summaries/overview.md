@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/
 - Data (JSON): https://public-money-tracker.onrender.com/data/overview.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/overview.schema.json
-- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-09-30. Each section gives its own date.
 
 **Of every $100 Ottawa spends, $39 goes to social services and housing; in Ontario $41 goes to health; in Toronto $31 goes to social services and housing.**
@@ -29,11 +29,11 @@ Counted as: spending by purpose, Statistics Canada method; actual city spending,
 
 |  | Value | Period | Before | Counted as | Source |
 | --- | --- | --- | --- | --- | --- |
-| Federal spending | $555,295,000,000 | 2025-26 | $537,964,000,000 (2024-25) | all federal costs, monthly accounts | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) |
+| Federal spending | $555,295,000,000 | 2025-26 | $537,964,000,000 (2024-25) | all federal costs, unaudited monthly accounts before year-end changes | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) |
 | Ontario spending | $232,051,321,508 | 2025-26 | $221,264,301,149 (2024-25) | ministry spending in the audited accounts | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) |
 | City of Toronto spending | $15,915,592,602 | 2025 | $14,392,070,211 (2024) | actual city spending, without depreciation | [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) |
-| Federal spending per person, after inflation | $13,266 | 2025-26, in 2025 dollars | $13,246 (2024-25) | all federal costs, monthly accounts. Total: $555 billion (2025-26) | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) |
-| Federal interest on debt | $53,707,000,000 | 2025-26 | $53,653,000,000 (2024-25) | all federal costs, monthly accounts. Total: $555 billion (2025-26) | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) |
+| Federal spending per person, after inflation | $13,266 | 2025-26, in 2025 dollars | $13,246 (2024-25) | all federal costs, unaudited monthly accounts before year-end changes. Total: $555 billion (2025-26) | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) |
+| Federal interest on debt | $53,707,000,000 | 2025-26 | $53,653,000,000 (2024-25) | all federal costs, unaudited monthly accounts before year-end changes. Total: $555 billion (2025-26) | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) |
 
 ## Where each $100 goes
 
@@ -96,7 +96,7 @@ Federal spending in total, counted each way. These are the same subject, never t
 | Counted as | Period | Amount | Share |
 | --- | --- | --- | --- |
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $536,654,000,000 | — |
-| all federal costs, monthly accounts | 2025-26 | $555,295,000,000 | — |
+| all federal costs, unaudited monthly accounts before year-end changes | 2025-26 | $555,295,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
@@ -161,40 +161,53 @@ City of Toronto spending on interest, counted each way. These are the same subje
 
 ## Federal revenue minus spending
 
-Below zero is a deficit. Dollars of each year, not adjusted for inflation.
+By the unaudited monthly accounts, before year-end changes; the last figure of each year is from the final accounts. Below zero is a deficit. Dollars of each year, not adjusted for inflation.
 
-The federal government spent $55.3 billion more than its revenue in 2025-26.
+The federal government ended 2025-26 with a deficit of $39.3 billion in its final accounts; the monthly accounts, before year-end changes, had shown a deficit of $55.3 billion.
 
-Counted as: all federal costs, monthly accounts.
+Counted as: all federal costs, unaudited monthly accounts before year-end changes; the government's audited accounts, as the federal finance ministry sets them side by side.
 
-| Year | Revenue | Spending | Revenue minus spending | If not a full year |
-| --- | --- | --- | --- | --- |
-| 2009-10 | $219,694,000,000 | $266,650,000,000 | -$46,956,000,000 | — |
-| 2010-11 | $233,133,000,000 | $267,574,000,000 | -$34,441,000,000 | — |
-| 2011-12 | $249,924,000,000 | $271,510,000,000 | -$21,586,000,000 | — |
-| 2012-13 | $253,897,000,000 | $272,590,000,000 | -$18,693,000,000 | — |
-| 2013-14 | $267,347,000,000 | $278,766,000,000 | -$11,419,000,000 | — |
-| 2014-15 | $279,022,000,000 | $276,080,000,000 | $2,942,000,000 | — |
-| 2015-16 | $289,592,000,000 | $291,554,000,000 | -$1,962,000,000 | — |
-| 2016-17 | $290,229,000,000 | $312,073,000,000 | -$21,844,000,000 | — |
-| 2017-18 | $303,528,000,000 | $320,220,000,000 | -$16,692,000,000 | — |
-| 2018-19 | $328,257,000,000 | $340,061,000,000 | -$11,804,000,000 | — |
-| 2019-20 | $334,259,000,000 | $356,032,000,000 | -$21,773,000,000 | — |
-| 2020-21 | $299,466,000,000 | $613,461,000,000 | -$313,995,000,000 | — |
-| 2021-22 | $396,821,000,000 | $492,387,000,000 | -$95,566,000,000 | — |
-| 2022-23 | $431,040,000,000 | $472,354,000,000 | -$41,314,000,000 | — |
-| 2023-24 | $444,765,000,000 | $495,695,000,000 | -$50,930,000,000 | — |
-| 2024-25 | $494,810,000,000 | $537,964,000,000 | -$43,154,000,000 | — |
-| 2025-26 | $500,018,000,000 | $555,295,000,000 | -$55,277,000,000 | — |
-| 2026-27 | $254,617,000,000 | $265,115,000,000 | -$10,498,000,000 | April to September only |
+| Year | Revenue | Spending | Revenue minus spending | In the final accounts | If not a full year |
+| --- | --- | --- | --- | --- | --- |
+| 2009-10 | $219,694,000,000 | $266,650,000,000 | -$46,956,000,000 | -$56,368,000,000 | — |
+| 2010-11 | $233,133,000,000 | $267,574,000,000 | -$34,441,000,000 | -$34,953,000,000 | — |
+| 2011-12 | $249,924,000,000 | $271,510,000,000 | -$21,586,000,000 | -$28,033,000,000 | — |
+| 2012-13 | $253,897,000,000 | $272,590,000,000 | -$18,693,000,000 | -$21,293,000,000 | — |
+| 2013-14 | $267,347,000,000 | $278,766,000,000 | -$11,419,000,000 | -$8,050,000,000 | — |
+| 2014-15 | $279,022,000,000 | $276,080,000,000 | $2,942,000,000 | -$550,000,000 | — |
+| 2015-16 | $289,592,000,000 | $291,554,000,000 | -$1,962,000,000 | -$2,861,000,000 | — |
+| 2016-17 | $290,229,000,000 | $312,073,000,000 | -$21,844,000,000 | -$18,957,000,000 | — |
+| 2017-18 | $303,528,000,000 | $320,220,000,000 | -$16,692,000,000 | -$18,961,000,000 | — |
+| 2018-19 | $328,257,000,000 | $340,061,000,000 | -$11,804,000,000 | -$13,964,000,000 | — |
+| 2019-20 | $334,259,000,000 | $356,032,000,000 | -$21,773,000,000 | -$39,392,000,000 | — |
+| 2020-21 | $299,466,000,000 | $613,461,000,000 | -$313,995,000,000 | -$327,729,000,000 | — |
+| 2021-22 | $396,821,000,000 | $492,387,000,000 | -$95,566,000,000 | -$90,315,000,000 | — |
+| 2022-23 | $431,040,000,000 | $472,354,000,000 | -$41,314,000,000 | -$35,322,000,000 | — |
+| 2023-24 | $444,765,000,000 | $495,695,000,000 | -$50,930,000,000 | -$61,876,000,000 | — |
+| 2024-25 | $494,810,000,000 | $537,964,000,000 | -$43,154,000,000 | -$36,348,000,000 | — |
+| 2025-26 | $500,018,000,000 | $555,295,000,000 | -$55,277,000,000 | -$39,316,000,000 | — |
+| 2026-27 | $254,617,000,000 | $265,115,000,000 | -$10,498,000,000 | — | April to September only |
 
 Source: [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301), covers 2009-10 to 2026-27, data as of 2026-09-30. Monthly figures are unaudited and differ from the audited year-end accounts, which add adjustments made after March.
+
+Source: [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html), covers 1966-67 to 2025-26, data as of 2026-03-31. The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts.
+
+Federal revenue less spending, counted each way. These are the same subject, never to be added:
+
+| Counted as | Period | Amount | Share |
+| --- | --- | --- | --- |
+| all federal costs, unaudited monthly accounts before year-end changes (used here) | 2025-26 | -$55,277,000,000 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | -$39,316,000,000 | — |
+
+From -$55,277,000,000 to -$39,316,000,000: revenue +$26,394,000,000; program spending -$10,599,000,000; interest on debt +$166,000,000. Below zero makes the result worse.
+
+The monthly accounts to March are not final. More is recorded once the year is over: tax found owing when returns are assessed, and new values for claims and other things the government owes or owns. The finance ministry says so in the March issue, and that the deficit can grow or shrink by it. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
 ## Federal spending and revenue, month by month
 
 Spending was above revenue in 9 of the 12 months to September 2026.
 
-Counted as: all federal costs, monthly accounts.
+Counted as: all federal costs, unaudited monthly accounts before year-end changes.
 
 Dollars of each year, not adjusted for inflation. Newest 12 of 210 periods.
 
@@ -317,7 +330,7 @@ Federal spending in total, counted each way. These are the same subject, never t
 | Counted as | Period | Amount | Share |
 | --- | --- | --- | --- |
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $536,654,000,000 | — |
-| all federal costs, monthly accounts | 2025-26 | $555,295,000,000 | — |
+| all federal costs, unaudited monthly accounts before year-end changes | 2025-26 | $555,295,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
@@ -486,6 +499,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario.ca Terms of Use |
 | [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
+| [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html) | Canada.ca Terms and Conditions |
 | [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0147 (consolidated governments)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010014701) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0017 (provincial finances)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001701) | Statistics Canada Open Licence |
@@ -493,6 +507,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 - [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
 - [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization.
 - [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
+- [Canada.ca Terms and Conditions](https://www.canada.ca/en/transparency/terms.html): Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs written permission.
 
 Attribution the publishers ask for:
 

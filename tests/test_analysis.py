@@ -887,6 +887,17 @@ def analyze(config, monkeypatch, capsys):
     return run
 
 
+@pytest.mark.parametrize("arguments", [(), ("ocr",), ("eval",), ("--force", "--skip-eval")])
+def test_a_held_document_is_never_sent_even_if_named(analyze, raw_dir, monkeypatch, arguments):
+    write_pdf(raw_dir / "reports" / "ttc_board" / "budget.pdf", [PROSE, None])
+    monkeypatch.setattr(settings.Family, "held", property(lambda family: family.name == "ttc_board"))
+    code, printed, made = analyze(*arguments, "--only", "ttc_board", "--budget", "5")
+    assert (code, made) == (0, [])
+    assert "held until their publisher agrees, so left out: 1" in printed
+    # Reading its text and the estimate stay on this machine.
+    assert "ttc_board" in analyze("text", "--only", "ttc_board")[1]
+
+
 def test_nothing_is_sent_without_a_budget_or_key_or_in_a_dry_run(analyze, report_pdf, monkeypatch):
     code, printed, made = analyze()
     assert (code, made) == (0, [])

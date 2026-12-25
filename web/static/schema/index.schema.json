@@ -151,6 +151,26 @@
 					],
 					"description": "Markdown summary of that page."
 				},
+				"summary_parts": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"title": {
+								"type": "string"
+							},
+							"path": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"title",
+							"path"
+						],
+						"additionalProperties": false
+					},
+					"description": "The page's own file only: its sections, where the summary is too long for one file and lists these. [] otherwise."
+				},
 				"schema": {
 					"type": "string",
 					"description": "JSON Schema of the contents."
@@ -216,6 +236,7 @@
 				"about",
 				"page",
 				"summary",
+				"summary_parts",
 				"schema",
 				"names",
 				"levels",

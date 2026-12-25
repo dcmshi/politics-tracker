@@ -20,6 +20,7 @@ from pathlib import Path
 
 from ingest import common
 from ingest.common import connect
+from tracker_scrapers.held import is_held
 
 LOADER_MODULES = [
     "reference",
@@ -37,6 +38,8 @@ LOADER_MODULES = [
     "lobbying",
     "disclosures",
     "transport",
+    "transit_reports",
+    "wait_times",
     "reports",
     "accountability",
     "government_finances",
@@ -86,12 +89,15 @@ def fingerprint(module_file, inputs):
 
     Files are identified by path, size and modification time, which is enough
     to notice a new, removed or re-downloaded file without reading gigabytes.
+    A dataset that is held counts as changed when it no longer is, as its data then moves.
     """
     digest = hashlib.sha256()
     for path in code_files(module_file):
         digest.update(path.read_bytes())
     for spider, name in sorted(inputs):
         folder = common.input_folder(spider, name)
+        if is_held(spider, name):
+            digest.update(f"{spider}/{name}:held".encode())
         if not folder.exists():
             digest.update(f"{spider}/{name}:missing".encode())
             continue

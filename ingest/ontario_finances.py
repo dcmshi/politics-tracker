@@ -299,7 +299,11 @@ BOARD_SCHEDULES = {
     "Sch. 01: Consolidated Statement of Financial Position": "Financial position",
     "Sch. 01.1: Consolidated Statement of Operations": "Statement of operations",
     "Sec. 01A: Summary of Allocations": "Provincial funding",
+    "Sch. 09: Revenues": "Revenue",
 }
+# The one line kept of the schedule of revenue, as the statement of operations does not show it: what the Province paid in
+# the year for earlier years, inside "Provincial Grants - Other". Other lines there hold remarks in words, some with names.
+EARLIER_GRANTS = "Grant Adjustments"
 # "Total Instruction Expenses", "Instruction Expenses Total:" and "Other Expenses." -> one name each
 BOARD_ITEM = r"""CASE WHEN category LIKE 'Total % Category' THEN category
     ELSE regexp_replace(category, '^Total | Total:?$|[:.]$', '', 'g') END"""
@@ -318,6 +322,8 @@ def school_board_rows(path):
             if schedule is None:
                 continue
             cell, _, _, year, _, account, category, part = (" ".join(value.split()) for value in row[:8])
+            if schedule == "Revenue" and category != EARLIER_GRANTS:
+                continue
             for place, board in boards:
                 amount = money(row[place]) if re.search(r"\d", row[place]) else None
                 if amount is not None:
@@ -363,6 +369,10 @@ def load_school_board_finances(con):
         FROM raw.ontario_school_board_finances
         WHERE schedule = 'Statement of operations' AND (part LIKE 'Budget%' OR part LIKE 'Current Year Actual%')
           AND category NOT LIKE '%Surplus%at %' AND category NOT LIKE '%PSAS%' AND category NOT LIKE 'Adjusted%'
+        UNION ALL
+        SELECT 'ontario', fiscal_year, make_date(left(fiscal_year, 4)::INTEGER, 9, 1), make_date(left(fiscal_year, 4)::INTEGER + 1, 8, 31),
+            'year', board, schedule, 'Grants for earlier years', 'flow', 'actual', false, amount, 'school_boards', source_file
+        FROM raw.ontario_school_board_finances WHERE schedule = 'Revenue' AND category = '{EARLIER_GRANTS}'
     """,
     )
 

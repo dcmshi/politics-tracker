@@ -1,4 +1,7 @@
-"""federal.json, ontario.json and toronto.json"""
+"""federal.json, ontario.json and toronto.json: what each government spends, on what, through whom and who is paid.
+
+What it lives on, owes and owns is in export/pages/finances.py.
+"""
 
 from datetime import date
 from typing import Any
@@ -13,6 +16,7 @@ from export.common import (
     missing_years,
     note,
     period_end,
+    period_notes,
     ranked,
     share,
     stacked,
@@ -27,7 +31,6 @@ from export.config import GOVERNMENTS, MIN_PLAN, MIN_TARGETS
 from export.counts import DEBT, difference, explain, headline_totals, provincial_health, sector_years, way_ref
 from export.pages import finance_sections as finances
 from export.pages import spending as sp
-from export.pages.salaries import public_salaries
 from export.sources import BASES, SOURCES
 
 CAPITAL = "toronto.capital_budget"
@@ -39,10 +42,6 @@ BUDGET_LABEL = {
     "authority": "Approved by year-end",
     "budget": "Planned at start",
     "planned": "Planned at start",
-}
-# What the revenue line holds, where spending is not all it is for.
-REVENUE_WORDS = {
-    "toronto": "Revenue includes grants and charges meant for building projects, so revenue above spending is not spare cash."
 }
 BUDGET_WORDS = {
     "authority": "“Approved by year-end” is all the money approved for the year, including additions made during it.",
@@ -70,24 +69,33 @@ def level_page(db, level):
         "organizations": organizations(db, programs),
         "programs": program_table(db, programs),
         "programs_budget_label": budget_label,
-        "annual_accounts": annual_accounts(db, level),
         "payees": payees(db, level),
-        **{
-            section: builders[level](db) if level in builders else None
-            for section, builders in SECTIONS.items()
-        },
+        **sections_of(db, level, SECTIONS),
     }
     return {
         **page,
-        "differences": explain(
-            db,
-            page,
-            {field: (level,) for field in page if field not in finances.NOT_ALL_SPENDING},
-            by_purpose={"sector_share"},
-        )
+        "differences": explain(db, page, dict.fromkeys(page, (level,)), by_purpose={"sector_share"})
         + interest_apart(db, level, page["spending_by_type"]),
-        "notes": NOTES[level] + finances.NOTES.get(level, []),
+        "notes": notes_about(db, level, page, general=True),
     }
+
+
+def sections_of(db, level, sections):
+    """{field: block} of a registry of sections, null where this government has none."""
+    return {field: builders[level](db) if level in builders else None for field, builders in sections.items()}
+
+
+def notes_about(db, level, page, general=False):
+    """A government's cautions about the blocks of a page, and with ``general`` those about none."""
+    every = NOTES[level] + finances.NOTES.get(level, [])
+    kept = [row for row in every if (row["about"] in page if row["about"] else general)]
+    noted = finances.NOTED_PERIODS.get(level, {})
+    return kept + [
+        row
+        for about, source in noted.items()
+        if page.get(about.split(".")[0])
+        for row in period_notes(db, source, about, level)
+    ]
 
 
 def interest_apart(db, level, by_type):
@@ -107,22 +115,7 @@ def interest_apart(db, level, by_type):
 
 def stats(db, level):
     shared = [*sp.total_stat(db, level), *sp.per_person_stat(db, level)]
-    return shared + (EXTRA_STATS[level](db) if shared else [])
-
-
-def federal_stats(db):
-    gaps = {
-        start: sum((row["revenue"] or 0) - (row["expenses"] or 0) for row in months)
-        for start, months in sp.by_fiscal_year(sp.monthly(db)).items()
-        if len(months) == 12
-    }
-    balance = compared_stat(
-        "balance", "Revenue minus spending", "cad", gaps, lambda end: db.ref(sp.MONTHLY, end)
-    )
-    # A change in a gap reads as growth when the gap widens, so none is shown.
-    return [{**item, "prior_value": None, "prior_label": None} for item in balance] + sp.debt_stat(
-        db, "federal"
-    )
+    return shared + (EXTRA_STATS[level](db) if shared and level in EXTRA_STATS else [])
 
 
 def ontario_stats(db):
@@ -482,63 +475,29 @@ def not_programs(db):
     return {(level, program): reason for level, program, reason in db.con.execute(query).fetchall()}
 
 
-def annual_accounts(db, level):
-    """Yearly actual spending and revenue from one source of accounts."""
+def accounts_by_year(db, level):
+    """What each organization spent in every year of the yearly accounts."""
     basis = GOVERNMENTS[level].accounts
-    source = BASES[basis].source if basis else None
-    rows = db.rows("annual_accounts_totals", {"source": source}) if source else []
+    rows = db.rows("annual_accounts_rows", {"source": BASES[basis].source}) if basis else []
     if not rows:
         return None
-    end = year_end(max(row["year_start"] for row in rows))
-    years = [row["year_start"] for row in rows]
-    without = missing_years([row["year_start"] for row in rows if row["revenue"] is not None], years)
-    text = " ".join(
-        filter(
-            None,
-            [
-                REVENUE_WORDS.get(level),
-                f"The files give no revenue for {without}." if without else None,
-            ],
-        )
+    return table(
+        [
+            {
+                "fiscal_year": row["fiscal_year"],
+                "organization": row["organization"],
+                "program": row["program"],
+                "sector": db.sectors.get(row["sector"]),
+                "actual": cad(row["actual"]),
+            }
+            for row in rows
+        ],
+        [way_ref(db, basis, year_end(max(row["year_start"] for row in rows)))],
     )
-    lines = [
-        ("spending", "Spending", level, {row["year_start"]: row["spending"] for row in rows}),
-        ("revenue", "Revenue", level, {row["year_start"]: row["revenue"] for row in rows}),
-    ]
-    detail = db.rows("annual_accounts_rows", {"source": source})
-    chart = time_series(
-        lines,
-        "year",
-        "cad",
-        [way_ref(db, basis, end, f"{text} {sp.real_caveat(db, level)}".strip())],
-        db,
-        breaks(source),
-    )
-    return {
-        "timeline": titled(
-            chart,
-            say.year_on_year(
-                chart, "spending", f"{GOVERNMENTS[level].name} spending was {{value}} in {{period}}"
-            ),
-        ),
-        "rows": table(
-            [
-                {
-                    "fiscal_year": row["fiscal_year"],
-                    "organization": row["organization"],
-                    "program": row["program"],
-                    "sector": db.sectors.get(row["sector"]),
-                    "actual": cad(row["actual"]),
-                }
-                for row in detail
-            ],
-            [way_ref(db, basis, end, text)],
-        ),
-    }
 
 
 def top_suppliers(db):
-    db.setup("vendor_key")
+    db.setup("vendor_key", "named")
     rows = db.rows("ontario_suppliers")
     if not rows:
         return None
@@ -584,67 +543,6 @@ def spending_by_type(db):
     return titled(block, say.top_share(block, "department spending"))
 
 
-def revenue_sources(db):
-    rows = db.rows("toronto_revenue")
-    if not rows:
-        return None
-    year = rows[0]["fiscal_year"]
-    names = {"Other Revenue": "Property tax and other revenue"}
-    block = ranked(
-        [bar(names.get(row["category"], row["category"]), cad(row["amount"])) for row in rows],
-        "cad",
-        year,
-        [
-            db.ref(
-                sp.CITY,
-                date(int(year), 12, 31),
-                "The file does not show property tax on its own line. Charges between divisions are left out here.",
-            )
-        ],
-    )
-    block["wholes"] = [whole(sum(row["amount"] for row in rows), year, "toronto")]
-    return titled(block, say.top_share(block, "the operating budget's money"))
-
-
-def city_revenue(db):
-    """All the City's income in its yearly return, with property tax on its own line."""
-    rows = db.rows("toronto_revenue_actual")
-    if not rows:
-        return None
-    year = rows[0]["fiscal_year"]
-    names = {
-        "Conditional grants": "Grants from Ontario and Ottawa",
-        "Municipal Land Transfer Tax (City of Toronto Act,2006)": "Land transfer tax",
-    }
-    block = ranked(
-        [bar(names.get(row["label"], row["label"]), cad(row["amount"])) for row in rows if row["amount"] > 0],
-        "cad",
-        year,
-        [db.ref("legislatures.fir_toronto", rows[0]["period_end"], basis="city_revenue")],
-    )
-    block["wholes"] = [whole(rows[0]["whole"], year, "toronto")]
-    return titled(block, say.top_share(block, "the City's revenue"))
-
-
-def development_charges(db):
-    rows = db.rows("development_charges")
-    block = time_series(
-        [
-            (
-                "development_charges",
-                "Development charges",
-                "toronto",
-                {row["year_start"]: row["amount"] for row in rows},
-            )
-        ],
-        "year",
-        "cad",
-        [db.ref("toronto.development_charges")],
-    )
-    text = "Developers paid the City {value} in development charges in {period}"
-    return titled(block, say.year_on_year(block, "development_charges", text))
-
-
 def outlook(db):
     """Ontario's own forecast for the year under way, which no other source covers yet."""
     if not db.has("raw.ontario_quarterly_finances"):
@@ -672,6 +570,7 @@ def outlook(db):
 
 
 def payees(db, level):
+    db.setup("named")
     rows = db.rows("payees", {"level": level})
     if not rows:
         return None
@@ -747,18 +646,16 @@ NOTES = {
 
 # Used where no whole-government source sets budgets beside actual spending.
 PARTIAL_BUDGETS = {"toronto": police_budget}
-EXTRA_STATS = {"federal": federal_stats, "ontario": ontario_stats, "toronto": toronto_stats}
+# What comes in, the result and interest on debt are headline numbers of the finances page (export/pages/finances.py).
+EXTRA_STATS = {"ontario": ontario_stats, "toronto": toronto_stats}
 # Sections only some governments publish data for: {field in LevelPageData: {level: builder}}.
 SECTIONS = {
     "results_by_year": {"federal": results_by_year},
     "results_by_department": {"federal": results_by_department},
     "spending_by_type": {"federal": spending_by_type},
-    "revenue_sources": {"toronto": revenue_sources},
-    "city_revenue": {"toronto": city_revenue},
-    "development_charges": {"toronto": development_charges},
     "outlook": {"ontario": outlook},
     "top_suppliers": {"ontario": top_suppliers},
     "provincial_health": {"ontario": health_history},
-    "public_salaries": {"ontario": public_salaries},
-    **finances.LEVEL_SECTIONS,
+    "accounts_by_year": {level: lambda db, level=level: accounts_by_year(db, level) for level in GOVERNMENTS},
+    **finances.SPENDING,
 }

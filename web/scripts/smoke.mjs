@@ -44,6 +44,13 @@ const flags = read('flags');
 for (const { id } of flags?.signals ?? []) VIEWS.push(view('flags', { signal: id, years: 'outside' }));
 if (flags?.initiatives) VIEWS.push(view('flags', { initiative: flags.initiatives[0].id }));
 
+/** Sections that moved from a government's page to its finances page. */
+const MOVED = {
+	federal: ['money-in-and-out', 'debt-and-interest', 'money-not-collected', 'what-tax-measures-cost', 'crown-corporations'],
+	ontario: ['money-in-and-out', 'debt-and-interest', 'yearly-accounts', 'public-sector-pay-over-100-000'],
+	toronto: ['yearly-accounts', 'property-tax', 'debt-and-reserves', 'city-staff']
+};
+
 // Software WebGL, so maps draw without a graphics card. Falls back to installed Chrome.
 const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const browser = await chromium.launch({ args }).catch(() => chromium.launch({ args, channel: 'chrome' }));
@@ -141,8 +148,27 @@ async function use(context, mode) {
 			}
 		});
 	}
+	// Links to a section that moved must still arrive.
+	for (const [path, ids] of Object.entries(MOVED)) {
+		await step(`old links to ${ids.length} sections of /${path} arrive on its finances page`, async () => {
+			for (const id of ids) {
+				await page.goto('about:blank');
+				await page.goto(`${origin}${base}${path}/#${id}`, { waitUntil: 'networkidle' });
+				await page.waitForURL(new RegExp(`/${path}/finances/#${id}$`), { timeout: 10000 });
+				expect(await page.locator(`#${id}`).count(), `no section #${id}`);
+				expect(await page.locator(`#${id}`).evaluate((e) => Math.abs(e.getBoundingClientRect().top) < innerHeight), `#${id} is not in view`);
+			}
+		});
+	}
+	await step('a government’s page and its finances page lead to each other', async () => {
+		await page.goto(`${origin}${base}federal/`, { waitUntil: 'networkidle' });
+		await page.locator('main nav a', { hasText: 'Finances' }).click();
+		await page.waitForURL(/\/federal\/finances\/$/);
+		await page.locator('main nav a', { hasText: 'Spending' }).click();
+		await page.waitForURL(/\/federal\/$/);
+	});
 	// Every long list that is a file of its own is fetched when it is opened.
-	for (const path of ['federal', 'ontario', 'politicians']) {
+	for (const path of ['federal/finances', 'ontario', 'politicians']) {
 		await page.goto(`${origin}${base}${path}/`, { waitUntil: 'networkidle' });
 		const lists = page.locator('details[data-fold=file]');
 		await step(`the ${await lists.count()} lists in files of their own open on /${path}`, async () => {

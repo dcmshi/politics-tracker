@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from ingest.sectors import SECTORS
+from tracker_scrapers.held import is_held
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -87,6 +88,11 @@ class Family:
     skip: str | None = None
     content: str = "body"
     default: bool = True
+
+    @property
+    def held(self):
+        """Whether its publisher has yet to agree to any reuse: then nothing of it is sent to a model."""
+        return is_held(*self.folder.split("/"))
 
 
 @dataclass

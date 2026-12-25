@@ -135,6 +135,19 @@
 				description="Share of calls reached within the City’s own time, most serious first."
 				data={d.ambulances}
 			/>
+			<TimeSeriesChart
+				title="Urgent calls reached in time in Toronto, over the years"
+				description="Share reached within the City’s own time, for the three most serious kinds of call."
+				data={d.ambulance_trend}
+				level="toronto"
+			/>
+			<TimeSeriesChart title="Emergency calls to Toronto’s ambulances" description="Calls through 9-1-1, and patients transported." data={d.ambulance_calls} level="toronto" />
+			<TimeSeriesChart
+				title="How long the most urgent calls wait in Toronto"
+				description="Time within which nine of ten life-threatening calls were reached. One of ten took longer."
+				data={d.ambulance_wait}
+				level="toronto"
+			/>
 			<TimeSeriesChart title="Older people in Ontario" description="People on July 1 of each year." data={d.older_people} />
 		</Section>
 	{/snippet}

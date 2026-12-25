@@ -6,10 +6,11 @@ table. A figure is printed with how it is counted, its period and its source, as
 """
 
 import re
+from dataclasses import dataclass
 
-from export.config import LEVEL_LABEL, NAMED_ITEMS
-from export.headlines import money, period
-from export.site import RULES, setting
+from export.config import LEVEL_LABEL, NAMED_ITEMS, SUMMARY_LIMIT
+from export.headlines import lower_first, money, period
+from export.site import GROUPS, PAGES, RULES, setting
 from export.sources import SOURCES, attribution, licence_rows
 
 NO_VALUE = "—"
@@ -34,8 +35,15 @@ def shown(value, unit="text"):
         return f"{sign}${abs(value):,.0f}"
     if unit == "cad_each":
         return f"{sign}${abs(value):,.2f}"
+    if unit == "minutes":
+        minutes, seconds = divmod(round(value * 60), 60)
+        return f"{minutes} min {seconds} s"
     if unit == "percent":
         return f"{value:.1%}"
+    if unit == "points":
+        return f"{value * 100:.1f} points"
+    if unit == "times":
+        return f"{value:,.1f} times"
     if unit == "yes_no":
         return "Yes" if value else "No"
     return f"{value:,}"
@@ -77,6 +85,12 @@ def source_line(ref):
     if ref["as_of"]:
         parts.append(f"data as of {ref['as_of']}")
     return f"{', '.join(parts)}." + (f" {ref['caveat']}" if ref["caveat"] else "")
+
+
+def citation(statement):
+    """After a note or a break: the official page it rests on, if it names one."""
+    source = statement.get("source")
+    return f" See {link(source['name'], source['url'])}." if source else ""
 
 
 def source_key(ref):
@@ -156,7 +170,7 @@ def breaks(block, series, days):
         ):
             line = f", {names.get(event['series_key'], event['series_key'])}" if "series_key" in event else ""
             found.append(
-                f"Break at {period(event['date'], block['grain'])}{line} ({event['label'].lower()}): {event['text']}"
+                f"Break at {period(event['date'], block['grain'])}{line} ({event['label'].lower()}): {event['text']}{citation(event)}"
             )
     return list(dict.fromkeys(found))
 
@@ -173,7 +187,8 @@ def over_time(block):
 
 
 def bars(block):
-    rows = [*([block["apart"]] if block["apart"] else []), *block["rows"]]
+    apart = [*([block["apart"]] if block["apart"] else []), *block.get("not_named", [])]
+    rows = [*apart, *block["rows"]]
     noted = any(row["note"] for row in rows)
     amount = {"cad": "Amount", "cad_each": "Amount for one", "percent": "Share", "count": "Number"}[
         block["unit"]
@@ -184,7 +199,8 @@ def bars(block):
             ["Name", amount, *(["Note"] if noted else [])],
             [
                 [
-                    shown(row["label"]) + (" (set apart, not compared)" if row is block["apart"] else ""),
+                    shown(row["label"])
+                    + (" (set apart, not compared)" if any(row is found for found in apart) else ""),
                     shown(row["value"], block["unit"]),
                     *([shown(row["note"])] if noted else []),
                 ]
@@ -504,7 +520,8 @@ def rule(signal):
     return [
         f"### {signal['label']}",
         f"{signal['measure']} {signal['rule']}",
-        f"Ordinary reason: {signal['ordinary_reason']}",
+        f"Ordinary reason: {signal['ordinary_reason']}{citation({'source': signal.get('reason_source')})}",
+        *(f"{note['title']}: {note['text']}{citation(note)}" for note in signal.get("period_notes", [])),
         f"Programs or organizations that match: {shown(signal['initiatives'], 'count')}.",
         *signal["named"],
     ]
@@ -589,15 +606,16 @@ def newest_each(blocks):
     return list(seen.values())
 
 
-def render_section(section, data, named):
-    block = find(data, section.field)
+def render_section(section, data, block=None):
+    """A section's heading, note, findings, tables and sources. ``block`` is part of a list, in place of all of it."""
+    block = find(data, section.field) if block is None else block
     if not block:
         return []
     if section.newest:
         block = newest_each(block)
     if section.named_in:
         found = [{**each, "raised": raising(each, data[section.named_in])} for each in block]
-        block = [{**each, "named": named_items(each, named, data["marked_years"])} for each in found]
+        block = [{**each, "named": named_items(each, NAMED_ITEMS, data["marked_years"])} for each in found]
     several = isinstance(block, list) and not section.columns
     parts = (
         [part for each in block for part in described(section, each, one_of_several=True)]
@@ -607,11 +625,15 @@ def render_section(section, data, named):
     return [f"## {section.title}", *([section.note] if section.note else []), *parts]
 
 
-def beside(data, root):
+def beside(data, about):
     """What the site prints beside a block: its cautions, and the same subject counted other ways."""
-    parts = [f"{note['title']}: {note['text']}" for note in data.get("notes", []) if note["about"] == root]
+    parts = [
+        f"{note['title']}: {note['text']}{citation(note)}"
+        for note in data.get("notes", [])
+        if note["about"] == about
+    ]
     for found in data.get("differences", []):
-        if found["about"] == root:
+        if found["about"] == about:
             parts += [
                 f"{found['subject']}, counted each way. These are the same subject, never to be added:",
                 table(
@@ -626,8 +648,24 @@ def beside(data, root):
                         for row in found["rows"]
                     ],
                 ),
+                *steps(found),
             ]
     return parts
+
+
+def steps(difference):
+    """What takes one count of a result to the other, and why."""
+    found = difference.get("steps")
+    if not found:
+        return []
+    parts = "; ".join(
+        f"{lower_first(part['label'])} {'+' if part['amount'] > 0 else ''}{shown(part['amount'], 'cad')}"
+        for part in found["parts"]
+    )
+    return [
+        f"From {shown(found['from'], 'cad')} to {shown(found['to'], 'cad')}: {parts}. Below zero makes the result worse.",
+        f"{difference['why']}{citation(difference)}",
+    ]
 
 
 def numbers(stats):
@@ -651,13 +689,13 @@ def numbers(stats):
     return ["## Main numbers", table(["", "Value", "Period", "Before", "Counted as", "Source"], rows)]
 
 
-def licences(refs, terms):
+def licences(refs):
     rows = {}
     for ref in refs:
         rows[link(ref["name"], ref["url"])] = licence(ref) or "Not recorded here: see the publisher's page"
     words = [attribution(licence(ref), ref["name"], ref["as_of"]) for ref in refs]
     asked = list(dict.fromkeys(filter(None, words)))
-    named = licence_rows(set(rows.values())) if terms else []
+    named = licence_rows(set(rows.values()))
     return [
         "## Licences",
         "Name the publisher's source when you repeat a figure, with a link to it and to this page.",
@@ -684,11 +722,120 @@ def data_through(data, loaded):
     return max((day for day in days if day and day <= loaded[:10]), default=None)
 
 
-def summary(name, page, data, named=NAMED_ITEMS, terms=True):
-    """The Markdown of one page, from its JSON. ``named`` is how many items to name under each signal.
+@dataclass(frozen=True)
+class Part:
+    """One section of a page, or all those under one field: a file of its own when the page's summary is split."""
 
-    ``terms`` is False in the file of all summaries, which gives the terms of every licence once, at its start.
-    """
+    name: str  # of its file
+    title: str
+    finding: str | None  # in one sentence
+    field: str  # in the page's data file
+    body: tuple[str, ...]
+    refs: tuple[dict, ...]
+
+
+def finding(block):
+    """The first headline in a block, or in the blocks it holds. None when it states nothing."""
+    if isinstance(block, list):
+        return None
+    if block.get("headline"):
+        return sentence(block["headline"])
+    inner = (value for value in block.values() if isinstance(value, dict))
+    return next((sentence(value["headline"]) for value in inner if value.get("headline")), None)
+
+
+def divided(section, block):
+    """A long list as {value of ``section.each``: (title of its part, its items)}."""
+    found = {}
+    for item in block["rows"] if isinstance(block, dict) else block:
+        value = item[section.each]
+        title = item.get("label") or f"{section.title}: {LEVEL_LABEL.get(value, value) or 'All governments'}"
+        found.setdefault(value or "all", (title, []))[1].append(item)
+    return found
+
+
+def parts_of(page, data, split=False):
+    """Every section that has data, in the order of the page. With ``split``, those under one field are one part, and a list
+    with ``each`` is one part for each of its values."""
+    found = []
+    done = set()
+    for section in page.sections:
+        block = find(data, section.field)
+        if not block:
+            continue
+        group = section.field.split(".")[0]
+        extra = []
+        # What is about a group of blocks is said under the first of them.
+        for about in dict.fromkeys([group, section.field]):
+            if about not in done:
+                extra += beside(data, about)
+                done.add(about)
+        if split and section.each:
+            for value, (title, items) in divided(section, block).items():
+                body = render_section(
+                    section, data, {**block, "rows": items} if isinstance(block, dict) else items
+                )
+                found.append(
+                    Part(
+                        f"{group}_{key_of(value)}",
+                        title,
+                        finding(items[0]) if len(items) == 1 else f"{len(items):,} listed.",
+                        group,
+                        (*body, *extra),
+                        tuple(refs_in(items)),
+                    )
+                )
+            continue
+        found.append(
+            Part(
+                group,
+                section.title,
+                finding(block),
+                section.field,
+                (*render_section(section, data), *extra),
+                tuple(refs_in(block)),
+            )
+        )
+    return together(found) if split else found
+
+
+def together(parts):
+    """Parts of one name as one, under the heading of their group."""
+    found = {}
+    for part in parts:
+        found.setdefault(part.name, []).append(part)
+    return [
+        same[0]
+        if len(same) == 1
+        else Part(
+            name,
+            GROUPS.get(name, same[0].title),
+            next((part.finding for part in same if part.finding), None),
+            name,
+            tuple(text for part in same for text in part.body),
+            tuple(ref for part in same for ref in part.refs),
+        )
+        for name, same in found.items()
+    ]
+
+
+def key_of(value):
+    return re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
+
+
+def before_use(data, general=()):
+    return [
+        "## Before you use these figures",
+        "\n".join(
+            [f"- {text}" for text in RULES]
+            + [f"- {note['title']}. {note['text']}{citation(note)}" for note in general]
+        ),
+        f"“{NO_VALUE}” means not published or not known, never zero.",
+    ]
+
+
+def opening(name, page, data):
+    """What a page's summary starts with: what it is, its files, its answer, the cautions and the main numbers."""
     site = setting("SITE_URL")
     through = data_through(data, data["meta"]["generated_at"])
     parts = [
@@ -702,36 +849,31 @@ def summary(name, page, data, named=NAMED_ITEMS, terms=True):
                 f"- Schema of the data: {site}/schema/{name}.schema.json",
                 f"- Loaded from the publishers: {data['meta']['generated_at']}",
                 *([f"- Data through: {through}. Each section gives its own date."] if through else []),
+                *(
+                    f"- See also: {link(PAGES[key].title, f'{site}/summaries/{key}.md')}. {PAGES[key].about}"
+                    for key in page.see_also
+                ),
             ]
         ),
+        *answered(data),
     ]
-    if data.get("answer"):
-        parts.append(f"**{sentence(data['answer'])}**")
-        if data.get("answer_counted"):
-            parts += counted(data["answer_counted"]["bases"], data["answer_counted"]["wholes"])
-    general = [note for note in data.get("notes", []) if not note["about"] or not data.get(note["about"])]
-    parts += [
-        "## Before you use these figures",
-        "\n".join(
-            [f"- {text}" for text in RULES] + [f"- {note['title']}. {note['text']}" for note in general]
-        ),
-        f"“{NO_VALUE}” means not published or not known, never zero.",
-    ]
+    general = [note for note in data.get("notes", []) if not note["about"] or not find(data, note["about"])]
+    parts += before_use(data, general)
     if data.get("stats"):
         parts += numbers(data["stats"])
-    done = set()
-    empty = True
-    for section in page.sections:
-        found = render_section(section, data, named)
-        root = section.field.split(".")[0]
-        if found:
-            empty = False
-            parts += found
-            if root not in done:
-                parts += beside(data, root)
-                done.add(root)
-    if empty:
-        parts.append("The data of this page is not loaded yet.")
+    return parts
+
+
+def answered(data):
+    """The page's opening finding, with how its figures are counted."""
+    if not data.get("answer"):
+        return []
+    how = data.get("answer_counted")
+    return [f"**{sentence(data['answer'])}**", *(counted(how["bases"], how["wholes"]) if how else [])]
+
+
+def also_held(page, data):
+    """The lists of records in the page's data file, which are too long for a summary."""
     held = [
         f"- `{field}`: {len(rows):,}{f' of {total:,}' if total > len(rows) else ''} {what}"
         for field, what in page.lists
@@ -739,9 +881,124 @@ def summary(name, page, data, named=NAMED_ITEMS, terms=True):
         for rows in [block if isinstance(block, list) else block.get("rows", block.get("years"))]
         for total in [len(rows) if isinstance(block, list) else block.get("total_rows", len(rows))]
     ]
-    if held:
-        parts += ["## Also in the data file", "\n".join(held)]
+    return ["## Also in the data file", "\n".join(held)] if held else []
+
+
+def summary(name, page, data):
+    """The Markdown of one page, whole, from its JSON."""
+    parts = parts_of(page, data)
     refs = refs_in(data)
-    if refs:
-        parts += licences(refs, terms)
+    return joined(
+        [
+            *opening(name, page, data),
+            *(text for part in parts for text in part.body),
+            *([] if parts else ["The data of this page is not loaded yet."]),
+            *also_held(page, data),
+            *(licences(refs) if refs else []),
+        ]
+    )
+
+
+def joined(parts):
     return "\n\n".join(parts) + "\n"
+
+
+def documents(name, page, data):
+    """{path under summaries/, without ".md": text}, and the parts the page was split into.
+
+    A page whose summary is within config.SUMMARY_LIMIT is one file. A longer one is an index, with its opening and main
+    numbers, and a file for each section.
+    """
+    whole = summary(name, page, data)
+    if len(whole.encode()) <= SUMMARY_LIMIT:
+        return {name: whole}, []
+    parts = parts_of(page, data, split=True)
+    site = setting("SITE_URL")
+    index = joined(
+        [
+            *opening(name, page, data),
+            "## Sections",
+            "This page is long, so each section has a file of its own.",
+            "\n".join(part_line(name, part) for part in parts),
+            *also_held(page, data),
+        ]
+    )
+    files = {name: index}
+    for part in parts:
+        files[f"{name}/{part.name}"] = joined(
+            [
+                f"# {part.title}",
+                f"> Part of “{page.title}”: {page.about}",
+                f"{setting('SITE_NAME')}. {setting('SITE_INDEPENDENCE')}",
+                "\n".join(
+                    [
+                        f"- Page: {site}{page.path}",
+                        f"- Summary of the page and its other sections: {site}/summaries/{name}.md",
+                        f"- Data (JSON): `{part.field}` in {site}/data/{name}.json",
+                        f"- Loaded from the publishers: {data['meta']['generated_at']}",
+                    ]
+                ),
+                *before_use(data),
+                *part.body,
+                *(licences(part.refs) if part.refs else []),
+            ]
+        )
+    return files, parts
+
+
+def part_line(name, part):
+    """A section of a split page as one item of a list: its title, its file, its finding."""
+    address = f"{setting('SITE_URL')}/summaries/{name}/{part.name}.md"
+    return f"- {link(part.title, address)}{f': {part.finding}' if part.finding else ''}"
+
+
+# --- One page in a few lines, for llms-full.txt --------------------------------------------------
+
+
+def brief(name, page, data, parts):
+    """What a page finds, without its tables: its answer, main numbers, and each section in a line.
+
+    No list of items is in it, so its length follows the number of sections, not what is in them. ``parts`` are the
+    files its summary was split into, if it was.
+    """
+    site = setting("SITE_URL")
+    figures = []
+    for item in data.get("stats") or []:
+        ref = item["source"]
+        how = f"counted as {ref['basis']['label']}; " if ref["basis"] else ""
+        figures.append(
+            f"- {item['label']}: {shown(item['value'], item['unit'])}, {item['period_label']} ({how}{ref['name']})"
+        )
+
+    opened = {basis["label"] for basis in (data.get("answer_counted") or {}).get("bases", [])}
+
+    def how(part):
+        """How a finding in dollars or shares of them is counted, unless that is how the page opens."""
+        labels = dict.fromkeys(ref["basis"]["label"] for ref in part.refs if ref["basis"])
+        if not re.search(r"[$%]", part.finding or "") or labels.keys() <= opened:
+            return ""
+        return f" (counted as {'; '.join(labels)})"
+
+    sections = (
+        [part_line(name, part) + how(part) for part in parts]
+        if parts
+        else [
+            f"- {part.title}{f': {part.finding}' if part.finding else ''}{how(part)}"
+            for part in parts_of(page, data)
+        ]
+    )
+    where = f"{len(parts)} files, listed in it" if parts else "every figure with its source"
+    return [
+        f"## {page.title}",
+        page.about,
+        "\n".join(
+            [
+                f"- Page: {site}{page.path}",
+                f"- Summary: {site}/summaries/{name}.md ({where})",
+                f"- Data: {site}/data/{name}.json",
+            ]
+        ),
+        *answered(data),
+        *(["\n".join(figures)] if figures else []),
+        *(["Sections, counted as above unless they say otherwise:", "\n".join(sections)] if sections else []),
+    ]

@@ -59,7 +59,7 @@ Federal spending in total, counted each way. These are the same subject, never t
 | Counted as | Period | Amount | Share |
 | --- | --- | --- | --- |
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $536,654,000,000 | — |
-| all federal costs, monthly accounts | 2025-26 | $555,295,000,000 | — |
+| all federal costs, unaudited monthly accounts before year-end changes | 2025-26 | $555,295,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |

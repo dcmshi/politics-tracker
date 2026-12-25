@@ -94,7 +94,7 @@
 			"granularity": "Monthly",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 64049,
+			"row_count": 56841,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -112,7 +112,7 @@
 			"granularity": "Yearly",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 22091,
+			"row_count": 13089,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -130,7 +130,7 @@
 			"granularity": "Per contract",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 44014,
+			"row_count": 55794,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -148,7 +148,7 @@
 			"granularity": "Per award",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 59887,
+			"row_count": 63125,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -166,7 +166,7 @@
 			"granularity": "Quarterly",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 86377,
+			"row_count": 56570,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -184,7 +184,7 @@
 			"granularity": "Yearly",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 57891,
+			"row_count": 7847,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -202,7 +202,7 @@
 			"granularity": "Yearly",
 			"licence": "Sample licence",
 			"attribution": "Made-up attribution.",
-			"row_count": 53879,
+			"row_count": 75440,
 			"counted_as": "a made-up count of spending",
 			"covers": "2011-12 to 2025-26",
 			"data_through": "2026-09-30",
@@ -220,6 +220,24 @@
 			"attribution": "Made-up attribution.",
 			"read": true,
 			"checked": "2026-12-23"
+		}
+	],
+	"held": [
+		{
+			"name": "Sample reports",
+			"publisher": "Sample Agency",
+			"level": "ontario",
+			"needs": "Made-up consent.",
+			"terms_url": "https://example.com/terms"
+		}
+	],
+	"consents": [
+		{
+			"publisher": "Other Sample Agency",
+			"date": "2026-12-23",
+			"given_by": "Sample office",
+			"covers": "Made-up use.",
+			"url": "https://example.com/consent"
 		}
 	],
 	"unavailable": [

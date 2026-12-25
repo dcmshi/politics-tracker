@@ -527,10 +527,13 @@
 			"enum": [
 				"cad",
 				"cad_each",
+				"minutes",
 				"percent",
+				"points",
+				"times",
 				"count"
 			],
-			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. minutes: a length of time, 14.8 = 14 min 48 s. percent: a fraction, 0.125 = 12.5%. times: how many times another amount, 2.5 = 2.5 times. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -1062,6 +1065,10 @@
 				"series_key": {
 					"type": "string",
 					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so, linked after the text. Left out when it is the source of the figures."
 				}
 			},
 			"required": [
@@ -1071,6 +1078,23 @@
 				"kind"
 			],
 			"additionalProperties": false
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		},
 		"Series": {
 			"type": "object",
@@ -2102,6 +2126,13 @@
 					],
 					"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
 				},
+				"not_named": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/RankedBarRow"
+					},
+					"description": "What goes to no name, by the reason (\"Name withheld by the publisher\", \"Not filled in\"): listed beside the bars, never as one of them, since it can be larger than any name's. Left out when every amount has a name."
+				},
 				"period_label": {
 					"type": "string",
 					"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
@@ -2184,6 +2215,18 @@
 						"$ref": "#/definitions/CountedRow"
 					},
 					"description": "Two or more. The one used here comes first."
+				},
+				"steps": {
+					"$ref": "#/definitions/ResultSteps",
+					"description": "For a result (revenue less spending) of one year: what takes one count to the other. The parts add up to the gap."
+				},
+				"why": {
+					"type": "string",
+					"description": "Why they differ, for two counts of one thing. The definitions of `rows` say it for the others."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so."
 				}
 			},
 			"required": [
@@ -2229,6 +2272,44 @@
 			],
 			"additionalProperties": false
 		},
+		"ResultSteps": {
+			"type": "object",
+			"properties": {
+				"from": {
+					"type": "number"
+				},
+				"to": {
+					"type": "number"
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "string"
+							},
+							"amount": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"label",
+							"amount"
+						],
+						"additionalProperties": false
+					},
+					"description": "Largest first. Below zero makes the result worse: more was spent, or less came in."
+				}
+			},
+			"required": [
+				"from",
+				"to",
+				"parts"
+			],
+			"additionalProperties": false,
+			"description": "From one count of a government's result to another. Raw dollars."
+		},
 		"DataNote": {
 			"type": "object",
 			"properties": {
@@ -2244,6 +2325,10 @@
 						"null"
 					],
 					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page it rests on, linked after the text. Left out when the data itself says it."
 				}
 			},
 			"required": [

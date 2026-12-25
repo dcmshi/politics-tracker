@@ -4,11 +4,11 @@
 	import PageShell from '#lib/components/PageShell.svelte';
 	import ScrollArea from '#lib/components/ScrollArea.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README, SITE_ABOUT, SITE_INDEPENDENCE, SITE_NAME, USE_THE_DATA } from '#lib/config.ts';
+	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_DATA_GUIDE, REPOSITORY_ISSUES, REPOSITORY_README, SITE_ABOUT, SITE_INDEPENDENCE, SITE_NAME, USE_THE_DATA } from '#lib/config.ts';
 	import { asset } from '$app/paths';
 	import { WAYS_TITLE } from '#lib/data/counting.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
-	import type { AccessIssueRow, CountedRow, CountingGroup, LicenceRow, SourceRow } from '#lib/data/types.ts';
+	import type { AccessIssueRow, ConsentRow, CountedRow, CountingGroup, HeldRow, LicenceRow, SourceRow } from '#lib/data/types.ts';
 	import { FLAGS } from '#lib/design/flags.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
@@ -44,6 +44,20 @@
 		{ key: 'status', label: 'Status', map: { blocked: 'Blocked', partial: 'Partly loaded', 'not built': 'Not started' } },
 		{ key: 'reason', label: 'What happened', wide: true },
 		{ key: 'checked', label: 'Last checked', format: 'date' }
+	];
+	const held: Column<HeldRow>[] = [
+		{ key: 'publisher', label: 'Publisher' },
+		{ key: 'name', label: 'What it is', wide: true },
+		{ key: 'level', label: 'Government', format: 'level' },
+		{ key: 'needs', label: 'Awaiting', wide: true },
+		{ key: 'terms_url', label: 'Terms', format: 'link' }
+	];
+	const consents: Column<ConsentRow>[] = [
+		{ key: 'publisher', label: 'Publisher' },
+		{ key: 'date', label: 'Date', format: 'date' },
+		{ key: 'given_by', label: 'Given by' },
+		{ key: 'covers', label: 'What it allows', wide: true },
+		{ key: 'url', label: 'Consent', format: 'link' }
 	];
 	const nameOf = (g: CountingGroup) => (g.level ? LEVELS[g.level].title : 'All governments together');
 </script>
@@ -91,6 +105,19 @@
 		>
 			<DataTable caption="Licences of the sources" columns={licences} rows={d.licences} searchLabel="Search licences" />
 		</Section>
+		{#if d.held}
+			<Section
+				title="Held, not published"
+				intro="Data whose publisher asks for written consent before it is reused. No figure from it is on this site until the publisher agrees."
+			>
+				<DataTable caption="Data awaiting its publisher’s consent" columns={held} rows={d.held} />
+			</Section>
+		{/if}
+		{#if d.consents}
+			<Section title="Consents given" intro="Publishers whose terms ask for written consent, and who gave it.">
+				<DataTable caption="Consents on record" columns={consents} rows={d.consents} />
+			</Section>
+		{/if}
 		<Section title="Not available yet" intro="Sources we want but could not get in full. Gaps on this site often trace back to one of these.">
 			<DataTable caption="Sources not available yet" columns={missing} rows={d.unavailable} searchLabel="Search missing sources" />
 		</Section>
@@ -149,15 +176,17 @@
 				<div>
 					<dt>Summaries</dt>
 					<dd>
-						Each page has a summary in plain Markdown, linked at the bottom of the page.
-						<a href={file('llms.txt')} rel="external">llms.txt</a> lists them all.
+						Each page has a summary in plain Markdown, linked at the bottom of the page; a long one is split into a file for each section.
+						<a href={file('llms.txt')} rel="external">llms.txt</a> lists them all, and <a href={file('llms-full.txt')} rel="external">llms-full.txt</a> has what every
+						page finds in one short file.
 					</dd>
 				</div>
 				<div>
 					<dt>Data files</dt>
 					<dd>
 						Each page also has a JSON file with every figure on it. The <a href={file('data/index.json')} rel="external">catalogue</a>
-						describes every file: what it holds, its governments, sources, dates and size, how its money is counted, and its JSON Schema.
+						describes every file: what it holds, its governments, sources, dates and size, how its money is counted, and its JSON Schema. The
+						<a href={REPOSITORY_DATA_GUIDE} rel="external noopener">guide to the data</a> has examples in curl and Python.
 					</dd>
 				</div>
 				<div>

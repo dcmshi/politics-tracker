@@ -2,7 +2,7 @@
 -- year in which a report changed its value. year_start is when it changed, award_year_start
 -- when it was signed. The changes of one contract add up to its whole growth.
 WITH grown AS (
-    SELECT c.contract_id, n.organization_key AS organization_id, c.vendor_name, c.description, c.year_start AS award_year_start,
+    SELECT c.contract_id, n.organization_key AS organization_id, coalesce(c.vendor_name, name_label(c.vendor_name_kind)) AS vendor_name, c.description, c.year_start AS award_year_start,
         c.original_value, c.value / c.original_value - 1 AS growth
     FROM contracts c JOIN organization_of n ON n.level = c.level AND n.published_name = c.organization
     WHERE c.level = 'federal' AND c.year_start >= $from
@@ -19,6 +19,6 @@ WITH grown AS (
 )
 SELECT 'federal' AS level, organization_id, NULL AS program, year_start, award_year_start, growth AS metric,
     change AS amount, original_value AS base_amount, NULL AS count, NULL AS base_count,
-    coalesce(vendor_name, 'Vendor not stated') AS case_name,
+    vendor_name AS case_name,
     description AS case_detail, contract_id AS case_id
 FROM changes WHERE change <> 0 ORDER BY ALL;

@@ -65,6 +65,7 @@ From an audit of every chart on every page, on a desktop and a phone, in both th
 - **Debt, revenue and other whole-government accounts** (`export/pages/finance_sections.py`): what is held on a day (debt, reserves, taxes owed) and what moves in a year (interest, revenue, write-offs) never share a plot. Interest rates of the day get a small plot of their own, never a second axis. A line stops at each change the publisher's footnotes name, for the lines it touches only.
 - **Kinds of revenue** are shares of the whole as small multiples, not a stack: there are more kinds than colours that can be told apart, and sixty columns do not fit a phone.
 - **A part to notice in a stack** wears the accent and the rest greys, as taxes owed for over five years do.
+- **A ranking of names is never led by an amount without one.** What goes to withheld, blank or many names can be larger than any name's and would shrink every bar. It is listed beside the bars (`NotNamed`), in the Contracts page's rankings and the explorer's lists of payees alike; in the explorer the bars and this list together add up to the step. Batch reports of grants have a chart of their own.
 - **Detail is folded.** A section shows its leading chart and names the others on one line (`Fold`). Lists of organizations open on ten bars.
 - **Attendance** is shown as the middle member of each term with the range of most members. Members are listed in order of name, in a file of its own, never ranked or named in a sentence.
 - **Colour checks** (validator of the `dataviz` skill, 2026-12-25): the three governments pass in any order in both themes (worst pair 10.9 light, 12.9 dark; at least 8 is needed). The eight sector hues pass in stack order (13.5 and 11.4). In any order they fail (1.8 and 1.0), so do not use them in maps, scatter plots or small multiples. The greys fail the chroma test by design: they mean "context".
@@ -109,7 +110,7 @@ Rules:
 Beside the steps, a federal organization also has (added 2026-12-24):
 
 - **Staff**: full-time equivalents, actual and planned, and personnel spending for each one. Total spending is never divided by staff, since most of it can be money passed on. Every year is shown, on an axis from zero (owner's decision, 2026-12-24). The page names the years far above the usual or resting on very few staff and says why; only a year with no staff at all has no figure, and the page says that too.
-- **Who was paid**: transfer payments and professional services from the Public Accounts, by their own program or type of service, then the ten largest payees, with the other named payees and the unnamed ones as one bar each, so the bars add up. It is reached from the records, has its own years (from 2002-03) and is never a step of the spending. A year before 2009-10 always says that it lists only payments of $100,000 or more.
+- **Who was paid**: transfer payments and professional services from the Public Accounts, by their own program or type of service, then the ten largest payees, with the other named payees as one bar and the unnamed ones listed beside the bars, so that all of it adds up. It is reached from the records, has its own years (from 2002-03) and is never a step of the spending. A year before 2009-10 always says that it lists only payments of $100,000 or more.
 
 The Contracts page also has a section for **the central buying department** (added 2026-12-24): the share of its CanadaBuys contracts awarded without competition, by number and by value, since 2009-10, and how many there were. It is another source than the disclosed contracts and shares many of them, so it has its own basis (`central_contracts`), its own charts, and no sum or line in common with them.
 
@@ -128,6 +129,8 @@ A "Worth a closer look" view that ranks initiatives, not people, and always show
 | Single bid | competitive contracts that drew one bid | federal contracts |
 | Results missed | targets not met, by program | GC InfoBase results |
 | Late projects | past target date and not complete | Ontario Builds |
+| Fares below their past | share of transit running costs paid by fares, against the service's own average before the pandemic; the margin is what 1 in 20 yearly changes reached then | municipalities' yearly returns |
+| Trips above their peers | cost of a transit trip beyond fares, in the highest quarter of Ontario's larger services in the year | the same |
 | Auditor findings | findings with dollar amounts | auditor general reports (needs the PDF analysis step) |
 
 Each initiative gets a page section listing every signal that applies to it, the amounts, the trend over years, and links into the explorer and to the records behind it. Signals are thresholds, not verdicts.

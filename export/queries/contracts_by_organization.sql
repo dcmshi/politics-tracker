@@ -3,12 +3,13 @@
 -- * Shares leave out contracts with no stated method. Advance notices are a share of their own.
 -- * What the largest vendors hold is a share of the contracts that name a vendor.
 -- * Growth covers only contracts that publish a value at award (Toronto's do not track later changes).
--- Toronto divisions were renamed over time and appear under each name.
+-- Toronto divisions were renamed over time and appear under each name. Divisions whose name the City withholds are
+-- one row; contracts without any division are left out.
 WITH scope AS (
-    SELECT * FROM contracts
+    SELECT * REPLACE (coalesce(organization, name_label(organization_name_kind)) AS organization) FROM contracts
     WHERE year_start BETWEEN CASE WHEN level = 'toronto' THEN $first_toronto ELSE $first END
                          AND CASE WHEN level = 'toronto' THEN $last_toronto ELSE $last END
-      AND organization IS NOT NULL
+      AND (organization IS NOT NULL OR organization_name_kind = 'withheld')
 ), vendor_totals AS (
     SELECT level, organization, vendor_key, mode(vendor_name ORDER BY vendor_name) AS vendor, sum(value) AS vendor_value
     FROM scope WHERE value > 0 AND vendor_key <> '' GROUP BY level, organization, vendor_key
@@ -20,7 +21,8 @@ WITH scope AS (
         any_value(vendor) FILTER (place = 1) AS top_vendor, count(*) AS vendor_count
     FROM vendors GROUP BY level, organization
 )
-SELECT s.level, s.organization, count(*) AS contracts, coalesce(sum(s.value), 0) AS value,
+SELECT s.level, any_value(s.organization) FILTER (organization_name_kind IS NULL) AS organization,
+    any_value(organization_name_kind) AS organization_name_kind, count(*) AS contracts, coalesce(sum(s.value), 0) AS value,
     sum(s.value) FILTER (procurement_method = 'non_competitive')
         / nullif(sum(s.value) FILTER (procurement_method <> 'unknown'), 0) AS nc_value,
     count(*) FILTER (procurement_method = 'non_competitive')

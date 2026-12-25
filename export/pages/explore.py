@@ -25,6 +25,7 @@ from export.common import (
     breaks_of,
     cad,
     iso,
+    named,
     note,
     party_name,
     real_change,
@@ -892,7 +893,7 @@ def record(row, same_as=None):
     text = " ".join((row["description"] or "").split())
     return {
         "date": iso(row["date"]),
-        "name": row["name"],
+        **named(row, "name"),
         "description": (text[: TEXT_LENGTH - 1] + "…" if len(text) > TEXT_LENGTH else text) or None,
         "amount": cad(row["amount"]),
         "original_amount": cad(row["original_amount"]),

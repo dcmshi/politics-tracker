@@ -124,6 +124,8 @@ class Break:
     level: str | None = None
     # Only these lines of a published statement changed, as the loader names them (core.finances item).
     items: tuple[str, ...] | None = None
+    # The official page that says so, as (name, address), where it is not the source of the figures.
+    source: tuple[str, str] | None = None
 
 
 SMALL_PAYMENTS_ADDED = (
@@ -224,20 +226,32 @@ BREAKS = {
     "donations.elections_canada": (
         Break(
             date(2004, 1, 1),
-            "Business gifts ended",
-            "From 2004 parties could no longer take money from businesses and unions, gifts by one person were limited, and riding "
-            "associations and nomination contestants began to report. From then small gifts can be reported as one total.",
+            "Business gifts limited",
+            "From 2004 businesses and unions could give nothing to a party and only a small amount to its candidates and riding associations, "
+            "gifts by one person were limited, and riding associations and nomination contestants began to report.",
+            source=(
+                "Library of Parliament, legislative summary of Bill C-24",
+                "https://publications.gc.ca/Collection-R/LoPBdP/LS/372/372c24-e.htm",
+            ),
         ),
         Break(
             date(2007, 1, 1),
             "Individuals only",
             "From 2007 only individuals may give, to anyone, and they may give less than before.",
+            source=(
+                "Government of Canada, fact sheet on the Federal Accountability Act",
+                "https://bac-lac.wayback.archive-it.org/web/20071115004120/http:/www.faa-lfi.gc.ca/fs-fi/16/01fs-fi_e.asp",
+            ),
         ),
         Break(
             date(2015, 1, 1),
             "Party allowance ended",
-            "From 2015 parties get no public allowance for their votes. It was cut in steps from April 2012 and ended in April 2015, so they "
-            "depend more on contributions since.",
+            "The public allowance parties got for each of their votes was cut in steps from April 2012. The last one covered January to March "
+            "2015, so parties depend more on contributions since.",
+            source=(
+                "Parliament of Canada, Bill C-13 of 2011, section 181",
+                "https://www.parl.ca/documentviewer/en/41-1/bill/C-13/royal-assent/page-209",
+            ),
         ),
     ),
     "legislatures.politician_pay_history": (
@@ -248,6 +262,94 @@ BREAKS = {
         ),
     ),
 }
+
+
+@dataclass(frozen=True)
+class PeriodNote:
+    """What was particular about some years of a source. It explains them and cuts no line: a Break does that."""
+
+    first: date  # first day of the first year it is about
+    last: date  # the same of the last one
+    label: str
+    text: str  # sentences; {placeholders} are worked out from the data by export/facts.py
+    source: tuple[str, str]  # the official page that says so, as (name, address)
+    # Only this government's figures, in a source that covers several.
+    level: str | None = None
+
+
+# Printed beside a chart of the source, and under a signal that those years raised.
+PERIOD_NOTES = {
+    "ontario_finances.school_board_finances": (
+        PeriodNote(
+            date(2023, 9, 1),
+            date(2023, 9, 1),
+            "Back pay in 2023–24",
+            "In this school year boards paid their staff raises going back to September 2019. That settled the dispute over the law that had "
+            "capped raises (Bill 124), after the boards had made their plans, and the Province gave them the money for it. {boards_2023}",
+            (
+                "Ontario Ministry of Education, memorandum 2024: B02, Monetary Resolution to Bill 124",
+                "https://efis.fma.csc.gov.on.ca/faab/Enrolment/2023-2024/B02_EN.pdf",
+            ),
+        ),
+    ),
+    "government_finances.reference_tables": (
+        PeriodNote(
+            date(2008, 4, 1),
+            date(2016, 4, 1),
+            "Accounts corrected later",
+            "The final accounts for 2008–09 to 2016–17 were corrected in 2018 for another way of working out what pensions cost. So in those years part "
+            "of the change is that correction, not what was added after March.",
+            (
+                "Department of Finance Canada, Annual Financial Report 2025–26, note to chart 1",
+                "https://www.canada.ca/en/department-finance/services/publications/annual-financial-report/2026.html",
+            ),
+            level="federal",
+        ),
+    ),
+}
+
+
+@dataclass(frozen=True)
+class BalanceGap:
+    """Two counts of what one government took in less what it spent, and why they differ."""
+
+    other: str  # the way of counting set against the final accounts: a key of BASES
+    why: str
+    source: tuple[str, str]
+
+
+# The whole government's result in its audited accounts, for every government that has them.
+FINAL_ACCOUNTS = "audited_accounts"
+BALANCE_GAPS = {
+    "federal": BalanceGap(
+        "federal_costs",
+        "The monthly accounts to March are not final. More is recorded once the year is over: tax found owing when returns are assessed, and new "
+        "values for claims and other things the government owes or owns. The finance ministry says so in the March issue, and that the "
+        "deficit can grow or shrink by it.",
+        (
+            "Department of Finance Canada, The Fiscal Monitor, March 2026",
+            "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html",
+        ),
+    ),
+    "ontario": BalanceGap(
+        "ontario_accounts",
+        "The ministries' statements cover the ministries alone. They leave out what hospitals, school boards and colleges take in themselves, "
+        "and part of what the Province's businesses and agencies bring in, while the grants to those bodies are in. So revenue less spending in them "
+        "is not Ontario's deficit.",
+        (
+            "Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules",
+            "https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules",
+        ),
+    ),
+}
+# Kinds of revenue as Ontario's two sets of accounts name them: (name on the site, pattern), the first that fits.
+REVENUE_KINDS = (
+    ("Taxes", r"^taxation"),
+    ("Federal transfers", r"government of canada"),
+    ("Government businesses", r"government (business )?enterprises"),
+    ("Hospitals’, schools’ and colleges’ own income", r"broader public sector"),
+    ("Fees, interest and other revenue", r""),
+)
 # Records before this day are known to be incomplete.
 INCOMPLETE_BEFORE = {
     "federal.grants": date(2018, 4, 1),
@@ -271,7 +373,12 @@ RECORD_DAYS = {
     "core.attendance": "session_date",
 }
 # Tables whose years are calendar years for every government.
-CALENDAR_YEARS = {"core.donations", "core.ethics_disclosures", "core.lobbying_registrations"}
+CALENDAR_YEARS = {
+    "core.donations",
+    "core.ethics_disclosures",
+    "core.lobbying_registrations",
+    "core.lobbying_communications",
+}
 # Sources that fill no core table, because their rows are totals: {source: (table, year column, rows)}.
 # A year that is not over is not counted as covered.
 RAW_SOURCES = {
@@ -292,7 +399,13 @@ RAW_SOURCES = {
     "reference.cofog_consolidated": ("raw.cofog", "ref_year", "table_id = '10-10-0005'"),
     "transport.transit_fares": ("raw.transit_monthly", "year(month)", "fare_revenue IS NOT NULL"),
     "transport.municipal_transit": ("raw.ontario_municipal_transit", "year", "true"),
-    "transport.highway_programs": ("raw.ontario_highway_program", "year(published)", "true"),
+    # Held until the publisher agrees, and until then in no table by this name (export/held.py).
+    "transit_reports.ttc_operating_statistics": ("raw.ttc_operating_statistics", "year", "true"),
+    "transport.community_building_fund": (
+        "raw.community_building_fund",
+        "left(fiscal_year, 4)",
+        "amount IS NOT NULL",
+    ),
     "health.institutions": ("raw.statcan_health_institutions", "ref_year", "true"),
     "health.residential_care": ("raw.statcan_residential_care", "ref_year", "true"),
     "health.ambulance_response": ("raw.ontario_ambulance_response", "year", "actual_share IS NOT NULL"),
@@ -312,8 +425,53 @@ RAW_SOURCES = {
         "true",
     ),
 }
+# Raw sources that are one list, dated by the day it was published: {source: (table, day column)}.
+RAW_LISTS = {
+    "wait_times.emergency": ("raw.ontario_emergency_waits", "month"),  # held too
+    "transport.highway_programs": ("raw.ontario_highway_program", "published"),
+    "transport.public_transit_fund": ("raw.public_transit_fund", "published"),
+}
+
+# --- Names that are not there ---
+
+
+@dataclass(frozen=True)
+class NameKind:
+    """What the site says where a vendor, recipient or payee has no name, by the reason."""
+
+    label: str  # in place of one name, and over the bar of all of them
+    plural: str  # over the money of a list that names the others
+    in_words: str  # after "12 contracts, worth $3 million," in a caution; {noun} is "vendor"
+
+
+# The kinds are those of ingest/names.py, which decides which of them a published word is.
+NAME_KINDS = {
+    "withheld": NameKind(
+        "Name withheld by the publisher",
+        "Names withheld by the publisher",
+        "with the {noun}'s name withheld by the publisher",
+    ),
+    "blank": NameKind("Not filled in", "Names not filled in", "with the {noun}'s name not filled in"),
+    "category": NameKind(
+        "Individuals, groups or suppliers, not named",
+        "Individuals, groups or suppliers, not named",
+        "with only a kind of {noun} given",
+    ),
+    "many": NameKind(
+        "Many recipients in one entry",
+        "Many recipients in one entry",
+        "that each add up what many {noun}s got in one entry",
+    ),
+}
 
 # --- Contracts and grants ---
+# Departments with a colour of their own in the chart of batch reports; the others are one.
+BATCH_LINES = 3
+# What the Treasury Board lets departments report together, as (name, address).
+BATCH_RULES = (
+    "Treasury Board of Canada Secretariat, Guidelines on the Reporting of Grants and Contributions Awards, Appendix C",
+    "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32563",
+)
 CONTRACTS_FROM = date(2010, 4, 1)
 # The City's list only became complete in 2012.
 CITY_CONTRACTS_FROM = date(2012, 1, 1)
@@ -365,10 +523,27 @@ TTC_BUDGET = "Toronto Transit Commission%"
 TTC_EMPLOYER = r"toronto transit comm|- TTC$"
 # Services carrying fewer trips a year are not compared: a few buses in a small town cost far more a trip.
 MIN_TRIPS = 1_000_000
+# Cities drawn for each federal fund: the largest.
+FUND_BARS = 15
 # Highway contracts from this much are called large in the sentence above their chart.
 LARGE_HIGHWAY = 100e6
 
 # --- Whole governments' finances ---
+# What each government's lines are called in Finance Canada's tables.
+ACCOUNT_LINES = {
+    "federal": {
+        "debt": "Net debt",
+        "interest": "Public debt charges",
+        "revenue": "Total revenues",
+        "spending": "Total expenses",
+    },
+    "ontario": {
+        "debt": "Net debt",
+        "interest": "Debt charges",
+        "revenue": "Total revenues",
+        "spending": "Total expenditures",
+    },
+}
 # Bars and lines drawn for a list too long to draw, such as tax measures or Crown corporations: its largest.
 LARGEST_BARS, LARGEST_LINES = 10, 6
 # A council term, or a member in it, needs this many sessions before a share of them is worked out.
@@ -382,6 +557,22 @@ PARTY_LINES, PARTY_BARS = 7, 10
 # A party is in the chart of gift sizes if it got at least this share of what all parties got.
 MIN_PARTY_SHARE = 0.01
 RIDING_BARS = 20
+# The newest election whose contributions the City of Toronto publishes, and the offices as it writes them:
+# (key, name on the site, pattern). The four school boards are one, as three of them have few contributions.
+CITY_ELECTION = 2018
+CITY_OFFICES = (
+    ("mayor", "Mayor", r"^Mayor$"),
+    ("councillor", "City councillor", r"^Councillor$"),
+    ("trustee", "School trustee", r"^(Toronto .*School Board|Conseil scolaire)"),
+)
+# Contacts that lobbyists report in Toronto: the first year whose contacts all have a date.
+CONTACTS_FROM = 2012
+CONTACT_BARS = 15
+# Subjects of Toronto's registry that it splits finely: (name on the site, pattern). Others stay as published.
+SUBJECT_GROUPS = (
+    ("Planning and development", r"^(planning and development|zoning|combined application)"),
+    ("Roads, bridges, cycling and Metrolinx", r"^transportation"),
+)
 # As the finance ministry names it in its list of tax measures.
 POLITICAL_TAX_CREDIT = "Political Contribution Tax Credit"
 
@@ -485,8 +676,12 @@ PARTY_NAMES = {
 # --- Summaries ---
 # Programs, organizations and records named under each signal in the Markdown summary.
 NAMED_ITEMS = 10
-# The same in llms-full.txt, which has a size limit: the first of these that fits is used.
-NAMED_ITEMS_FULL = (NAMED_ITEMS, 5, 3, 1)
+
+# A page's summary longer than this, in bytes, is split: a file for each section, and a short one that lists them.
+SUMMARY_LIMIT = 40_000
+# llms-full.txt gives each page's findings and where to read on, never the items of a list, so it grows only with
+# the number of sections. A test fails above this many bytes.
+OVERVIEW_LIMIT = 120_000
 
 # --- Signals ---
 # Chosen to give a readable number of results, not from any official standard. Shown on the site.
@@ -509,7 +704,26 @@ SIGNAL_RULES = {
     "missed_targets": 0.5,
     "min_targets": MIN_TARGETS,
     "months_late": 12,  # past an infrastructure project's target date
-    "trip_cost_years": 10,
-    "trip_cost_rise": 0.5,  # cost left after fares, per trip and after inflation, against that many years earlier
-    "fare_share": 0.5,  # of a transit service's running cost
+    # Transit, against the service's own past. The margin is the fall in the share of running costs paid by
+    # fares that only 1 in 20 yearly changes reached before the pandemic: the 5th percentile of the 243 changes
+    # from one year to the next, 2009 to 2019, in the 25 Ontario services with MIN_TRIPS trips or more
+    # (-4.3 points; 2014 to 2019 alone gives -3.9). Measured on 2026-12-25 with queries/transit_fare_changes.sql, which
+    # also counts on the site how many changes were that large.
+    "fare_share_fall": 0.043,
+    # Transit, against its peers: the cost beyond fares of each trip is in the highest quarter of those
+    # services in the year.
+    "peer_quantile": 0.75,
+    # Whole governments' finances, accepted by the owner on 2026-12-25 (DESIGN.md, section 8).
+    "board_over": 0.05,  # a school board's spending above its plan,
+    "board_years": 3,  # in this many
+    "board_window": 6,  # of the newest school years
+    "min_loss": 10e6,  # a Crown corporation's net loss, after money from the government,
+    "loss_years": 3,  # in this many
+    "loss_window": 5,  # of the newest years
+    "given_up_times": 2,  # debts written off, forgiven or waived, against the organization's usual year,
+    "min_given_up": 50e6,  # and in all
+    "min_other_years": 5,  # that make up a usual year
+    "rising_years": 3,  # interest taking a larger share of revenue, in a row
 }
+# The years before the pandemic whose average a transit service is held against.
+FARE_BASE_YEARS = (2015, 2019)

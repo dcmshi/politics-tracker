@@ -28,6 +28,7 @@ from export.counts import difference, way_ref
 from export.pages.spending import real_caveat
 
 ONTARIO = "ontario"
+TORONTO = "toronto"
 SECTOR = "Health"
 ACCOUNTS = "ontario_accounts"
 PROGRAMS = "ontario.fao_spending"
@@ -36,6 +37,7 @@ PAID = "public_accounts.transfers_by_province"
 PLANNED = "health.major_transfers"
 CITY_RETURN = "legislatures.fir_toronto"
 AMBULANCES = "health.ambulance_response"
+CITY_AMBULANCES = "health.toronto_ambulances"
 # What the return calls each service, and the words for it here.
 CITY_SERVICES = {
     "1010": "Public health",
@@ -72,6 +74,8 @@ def health(db):
         "city_services": city_services(db),
         "city_funding": city_funding(db),
         "ambulances": ambulances(db),
+        "ambulance_trend": ambulance_trend(db),
+        **ambulance_activity(db),
         "older_people": older_people(db),
     }
     newest = max((start for start, row in years.items() if row["spending"]), default=None)
@@ -267,7 +271,7 @@ def hospital_rows(db):
     """{hospital: its name, {year: amount} and changes}, from the ministry's payments."""
     if not db.has("core.payments"):
         return {}
-    db.setup("vendor_key")
+    db.setup("vendor_key", "named")
     params = {"first": first_hospital_year(db)}
     if params["first"] is None:
         return {}
@@ -461,11 +465,18 @@ def city_funding(db):
     return titled(block, say.city_health(block)) if found else None
 
 
+def ambulance_rows(db):
+    """(source, rows) of the calls reached in time: the City's own file, else the Province's copy of it."""
+    if db.has("raw.toronto_ambulance_response"):
+        return CITY_AMBULANCES, db.rows("health_ambulance_city")
+    if db.has("raw.ontario_ambulance_response"):
+        return AMBULANCES, db.rows("health_ambulance", {"area": "Toronto"})
+    return AMBULANCES, []
+
+
 def ambulances(db):
     """Calls reached within the time the City set itself, newest year, most serious first."""
-    if not db.has("raw.ontario_ambulance_response"):
-        return None
-    rows = db.rows("health_ambulance", {"area": "Toronto"})
+    source, rows = ambulance_rows(db)
     if not rows:
         return None
     newest = max(row["year_start"] for row in rows)
@@ -480,9 +491,66 @@ def ambulances(db):
         [bar(CALLS[row["severity"]], share(row["actual_share"]), None, remark(row)) for row in listed],
         "percent",
         year_label(newest),
-        [db.ref(AMBULANCES, year_end(newest))],
+        [db.ref(source, year_end(newest))],
     )
     return titled(block, say.ambulances(listed, year_label(newest)))
+
+
+# The kinds of call whose share is drawn over the years: those where minutes matter most.
+URGENT = (("arrest", "SCA"), ("level_1", "CTAS 1"), ("level_2", "CTAS 2"))
+
+
+def ambulance_trend(db):
+    source, rows = ambulance_rows(db)
+    if not rows:
+        return None
+    block = time_series(
+        [
+            (
+                key,
+                CALLS[kind],
+                TORONTO,
+                {row["year_start"]: row["actual_share"] for row in rows if row["severity"] == kind},
+            )
+            for key, kind in URGENT
+        ],
+        "year",
+        "percent",
+        [db.ref(source, year_end(max(row["year_start"] for row in rows)))],
+    )
+    return titled(block, say.ambulance_trend(block))
+
+
+def ambulance_activity(db):
+    """Calls and transports by year, and how long 9 of 10 of the most urgent calls waited."""
+    rows = db.rows("health_ambulance_activity")
+    ref = [db.ref(CITY_AMBULANCES, year_end(rows[-1]["year_start"]))] if rows else []
+    calls = time_series(
+        [
+            (key, label, TORONTO, {row["year_start"]: row[key] for row in rows})
+            for key, label in (("calls", "Emergency calls"), ("transports", "Patients transported"))
+        ],
+        "year",
+        "count",
+        ref,
+    )
+    wait = time_series(
+        [
+            (
+                "wait",
+                "Nine of ten calls reached within",
+                TORONTO,
+                {row["year_start"]: row["wait_seconds"] / 60 for row in rows if row["wait_seconds"]},
+            )
+        ],
+        "year",
+        "minutes",
+        ref,
+    )
+    return {
+        "ambulance_calls": titled(calls, say.ambulance_calls(calls)),
+        "ambulance_wait": titled(wait, say.ambulance_wait(wait)),
+    }
 
 
 def older_people(db):
@@ -574,6 +642,18 @@ def notes(db, page):
             "Each ambulance service sets its own targets, so Toronto’s cannot be compared with another’s. A result is not a measure of the "
             "money spent.",
             "ambulances",
+        ),
+        *(
+            [
+                note(
+                    "How the wait is timed",
+                    "From when the dispatch centre gets the call to when a paramedic arrives. Nine of ten life-threatening calls were reached "
+                    "within this time, and one of ten took longer.",
+                    "ambulance_wait",
+                )
+            ]
+            if page["ambulance_wait"]
+            else []
         ),
     ]
     listed = db.rows("health_hospital_years") if page["hospitals"] else []

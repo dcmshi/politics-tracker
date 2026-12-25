@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/health/
 - Data (JSON): https://public-money-tracker.onrender.com/data/health.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/health.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T15:36:03Z
 - Data through: 2026-07-01. Each section gives its own date.
 
 **Ontario's health ministries' spending per person rose 17% after inflation between 2015-16 and 2025-26, to $5,663.**
@@ -221,7 +221,7 @@ Period: 2025-26.
 | Scarborough Health Network | $701,889,396 |
 | Lakeridge Health | $671,356,130 |
 | Niagara Health System | $621,820,231 |
-| St Joseph'S Healthcare Hamilton | $601,502,918 |
+| St Joseph's Healthcare Hamilton | $601,502,918 |
 | Humber River Health | $573,197,058 |
 | Sinai Health System | $572,084,537 |
 
@@ -370,22 +370,92 @@ Grants above the cost: A grant can be for another year, or for costs the City bo
 
 Against the City's own target. Other services set other targets, so do not compare them.
 
-Toronto's ambulances met their own target for all 6 kinds of call in 2022; the lowest share reached in time was 82%.
+Toronto's ambulances met their own target for all 6 kinds of call in 2024; the lowest share reached in time was 76%.
 
-Period: 2022.
+Period: 2024.
 
 | Name | Share | Note |
 | --- | --- | --- |
-| Sudden cardiac arrest | 83.5% | Within 6 minutes; the City’s own target is 75% |
-| Level 1: needs resuscitation | 83.3% | Within 8 minutes; the City’s own target is 75% |
-| Level 2: emergent | 81.9% | Within 10 minutes; the City’s own target is 75% |
-| Level 3: urgent | 85.2% | Within 15 minutes; the City’s own target is 75% |
-| Level 4: less urgent | 93.0% | Within 20 minutes; the City’s own target is 75% |
-| Level 5: not urgent | 97.9% | Within 25 minutes; the City’s own target is 75% |
+| Sudden cardiac arrest | 81.1% | Within 6 minutes; the City’s own target is 75% |
+| Level 1: needs resuscitation | 79.5% | Within 8 minutes; the City’s own target is 75% |
+| Level 2: emergent | 75.9% | Within 10 minutes; the City’s own target is 75% |
+| Level 3: urgent | 80.0% | Within 15 minutes; the City’s own target is 75% |
+| Level 4: less urgent | 89.2% | Within 20 minutes; the City’s own target is 75% |
+| Level 5: not urgent | 95.4% | Within 25 minutes; the City’s own target is 75% |
 
-Source: [Ontario, land ambulance response times](https://data.ontario.ca/dataset/land-ambulance-response-time-standard-response-times), covers 2013 to 2022, data as of 2022-12-31. Each service sets its own targets, so services cannot be compared. Results for 2023 are not filled in yet.
+Source: [City of Toronto, paramedic services](https://open.toronto.ca/dataset/land-ambulance-response-time-standard/), covers 2014 to 2025, data as of 2024-12-31. The City sets its own targets. The share of calls reached in time for 2025 is not handed in yet.
 
 What the shares mean: Each ambulance service sets its own targets, so Toronto’s cannot be compared with another’s. A result is not a measure of the money spent.
+
+## Urgent calls reached in time in Toronto, over the years
+
+Toronto’s ambulances reached 81% of sudden cardiac arrests in time in 2024, against 87% in 2014.
+
+Newest 11 of 12 periods.
+
+| Period | Sudden cardiac arrest | Level 1: needs resuscitation | Level 2: emergent |
+| --- | --- | --- | --- |
+| 2014 | 87.3% | 77.4% | 88.5% |
+| 2015 | 88.5% | 79.8% | 90.7% |
+| 2016 | 87.5% | 78.9% | 92.7% |
+| 2017 | 85.5% | 81.4% | 88.2% |
+| 2018 | 86.0% | 82.3% | 88.4% |
+| 2019 | 86.1% | 86.4% | 85.1% |
+| 2020 | 83.5% | 86.6% | 85.8% |
+| 2021 | 82.2% | 85.5% | 82.8% |
+| 2022 | 83.5% | 83.3% | 81.9% |
+| 2023 | 79.5% | 78.2% | 75.5% |
+| 2024 | 81.1% | 79.5% | 75.9% |
+
+Source: [City of Toronto, paramedic services](https://open.toronto.ca/dataset/land-ambulance-response-time-standard/), covers 2014 to 2025, data as of 2024-12-31. The City sets its own targets. The share of calls reached in time for 2025 is not handed in yet.
+
+## Emergency calls to Toronto’s ambulances
+
+Toronto’s ambulances had 363,381 emergency calls in 2025, 31% more than in 2015.
+
+Newest 11 of 12 periods.
+
+| Period | Emergency calls | Patients transported |
+| --- | --- | --- |
+| 2015 | 277,887.0 | 203,077.0 |
+| 2016 | 295,548.0 | 213,604.0 |
+| 2017 | 304,313.0 | 216,010.0 |
+| 2018 | 325,140.0 | 226,124.0 |
+| 2019 | 330,546.0 | 225,792.0 |
+| 2020 | 296,957.0 | 194,014.0 |
+| 2021 | 318,757.0 | 207,653.0 |
+| 2022 | 320,325.0 | 217,120.0 |
+| 2023 | 332,131.0 | 226,711.0 |
+| 2024 | 349,937.0 | 233,139.0 |
+| 2025 | 363,381.0 | 238,037.0 |
+
+Source: [City of Toronto, paramedic services](https://open.toronto.ca/dataset/land-ambulance-response-time-standard/), covers 2014 to 2025, data as of 2025-12-31. The City sets its own targets. The share of calls reached in time for 2025 is not handed in yet.
+
+## How long the most urgent calls wait in Toronto
+
+Minutes within which nine of ten life-threatening calls were reached.
+
+In 2025 nine of ten life-threatening calls in Toronto were reached within 14 min 48 s, against 11 min 50 s in 2015.
+
+Newest 11 of 12 periods.
+
+| Period | Nine of ten calls reached within |
+| --- | --- |
+| 2015 | 11 min 50 s |
+| 2016 | 11 min 30 s |
+| 2017 | 11 min 25 s |
+| 2018 | 11 min 43 s |
+| 2019 | 12 min 9 s |
+| 2020 | 12 min 8 s |
+| 2021 | 13 min 0 s |
+| 2022 | 14 min 10 s |
+| 2023 | 14 min 0 s |
+| 2024 | 13 min 39 s |
+| 2025 | 14 min 48 s |
+
+Source: [City of Toronto, paramedic services](https://open.toronto.ca/dataset/land-ambulance-response-time-standard/), covers 2014 to 2025, data as of 2025-12-31. The City sets its own targets. The share of calls reached in time for 2025 is not handed in yet.
+
+How the wait is timed: From when the dispatch centre gets the call to when a paramedic arrives. Nine of ten life-threatening calls were reached within this time, and one of ten took longer.
 
 ## Older people in Ontario
 
@@ -430,11 +500,12 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Statistics Canada, table 10-10-0018 (health and social service institutions)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001801) | Statistics Canada Open Licence |
 | [Statistics Canada, tables 13-10-0101 and 13-10-0102 (nursing and residential care homes)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310010101) | Statistics Canada Open Licence |
 | [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
-| [Ontario, land ambulance response times](https://data.ontario.ca/dataset/land-ambulance-response-time-standard-response-times) | Open Government Licence – Ontario |
+| [City of Toronto, paramedic services](https://open.toronto.ca/dataset/land-ambulance-response-time-standard/) | Open Government Licence – Toronto |
 | [Statistics Canada, table 17-10-0005 (population by age)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000501) | Statistics Canada Open Licence |
 
 - [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
 - [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
+- [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
 - [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization.
 - [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
 - [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor): The office's reports carry this copyright notice. We found no terms of use on its site.
@@ -447,4 +518,5 @@ Attribution the publishers ask for:
 - Adapted from Statistics Canada, tables 13-10-0101 and 13-10-0102 (nursing and residential care homes), 2024-12-31. This does not constitute an endorsement by Statistics Canada of this product.
 - Adapted from Statistics Canada, tables 13-10-0101 and 13-10-0102 (nursing and residential care homes), 2023-12-31. This does not constitute an endorsement by Statistics Canada of this product.
 - Contains information licensed under the Open Government Licence – Ontario.
+- Contains information licensed under the Open Government Licence – Toronto.
 - Adapted from Statistics Canada, table 17-10-0005 (population by age), 2026-07-01. This does not constitute an endorsement by Statistics Canada of this product.

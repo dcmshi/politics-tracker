@@ -5,6 +5,7 @@
 	import type { RankedBarData, RankedBarRow } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import LevelTag from '#lib/components/LevelTag.svelte';
+	import NotNamed from '#lib/components/NotNamed.svelte';
 	import { levelCssColor } from '#lib/design/palette.ts';
 	import ChartFrame from './ChartFrame.svelte';
 	import Bars from './marks/Bars.svelte';
@@ -20,6 +21,7 @@
 	const rows = $derived(data?.rows ?? []);
 	/** The bar outside the comparison comes first, hatched. */
 	const bars = $derived([...(data?.apart ? [{ ...data.apart, apart: true }] : []), ...rows.map((r) => ({ ...r, apart: false }))]);
+	const notNamed = $derived(data?.not_named ?? []);
 	const levels = $derived([...new Set(rows.flatMap((r) => (r.level ? [r.level] : [])))]);
 
 	const columns: Column<RankedBarRow>[] = $derived([
@@ -35,7 +37,7 @@
 	description="{description}{data ? ` ${data.period_label}.` : ''}"
 	block={data}
 	empty={!rows.length}
-	table={{ columns, rows: bars }}
+	table={{ columns, rows: [...bars, ...notNamed] }}
 	{controls}
 >
 	{#if levels.length > 1}
@@ -57,6 +59,7 @@
 			apart: row.apart
 		}))}
 	/>
+	<NotNamed rows={notNamed.map((row) => ({ label: row.label, text: fmt.byUnit(row.value, data!.unit), note: row.note }))} />
 </ChartFrame>
 
 <style>

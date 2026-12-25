@@ -13,7 +13,7 @@ CREATE OR REPLACE TEMP TABLE possible_duplicates AS
 WITH records AS (
     SELECT 'grants' AS kind, level, grant_id AS reference, organization, recipient AS name, vendor_key(recipient) AS name_key,
         agreement_date AS day, value AS agreed, value
-    FROM core.grants WHERE value >= {least} AND recipient IS NOT NULL
+    FROM named_grants WHERE value >= {least} AND recipient IS NOT NULL
     UNION ALL
     SELECT 'contracts', level, contract_id, organization, vendor_name, vendor_key, contract_date, coalesce(original_value, value), value
     FROM contracts WHERE coalesce(original_value, value) >= {least}

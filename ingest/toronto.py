@@ -10,15 +10,21 @@ import calendar
 import csv
 import io
 import re
-import tempfile
 import zipfile
 from collections import Counter, defaultdict
-from pathlib import Path
 
 from python_calamine import CalamineWorkbook, SheetVisibleEnum
 
-from ingest.common import first_match, made_by_another, note_input, raw_files, replace_source, sql_path
-from ingest.names import stated_name
+from ingest.common import (
+    first_match,
+    made_by_another,
+    note_input,
+    raw_files,
+    replace_source,
+    sql_path,
+    table_from_rows,
+)
+from ingest.names import name_kind, stated_name
 
 SPIDER = "toronto_open_data"
 
@@ -95,24 +101,6 @@ def text(cell):
 
 def is_number(cell):
     return isinstance(cell, (int, float)) and not isinstance(cell, bool)
-
-
-def table_from_rows(con, table, columns, rows):
-    """Create a table from Python rows. ``columns`` maps names to SQL types.
-
-    The rows go through a temporary CSV file, which is far faster than
-    executemany and, unlike data frames, needs no extra packages.
-    """
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "rows.csv"
-        with path.open("w", encoding="utf-8", newline="") as file:
-            csv.writer(file).writerows(rows)
-        types = ", ".join(f"'{name}': '{kind}'" for name, kind in columns.items())
-        con.execute(f"""
-            CREATE OR REPLACE TABLE {table} AS
-            SELECT * FROM read_csv({sql_path(path)}, header=false, delim=',', quote='"', escape='"',
-                                   nullstr='', columns={{{types}}})
-        """)
 
 
 def number(column):
@@ -464,8 +452,9 @@ def load_awarded_contracts(con):
                              left(regexp_replace(lower(vendor), '\\band\\b|[^a-z0-9]', '', 'g'), 8)
                 ORDER BY award_date, row_id) = 1
         )
-        SELECT 'toronto' AS level, document_number AS contract_id, division AS organization,
-               {stated_name("vendor")} AS vendor,
+        SELECT 'toronto' AS level, document_number AS contract_id,
+               {stated_name("division")} AS organization, {name_kind("division")} AS organization_name_kind,
+               {stated_name("vendor")} AS vendor, {name_kind("vendor")} AS vendor_name_kind,
                description, award_date AS contract_date, value, initial_value AS original_value,
                'competitive' AS procurement_method, solicitation_type AS method_detail,
                CASE high_level_category WHEN 'Construction Services' THEN 'construction'
@@ -483,14 +472,17 @@ def load_non_competitive_contracts(con):
         return
     # A few rows are exact repeats. One amount is in US dollars, so its value is
     # NULL and the published wording goes in the description. Zero means not stated.
-    # The list shares no IDs with the awarded-contracts file.
+    # The list shares no IDs with the awarded-contracts file. "Confidential" stands for both the
+    # division and the supplier of some.
     replace_source(
         con,
         "core.contracts",
         "toronto.non_competitive_contracts",
         f"""
         SELECT DISTINCT 'toronto' AS level, trim("Workspace Number") AS contract_id,
-               {division_name("Division")} AS organization, {stated_name('trim("Supplier Name")')} AS vendor,
+               {stated_name(division_name("Division"))} AS organization,
+               {name_kind(division_name("Division"))} AS organization_name_kind,
+               {stated_name('trim("Supplier Name")')} AS vendor, {name_kind('trim("Supplier Name")')} AS vendor_name_kind,
                CASE WHEN "Contract Amount" LIKE '%USD%'
                     THEN 'Amount published as ' || trim("Contract Amount") END AS description,
                CAST("Contract Date" AS DATE) AS contract_date,
@@ -702,7 +694,7 @@ def load_community_grants(con):
             LEFT JOIN toronto_wards ON CAST(toronto_wards.number AS VARCHAR) = older.ward
         )
         SELECT 'toronto' AS level, {division_name("division")} AS organization, coalesce(label, program) AS program,
-               {stated_name("recipient")} AS recipient,
+               {stated_name("recipient")} AS recipient, {name_kind("recipient")} AS recipient_name_kind,
                district, make_date(year, 1, 1) AS agreement_date, make_date(year, 12, 31) AS end_date,
                amount AS value, source_file
         FROM combined LEFT JOIN labels ON labels.code = lower(program)
@@ -1180,7 +1172,7 @@ def load_consulting(con):
         SELECT 'toronto' AS level, CAST(year AS VARCHAR) AS fiscal_year,
                make_date(year, 1, 1) AS period_start, make_date(year, 12, 31) AS period_end,
                division AS organization, 'Consulting services' AS program,
-               {stated_name("consultant")} AS payee,
+               {stated_name("consultant")} AS payee, {name_kind("consultant")} AS payee_name_kind,
                'vendor' AS payment_type, amount, source_file
         FROM raw.toronto_consulting
     """,

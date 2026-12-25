@@ -14,19 +14,24 @@ All on 2026-12-24 unless a date is given. The reasons and the full record are in
 - **CanadaBuys** is kept. Its tables stay in raw, and the central buying department's contracts have a section of their own on the Contracts page, never added to the disclosed contracts. Standing offers that carry a value stay in its figures. Its overlap with the disclosed contracts is printed as a range, strict to loose matching (44% to 57% in December 2026), worked out at each export.
 - **Possible duplicates** (2026-12-25): grants and contracts of $1 million or more that match another are marked and listed, and stay in every total.
 - **Canadian Grain Commission** (2026-12-25) stays in the "approved money not spent" signal, with the ordinary explanation: the money is in its revolving fund.
-- **Names withheld or left out** (2026-12-25), such as a vendor called "REDACTED", are "not stated": in the totals, in no ranking or share.
+- **Names withheld or left out** (2026-12-25), such as a vendor called "REDACTED": in the totals, in no ranking or share, and labelled by the reason (withheld by the publisher, not filled in, only a kind of supplier or recipient, or many recipients in one entry). **Batch reports** of federal grants have a chart of their own beside the ranking of recipients.
+- **Finance signals** (2026-12-25), with the lines as proposed: school boards 5% or more above plan in 3 of 6 years; Crown corporations with a net loss above $10 million in 3 of 5; debts given up at twice an organization's usual year and $50 million or more; interest taking a larger share of revenue 3 years in a row.
+- **Penalties under a sitting member's name** (2026-12-25) stay, each with the words that it is for a report or declaration not made in time.
+- **Well-known companies** (2026-12-25), such as Amazon and Rogers, are not hidden as suppliers. Private people still are.
 - **Sources with restrictive or unclear terms** (table at the end of `ACCESS_LOG.md`) keep being shown as they are, the Canadian Institute for Health Information and the Library of Parliament included.
 
 **Sources and fetching**
-- **Browser fetching is approved** for Toronto's development charge revenues and the City's provincial return, and for CanadaBuys (`browser: true` in `sources.yaml`), besides the Toronto files and the federal infrastructure list approved earlier. Any other dataset still needs the owner's word.
+- **Browser fetching is approved** for Toronto's development charge revenues and the City's provincial return, and for CanadaBuys (`browser: true` in `sources.yaml`), besides the Toronto files and the federal infrastructure list approved earlier. Approved on 2026-12-25 and fetched: Toronto's lobbyist registry, its 2018 campaign contributions, its paramedic files, the TTC's ridership since 1985, and the federal Community-Building and Public Transit Funds. Any other dataset still needs the owner's word.
+- **Held data** (2026-12-25): Elections Ontario, Metrolinx, the TTC and Ontario Health ask for written consent in their terms. Their data is fetched for local analysis, and nothing of it is published until the consent is recorded in `consents.yaml`. Requests are drafted later.
 - **In scope**: political donations, lobbying registries, the federal ethics registry, and Ontario travel and hospitality expenses, for all three governments where they exist.
 
 **The site**
 - The name is **Canada Public Money Tracker**. It is an **independent, non-commercial** project (no ads, no paid use), and says so on every page.
+- **Each government has two pages** (2026-12-25): what it spends, and its finances. The federal page had grown too long.
 - A maple leaf marks the site; the flags of Canada and Ontario identify their governments; every page shares one preview image.
 - The site is **deployed on Render** as a static site (https://public-money-tracker.onrender.com) and redeploys on every push to `main` that changes `web/`.
 - Every page links to the public repository and **welcomes contributions** (`CONTRIBUTING.md`, `AGENTS.md`).
-- The site is **easy for programs to read**: `llms.txt`, a data catalogue, published schemas and a Markdown summary per page. `llms-full.txt` may grow to 600 KB. The "worth a closer look" summary **names the top items** of each signal, each under its rule and its ordinary reason.
+- The site is **easy for programs to read**: `llms.txt`, a data catalogue, published schemas and a Markdown summary per page, split by section where it is long. `llms-full.txt` is a short overview (2026-12-25), and `docs/data-access.md` explains the files. The "worth a closer look" summary **names the top items** of each signal, each under its rule and its ordinary reason.
 
 **PDF analysis (OpenRouter)**
 - **Every important figure** is extracted from every document type, budgets included, so that numbers can be recovered later without paying to read a document again.
@@ -55,12 +60,15 @@ All on 2026-12-24 unless a date is given. The reasons and the full record are in
 - [ ] **Flag beside the federal page heading**: keep it, or limit flags to the navigation and cards? On phones it sits close to the words "Government of Canada".
 - [ ] **Render headers**: add `Access-Control-Allow-Origin: *` for `/data/*`, `/schema/*`, `/summaries/*`, `/llms.txt` and `/llms-full.txt` in the Render dashboard (public-money-tracker, Headers), or apply `render.yaml` as a Blueprint. Until then other sites' browser tools cannot fetch the data files; scripts can.
 - [ ] **Still undecided from earlier**: thresholds of the signals (25% and $50 million; single bid 50%); the default order of "Over plan"; Ontario's headline total (audited accounts or the Financial Accountability Office); whether to make the CI jobs required checks.
-- [ ] **Thresholds of the two transit signals** (`SIGNAL_RULES` in `export/config.py`): cost beyond fares up 50% a trip after inflation in ten years; fares under 50% of running cost. Both are raised by the TTC, the only service tested.
+- [ ] **Federal headline total**: the federal page and the overview use the unaudited monthly accounts, also for closed years, for which the audited accounts are out. Use the audited ones for closed years, and the monthly ones only for the year under way?
+- [ ] **School boards over plan**: keep the rule, or count only years in which more was spent above plan than was taken in above it? In December 2026 that would leave 2 of the 17 boards (Thunder Bay Catholic and Upper Grand).
+- [ ] **The transit signals' lines** (`SIGNAL_RULES` in `export/config.py`; derivation in `DESIGN.md`, section 8): the fall below its own past is raised by the TTC and by most other Ontario services, the cost against its peers by six others and not by the TTC. Keep both, or use a stricter margin?
 - [ ] **Canada Post in federal transport money**: the sector map puts it there ($1.39B paid in 2025-26), so it is in the federal total on the Transportation page, which says so. Keep, or move it to another sector?
 - [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Owner decided on 2026-12-24 to keep showing them as they are and that the site is and stays non-commercial (no ads, no paid use), which several of those terms require. Still open: whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
 - [ ] **Which new sources to add** (see the last section).
-- [ ] **Browser step for three registers**: the federal lobbying files, Toronto's lobbyist registry and Toronto's 2018 campaign contributions (`browser: true`, 8 files in all). Their loaders can be written once a file is at hand.
-- [ ] **Elections Ontario's consent** to fetch and publish totals from its contribution files. The spider waits for `permission: true`.
+- [ ] **Federal lobbying files**: approved for the browser step on 2026-12-25, but the site shows our browser a check for robots instead. Save the four files by hand from https://lobbycanada.gc.ca/en/open-data/ (folders in `ACCESS_LOG.md`), or ask the Commissioner's office. The loader is written once a file is at hand.
+- [ ] **Requests for consent** to Elections Ontario, Metrolinx, the TTC and Ontario Health: draft and send them. What each has to cover is in `CONSENT_NEEDED` in `export/sources.py`, and whom to write to in `ACCESS_LOG.md`. For each that agrees: a record in `consents.yaml`, then `held: false` in `sources.yaml`.
+- [ ] **Held documents and the PDF analysis**: no model reads them. Decide only once a publisher has agreed: reading them sends them to OpenRouter.
 - [ ] **Named donors**: names of private donors are in schema raw only, never in core or on the site. Should any ever be shown, for example businesses and unions before 2007?
 - [ ] **Ontario's data catalogue API**: robots.txt forbids it to scripts. Ask the Ontario Data Catalogue whether this project may use `/api/3/action/package_show`: one request a dataset instead of up to two a file, with exact dates.
 
@@ -91,6 +99,7 @@ Nothing to build until the publisher changes something or answers a request. Con
 - [ ] Finances beyond spending (`core.finances`, `core.counts`, `core.attendance`; described in `export/sources.py`, queries `export/queries/finances_*.sql`), in order of value: federal debt and interest since 1966-67 and Ontario's since 1990-91; what tax breaks cost; taxes owed, written off and lost; all governments together (revenue, cost, debt); Toronto's property tax by class, debt and reserves; school boards' budgets against spending; Crown corporations; Ontario's revenue by source; council attendance; the plan by type of spending beside what was spent.
 - [ ] Other municipalities (`raw.fir_municipalities`): comparing Toronto with them needs a year nearly all have filed (2022 is the last with all 444), figures per household or person, and regions added to the towns inside them.
 - [x] Federal contributions and public support for parties ("Money in politics"); declarations in the ethics registry, Ontario ministries' travel claims, and the expense lines of MPs and senators ("Politicians").
+- [ ] Toronto ambulance incidents by kind and priority since 2017 (`raw.toronto_ambulance_incidents`), once it is known why priorities changed in 2025; TTC trips by fare, vehicle and kind of day to 2019 (`raw.ttc_ridership`).
 - [ ] Lobbying in Ontario: whom each registration names and what it is about, once most registrations have been read (`export/queries/lobbying_*.sql` are ready). Only counts are shown. The rules are in `DESIGN.md`, section 3.5.
 - [ ] Public Accounts of Canada: spending by type from 2002-03 to 2010-11 (`core.spending`, source `public_accounts.standard_objects`) and transfers by province (`raw.federal_transfers_by_province`).
 - [ ] Ontario bills and votes from 1995 to June 2022.

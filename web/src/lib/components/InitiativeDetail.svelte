@@ -4,6 +4,8 @@
 	import { withQuery } from '#lib/data/query.svelte.ts';
 	import type { FlagsData, Initiative, InitiativeSignal, SignalCase, SignalInfo } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
+	import { slug } from '#lib/data/csv.ts';
+	import Cited from './Cited.svelte';
 	import DataTable, { type Column } from './DataTable.svelte';
 	import ScrollArea from './ScrollArea.svelte';
 	import SignalBadge from './SignalBadge.svelte';
@@ -38,16 +40,18 @@
 <div class="detail">
 	{#if explore}
 		<p><a href={explore}>See {initiative.program ?? initiative.organization} in Explore</a>: its spending, plan, minister and the year’s contracts, grants or payments.</p>
-	{:else}
+	{:else if initiative.id !== initiative.level}
 		<p>This name matches no organization in the spending data, so it has no page in Explore.</p>
 	{/if}
 	{#each parts as { block, info } (info.id)}
 		<section>
 			<SignalBadge label={info.label} />
 			<p>{info.measure} {info.rule}</p>
-			<p><strong>Ordinary reason:</strong> {info.ordinary_reason}</p>
+			<p><strong>Ordinary reason:</strong> <Cited text={info.ordinary_reason} source={info.reason_source} /></p>
+			{#each (info.period_notes ?? []).filter((n) => block.years.some((y) => n.years.includes(y.fiscal_year))) as n (n.title)}<p><strong>{n.title}.</strong> <Cited text={n.text} source={n.source} /></p>{/each}
+			{#if info.section}<p>Every figure tested: <a href="{resolve('/')}{info.section.path.slice(1).replace('{level}', initiative.level)}#{slug(info.section.title)}">{info.section.title}</a>.</p>{/if}
 			{#if block.other}
-				<p>{info.metric_label}, all years: {fmt.byUnit(block.metric, info.metric_unit, true)}. {info.other_reading}: {fmt.byUnit(block.other.metric, info.metric_unit, true)}, or {fmt.cadCompact(block.other.amount)}.</p>
+				<p>{info.metric_label}, {info.metric_over === 'highest' ? 'highest year' : 'all years'}: {fmt.byUnit(block.metric, info.metric_unit, true)}. {info.other_reading}: {fmt.byUnit(block.other.metric, info.metric_unit, true)}, or {fmt.cadCompact(block.other.amount)}.</p>
 			{/if}
 			<ScrollArea label="{info.label}, by year">
 				<table>

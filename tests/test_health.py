@@ -258,9 +258,9 @@ def test_hospital_change_after_inflation_and_population(con, query):
     pay_hospital(con, "Old Name Hospital", 2022, 50)
     pay_hospital(con, "New Name Health", 2025, 60)
     pay_hospital(con, "St Joseph'S Hospital", 2025, 999, program="Major Hospital Projects")
-    found = query("health_hospitals", {"first": date(2022, 4, 1)}, setup=["vendor_key"])
+    found = query("health_hospitals", {"first": date(2022, 4, 1)}, setup=["vendor_key", "named"])
     newest = {row["hospital"]: row for row in found if row["year_start"] == date(2025, 4, 1)}
-    joined = newest["St Joseph'S Hospital"]
+    joined = newest["St Joseph's Hospital"]  # as the site prints it
     assert joined["amount"] == 121 and joined["change"] == pytest.approx(0.21)
     # Prices and people each rose by a tenth, which is all of the increase.
     assert joined["real_change_per_person"] == pytest.approx(0)

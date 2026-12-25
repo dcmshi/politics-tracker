@@ -18,6 +18,8 @@ Other uses:
 Requests need OPENROUTER_API_KEY, in the environment or in .env, and a budget: --budget, or
 per_run_usd in config.yaml. Without either the step reads text locally and prints the estimate.
 Documents already done with the same file, prompt, format and models are skipped.
+Documents that are held (`held: true` in sources.yaml) are never sent, even if named: only "text"
+and --dry-run, which stay on this machine, take them.
 """
 
 import argparse
@@ -196,6 +198,11 @@ def main():
         print(estimate.report(config, documents))
         return 0
 
+    if not args.dry_run:
+        kept = [item for item in documents if not item.family.held]
+        if len(kept) < len(documents):
+            print(f"held until their publisher agrees, so left out: {len(documents) - len(kept):,} documents")
+        documents = kept
     waiting = documents
     if args.command == "run" and not args.force:
         waiting = [item for item in documents if not extract.is_done(config, item, not args.retry_failed)]

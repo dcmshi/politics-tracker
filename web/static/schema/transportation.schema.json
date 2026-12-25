@@ -97,6 +97,17 @@
 					],
 					"description": "The same for building. What the City paid itself is not published by service."
 				},
+				"ttc_against_past": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The part of the TTC's running cost that fares pay (series \"toronto\"), its \"average\" before the pandemic and the \"middle\" service's. Unit 'percent'."
+				},
 				"transit_compared": {
 					"anyOf": [
 						{
@@ -107,6 +118,17 @@
 						}
 					],
 					"description": "Cost left after fares for each trip, lowest first, in Ontario's larger transit services."
+				},
+				"transit_tests": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CTransitTestRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Both transit signals applied to each of those services in the newest year. Lowest cost first."
 				},
 				"ttc_budget": {
 					"anyOf": [
@@ -309,6 +331,13 @@
 										],
 										"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
 									},
+									"not_named": {
+										"type": "array",
+										"items": {
+											"$ref": "#/definitions/RankedBarRow"
+										},
+										"description": "What goes to no name, by the reason (\"Name withheld by the publisher\", \"Not filled in\"): listed beside the bars, never as one of them, since it can be larger than any name's. Left out when every amount has a name."
+									},
 									"period_label": {
 										"type": "string",
 										"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
@@ -379,6 +408,76 @@
 						}
 					]
 				},
+				"ttc_long_run": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Trips by year since 1985: the TTC's own count, then the City's yearly return. Series key 'trips'."
+				},
+				"city_fund": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "One sum from both ends, never added. Series keys: 'set_aside' (by fiscal year), 'counted' (as the City's income, by calendar year)."
+				},
+				"fund_cities": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario's municipalities with most set aside by the Canada Community-Building Fund. An allocation, not spending."
+				},
+				"transit_fund": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The Canada Public Transit Fund's steady part, ten years in one sum."
+				},
+				"transit_fund_list": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CTransitFundRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"record_lists": {
+					"type": "object",
+					"properties": {
+						"community_building_fund": {
+							"type": [
+								"number",
+								"null"
+							]
+						}
+					},
+					"required": [
+						"community_building_fund"
+					],
+					"additionalProperties": false,
+					"description": "Rows in the file of that name in transportation/. Null when it is not there."
+				},
 				"differences": {
 					"type": "array",
 					"items": {
@@ -403,7 +502,9 @@
 				"ttc_net_cost",
 				"ttc_running_funding",
 				"ttc_building_funding",
+				"ttc_against_past",
 				"transit_compared",
+				"transit_tests",
 				"ttc_budget",
 				"ttc_budget_changes",
 				"ttc_capital",
@@ -422,6 +523,12 @@
 				"late_project_list",
 				"highways",
 				"gas_tax",
+				"ttc_long_run",
+				"city_fund",
+				"fund_cities",
+				"transit_fund",
+				"transit_fund_list",
+				"record_lists",
 				"differences",
 				"notes"
 			],
@@ -600,10 +707,13 @@
 			"enum": [
 				"cad",
 				"cad_each",
+				"minutes",
 				"percent",
+				"points",
+				"times",
 				"count"
 			],
-			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. minutes: a length of time, 14.8 = 14 min 48 s. percent: a fraction, 0.125 = 12.5%. times: how many times another amount, 2.5 = 2.5 times. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -761,6 +871,10 @@
 				"series_key": {
 					"type": "string",
 					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so, linked after the text. Left out when it is the source of the figures."
 				}
 			},
 			"required": [
@@ -770,6 +884,23 @@
 				"kind"
 			],
 			"additionalProperties": false
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		},
 		"Series": {
 			"type": "object",
@@ -967,6 +1098,13 @@
 					],
 					"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
 				},
+				"not_named": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/RankedBarRow"
+					},
+					"description": "What goes to no name, by the reason (\"Name withheld by the publisher\", \"Not filled in\"): listed beside the bars, never as one of them, since it can be larger than any name's. Left out when every amount has a name."
+				},
 				"period_label": {
 					"type": "string",
 					"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
@@ -1025,6 +1163,98 @@
 				"note"
 			],
 			"additionalProperties": false
+		},
+		"TableData<TransitTestRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/TransitTestRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"TransitTestRow": {
+			"type": "object",
+			"properties": {
+				"municipality": {
+					"type": "string"
+				},
+				"trips": {
+					"type": "number"
+				},
+				"fare_share": {
+					"type": "number",
+					"description": "The part of the running cost that fares pay."
+				},
+				"fare_share_before": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Its average before the pandemic. Null where fewer than three of those years are filed."
+				},
+				"fall": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "`fare_share_before` minus `fare_share`. Null with it."
+				},
+				"below_past": {
+					"type": [
+						"boolean",
+						"null"
+					],
+					"description": "Whether the fall is past the signal's margin. Null with it."
+				},
+				"net_cost_per_trip": {
+					"type": "number",
+					"description": "Cost of a trip beyond what riders pay."
+				},
+				"above_peers": {
+					"type": "boolean",
+					"description": "Whether that is in the highest quarter of the services."
+				}
+			},
+			"required": [
+				"municipality",
+				"trips",
+				"fare_share",
+				"fare_share_before",
+				"fall",
+				"below_past",
+				"net_cost_per_trip",
+				"above_peers"
+			],
+			"additionalProperties": false,
+			"description": "One of Ontario's larger transit services in the newest year, held against its own past and against the others."
 		},
 		"TableData<TransitBudgetYear>": {
 			"type": "object",
@@ -1151,6 +1381,17 @@
 					"type": "string",
 					"description": "The everyday explanation, always shown with the signal."
 				},
+				"reason_source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that reason rests on, where it is not the figures themselves."
+				},
+				"period_notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PeriodNote"
+					},
+					"description": "What was particular about some of the years that raised it. They are counted all the same."
+				},
 				"metric_label": {
 					"type": "string"
 				},
@@ -1158,6 +1399,8 @@
 					"type": "string",
 					"enum": [
 						"percent",
+						"points",
+						"times",
 						"count"
 					]
 				},
@@ -1191,6 +1434,30 @@
 					],
 					"description": "What the list opens on: most dollars, or most years."
 				},
+				"section": {
+					"anyOf": [
+						{
+							"type": "object",
+							"properties": {
+								"path": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"path",
+								"title"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Where the site shows what is tested, for bodies without a page in the explorer. `{level}` in the path is the government's."
+				},
 				"initiatives": {
 					"type": "number",
 					"description": "How many raise it. Not a score: it depends on how much is published."
@@ -1210,17 +1477,46 @@
 				"ordinary_reason",
 				"other_reading",
 				"rule",
+				"section",
 				"sources"
 			],
 			"additionalProperties": false,
 			"description": "One rule, from export/signals.py. Chart block: its `headline` says how many raise it and how often it recurs."
+		},
+		"PeriodNote": {
+			"type": "object",
+			"properties": {
+				"years": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "As in SignalYear.fiscal_year."
+				},
+				"title": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				},
+				"source": {
+					"$ref": "#/definitions/Citation"
+				}
+			},
+			"required": [
+				"years",
+				"title",
+				"text"
+			],
+			"additionalProperties": false,
+			"description": "Why some years of a source stand out, from config.PERIOD_NOTES."
 		},
 		"Initiative": {
 			"type": "object",
 			"properties": {
 				"id": {
 					"type": "string",
-					"description": "e.g. \"federal/133/equipment-support\"."
+					"description": "e.g. \"federal/133/equipment-support\"; \"federal\" for the government as a whole."
 				},
 				"level": {
 					"$ref": "#/definitions/Level"
@@ -1544,11 +1840,19 @@
 					],
 					"description": "The City division that awarded it."
 				},
+				"organization_missing": {
+					"type": "string",
+					"description": "Why there is no name, in words, e.g. \"Name withheld by the publisher\". Only where `organization` is null."
+				},
 				"vendor": {
 					"type": [
 						"string",
 						"null"
 					]
+				},
+				"vendor_missing": {
+					"type": "string",
+					"description": "Why there is no name, in words, e.g. \"Name withheld by the publisher\". Only where `vendor` is null."
 				},
 				"description": {
 					"type": [
@@ -1822,6 +2126,63 @@
 			],
 			"additionalProperties": false
 		},
+		"TableData<TransitFundRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/TransitFundRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"TransitFundRow": {
+			"type": "object",
+			"properties": {
+				"recipient": {
+					"type": "string"
+				},
+				"province": {
+					"type": "string"
+				},
+				"amount": {
+					"type": "number",
+					"description": "For ten years together."
+				}
+			},
+			"required": [
+				"recipient",
+				"province",
+				"amount"
+			],
+			"additionalProperties": false
+		},
 		"Difference": {
 			"type": "object",
 			"properties": {
@@ -1845,6 +2206,18 @@
 						"$ref": "#/definitions/CountedRow"
 					},
 					"description": "Two or more. The one used here comes first."
+				},
+				"steps": {
+					"$ref": "#/definitions/ResultSteps",
+					"description": "For a result (revenue less spending) of one year: what takes one count to the other. The parts add up to the gap."
+				},
+				"why": {
+					"type": "string",
+					"description": "Why they differ, for two counts of one thing. The definitions of `rows` say it for the others."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so."
 				}
 			},
 			"required": [
@@ -1890,6 +2263,44 @@
 			],
 			"additionalProperties": false
 		},
+		"ResultSteps": {
+			"type": "object",
+			"properties": {
+				"from": {
+					"type": "number"
+				},
+				"to": {
+					"type": "number"
+				},
+				"parts": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "string"
+							},
+							"amount": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"label",
+							"amount"
+						],
+						"additionalProperties": false
+					},
+					"description": "Largest first. Below zero makes the result worse: more was spent, or less came in."
+				}
+			},
+			"required": [
+				"from",
+				"to",
+				"parts"
+			],
+			"additionalProperties": false,
+			"description": "From one count of a government's result to another. Raw dollars."
+		},
 		"DataNote": {
 			"type": "object",
 			"properties": {
@@ -1905,6 +2316,10 @@
 						"null"
 					],
 					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page it rests on, linked after the text. Left out when the data itself says it."
 				}
 			},
 			"required": [

@@ -6,7 +6,7 @@ import duckdb
 import pytest
 
 from export.common import Deflator, missing_years, year_label, year_ranges
-from export.config import GOVERNMENTS, RAW_SOURCES
+from export.config import GOVERNMENTS, RAW_LISTS, RAW_SOURCES
 from export.pages.explore import EXPLORERS
 from export.sources import BASES, SOURCES
 from ingest import accountability, common, federal
@@ -76,7 +76,7 @@ def test_every_way_of_counting_is_described():
         assert all(BASES[way].source for way in government.ways)
         # What the explorer adds up is one of the ways its totals are compared with.
         assert SOURCES[EXPLORERS[level].organizations]["basis"] in government.ways
-    assert set(RAW_SOURCES) <= set(SOURCES)
+    assert {*RAW_SOURCES, *RAW_LISTS} <= set(SOURCES)
     assert len({basis.label for basis in BASES.values()}) == len(BASES)
 
 
@@ -114,7 +114,7 @@ def test_every_block_of_dollars_says_how_it_is_counted(export_with):
 
 
 def test_toronto_has_one_total_on_every_page(export_with):
-    pages = export_with("overview,toronto,sectors", SECTORS, CITY, PRICES)
+    pages = export_with("overview,toronto,toronto_finances,sectors", SECTORS, CITY, PRICES)
     (panel,) = pages["overview"]["per_hundred"]["panels"]
     assert panel["total"] == 90_000_000  # everything but depreciation, public housing included
     for page in ("overview", "toronto"):
@@ -132,10 +132,10 @@ def test_toronto_has_one_total_on_every_page(export_with):
         series["key"]: series["points"][-1][1] for series in share["series"]
     }
     # Only the filed accounts keep depreciation, and they say so.
-    filed = pages["toronto"]["annual_accounts"]["timeline"]
+    filed = pages["toronto_finances"]["annual_accounts"]
     assert filed["nominal"][0]["points"][-1][1] == 100_000_000
     assert filed["sources"][0]["basis"]["label"] == BASES["city_accounts"].label
-    (note,) = [row for row in pages["toronto"]["differences"] if row["about"] == "annual_accounts"]
+    (note,) = [row for row in pages["toronto_finances"]["differences"] if row["about"] == "annual_accounts"]
     assert [(row["amount"], row["here"]) for row in note["rows"]] == [
         (100_000_000, True),
         (90_000_000, False),
@@ -225,8 +225,8 @@ def test_missing_years_are_read_from_the_data(export_with):
         )
 
     def caveat(*statements):
-        page = export_with("ontario", *statements)["ontario"]
-        return page["annual_accounts"]["timeline"]["sources"][0]["caveat"]
+        page = export_with("ontario_finances", *statements)["ontario_finances"]
+        return page["annual_accounts"]["sources"][0]["caveat"]
 
     assert "no revenue for 2014-15 to 2015-16, 2020-21." in caveat(
         SECTORS, rows(range(2014, 2022), "actual"), rows([2016, 2017, 2018, 2019, 2021], "revenue")

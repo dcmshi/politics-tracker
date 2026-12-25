@@ -12,6 +12,7 @@
 			"spent": 4100000000,
 			"difference": 100000000,
 			"gap_share": 0.025,
+			"revenue_difference": 100000000,
 			"administration": 100000000,
 			"surplus": 0
 		}

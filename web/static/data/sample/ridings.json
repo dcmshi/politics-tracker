@@ -74,7 +74,7 @@
 					"fiscal_year": "2024-25",
 					"member": 0,
 					"grants": 10,
-					"value": 3598000,
+					"value": 6102000,
 					"largest_recipient": "Sample recipient 1",
 					"largest_value": 500000
 				},
@@ -82,7 +82,7 @@
 					"fiscal_year": "2025-26",
 					"member": 0,
 					"grants": 10,
-					"value": 7271000,
+					"value": 6350000,
 					"largest_recipient": "Sample recipient 1",
 					"largest_value": 500000
 				}
@@ -105,7 +105,7 @@
 					"fiscal_year": "2024-25",
 					"member": 0,
 					"grants": 20,
-					"value": 3996000,
+					"value": 3490000,
 					"largest_recipient": "Sample recipient 2",
 					"largest_value": 500000
 				},
@@ -113,7 +113,7 @@
 					"fiscal_year": "2025-26",
 					"member": 0,
 					"grants": 20,
-					"value": 2556000,
+					"value": 3077000,
 					"largest_recipient": "Sample recipient 2",
 					"largest_value": 500000
 				}
@@ -136,7 +136,7 @@
 					"fiscal_year": "2024-25",
 					"member": 0,
 					"grants": 30,
-					"value": 2411000,
+					"value": 7151000,
 					"largest_recipient": "Sample recipient 3",
 					"largest_value": 500000
 				},
@@ -144,7 +144,7 @@
 					"fiscal_year": "2025-26",
 					"member": 0,
 					"grants": 30,
-					"value": 3935000,
+					"value": 4251000,
 					"largest_recipient": "Sample recipient 3",
 					"largest_value": 500000
 				}

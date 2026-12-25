@@ -1,16 +1,23 @@
 """Sections about whole governments' finances, exported from small made-up databases."""
 
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from export import headlines as say
+from export import site
 from export.common import time_series
 from export.config import BREAKS, LEVELS, MIN_SESSIONS
 from export.pages import finance_sections as finances
+from export.pages import finances as finances_page
+from export.pages import levels
+from export.signals import SIGNALS
 from export.sources import SOURCES
+from ingest import accountability
 from ingest.common import connect
 
+COMPONENTS = Path(__file__).parents[1] / "web" / "src" / "lib" / "components"
 FEDERAL = "government_finances.reference_tables"
 LOADED = "INSERT INTO core.load_log VALUES ('example', 'core.finances', 0, TIMESTAMP '2026-12-01')"
 PRICES = """
@@ -106,7 +113,7 @@ YEARS = [
 
 
 def test_debt_is_cut_where_the_accounts_changed(page):
-    debt = page("federal", PRICES, *YEARS)["debt"]
+    debt = page("federal_finances", PRICES, *YEARS)["debt"]
     assert [event["date"] for event in debt["owed"]["events"]] == ["1983-04-01"]
     lines = {row["key"]: row["points"] for row in debt["owed"]["nominal"]}
     assert lines["net_debt"][0] == ["1983-04-01", 500e9]  # not published before, and not shown as nothing
@@ -124,7 +131,7 @@ def test_debt_is_cut_where_the_accounts_changed(page):
 
 
 def test_the_federal_flow_adds_up_on_both_sides(page):
-    federal = page("federal", *YEARS)
+    federal = page("federal_finances", *YEARS)
     flow = federal["money_flow"]
     into = {link["source"]: link["value"] for link in flow["links"] if link["target"] == "federal"}
     out = {link["target"]: link["value"] for link in flow["links"] if link["source"] == "federal"}
@@ -140,7 +147,7 @@ def test_the_federal_flow_adds_up_on_both_sides(page):
 
 def test_the_audited_total_is_explained_beside_the_others(page):
     federal = page(
-        "federal",
+        "federal_finances",
         *YEARS,
         "INSERT INTO core.spending (level, source, fiscal_year, period_start, period_end, grain, organization, category, sector, measure, amount) "
         "SELECT 'federal', 'federal.fiscal_monitor', '2025-26', m::DATE, last_day(m::DATE), 'month', NULL, 'Program expenses', 'Other', 'actual', 20e9 "
@@ -148,13 +155,14 @@ def test_the_audited_total_is_explained_beside_the_others(page):
     )
     found = {row["about"]: row["rows"] for row in federal["differences"]}
     assert [row["amount"] for row in found["whole_accounts"]] == [250e9, 240e9]
+    assert federal["answer"] == federal["whole_accounts"]["headline"]
     assert "debt" not in found and "revenue_by_kind" not in found  # they draw no total of spending
 
 
 def test_ontario_lines_are_cut_only_where_they_changed(page):
     items = {"Total revenues": 100, "Total expenditures": 110, "Debt charges": 10, "Net debt": 200}
     ontario = page(
-        "ontario",
+        "ontario_finances",
         *(
             line("ontario", FEDERAL, "Ontario", year, item, amount * 1e9)
             for year in range(1990, 2026)
@@ -190,7 +198,7 @@ def test_owed_given_up_and_lost_are_three_counts(page):
     owed, gone, lost = finances.TAXES_OWED, finances.GIVEN_UP, finances.LOSSES
     money = "Losses of public money due to an offence, illegal act or accident"
     federal = page(
-        "federal",
+        "federal_finances",
         *(
             line("federal", owed, "Taxes receivable", 2025, age, 10e6, kind="balance")
             for age in finances.AGES
@@ -248,17 +256,28 @@ def test_owed_given_up_and_lost_are_three_counts(page):
         "Public money": [["2025-04-01", 3e6]],
         "Property, by accident or damage": [["2025-04-01", 1e6]],
     }
-    (newest, *_), older = page.files["federal/losses"]["rows"][:2], page.files["federal/losses"]["rows"][-1]
+    (newest, *_), older = (
+        page.files["federal_finances/losses"]["rows"][:2],
+        page.files["federal_finances/losses"]["rows"][-1],
+    )
     assert (newest["amount"], newest["recovered"], newest["expected"]) == (3e6, 2e6, None)
     assert older["fiscal_year"] == "2024-25" and block["losses_rows"] == 3
-    assert {row["law"] for row in page.files["federal/written_off"]["rows"]} == {"Act", None}
+    assert {row["law"] for row in page.files["federal_finances/written_off"]["rows"]} == {"Act", None}
 
 
 def test_a_page_without_these_sources_leaves_the_sections_out(page):
     for level in LEVELS:
-        found = page(level)
-        assert all(found[field] is None for field in finances.LEVEL_SECTIONS)
-        assert not [path for path in page.files if path.startswith(f"{level}/")]
+        for name, sections in ((level, finances.SPENDING), (f"{level}_finances", finances.FINANCES)):
+            found = page(name)
+            assert all(found[field] is None for field in sections)
+            assert found["stats"] == [] and found["answer"] is None
+            assert not [path for path in page.files if path.startswith(f"{name}/")]
+
+
+def test_no_section_or_caution_is_on_both_pages_of_a_government():
+    assert not set(levels.SECTIONS) & set(finances_page.SECTIONS)
+    shown = set(levels.SECTIONS) | set(finances_page.SECTIONS)
+    assert {row["about"] for rows in finances.NOTES.values() for row in rows} <= shown
 
 
 # --- Tax measures and Crown corporations --------------------------------------------------------------
@@ -271,7 +290,7 @@ def test_tax_measures_have_no_total_and_leave_out_the_basic_system(page):
         )
 
     block = page(
-        "federal",
+        "federal_finances",
         measure("Basic amount", finances.BASIC, 2024, 90e9),
         *(
             measure("Pension credit", "Tax expenditure", year, 1e9 * (year - 2020))
@@ -295,7 +314,7 @@ def test_tax_measures_have_no_total_and_leave_out_the_basic_system(page):
     assert "to $4 billion in 2024" in block["over_time"]["headline"]  # never to a projection
     # Tax years are calendar years, whoever's tax it is.
     assert block["largest"]["sources"][0]["covers"] == "2022 to 2024"
-    assert "Basic amount" in {row["measure"] for row in page.files["federal/tax_measures"]["rows"]}
+    assert "Basic amount" in {row["measure"] for row in page.files["federal_finances/tax_measures"]["rows"]}
 
 
 def test_crown_corporations_show_result_and_public_money(page):
@@ -325,7 +344,7 @@ def test_crown_corporations_show_result_and_public_money(page):
         ]
 
     block = page(
-        "federal",
+        "federal_finances",
         *corporation("Post", 8e9, 1e9, 10e9, -1e9),
         *corporation("Mint", 3e9, 0, 2e9, 1e9),
         *corporation("Consolidation adjustments", 0, -9e9, 1, -9e9),
@@ -338,6 +357,157 @@ def test_crown_corporations_show_result_and_public_money(page):
         block["results"]["headline"]
         == "1 of 2 federal Crown corporations ended 2025-26 with a loss; the largest was $1 billion, at Post"
     )
+
+
+# --- Signals: one case that raises each, and one just under ---------------------------------------------------
+
+
+@pytest.fixture
+def raised(page):
+    """{name: its block} of what raises one signal in a made-up database."""
+
+    def build(signal, *statements):
+        # Without a list of organizations no signal is worked out.
+        listed = """INSERT INTO core.organization_names (level, published_name, name_key, organization_id, relation) VALUES
+            ('federal', 'Department of Benefits', 'benefits', '7', 'same'), ('federal', 'Benefits', 'benefits', '7', 'same')"""
+        flags = page("flags", accountability.TABLES, listed, *statements)
+        return {
+            row["organization"]: {**block, "row": row}
+            for row in flags["initiatives"] or []
+            for block in row["signals"]
+            if block["signal"] == signal
+        }
+
+    return build
+
+
+def test_a_board_is_raised_at_five_percent_in_three_of_six_years(raised):
+    def board(name, *over):
+        """Spending above a plan of $100 million, by year from 2019-20."""
+        return [
+            line("ontario", finances.BOARDS, "Operations", 2019 + i, "Total Expense Category", amount, organization=name, measure=kind, first=9)
+            for i, share in enumerate(over)
+            for kind, amount in (("budget", 100e6), ("actual", 100e6 * (1 + share)))
+        ]  # fmt: skip
+
+    found = raised(
+        "boards_over_plan",
+        "CREATE OR REPLACE TABLE core.sectors AS SELECT * FROM (VALUES ('Education', 1)) t(sector, sort_order)",
+        *board("Raised", 0, 0.05, 0.05, 0, 0, 0.12),
+        *board("Just under", 0, 0.049, 0.05, 0, 0, 0.12),
+        *board("Two years", 0.2, 0, 0, 0, 0, 0.2),
+    )
+    assert set(found) == {"Raised"}
+    block = found["Raised"]
+    assert [year["fiscal_year"] for year in block["years"]] == ["2020-21", "2021-22", "2024-25"]
+    assert (block["metric"], block["amount"]) == (0.12, 22e6)
+    assert (block["row"]["sector"], block["row"]["organization_id"]) == ("education", None)
+    # How many of the others were as far over is said for each year.
+    assert {case["years"][0]["fiscal_year"]: case["detail"][:6] for case in block["cases"]} == {
+        "2020-21": "0 of 2",
+        "2021-22": "1 of 2",
+        "2024-25": "2 of 2",
+    }
+
+
+def test_a_crown_corporation_is_not_raised_for_living_on_public_money(raised):
+    def results(name, *years, own=True):
+        """(earned from others, from the government, costs) by year from 2021-22."""
+        kind = "Self-supporting Crown corporations" if own else "Crown corporations that depend on Parliament"
+        rows = []
+        for i, (earned, given, costs) in enumerate(years):
+            for item, detail, amount in (
+                ("Revenues", "Third parties", earned),
+                (
+                    "Revenues",
+                    "Government, Crown corporations and other entities, Financial assistance",
+                    given,
+                ),
+                ("Expenses", "Third parties", costs),
+                ("Net income (loss)", None, earned + given - costs),
+            ):
+                rows.append(line("federal", finances.CROWN, f"{kind}: results", 2021 + i, item, amount * 1e6, organization=name, detail=detail))  # fmt: skip
+        return rows
+
+    even, loss, less = (100, 0, 100), (100, 0, 111), (100, 0, 110)
+    found = raised(
+        "crown_losses",
+        *results("Post", loss, even, loss, even, loss),
+        *results("Exactly ten million", less, less, less, less, less),
+        *results("Two losses", loss, loss, even, even, even),
+        *results("Museum", *[(1, 99, 100)] * 5, own=False),  # its costs are 99% public money
+        *results("Broadcaster", *[(50, 100, 170)] * 5, own=False),
+    )
+    assert set(found) == {"Post", "Broadcaster"}
+    assert (found["Post"]["amount"], found["Post"]["metric"]) == (33e6, 0.0991)
+    (case,) = found["Broadcaster"]["cases"]
+    assert case["name"] == "Depends on money from Parliament" and "after $500 million from" in case["detail"]
+    assert found["Post"]["cases"][0]["name"] == "Meant to pay its own way"
+
+
+def test_debt_given_up_is_held_against_the_usual_year(raised):
+    def given_up(name, *millions, action="Write-off"):
+        return [
+            line("federal", finances.GIVEN_UP, "Debts", 2015 + i, action, amount * 1e6, organization=name, detail="Act")
+            for i, amount in enumerate(millions)
+        ]  # fmt: skip
+
+    found = raised(
+        "debts_given_up",
+        *given_up("Department of Benefits", 30, 30, 30, 30, 30, 30),
+        line("federal", finances.GIVEN_UP, "Debts", 2025, "Write-off", 40e6, organization="Benefits", detail="Act"),
+        line("federal", finances.GIVEN_UP, "Debts", 2025, "Forgiveness", 20e6, organization="Benefits", detail="Other (Provide details)"),
+        *given_up("Under twice", *[30] * 10, 59),
+        *given_up("Under fifty million", *[1] * 10, 49),
+        *given_up("Long ago", 100, *[1] * 10),
+        *given_up("Too few years", 1, 1, 1, 1, 90),
+    )  # fmt: skip
+    assert set(found) == {"7"}  # one organization under both its names
+    block = found["7"]
+    assert [(year["fiscal_year"], year["metric"], year["base_amount"]) for year in block["years"]] == [
+        ("2025-26", 2.0, 30e6)
+    ]
+    assert [(case["name"], case["detail"], case["amount"]) for case in block["cases"]] == [
+        ("Written off", "Act", 40e6),
+        ("Forgiven", None, 20e6),
+    ]
+
+
+def test_interest_must_take_more_three_years_in_a_row(raised):
+    def shares(level, statement, *percents):
+        names = finances.LINES[level]
+        return [
+            line(level, FEDERAL, statement if level == "ontario" else group, 2026 - len(percents) + i, item, amount)
+            for i, percent in enumerate(percents)
+            for group, item, amount in (
+                ("Expenses", names["interest"], percent * 1e9),
+                ("Revenues", names["revenue"], 100e9),
+            )
+        ]  # fmt: skip
+
+    found = raised(
+        "interest_share",
+        *shares("federal", None, 5, 6, 7, 9, 8),
+        *shares("ontario", "Ontario", 5, 6, 7, 7, 8),
+        # The same line in another statement is not counted twice.
+        line("federal", FEDERAL, "Total expenses and debt", 2024, "Public debt charges", 9e9),
+    )
+    assert set(found) == {"Federal government"}
+    block = found["Federal government"]
+    assert [(year["fiscal_year"], year["metric"], year["amount"]) for year in block["years"]] == [
+        ("2024-25", 0.04, 4e9)
+    ]
+    assert (block["row"]["id"], block["row"]["organization_id"]) == ("federal", None)
+
+
+def test_signals_lead_to_sections_that_exist():
+    pages = {page.path for page in site.PAGES.values()}
+    source = "".join(path.read_text(encoding="utf-8") for path in COMPONENTS.glob("*.svelte"))
+    for signal in SIGNALS:
+        if signal.section:
+            path, title = signal.section
+            assert {path.format(level=run.params.get("level", "federal")) for run in signal.runs} <= pages
+            assert f'<Section title="{title}"' in source
 
 
 # --- Ontario and Toronto ---------------------------------------------------------------------------------
@@ -399,7 +569,7 @@ def test_city_debt_and_reserves_are_balances_that_match_their_totals(page):
     debt, reserves = "city_finances.debt", "city_finances.reserves"
     held = {"kind": "balance"}
     block = page(
-        "toronto",
+        "toronto_finances",
         PRICES,
         line(
             "toronto",

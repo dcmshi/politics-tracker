@@ -10,6 +10,7 @@ from datetime import date
 from export import headlines as say
 from export.common import (
     answer,
+    cited,
     dollars,
     note,
     share,
@@ -19,7 +20,7 @@ from export.common import (
     year_label,
     years_label,
 )
-from export.config import GOVERNMENTS, PANDEMIC_YEARS, WINDOW
+from export.config import GOVERNMENTS, PANDEMIC_YEARS, PERIOD_NOTES, WINDOW
 from export.config import SIGNAL_RULES as RULES
 from export.pages.contracts import refs
 from export.signals import SIGNALS, initiatives
@@ -39,8 +40,19 @@ def flags(db):
         "marked_years": marked,
         "year_end": year_end(db, profile),
         "month_profile": profile,
-        "notes": NOTES,
+        "notes": [*NOTES, *not_raised(db, signals)],
     }
+
+
+def not_raised(db, signals):
+    """The rules that were applied and matched nothing, so that they are not taken for untested."""
+    raised = {block["id"] for block in signals}
+    clear = [
+        signal.label
+        for signal in SIGNALS
+        if signal.id not in raised and any(run.applies(db) for run in signal.runs)
+    ]
+    return [note("Tested, and matched by nothing", f"{'; '.join(clear)}.")] if clear else []
 
 
 def marked_years():
@@ -51,6 +63,34 @@ def marked_years():
         "label": label,
         "years": sorted({year_label(date(year, month, 1)) for year in starts for month in months}),
     }
+
+
+def years_explained(db, signal, raised):
+    """What was particular about years that raised a signal (config.PERIOD_NOTES of its sources), each with those years."""
+    years = {
+        year["fiscal_year"]
+        for row in raised
+        for block in row["signals"]
+        if block["signal"] == signal.id
+        for year in block["years"]
+    }
+    notes = []
+    for source in dict.fromkeys(run.source for run in signal.runs if run.applies(db)):
+        for found in PERIOD_NOTES.get(source, ()):
+            about = {
+                year_label(date(year, found.first.month, 1))
+                for year in range(found.first.year, found.last.year + 1)
+            }
+            if about & years:
+                notes.append(
+                    {
+                        "years": sorted(about & years),
+                        "title": found.label,
+                        "text": db.fill(found.text),
+                        **cited(found.source),
+                    }
+                )
+    return notes
 
 
 def signal_entry(db, signal, found, marked):
@@ -65,12 +105,15 @@ def signal_entry(db, signal, found, marked):
         "measure": signal.measure,
         "rule": signal.rule,
         "ordinary_reason": signal.ordinary_reason,
+        **({"reason_source": cited(signal.reason_source)["source"]} if signal.reason_source else {}),
+        **({"period_notes": notes} if (notes := years_explained(db, signal, raised)) else {}),
         "metric_label": signal.metric_label,
         "metric_unit": signal.metric_unit,
         "metric_over": signal.metric_over,
         "amount_label": signal.amount_label,
         "other_reading": signal.other_reading,
         "order": signal.order,
+        "section": dict(zip(("path", "title"), signal.section, strict=True)) if signal.section else None,
         "initiatives": len(raised),
         "sources": [
             db.ref(source) for source in dict.fromkeys(run.source for run in signal.runs if run.applies(db))

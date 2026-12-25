@@ -6,7 +6,7 @@
 WITH paid AS (
     SELECT vendor_key(payee) AS hospital_key, max_by(payee, period_start) AS hospital,
         make_date(year(period_start), 4, 1) AS year_start, sum(amount) AS amount
-    FROM core.payments
+    FROM named_payments
     WHERE source = 'ontario.payments' AND upper(program) IN ('OPERATION OF HOSPITALS', 'SPECIALTY PSYCHIATRIC HOSPITALS')
     GROUP BY hospital_key, year_start
 ), years AS (

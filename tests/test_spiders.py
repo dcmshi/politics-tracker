@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 import scrapy
-from scrapy.http import HtmlResponse, TextResponse
+from scrapy.http import HtmlResponse, TextResponse, XmlResponse
 from scrapy.settings import Settings
 
+from tracker_scrapers import base
 from tracker_scrapers.base import STREAM_THRESHOLD_BYTES
 from tracker_scrapers.pipelines import target_path
 from tracker_scrapers.spiders.ckan import CanadaOpenDataSpider, TorontoOpenDataSpider
@@ -412,3 +413,24 @@ def test_page_links_followed_page_names_files_after_itself():
     (item,) = PageLinksSpider().parse_page(response, SITE, listing=False)
     assert item["filename"] == "q1-2025--Table A.xlsx"
     assert item["found_on"] == response.url
+
+
+def test_a_sitemap_can_stand_in_for_a_list_that_a_script_fills():
+    site = {
+        "name": "meetings",
+        "start": "https://example.org/sitemap.xml",
+        "follow": r"/meetings/board/20\d\d/[^/]+$",
+        "files": r"\.pdf$",
+    }
+    body = b"""<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        <url><loc> https://example.org/meetings/board/2024/may-1 </loc></url>
+        <url><loc>https://example.org/meetings/board/2024</loc></url></urlset>"""
+    response = XmlResponse(site["start"], body=body)
+    (request,) = ReportsSpider(only="meetings").parse_page(response, site, level=0, link_text="")
+    assert request.url == "https://example.org/meetings/board/2024/may-1"
+
+
+def test_held_data_is_fetched_only_when_named(monkeypatch):
+    monkeypatch.setattr(base, "is_held", lambda spider, name: name == "held")
+    assert [ReportsSpider().wanted(name) for name in ("held", "open")] == [False, True]
+    assert [ReportsSpider(only="held").wanted(name) for name in ("held", "open")] == [True, False]

@@ -1,4 +1,4 @@
-"""Political contributions: Elections Canada (1993 on) and Elections Ontario (2014 on).
+"""Political contributions: Elections Canada (1993 on), Elections Ontario (2014 on) and Toronto (2018).
 
 A contribution is private money given to a party, riding association, candidate or contestant.
 It is not public spending and is never added to any.
@@ -12,18 +12,24 @@ a contestant's weekly reports and the final one, as filed and again as reviewed.
 takes each from one return only:
     federal   the year's (or campaign's) full return, as reviewed if Elections Canada has reviewed it,
               else as filed; interim reports only where there is no full return yet
-    Ontario   the filed return; what parties report within days only where none is filed yet
+    Ontario   the filed return; what parties and contestants report within days only for a year in
+              which none of their kind has filed yet
+    Toronto   each candidate's one statement, as the City published it
 """
 
+import io
 import zipfile
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from python_calamine import CalamineWorkbook
+
 from ingest import common
-from ingest.common import raw_files, replace_source, sql_path, zipped_csv
+from ingest.common import first_match, raw_files, replace_source, shelf, sql_path, table_from_rows, zipped_csv
 
 FEDERAL, ONTARIO = "donations.elections_canada", "donations.elections_ontario"
+TORONTO = "donations.toronto"
 
 # The files Elections Canada closed in 2016 are in the Windows encoding; the weekly ones are UTF-8.
 CLOSED_FILES = ("candidate_", "party_")
@@ -200,8 +206,12 @@ ONTARIO_RECIPIENTS = """CASE recipient_type
 
 
 def load_elections_ontario(con):
-    """Contributions to Ontario parties, constituency associations, candidates and contestants."""
+    """Contributions to Ontario parties, constituency associations, candidates and contestants.
+
+    Held until Elections Ontario agrees to their reuse, and then in schema held (see common.shelf).
+    """
     tables = {"CS": "ontario_contributions", "RTD": "ontario_contributions_early"}
+    place = shelf(con, ONTARIO, "elections_ontario", raw=tables.values(), core=["donations"])
     for folder, table in tables.items():
         files = raw_files("elections_ontario", folder, "*.zip")
         if not files:
@@ -209,7 +219,7 @@ def load_elections_ontario(con):
             return
         with _unzipped(files[-1]) as csv:
             con.execute(f"""
-                CREATE OR REPLACE TABLE raw.{table} AS
+                CREATE OR REPLACE TABLE {place.raw}.{table} AS
                 SELECT "Contributor" AS contributor, "Recipient" AS recipient, "Recipient Type" AS recipient_type,
                     nullif("Electoral District", '-') AS district, "Party Abbreviation" AS party_code,
                     "Party Name" AS party, "Event" AS event, CAST("Year" AS INTEGER) AS year,
@@ -221,17 +231,18 @@ def load_elections_ontario(con):
             """)
     replace_source(
         con,
-        "core.donations",
+        f"{place.core}.donations",
         ONTARIO,
         f"""
         WITH kept AS (
             SELECT *, CASE data_source WHEN 'Final' THEN 'reviewed' ELSE 'filed' END AS return_status
-            FROM raw.ontario_contributions
+            FROM {place.raw}.ontario_contributions
             UNION ALL BY NAME
-            SELECT *, 'interim' AS return_status FROM raw.ontario_contributions_early e
+            SELECT *, 'interim' AS return_status FROM {place.raw}.ontario_contributions_early e
             -- A party may file nothing for an event in which it received only small amounts, so a
-            -- missing return counts as not filed yet only for years with no filed returns at all.
-            WHERE year > (SELECT max(year) FROM raw.ontario_contributions)
+            -- missing return counts as not filed yet only for years in which none of its kind has
+            -- filed. Candidates of a by-election file months before the parties do for that year.
+            WHERE (year, recipient_type) NOT IN (SELECT (year, recipient_type) FROM {place.raw}.ontario_contributions)
         )
         SELECT 'ontario' AS level, {ONTARIO_RECIPIENTS} AS recipient_type, recipient, party,
             regexp_replace(district, '^\\d+ - ', '') AS district, event, year,
@@ -244,4 +255,122 @@ def load_elections_ontario(con):
     )
 
 
-LOADERS = {"elections_canada": load_elections_canada, "elections_ontario": load_elections_ontario}
+# Toronto's election days, by the year in the name of the file.
+TORONTO_ELECTIONS = {"2018": "2018-10-22"}
+# Published heading -> name in raw.toronto_contributions. The address and postal code are not read.
+TORONTO_COLUMNS = {
+    "Contributor's Name": "contributor",
+    "Contribution Amount": "amount",
+    "Contribution Returned": "returned",
+    "Contribution Description": "kind",
+    "Contribution Type": "kind",  # third-party advertisers
+    "Contributor Type": "contributor_type",
+    "Relationship to Candidate": "relationship",
+    "Candidate's Name": "recipient",
+    "Registrant Name/Organization Name": "recipient",
+    "Office": "office",
+    "Registered for:": "office",
+    "Ward": "ward",
+    "TDSB Ward No.": "ward",
+    "School Board Ward No.": "ward",
+}
+TORONTO_TYPES = {
+    "election_day": "DATE",
+    "office": "VARCHAR",
+    "recipient": "VARCHAR",
+    "ward": "INTEGER",
+    "contributor": "VARCHAR",
+    "contributor_type": "VARCHAR",
+    "relationship": "VARCHAR",
+    "kind": "VARCHAR",
+    "amount": "DECIMAL(18, 2)",
+    "returned": "DECIMAL(18, 2)",
+    "source_file": "VARCHAR",
+}
+SUMMARY = "Summary of Contributions"
+THIRD_PARTY = "Third Party Advertiser"
+
+
+def toronto_sheets(path):
+    """(name of the workbook, rows) for each workbook in the City's archive."""
+    with zipfile.ZipFile(path) as archive:
+        for name in sorted(archive.namelist()):
+            if name.lower().endswith((".xls", ".xlsx")):
+                book = CalamineWorkbook.from_filelike(io.BytesIO(archive.read(name)))
+                yield Path(name).name, book.get_sheet_by_index(0).to_python()
+
+
+def toronto_contributions(path):
+    """(rows for raw.toronto_contributions, the City's own {office: (contributions, amount)})."""
+    day = TORONTO_ELECTIONS[first_match(r"20\d\d", path.name)]
+    rows, printed = [], {}
+    for name, sheet in toronto_sheets(path):
+        if SUMMARY in name:
+            printed = {row[0]: (row[1], row[2]) for row in sheet if isinstance(row[1], float)}
+            continue
+        start = next(i for i, row in enumerate(sheet) if str(row[0]).strip() == "Contributor's Name")
+        columns = [TORONTO_COLUMNS.get(str(heading).strip()) for heading in sheet[start]]
+        for cells in sheet[start + 1 :]:
+            row = {
+                column: cell.strip() if isinstance(cell, str) else cell
+                for column, cell in zip(columns, cells, strict=True)
+                if column
+            }
+            # A board without any contribution has a sentence in place of a row.
+            if isinstance(row["amount"], float):
+                row |= {"election_day": day, "source_file": name}
+                rows.append([row.get(column) for column in TORONTO_TYPES])
+    return rows, printed
+
+
+def load_toronto(con):
+    """Contributions of $100 or more to candidates for City Council and school boards, and to advertisers.
+
+    The City publishes 2018 only. ``amount`` is what was received, as in the City's own totals, which the
+    rows must add up to; ``returned`` is the part given back or paid to the City Clerk.
+    """
+    files = raw_files("toronto_open_data", "campaign_contributions", "*data*.zip")
+    if not files:
+        print("note    donations.toronto: no files, skipped")
+        return
+    rows = []
+    for path in files:
+        found, printed = toronto_contributions(path)
+        office, amount = list(TORONTO_TYPES).index("office"), list(TORONTO_TYPES).index("amount")
+        for name, (count, total) in printed.items():
+            amounts = [row[amount] for row in found if row[office] == name]
+            if (len(amounts), round(sum(amounts), 2)) != (count, round(total, 2)):
+                raise ValueError(
+                    f"{path.name}: {name} adds up to {sum(amounts):.2f}, not the printed {total:.2f}"
+                )
+        if unknown := {row[office] for row in found} - printed.keys():
+            raise ValueError(f"{path.name} has no total for {unknown}")
+        rows += found
+    table_from_rows(con, "raw.toronto_contributions", TORONTO_TYPES, rows)
+    replace_source(
+        con,
+        "core.donations",
+        TORONTO,
+        f"""
+        SELECT 'toronto' AS level,
+            CASE office WHEN '{THIRD_PARTY}' THEN 'third_party' ELSE 'candidate' END AS recipient_type,
+            -- 'Roe, Jane' -> 'Jane Roe'. Advertisers are organizations, or people written the same way.
+            CASE WHEN office = '{THIRD_PARTY}' THEN recipient
+                ELSE regexp_replace(recipient, '^([^,]+), *(.+)$', '\\2 \\1') END AS recipient,
+            'Ward ' || ward AS district, office, year(election_day) || ' municipal election' AS event,
+            year(election_day) AS year, election_day AS period_end,
+            CASE WHEN relationship IN ('Candidate', 'Spouse') THEN 'candidate'
+                WHEN contributor_type = 'Individual' THEN 'individual'
+                WHEN contributor_type = 'Corporation' THEN 'business'
+                WHEN contributor_type = 'Trade Union' THEN 'union' ELSE 'unknown' END AS donor_class,
+            amount, returned, 'filed' AS return_status, false AS counted_elsewhere, source_file
+        FROM raw.toronto_contributions
+        """,
+    )
+
+
+LOADERS = {
+    "elections_canada": load_elections_canada,
+    "elections_ontario": load_elections_ontario,
+    "toronto": load_toronto,
+}

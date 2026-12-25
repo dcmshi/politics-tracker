@@ -58,11 +58,22 @@ export function number(v: Maybe<number>): string {
 	return ok(v) ? signed(v, num.format(Math.abs(v))) : NO_VALUE;
 }
 
+/** Minutes with a fraction: 14.8 becomes 14 min 48 s. */
+function clock(v: Maybe<number>): string {
+	if (!ok(v)) return NO_VALUE;
+	const seconds = Math.round(v * 60);
+	return seconds % 60 ? `${Math.floor(seconds / 60)} min ${seconds % 60} s` : `${seconds / 60} min`;
+}
+
 /** Format a value by its unit; compact by default, full for tooltips and tables. */
 export function byUnit(v: Maybe<number>, unit: Unit, full = false): string {
 	if (unit === 'cad') return full ? cadFull(v) : cadCompact(v);
 	if (unit === 'cad_each') return cadFull(v, true);
+	if (unit === 'minutes') return clock(v);
 	if (unit === 'percent') return percent(v, full ? 1 : 0);
+	// A difference between two shares: 0.242 is "24.2 points".
+	if (unit === 'points') return ok(v) ? `${number(v * 100)} points` : NO_VALUE;
+	if (unit === 'times') return ok(v) ? `${number(v)} times` : NO_VALUE;
 	// Millions of trips or people: written out they are too wide for an axis or a card.
 	if (!full && ok(v) && Math.abs(v) >= 1e6) return `${number(v / 1e6)}M`;
 	return number(v);

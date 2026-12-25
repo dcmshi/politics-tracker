@@ -3,6 +3,11 @@
 # A normal pull (pipeline.py pull) passes no arguments, so whatever has to stay
 # current is switched on here, not on the command line.
 # Files land in data/raw/<spider>/<name>/.
+#
+# held: true, on a dataset, a site or a whole spider: the publisher's terms ask for written
+#   consent that we do not have. What is fetched is loaded into the database's own schema `held`
+#   for the owner's analysis, and never published. A normal pull leaves it out; name it to fetch
+#   it. To publish it, record the consent in consents.yaml, then write `held: false` here.
 
 # --- Open-data portals (CKAN) -------------------------------------------------
 # Per dataset: id (portal id or slug), name (our folder name), and optionally
@@ -67,13 +72,14 @@ canada_open_data:
     # before it can read that.
     - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true, browser: true}
     # Lobbying registry. robots.txt of lobbycanada.gc.ca allows the files, but its
-    # firewall answers every script with HTTP 403. Listed, not requested; the
-    # browser step waits for the owner's approval (see ACCESS_LOG.md).
-    - {name: lobbying_registrations, id: 70ef2117-1095-4d77-80eb-b87f2bada2a4, formats: [CSV, XLS], robots_blocked: true}
-    - {name: lobbying_communications, id: a34eb330-7136-4f5e-9f5f-3ba41df58b06, formats: [CSV, XLS], robots_blocked: true}
+    # firewall answers every script with HTTP 403. The browser step fetches them
+    # (approved by the owner on 2026-12-25; see ACCESS_LOG.md).
+    - {name: lobbying_registrations, id: 70ef2117-1095-4d77-80eb-b87f2bada2a4, formats: [CSV, XLS], robots_blocked: true, browser: true}
+    - {name: lobbying_communications, id: a34eb330-7136-4f5e-9f5f-3ba41df58b06, formats: [CSV, XLS], robots_blocked: true, browser: true}
     # Federal money for local infrastructure (the old Gas Tax Fund) by municipality. The
-    # files are under /alt-format/, which robots.txt forbids. Listed only (see ACCESS_LOG.md).
-    - {name: community_building_fund, id: b61755fd-824b-469d-b75c-3448e31deb89, formats: [CSV], robots_blocked: true}
+    # files are under /alt-format/, which robots.txt forbids. The pages with what each
+    # province and city gets are under `reports` (federal_transit_allocations).
+    - {name: community_building_fund, id: b61755fd-824b-469d-b75c-3448e31deb89, formats: [CSV], robots_blocked: true, browser: true}
 
 # data.ontario.ca asks crawlers not to use its API, so dataset pages are read
 # instead (html: true) and files are taken from the links on the page.
@@ -132,15 +138,15 @@ toronto_open_data:
     # the date of every council and committee meeting, and members' declared conflicts.
     - {name: council_meeting_schedule, id: city-council-and-committees-meeting-schedule-reports}
     - {name: council_declared_interests, id: registry-of-declared-interest}
-    # The portal's robots.txt keeps the spider from these two, and the owner has not
-    # been asked about the browser step for them (see ACCESS_LOG.md).
-    - {name: lobbyist_registry, id: lobbyist-registry}
-    - {name: ambulance_response_times, id: land-ambulance-response-time-standard}
-    - {name: paramedic_performance, id: pre-hospital-emergency-care-performance-metrics}
-    - {name: paramedic_incidents, id: paramedic-services-incident-data}
-    - {name: campaign_contributions, id: elections-campaign-contributions}
-    # TTC trips by kind of fare since 1985. Blocked by the portal's robots.txt too.
-    - {name: ttc_ridership_analysis, id: ttc-ridership-analysis}
+    # The portal's robots.txt keeps the spider from the files below. The owner approved
+    # the browser step for each on 2026-12-25 (see ACCESS_LOG.md).
+    - {name: lobbyist_registry, id: lobbyist-registry, browser: true}
+    - {name: ambulance_response_times, id: land-ambulance-response-time-standard, browser: true}
+    - {name: paramedic_performance, id: pre-hospital-emergency-care-performance-metrics, browser: true}
+    - {name: paramedic_incidents, id: paramedic-services-incident-data, browser: true}
+    - {name: campaign_contributions, id: elections-campaign-contributions, browser: true}
+    # TTC trips by kind of fare since 1985.
+    - {name: ttc_ridership_analysis, id: ttc-ridership-analysis, browser: true}
 
 # --- Statistics Canada full-table downloads ----------------------------------
 statcan:
@@ -321,6 +327,15 @@ reports:
     - name: federal_major_transfers
       documents:
         - {url: "https://www.canada.ca/en/department-finance/programs/federal-transfers/major-federal-transfers.html", title: "Major federal transfers (Department of Finance)", filename: major-federal-transfers.html}
+    # Federal money for transit and local works: what each city gets from the Public Transit
+    # Fund and each province from the Community-Building Fund. robots.txt allows the pages,
+    # but the host closes a script's connection, so the browser step saves them.
+    - name: federal_transit_allocations
+      robots_blocked: true
+      browser: true
+      documents:
+        - {url: "https://housing-infrastructure.canada.ca/cptf-ftcc/bf-fb/allocations-eng.html", title: "Canada Public Transit Fund: allocations of the baseline funding", filename: public-transit-fund-allocations.html}
+        - {url: "https://housing-infrastructure.canada.ca/bcsf-fbcf/community-communautaire/allocations-affectations-eng.html", title: "Canada Community-Building Fund: allocations", filename: community-building-fund-allocations.html}
 
     # Ontario
     - name: auditor_general_ontario
@@ -473,6 +488,76 @@ reports:
       files: '/en/members/all/[a-z0-9-]+$'
       name_parts: 1
 
+    # --- Held: these publishers' terms ask for written consent (see `held` at the top) ---
+    # Fetched for the owner's own analysis on 2026-12-25; none of it is on the site.
+    #   uv run scrapy crawl reports -a only=metrolinx_reports,metrolinx_board
+    # Metrolinx: annual reports, business plans, financial statements and strategies since 2007.
+    - name: metrolinx_reports
+      held: true
+      immutable: true  # an edited file gets a new address
+      start: https://www.metrolinx.com/en/about-us/annual-reports
+      files: '//assets\.metrolinx\.com/.*\.pdf$'
+      skip: 'Derailment|Mandate_?-?Letter|MTOLetter|ALOD|Safety_Performance'
+      name_parts: 1
+    # What its board was told each quarter about projects, trains, riders and money. Letters from
+    # the public are left out.
+    - name: metrolinx_board
+      held: true
+      immutable: true
+      start: https://www.metrolinx.com/en/about-us/the-board/board-meetings
+      rewrite: ['^https://metrolinx\.com/', 'https://www.metrolinx.com/']
+      follow: '/en/about-us/the-board/board-meetings/meeting-20\d\d-\d\d-\d\d$'
+      files: '//assets\.metrolinx\.com/.*(Capital_|CPG_|Progress|Operations|Ridership|Financ|Budget|Business_?Plan|KPI|Procure|Contract|Auditor).*\.pdf'
+      skip: 'Letters?_|Letter-|Minutes|Agenda|Marketing|_Comm|PRESTO'
+    # TTC: the chief executive's monthly reports, 2019 on.
+    - name: ttc_ceo_reports
+      held: true
+      immutable: true
+      start: https://www.ttc.ca/transparency-and-accountability/CEOs-Report
+      follow: '/CEOs-Report/20\d\d-CEOs-Report$'
+      files: '//cdn\.ttc\.ca/.*\.pdf(\?|$)'
+      name_parts: 2
+    - name: ttc_annual_reports
+      held: true
+      immutable: true
+      start: https://www.ttc.ca/transparency-and-accountability/Annual-Reports
+      files: '//cdn\.ttc\.ca/.*/Annual-Reports/.*\.pdf(\?|$)'
+      name_parts: 1
+    # The capital investment plan, the corporate plan's progress, and riders by route and station.
+    - name: ttc_plans_and_ridership
+      held: true
+      immutable: true
+      start:
+        - https://www.ttc.ca/transparency-and-accountability
+        - https://www.ttc.ca/transparency-and-accountability/transit-planning
+        - https://www.ttc.ca/transparency-and-accountability/transit-planning/Historic-Subway-Ridership-Reports
+      files: '//cdn\.ttc\.ca/.*(CIP|REIP|Corporate-Plan|boardings|Ridership)[^/]*\.pdf(\?|$)'
+      name_parts: 1
+    # Trips, vehicles, kilometres and staff by year, 2014 on, as web pages.
+    - name: ttc_operating_statistics
+      held: true
+      start: https://www.ttc.ca/transparency-and-accountability/Operating-Statistics
+      follow: '/Operating-Statistics/operating-statistics-+20\d\d$'
+      files: '/Operating-Statistics/operating-statistics-+20\d\d/[^/]*(Conventional|Wheel-Trans|Boardings|Glance|Key-Facts)[^/]*$'
+      name_parts: 2
+    # What the TTC's board was given about budgets, projects and purchases. The site has its
+    # meetings to January 2025; later ones are in the City's meeting system, which refuses scripts.
+    # A script fills the site's own list of meetings, so they are found from its sitemap.
+    - name: ttc_board
+      held: true
+      immutable: true
+      start: https://www.ttc.ca/sitemap-1.xml
+      follow: '/All-public-meetings/(board|budget-committee)/20(1[5-9]|2\d)/[^/]+$'
+      files: '//cdn\.ttc\.ca/.*/20(1[4-9]|2\d)/.*(Budget|Financial|Major_?Project|Capital|Investment_?Plan|Procurement|/\d*_?PA_|Purchase_?Order|Contract_(Award|Amend|Ext)|Re-?Baselin|Capacity_(Req|Enh)|Cost)[^/]*\.pdf(\?|$)'
+      skip: 'Decision|Minutes|Agenda|Notice|Presentation|Pension|CEO|Chief_?Executive|Collective|Litigation'
+      name_parts: 1
+    # Ontario Health: how long patients wait in each emergency department, as a web page. Waits for
+    # surgery and scans are in a search tool only, with no page or file to save.
+    - name: ontario_health_emergency
+      held: true
+      documents:
+        - {url: "https://www.ontariohealth.ca/system/reporting/performance/time-spent-in-emergency-departments.html", title: "Time spent in emergency departments (Ontario Health)", filename: time-spent-in-emergency-departments.html}
+
     # --- Who held office (used by ingest/accountability.py) ---
     # The Library of Parliament's ParlInfo pages fill their tables from this public
     # service. The ministers file is about 60 MB: every minister, deputy and critic
@@ -488,11 +573,13 @@ reports:
 
 # --- Elections Ontario ---------------------------------------------------------
 # Political contributions since 2014, as bulk files. The list is the one the
-# download page shows. Switched off: the site's terms of use forbid scripts and
-# republishing without written consent. Only the owner sets permission: true,
-# once Elections Ontario has given it (see ACCESS_LOG.md).
+# download page shows. The site's terms of use forbid scripts and republishing
+# without written consent. Only the owner sets permission: true. On 2026-12-25
+# the owner did, for fetching alone; publishing waits for the consent (held).
+#   uv run scrapy crawl elections_ontario -a only=CS,RTD
 elections_ontario:
-  permission: false
+  permission: true
+  held: true
   page: https://finances.elections.on.ca/en/downloads
   list_url: https://finances.elections.on.ca/api/bulk-data
 

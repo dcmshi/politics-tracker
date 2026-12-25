@@ -23,6 +23,10 @@ Signals are prompts for a closer look, not proof of waste.
 | Grants by riding | federal grants by the recipient's riding, and who held it that day |
 | About the data | every source, its date and its limits |
 
+## Use the data
+
+Every page is also published as JSON and as Markdown, with a catalogue, schemas and an index for language models. [`docs/data-access.md`](docs/data-access.md) says which file to open, with examples in curl and Python, licences and how to cite. The other documents are listed in [`docs/README.md`](docs/README.md).
+
 ## How it works
 
 ```
@@ -92,7 +96,7 @@ That runs these steps in order. Each can be run alone, and several can be named 
 | Command | What it does | First run | Re-run |
 |---|---|---|---|
 | `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 33 hours, nearly all of it for Ontario's lobbyists registry and MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
-| `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 2 minutes | seconds |
+| `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 5 minutes | seconds |
 | `uv run python pipeline.py analyze` | Reads the saved PDFs: their text on this machine, and figures and findings with a model on OpenRouter once a budget is set ([below](#reading-the-pdfs)) | 8 minutes for the text | seconds |
 | `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb`, then takes the space left by replaced rows out of the file | 3–5 minutes | seconds |
 | `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
@@ -121,22 +125,22 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 
 | Spider | Source |
 |---|---|
-| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Main Estimates, Public Accounts tables (payments by recipient and supplier since 2002-03, Crown corporations, debts written off, losses, taxes owed), travel and hospitality expenses, CanadaBuys (listed here, fetched by the browser step) |
+| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Main Estimates, Public Accounts tables (payments by recipient and supplier since 2002-03, Crown corporations, debts written off, losses, taxes owed), travel and hospitality expenses; CanadaBuys and the federal fund for cities (listed here, fetched by the browser step) |
 | `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, highway programs, ambulance response times, municipal returns, Sunshine List 1996–2020 |
 | `ontario_sunshine` | ontario.ca: Sunshine List 2021 onward |
-| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending, development charges, developers' section 37 contributions |
+| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending, development charges, developers' section 37 contributions; lobbyist registry, 2018 campaign contributions, ambulances and TTC ridership (listed here, fetched by the browser step) |
 | `statcan` | Statistics Canada tables: monthly federal finances and debt, government accounts at every level, universities and school boards, hospitals and care homes, liquor and cannabis, spending by function, CPI, population (also by age), transit trips and fares |
 | `parliament` | Bills (LEGISinfo) with their sponsors, House of Commons votes and how each MP voted |
 | `bank_of_canada` | Interest rates by month: the policy rate, treasury bills, long federal bonds |
 | `commons_expenses` | MPs' quarterly expense summaries and line items |
 | `senate_expenses` | Senators' expense disclosures and line items |
 | `pbo` | Parliamentary Budget Officer publications |
-| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario Estimates and quarterly finances; Ontario bills, votes and members since 1995; TTC budget notes and airport screening reports |
+| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario Estimates and quarterly finances; Ontario bills, votes and members since 1995; TTC budget notes and airport screening reports; two pages on federal funds for cities (fetched by the browser step) |
 | `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, Finance Canada's Fiscal Reference Tables, CIHI, municipal returns, Elections Canada's contributions |
 | `ethics_registry` | Federal ethics commissioner: gifts, sponsored travel, recusals, orders and penalties |
 | `ontario_expenses` | Travel, meal and hospitality claims of Ontario ministers, their staff and senior public servants |
 | `ontario_lobbyists` | Ontario's lobbyists registry, read through its search form. The first full reading takes about 16 hours of running time and can be stopped and continued; later ones about an hour |
-| `elections_ontario` | Contributions in Ontario. Switched off until Elections Ontario consents (`permission` in `sources.yaml`) |
+| `elections_ontario` | Contributions in Ontario. [Held](#data-that-is-held): fetched only when named, and never published until Elections Ontario consents |
 
 **A normal pull keeps everything current.** `pipeline.py pull` passes no arguments, so what a spider fetches is decided in `sources.yaml`:
 
@@ -159,11 +163,26 @@ How the spiders behave:
 - Files are saved unchanged under `data/raw/<spider>/<source>/`. Files of 200 MB or more are streamed to disk.
 - State for incremental runs is kept under `data/raw/_state/`; per-run logs under `data/raw/_logs/` and `data/raw/_pulls/`.
 - If a site's firewall starts sending web pages in place of PDFs, nothing more is requested from it in that run.
+- What is marked `held: true` is left out of a normal pull: see [below](#data-that-is-held).
 - Files that robots.txt keeps from them are only listed, in `data/raw/_blocked/`. The `browser` step (`tracker_scrapers/browser_fetch.py`) fetches those whose dataset has `browser: true` in `sources.yaml`, and leaves the rest. It skips unchanged files the same way the spiders do.
 
-The raw files are not committed (over 11 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours.
+The raw files are not committed (over 11 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours. Files that are held are listed apart, in `inventory/held.csv`.
 
 Sources we could not fetch, and open questions about data we did fetch, are in [`ACCESS_LOG.md`](ACCESS_LOG.md).
+
+### Data that is held
+
+Four publishers (Elections Ontario, Metrolinx, the TTC and Ontario Health) ask in their terms for written consent before their data is reused. Their datasets carry `held: true` in `sources.yaml`. Held data is for the maintainer's own analysis, and the code keeps it off the site:
+
+| Step | What `held: true` does |
+|---|---|
+| pull | the dataset is fetched only when it is named: `uv run scrapy crawl reports -a only=ttc_board` |
+| analyze | none of its documents goes to a model, named or not; their text can be read on this machine (`python -m analysis text --only ttc_board`) |
+| ingest | it is loaded into the schema `held`, in place of `raw` and `core` |
+| export | stops with an error if anything it writes would read that schema or cite such a source (`export/held.py`) |
+| inventory | its files are listed in `inventory/held.csv` |
+
+The About page names what is held, without a figure. **To publish it**, add the publisher's written consent to [`consents.yaml`](consents.yaml), write `held: false` on the dataset, and run `ingest` and `export`: the data moves to the published tables. Either step alone changes nothing.
 
 ## Reading the PDFs
 
@@ -231,7 +250,8 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.expenses` | an expense claimed by or for a named person or office |
 | `core.donations` | one contribution to a party, riding association, candidate or contestant, without the donor's name |
 | `core.lobbying_registrations`, `core.lobbying_subjects`, `core.lobbying_targets` | one lobbying registration; a subject it is about; an office it names |
-| `core.lobbying_communications` | one contact between a lobbyist and an official (empty: the federal files are not reachable yet) |
+| `core.lobbying_communications` | one official contacted on one day about one registration (Toronto; the federal files are not reachable yet) |
+| `core.lobbying_funding` | a government whose money a lobbying client says it got |
 | `core.ethics_disclosures` | one gift, trip, recusal, order or penalty in an ethics registry |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
 | `core.infrastructure_projects` | one infrastructure project |
@@ -268,11 +288,14 @@ Every run also writes what programs read, from those files and the list of pages
 
 | File on the site | Holds |
 |---|---|
-| `/llms.txt`, `/llms-full.txt` | the site in brief with links to everything below; all summaries in one file |
+| `/llms.txt` | the index: one line on every page and file, by what a reader wants to do |
+| `/llms-full.txt` | every page in brief: its finding, main figures and sections, without tables |
 | `/data/index.json` | the catalogue: every data file with its contents, governments, sources, licences, ways of counting, dates, size and schema |
-| `/summaries/<page>.md` | each page in Markdown, with the basis, period and source of every figure |
+| `/summaries/<page>.md` | each page in Markdown, with the basis, period and source of every figure; a long one is split into `/summaries/<page>/<section>.md` |
 | `/schema/*.schema.json` | the JSON Schema of every data file, written by `npm run validate-data -- --schema` |
 | `/sitemap.xml`, `/robots.txt` | the pages and summaries, for crawlers |
+
+How to use them is in [`docs/data-access.md`](docs/data-access.md).
 
 ## Development
 
@@ -304,8 +327,10 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 | `TODO.md` | manual checks and build phases |
 | `CONTRIBUTING.md` | how to report a wrong figure, and how to add to the project |
 | `AGENTS.md` | layout, commands, rules and recipes for coding agents |
+| `docs/` | how to read and reuse the published data; a list of all documents |
 | `render.yaml` | how the site is hosted on Render |
 | `sources.yaml` | every dataset the spiders pull |
+| `consents.yaml` | written consents of publishers whose terms ask for one |
 | `apis.yaml` | every official API looked at, with its limits and terms, and whether it is used |
 | `tracker_scrapers/` | Scrapy project |
 | `analysis/` | reads saved documents: settings, prompts, output formats |

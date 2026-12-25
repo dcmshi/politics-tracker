@@ -136,7 +136,7 @@
 			"fiscal_year": "2025",
 			"name": "Sample Division A",
 			"amount": 8500000000,
-			"change_real": 0.0081,
+			"change_real": -0.0486,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [],
@@ -148,7 +148,7 @@
 					"sector": "health",
 					"amount": 4250000000,
 					"share": 0.5,
-					"change_real": 0.0376,
+					"change_real": 0.0841,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -158,7 +158,7 @@
 					"sector": "health",
 					"amount": 4250000000,
 					"share": 0.5,
-					"change_real": 0.0572,
+					"change_real": -0.0243,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -171,7 +171,7 @@
 					"sector": null,
 					"amount": 4250000000,
 					"share": 0.5,
-					"change_real": -0.0468,
+					"change_real": -0.0772,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -181,7 +181,7 @@
 					"sector": null,
 					"amount": 4250000000,
 					"share": 0.5,
-					"change_real": -0.0224,
+					"change_real": -0.0325,
 					"change_status": "ok",
 					"plan": null
 				}

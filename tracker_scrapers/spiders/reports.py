@@ -6,7 +6,8 @@ source page on every item, more than one level of pages, and saving the web
 page itself when a report has no file to download.
 
 Per site:
-    start:     page or list of pages to begin from (optional)
+    start:     page or list of pages to begin from; it can be a sitemap (XML), for sites whose own
+               lists are filled by a script (optional)
     next:      pagination links on the start pages (optional)
     follow:    links to visit, applied at every level down to `depth`
     depth:     how many levels below the start page to follow (default 1)
@@ -30,6 +31,8 @@ Per site:
     save_page: true to save a followed page when nothing on it matches `files`
     documents: fixed list of {url, title, filename, date} to download, for
                files that no reachable page lists (optional)
+    robots_blocked: true to list the files for the browser step instead of
+               requesting them, as for the portals (optional)
 
 Item fields: title (heading of the page the link was on), listed_as (how the
 list page named that page), link_text, date (if known), found_on (that page's
@@ -46,7 +49,7 @@ from pathlib import PurePosixPath
 from urllib.parse import unquote, urldefrag, urlparse
 
 import scrapy
-from scrapy.http import TextResponse
+from scrapy.http import TextResponse, XmlResponse
 from w3lib.url import safe_url_string
 
 from tracker_scrapers.base import TrackerSpider
@@ -150,7 +153,9 @@ class ReportsSpider(TrackerSpider):
             path = PurePosixPath(filename)
             filename = f"{path.stem}~{tag}{path.suffix}"
         meta["immutable"] = bool(meta.get("immutable") or site.get("immutable"))
-        return self.file_item(site["name"], url, filename=filename, title=title, **meta)
+        return self.listed_only(
+            self.file_item(site["name"], url, filename=filename, title=title, **meta), site
+        )
 
     def links(self, response, site):
         """Links on the page as {url: text}, without the site's menus.
@@ -160,15 +165,21 @@ class ReportsSpider(TrackerSpider):
         """
         found = {}
         menus = "ancestor::nav or ancestor::header or ancestor::footer"
-        for anchor in response.xpath(f"//a[@href][ancestor::main or not({menus})]"):
-            url = urldefrag(response.urljoin(anchor.attrib["href"].strip())).url
+        anchors = [
+            (anchor.attrib["href"], anchor.css("*::text").getall())
+            for anchor in response.xpath(f"//a[@href][ancestor::main or not({menus})]")
+        ]
+        if isinstance(response, XmlResponse):
+            anchors = [(address, []) for address in response.xpath("//*[local-name()='loc']/text()").getall()]
+        for address, words in anchors:
+            url = urldefrag(response.urljoin(address.strip())).url
             if not url.startswith("http"):
                 continue
             if "rewrite" in site:
                 url = re.sub(site["rewrite"][0], site["rewrite"][1], url)
             if site.get("skip") and re.search(site["skip"], url, re.IGNORECASE):
                 continue
-            text = clean(anchor.css("*::text").getall())
+            text = clean(words)
             # The same file is often linked by a picture and again by words.
             found[url] = found.get(url) or text
             if "derive" in site and re.search(site["derive"][0], url):

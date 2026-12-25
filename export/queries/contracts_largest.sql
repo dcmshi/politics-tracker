@@ -12,7 +12,7 @@ WITH cut AS (
 ), marked AS (
     SELECT DISTINCT level, reference, name_key, value, other_reference FROM possible_duplicates WHERE kind = 'contracts'
 )
-SELECT c.level, contract_id, organization, vendor_name AS vendor, left(description, 160) AS description,
+SELECT c.level, contract_id, organization, organization_name_kind, vendor_name AS vendor, vendor_name_kind, left(description, 160) AS description,
     contract_date, c.value, original_value, procurement_method, number_of_bids, m.other_reference AS possible_duplicate_of
 FROM largest c
 LEFT JOIN marked m ON (m.level, m.reference, m.name_key, m.value) = (c.level, c.contract_id, c.vendor_key, c.value)

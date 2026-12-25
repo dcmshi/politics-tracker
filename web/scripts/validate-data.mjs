@@ -93,7 +93,7 @@ for (const [folder, sample] of [['static/data', false], ['static/data/sample', t
 		if (sample || !file.startsWith('sample/')) checkFile(`${folder}/${file}`, schemaOf(file.slice(0, -5)), sample);
 	}
 }
-/** What the catalogue and llms.txt say is published, against what is. */
+/** What the catalogue, llms.txt and llms-full.txt say is published, against what is. */
 function checkCatalogue() {
 	const problems = [];
 	const at = (path) => `${root}/static${path}`;
@@ -101,17 +101,24 @@ function checkCatalogue() {
 	const published = jsonIn(at('/data')).filter((f) => !f.startsWith('sample/') && f !== 'index.json').map((f) => `/data/${f}`);
 	const { site, files: listed } = JSON.parse(readFileSync(at('/data/index.json'), 'utf8'));
 	const counted = new Set();
-	for (const { path, schema, summary, files, bytes } of listed) {
+	const summaries = new Set();
+	for (const { path, schema, summary, summary_parts, files, bytes } of listed) {
 		const found = published.filter((f) => patternOf(path).test(f));
 		found.forEach((f) => counted.add(f));
 		const size = found.reduce((sum, f) => sum + statSync(at(f)).size, 0);
 		if (found.length !== files || size !== bytes) problems.push(`${path} is listed as ${files} files of ${bytes} bytes; there are ${found.length} of ${size}`);
-		for (const other of [schema, summary]) if (other && !existsSync(at(other))) problems.push(`${path} names ${other}, which does not exist`);
+		const texts = [summary, ...summary_parts.map((part) => part.path)];
+		texts.forEach((text) => summaries.add(text));
+		for (const other of [schema, ...texts]) if (other && !existsSync(at(other))) problems.push(`${path} names ${other}, which does not exist`);
 	}
 	for (const f of published) if (!counted.has(f)) problems.push(`${f} is not in the catalogue`);
-	for (const [, path] of readFileSync(at('/llms.txt'), 'utf8').matchAll(/\]\(([^)]+)\)/g))
-		if (path.startsWith(`${site}/`) && !path.includes('{') && !existsSync(at(path.slice(site.length)))) problems.push(`llms.txt links to ${path}, which does not exist`);
-	console.log(`${problems.length ? 'FAIL' : 'ok  '}  the catalogue and llms.txt list what is published`);
+	for (const f of readdirSync(at('/summaries'), { recursive: true }).map((f) => `/summaries/${f.replaceAll('\\', '/')}`))
+		if (f.endsWith('.md') && !summaries.has(f)) problems.push(`${f} is not in the catalogue`);
+	// Links in brackets, and addresses written out.
+	for (const file of ['/llms.txt', '/llms-full.txt'])
+		for (const [address] of readFileSync(at(file), 'utf8').matchAll(new RegExp(`${site.replaceAll('.', '\\.')}/[^\\s)<{]+\\.\\w+(?![^\\s)]*[<{])`, 'g')))
+			if (!existsSync(at(address.slice(site.length)))) problems.push(`${file} links to ${address}, which does not exist`);
+	console.log(`${problems.length ? 'FAIL' : 'ok  '}  the catalogue and the files for language models list what is published`);
 	for (const p of problems) console.log(`        ${p}`);
 	if (problems.length) console.log('        Run the export again: uv run python -m export');
 	return problems.length === 0;

@@ -1,0 +1,93 @@
+name,match,evidence
+A&W,whole,Restaurants of A&W Food Services of Canada Inc.
+Air Canada,start,Vendor in federal contracts: AIR CANADA
+Amazon,start,Vendor in federal contracts: Amazon.Com Inc
+Apple,whole,Vendor in federal contracts: Apple Canada Inc.
+The Bay,whole,Stores of Hudson's Bay Company; vendor in federal contracts: Hudson's Bay Company
+Bell,whole,Vendor in federal contracts: Bell Canada Inc.
+Bell Aliant,start,Vendor in federal contracts: Bell Aliant Regional Communications Lp
+Bell Canada,start,Vendor in federal contracts: Bell Canada Inc.
+Bell Mobility,start,Vendor in federal contracts: Bell Mobility Inc.
+Bell MTS,start,Vendor in federal contracts: Bell MTS Inc
+Best Buy,start,Vendor in federal contracts: Best Buy Canada Ltd
+Best Western,start,Vendor in federal contracts: Best Western International Inc.
+BMO,whole,Bank of Montreal; vendor in federal contracts: BMO Nesbitt Burns Inc.
+Boston Pizza,start,Vendor in federal contracts: BOSTON PIZZA
+Bulk Barn,start,Stores of Bulk Barn Foods Limited
+Canva,start,Vendor in federal contracts: Canva Pty Ltd
+Château Laurier,start,Vendor in federal contracts: CHATEAU LAURIER HOTEL LP
+CIBC,whole,Canadian Imperial Bank of Commerce; vendor in federal contracts: Cibc Trust Corporation
+Cirque du Soleil,start,Vendor in federal contracts: Cirque du Soleil Inc.
+CN,whole,Canadian National Railway Company
+Costco,start,Vendor in federal contracts: Costco Wholesale Canada Inc
+Couche-Tard,whole,Stores of Alimentation Couche-Tard Inc.
+Culligan,start,Vendor in federal contracts: CULLIGAN OF CANADA ULC
+Desjardins,whole,Desjardins Group; vendor in federal contracts: Desjardins General Insurance Inc
+Dollar Tree,start,Stores of Dollar Tree Inc.
+Dollarama,start,Stores of Dollarama Inc.
+Eventbrite,start,Ticket service of Eventbrite Inc.
+Fairmont Château Laurier,start,Vendor in federal contracts: Fairmont Chateau Laurier
+Fido,whole,Vendor in federal contracts: Fido Solutions Inc.
+FIFA,whole,The world football federation
+Fortis BC,start,Vendor in federal contracts: Fortis BC Electricity
+Giant Tiger,start,Stores of Giant Tiger Stores Limited
+The Globe and Mail,start,Vendor in federal contracts: The Globe And Mail Inc
+GoDaddy,start,Web hosting of GoDaddy Inc.
+Google,start,Vendor in federal contracts: Google Inc
+Grand & Toy,start,Vendor in federal contracts: Grand & Toy Ltd
+Haworth,whole,Vendor in federal contracts: Haworth Ltd
+Hilton,whole,Vendor in federal contracts: Hilton Worldwide Holdings Inc.
+Home Depot,start,Vendor in federal contracts: Home Depot of Canada Inc
+Home Hardware,start,Vendor in federal contracts: Home Hardware Stores Ltd
+HubSpot,start,Software of HubSpot Inc.
+IGA,whole,Stores of Sobeys Inc.; vendor in federal contracts: IGA
+Indigo,whole,Book stores of Indigo Books & Music Inc.
+Jean Coutu,whole,Drug stores of the Jean Coutu Group (PJC) Inc.
+Korn Ferry,start,Vendor in federal contracts: Korn Ferry (CA) Ltd
+LCBO,whole,Liquor Control Board of Ontario
+Leger,whole,Vendor in federal contracts: Leger Marketing Inc.
+Long & McQuade,start,Vendor in federal contracts: Long & McQuade Limited
+Lowe's,whole,"Vendor in federal contracts: Lowe's Companies, Inc."
+Lyft,start,Rides of Lyft Inc.
+Mailchimp,start,E-mail service of Intuit Inc.
+Marriott,whole,Vendor in federal contracts: Marriott International Inc
+McDonald's,whole,Restaurants of McDonald's Restaurants of Canada Limited
+Meta,whole,"Vendor in federal contracts: Meta Platforms, Inc"
+Michaels,whole,Vendor in federal contracts: MICHAELS OF CANADA ULC
+Microsoft,start,Vendor in federal contracts: Microsoft Canada Co
+Morneau Shepell,start,Vendor in federal contracts: Morneau Shepell Ltd
+The New York Times,start,Newspaper of The New York Times Company
+No Frills,whole,Stores of Loblaws Inc.; vendor in federal contracts: No Frills
+OpenAI,start,Software of OpenAI L.L.C.
+Petro-Canada,start,Vendor in federal contracts: Pétro-Canada Inc.
+Pharmaprix,start,Drug stores of Shoppers Drug Mart Inc.
+Pizza Pizza,start,Restaurants of Pizza Pizza Limited
+Porter,whole,Porter Airlines
+Porter Airlines,start,Vendor in federal contracts: PORTER AIRLINES (CANADA) LIMITED
+RBC,whole,Royal Bank of Canada; vendor in federal contracts: RBC DOMINION SECURITIES LTD.
+Real Canadian Superstore,start,Stores of Loblaws Inc.
+Rogers,whole,Vendor in federal contracts: Rogers Media Inc
+Rogers Business,start,Service of Rogers Communications Canada Inc.
+Rona,whole,Vendor in federal contracts: Rona Inc
+SAQ,whole,Société des alcools du Québec
+Shaw,whole,Vendor in federal contracts: SHAW CABLESYSTEMS LTD.
+Shaw Business,start,Service of Shaw Cablesystems
+Shaw Cable,start,Service of Shaw Cablesystems
+Shaw Cablesystems,start,Vendor in federal contracts: SHAW CABLESYSTEMS LTD.
+Shaw Direct,start,Vendor in federal contracts: SHAW DIRECT
+Shoppers Drug Mart,start,Vendor in federal contracts: Shoppers Drug Mart Inc
+Squarespace,start,Web hosting of Squarespace Inc.
+St-Hubert,whole,Restaurants of Groupe St-Hubert Inc.
+Staples,whole,Vendor in federal contracts: Staples Canada Ulc
+Starbucks,start,Coffee shops of Starbucks Corporation
+Subway,whole,Vendor in federal contracts: Subway Ip Inc.
+TD,whole,Toronto-Dominion Bank
+TekSavvy,start,Internet service of TekSavvy Solutions Inc.
+Thomson Reuters,start,Vendor in federal contracts: Thomson Reuters Canada Ltd
+Tim Hortons,start,Vendor in federal contracts: Tim Hortons Inc.
+Uber,start,Rides and meals of Uber Technologies Inc.
+VIA Rail,start,Vendor in federal contracts: VIA RAIL CANADA INC.
+Virgin Mobile,start,Phone service of Bell Mobility Inc.
+Vistaprint,start,Printing by Vistaprint
+Walmart,start,Vendor in federal contracts: Walmart Inc
+World Vision,start,World Vision Canada

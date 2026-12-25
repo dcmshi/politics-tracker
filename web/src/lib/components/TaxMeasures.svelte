@@ -29,7 +29,7 @@
 	</Fold>
 	<Browse
 		title="Every tax measure with an estimate"
-		remote={{ count: data.rows, load: () => loadFile({ sample: page.sample() }, 'federal/tax_measures') }}
+		remote={{ count: data.rows, load: () => loadFile({ sample: page.sample() }, 'federal_finances/tax_measures') }}
 		{columns}
 		searchLabel="Search tax measure"
 	/>

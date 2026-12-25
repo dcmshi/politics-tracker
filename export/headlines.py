@@ -9,9 +9,11 @@ too little data for its rule; the site then falls back to the topic title. Rules
 """
 
 from datetime import date
+from statistics import median
 
 from export.common import period_words
 from export.config import GOVERNMENTS, LEVEL_LABEL
+from ingest.toronto_offices import COUNCILLORS, MAYOR
 
 SMALL_CHANGE = 0.01  # less than 1% either way is "about the same"
 FULL_CHART = 15  # rows a bar chart is cut to
@@ -30,6 +32,11 @@ def money(amount):
             digits = 0 if size / unit >= 99.95 else 1
             return f"{sign}${size / unit:,.{digits}f}".removesuffix(".0") + f" {word}"
     return f"{sign}${size:,.0f}"
+
+
+def and_list(words):
+    """['A', 'B', 'C'] -> 'A, B and C'."""
+    return " and ".join(filter(None, [", ".join(words[:-1]), *words[-1:]]))
 
 
 def pct(fraction, digits=0):
@@ -170,14 +177,46 @@ def pay_trend(block):
     return f"An MP's base pay {verb} after inflation between {start[:4]} and {end[:4]}, {word} {money(now)} {dollars}"
 
 
+def result(amount):
+    """-39.3e9 -> 'a deficit of $39.3 billion'."""
+    return f"a {'deficit' if amount < 0 else 'surplus'} of {money(abs(amount))}"
+
+
 def balance(block):
+    """The monthly count, and what became of it: 'By the monthly accounts, 2025-26 ended with a federal deficit of $55.3 billion; ...'."""
     rows = [row for row in block["rows"] if not row["partial_label"]] if block else []
     if not rows:
         return None
     last = rows[-1]
-    gap = last["balance"]
+    gap, final = last["balance"], last["final_balance"]
+    if final is not None:
+        return (
+            f"The federal government ended {last['fiscal_year']} with {result(final)} in its final accounts; the monthly accounts, before "
+            f"year-end changes, had shown {result(gap)}"
+        )
     words = "more than its revenue" if gap < 0 else "less than its revenue"
-    return f"The federal government spent {money(abs(gap))} {words} in {last['fiscal_year']}"
+    return f"The federal government spent {money(abs(gap))} {words} in {last['fiscal_year']}, before year-end changes"
+
+
+def balance_changes(block):
+    """'The final accounts for 2025-26 put the federal deficit $16 billion smaller than the monthly ones; since 2017-18 the
+    usual change is $6.8 billion, up or down'."""
+    rows = [row for row in block["rows"] if not row["restated"]] if block else []
+    if len(rows) < 3:
+        return None
+    last = rows[-1]
+    middle = median(abs(row["change"]) for row in rows)
+    way = "smaller" if last["change"] > 0 else "larger"
+    # The words only fit when both counts are deficits; otherwise the result is said to be higher or lower.
+    said = (
+        f"put the federal deficit {money(abs(last['change']))} {way} than the monthly ones"
+        if last["monthly"] < 0 and last["final"] < 0
+        else f"put the federal result {money(abs(last['change']))} {'higher' if last['change'] > 0 else 'lower'} than the monthly ones"
+    )
+    return (
+        f"The final accounts for {last['fiscal_year']} {said}; since {rows[0]['fiscal_year']} the usual change is {money(middle)}, up or "
+        "down"
+    )
 
 
 def monthly_balance(block):
@@ -444,10 +483,12 @@ def year_end(block):
 
 
 def _initiatives(rows):
-    """'12 programs', '3 organizations' or '15 organizations and programs'."""
+    """'12 programs', '3 organizations', '15 organizations and programs' or '1 government'."""
     programs = sum(row["program"] is not None for row in rows)
     one = len(rows) == 1
-    if programs == len(rows):
+    if all(row["id"] == row["level"] for row in rows):
+        noun = "government" if one else "governments"
+    elif programs == len(rows):
         noun = "program" if one else "programs"
     elif programs:
         noun = "organizations and programs"
@@ -480,7 +521,7 @@ def signal(definition, raised, marked):
     only = sum(found <= set(marked["years"]) for found in years)
     parts = []
     if often:
-        parts.append(f"{often:,} in three or more years")
+        parts.append(f"{'all' if 1 < often == len(raised) else f'{often:,}'} in three or more years")
     if only:
         parts.append(f"{only:,} only in {marked['label']}")
     return f"{text}: {' and '.join(parts)}" if parts else text
@@ -825,6 +866,22 @@ def over_plan(block, bodies):
     return f"{count} {bodies} came in above the plan for {block['fiscal_year']}"
 
 
+def funded(block):
+    """'School boards were furthest over plan in 2023-24: they spent $4.7 billion more than planned and took in $4.8 billion more'."""
+    spent, earned = (dict(points_of(block, key)) if block else {} for key in ("spending", "revenue"))
+    days = [day for day in spent if day in earned]
+    if not days:
+        return None
+    most = max(days, key=lambda day: spent[day])
+    if spent[most] <= 0:
+        return None
+    more = f"{money(abs(earned[most]))} {'more' if earned[most] >= 0 else 'less'}"
+    return (
+        f"School boards were furthest over plan in {period(most, block['grain'])}: they spent {money(spent[most])} more than planned and took in "
+        f"{more}"
+    )
+
+
 def spent_and_planned(block, subject):
     """'Ontario's 72 school boards spent $33.4 billion in 2024-25, 4% more than they had planned'."""
     spent, planned = (points_of(block, key) if block else [] for key in ("spent", "budget"))
@@ -1034,6 +1091,28 @@ def place_among(block, name, noun):
     return f"{name}’s {each(row['value'])} a trip was the {ordinal} of {len(labels)} {noun} in {block['period_label']}"
 
 
+def batch_reports(entries, totals, largest, period_label):
+    """'562 batch reports stand for $34.7 billion of federal grants, 2018-19 to 2025-26; 88% of it is from Veterans Affairs Canada'."""
+    total = sum(totals.values())
+    return (
+        f"{entries:,} batch {'report stands' if entries == 1 else 'reports stand'} for {money(total)} of federal grants, "
+        f"{period_label}; {pct(totals[largest] / total)} of it is from {largest}"
+    )
+
+
+def against_past(block, years):
+    """'Fares paid 37% of the TTC's running cost in 2025, against 61% on average from 2015 to 2019'."""
+    values = _values((block or {}).get("nominal", []), "toronto")
+    average = _values((block or {}).get("nominal", []), "average")
+    now = max((day for day, value in values.items() if value is not None), default=None)
+    if not now or not average:
+        return None
+    return (
+        f"Fares paid {pct(values[now])} of the TTC’s running cost in {period(now, 'year')}, against {pct(average[now])} on average "
+        f"from {years}"
+    )
+
+
 def go_subsidy(block):
     values = _values((block or {}).get("nominal", []), "subsidy")
     now = max(values, default=None)
@@ -1063,6 +1142,47 @@ def trips_by_agency(block):
         "about the same than in", "about as many as in"
     )
     return "; ".join([text, *(f"{name} {now / 1e6:,.0f} million, {words}" for name, now, words, _ in rest)])
+
+
+def trips_long_run(block):
+    """The newest year against the year with most trips."""
+    points = points_of(block, "trips") if block else []
+    if len(points) < 3:
+        return None
+    (day, now), (peak, most) = points[-1], max(points, key=lambda point: point[1])
+    if day == peak:
+        return f"The TTC carried {now / 1e6:,.0f} million trips in {day[:4]}, more than in any year since {points[0][0][:4]}"
+    return (
+        f"The TTC carried {now / 1e6:,.0f} million trips in {day[:4]}, {pct(1 - now / most)} fewer than in {peak[:4]}, when it had most since "
+        f"{points[0][0][:4]}"
+    )
+
+
+def city_fund(block):
+    """'Ottawa set aside $184 million for Toronto in 2026-27 from the fund for cities and towns'."""
+    points = points_of(block, "set_aside") if block else []
+    if not points:
+        return None
+    day, now = points[-1]
+    return f"Ottawa set aside {money(now)} for Toronto in {period(day, 'year')} from its Community-Building Fund, once the Gas Tax Fund"
+
+
+def fund_cities(block, total):
+    if not block:
+        return None
+    top = block["rows"][0]
+    return f"{top['label']} has {pct(top['value'] / total)} of the {money(total)} set aside for Ontario’s municipalities in {block['period_label']}"
+
+
+def transit_fund(block, total):
+    named = [row for row in block["rows"] if not row["label"].startswith("Multiple")] if block else []
+    if not named:
+        return None
+    top = named[0]
+    return (
+        f"The {top['label'].removeprefix('The ')} is set to get {money(top['value'])} over ten years from the Canada Public Transit Fund’s steady "
+        f"part, {pct(top['value'] / total)} of it"
+    )
 
 
 def finished_late(rows, months):
@@ -1172,6 +1292,37 @@ def ambulances(rows, year):
         f"Toronto's ambulances met their own target for {'all' if met == len(known) else met} {'' if met == len(known) else 'of '}"
         f"{len(known)} kinds of call in {year}; the lowest share reached in time was {pct(worst['actual_share'])}"
     )
+
+
+def ambulance_trend(block):
+    """'Toronto's ambulances reached 81% of sudden cardiac arrests in time in 2024, against 87% in 2014'."""
+    found = block and long_run(block, "arrest", real=False)
+    if not found:
+        return None
+    (start, before), (end, now) = found
+    return f"Toronto’s ambulances reached {pct(now)} of sudden cardiac arrests in time in {end[:4]}, against {pct(before)} in {start[:4]}"
+
+
+def ambulance_calls(block):
+    found = block and long_run(block, "calls", real=False)
+    if not found:
+        return None
+    (start, before), (end, now) = found
+    return f"Toronto’s ambulances had {now:,.0f} emergency calls in {end[:4]}, {_more(now, before, 'more', 'fewer')} than in {start[:4]}"
+
+
+def clock(minutes):
+    """14.8 -> '14 min 48 s'."""
+    whole, rest = divmod(round(minutes * 60), 60)
+    return f"{whole} min {rest} s" if rest else f"{whole} min"
+
+
+def ambulance_wait(block):
+    found = block and long_run(block, "wait", real=False)
+    if not found:
+        return None
+    (start, before), (end, now) = found
+    return f"In {end[:4]} nine of ten life-threatening calls in Toronto were reached within {clock(now)}, against {clock(before)} in {start[:4]}"
 
 
 def older_people(block):
@@ -1343,6 +1494,107 @@ def lobbyists(block):
     return (
         f"{total:,} lobbying registrations were active in Ontario on {block['period_label']}; {pct(top['value'] / total)} of them were by "
         f"{lower_first(top['label'])}"
+    )
+
+
+# --- Toronto: contributions in the city election, and who lobbies whom -------------------------------
+
+
+def city_offices(block):
+    """'Candidates for city councillor in Toronto received $5.4 million in 2018, those for mayor $3.3 million ...'."""
+    if not block:
+        return None
+    first, *rest = [f"for {lower_first(row['label'])}" for row in block["rows"]]
+    amounts = [money(row["value"]) for row in block["rows"]]
+    parts = [f"Candidates {first} in Toronto received {amounts[0]} in {block['period_label']}"]
+    parts += [f"those {who} {amount}" for who, amount in zip(rest, amounts[1:], strict=True)]
+    return parts[0] + (f", {and_list(parts[1:])}" if rest else "")
+
+
+def city_mayor(block, total):
+    if not block:
+        return None
+    top = block["rows"][0]
+    return (
+        f"{top['label']} received {pct(top['value'] / total)} of the {money(total)} given to candidates for mayor of Toronto in "
+        f"{block['period_label']}"
+    )
+
+
+def city_gift_sizes(block):
+    """How much of the money for each office came in large contributions, highest first."""
+    keys = ("up_to_200", "up_to_500", "up_to_1000", "above_1000")
+    parts = sorted(
+        (
+            (row["above_1000"] / sum(row[key] for key in keys), row["office"])
+            for row in (block or {}).get("rows", [])
+        ),
+        reverse=True,
+    )
+    if len(parts) < 2:
+        return None
+    (high, most), (low, least) = parts[0], parts[-1]
+    return (
+        f"Contributions above $1,000 made up {pct(high)} of the money for candidates for {lower_first(most)} in {block['period_label']}, and "
+        f"{pct(low)} of the money for those for {lower_first(least)}"
+    )
+
+
+def city_contacts(block):
+    """The newest year against the one before, and what part of it was with council."""
+    if not block:
+        return None
+    lines = {line["key"]: [value for _, value in line["points"]] for line in block["series"]}
+    years = [day[:4] for day, _ in block["series"][0]["points"]]
+    totals = [sum(values) for values in zip(*lines.values(), strict=True)]
+    before = (
+        f", {_more(totals[-1], totals[-2], 'more', 'fewer')} than in {years[-2]}" if len(totals) > 1 else ""
+    )
+    return (
+        f"Lobbyists reported {totals[-1]:,} contacts with public office-holders in Toronto in {years[-1]}{before}; "
+        f"{pct(lines['members'][-1] / totals[-1])} were with members of council and {pct(lines['member_staff'][-1] / totals[-1])} with their staff"
+    ).replace("about the same than", "about as many as")
+
+
+def city_contacted(block, total):
+    """What part went to council, and the division contacted most."""
+    if not block:
+        return None
+    council = [row for row in block["rows"] if row["label"] in (COUNCILLORS, MAYOR)]
+    others = [row for row in block["rows"] if row not in council]
+    if not council or not others:
+        return None
+    part = pct(sum(row["value"] for row in council) / total)
+    top = others[0]
+    return (
+        f"Council offices, the mayor’s with them, had {part} of the contacts lobbyists reported in Toronto in {block['period_label']}; of all other "
+        f"offices, {top['label']} had most, {top['value']:,}"
+    )
+
+
+def city_subjects(block, total):
+    if not block:
+        return None
+    first, *rest = block["rows"]
+    second = f", and {rest[0]['label']} of {pct(rest[0]['value'] / total)}" if rest else ""
+    return f"{first['label']} was a subject of {pct(first['value'] / total)} of the contacts in {block['period_label']}{second}"
+
+
+def city_clients(block):
+    return top_bar(block, "{name} had most reported contacts of all clients named here in {period}: {value}")
+
+
+def city_funding(block, active):
+    found = {row["level"]: row["value"] for row in block["rows"]} if block else {}
+    parts = [
+        f"{found[level]:,} say that the client gets money from {who}"
+        for level, who in (("federal", "Ottawa"), ("ontario", "Ontario"), ("toronto", "the City"))
+        if found.get(level)
+    ]
+    if not parts or not active:
+        return None
+    return f"Of {active:,} active registrations in Toronto, " + and_list(
+        [parts[0], *(part.replace("say that the client gets money from", "from") for part in parts[1:])]
     )
 
 

@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from export.access import FULL_LIMIT, one_file
+from export.access import GUIDE, llms, overview
 from export.common import time_series
-from export.config import NAMED_ITEMS
-from export.site import FILES, PAGES, RULES, setting
+from export.config import NAMED_ITEMS, OVERVIEW_LIMIT, SUMMARY_LIMIT
+from export.site import FILES, GROUPS, PAGES, RULES, setting
 from export.sources import LICENCES, SOURCES, STATCAN_LICENCE, attribution, licence_rows
-from export.summaries import find, lines, summary
+from export.summaries import documents, find, lines
 from ingest.common import connect, replace_source
 
 ROOT = Path(__file__).parents[1]
@@ -19,7 +19,7 @@ STATIC = ROOT / "web" / "static"
 # Fields of a page that its summary prints in their own way, or that only the charts need.
 HANDLED = {
     "meta", "answer", "answer_counted", "stats", "notes", "differences", "level",
-    "programs_budget_label", "panel_headlines", "marked_years", "public_salaries", "annual_accounts", "record_lists",
+    "programs_budget_label", "panel_headlines", "marked_years", "public_salaries", "record_lists",
 }  # fmt: skip
 
 
@@ -28,7 +28,10 @@ def published(name):
 
 
 def text_of(name):
-    return (STATIC / "summaries" / f"{name}.md").read_text(encoding="utf-8")
+    """A page's summary, with the files of its sections if it is split."""
+    folder = STATIC / "summaries"
+    paths = [folder / f"{name}.md", *sorted((folder / name).glob("*.md"))]
+    return "\n".join(path.read_text(encoding="utf-8") for path in paths)
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -49,9 +52,14 @@ def test_titles_are_the_ones_on_the_site():
         if path.suffix in {".svelte", ".ts"}
     )
     # "Contracts awarded without competition: by value" is one panel of a chart with that title.
-    titles = {page.title for page in PAGES.values()} | {
-        section.title.split(": ")[0] for page in PAGES.values() for section in page.sections
-    }
+    titles = (
+        {page.title for page in PAGES.values()}
+        | {
+            GROUPS[name]
+            for name in ("debt", "uncollected", "tax_measures", "crown_corporations", "school_boards")
+        }
+        | {section.title.split(": ")[0] for page in PAGES.values() for section in page.sections}
+    )
     own = {
         "Expenses, by group of members",
         "What can be explored",
@@ -64,9 +72,21 @@ def test_titles_are_the_ones_on_the_site():
 @pytest.mark.parametrize("name", PAGES)
 def test_committed_summary_is_made_from_the_committed_data(name):
     data = published(name)
-    text = text_of(name)
-    assert text == summary(name, PAGES[name], data), "run the export again"
-    assert all(rule in text for rule in RULES)
+    files, _ = documents(name, PAGES[name], data)
+    folder = STATIC / "summaries"
+    held = {
+        path.relative_to(folder).as_posix()[:-3]
+        for path in [folder / f"{name}.md", *(folder / name).glob("*.md")]
+    }
+    assert held == set(files), "run the export again"
+    for path, made in files.items():
+        assert (folder / f"{path}.md").read_text(encoding="utf-8") == made, "run the export again"
+        # One file is all that a reader may have of it.
+        assert all(rule in made for rule in RULES), path
+        assert len(made.encode()) <= SUMMARY_LIMIT, (
+            f"{path} is too long: give a section of it `each` in export/site.py"
+        )
+    text = "\n".join(files.values())
     for item in data.get("stats", []):
         if item["value"] is not None:
             shown = {
@@ -127,22 +147,96 @@ def test_closer_look_summary_names_the_first_items_of_the_page_with_their_rule()
             assert shown["Organization"] == " ".join(row["organization"].split())
             assert shown.get("Program", "—") == " ".join((row["program"] or "—").split())
             assert shown["Years raised"] == str(years)
-            unit = f"{metric:.1%}" if signal["metric_unit"] == "percent" else f"{metric:,}"
+            unit = {
+                "percent": f"{metric:.1%}",
+                "points": f"{metric * 100:.1f} points",
+                "times": f"{metric:,.1f} times",
+            }.get(signal["metric_unit"], f"{metric:,}")
             assert shown[signal["metric_label"]].removeprefix("up to ") == unit
             if signal["amount_label"]:
                 assert shown[signal["amount_label"]] == f"${amount:,}"
 
 
-def test_named_items_are_fewer_before_the_one_file_is_left_out(monkeypatch):
-    data = {"flags": published("flags")}
-    longest = one_file("", data)
-    assert longest
-    monkeypatch.setattr("export.access.FULL_LIMIT", len(longest.encode()) - 1)
-    shorter = one_file("", data)
-    assert shorter and len(shorter) < len(longest)
-    assert shorter.count("Ordinary reason:") == longest.count("Ordinary reason:")
-    monkeypatch.setattr("export.access.FULL_LIMIT", 10)
-    assert one_file("", data) is None
+def test_a_long_summary_is_split_by_section_and_loses_nothing(monkeypatch):
+    page, data = PAGES["federal_finances"], published("federal_finances")
+    monkeypatch.setattr("export.summaries.SUMMARY_LIMIT", 10**9)
+    whole, none = documents("federal_finances", page, data)
+    assert list(whole) == ["federal_finances"] and none == []
+    monkeypatch.setattr("export.summaries.SUMMARY_LIMIT", 1)
+    files, parts = documents("federal_finances", page, data)
+    index = files.pop("federal_finances")
+    assert set(files) == {f"federal_finances/{part.name}" for part in parts}
+    for part in parts:  # every part is linked from the index, with its finding
+        assert f"/summaries/federal_finances/{part.name}.md)" in index
+        assert not part.finding or part.finding in index
+    tables = [line for line in whole["federal_finances"].splitlines() if line.startswith("| ")]
+    assert set(tables) <= set("\n".join([index, *files.values()]).splitlines())
+
+
+def test_a_long_list_is_split_by_its_items(monkeypatch):
+    monkeypatch.setattr("export.summaries.SUMMARY_LIMIT", 1)
+    data = published("flags")
+    files, parts = documents("flags", PAGES["flags"], data)
+    for signal in data["signals"]:
+        text = files[f"flags/signals_{signal['id']}"]
+        assert signal["rule"] in text and signal["ordinary_reason"] in text
+        others = [other["rule"] for other in data["signals"] if other["id"] != signal["id"]]
+        assert not [rule for rule in others if rule in text]
+    assert len(parts) == len(data["signals"]) + 1
+
+
+def test_the_overview_is_short_and_does_not_grow_with_lists(monkeypatch):
+    """llms-full.txt has every page's finding and sections, and no item of a list."""
+    assert (STATIC / "llms-full.txt").stat().st_size <= OVERVIEW_LIMIT
+    data = {name: published(name) for name in PAGES}
+    parts = {name: documents(name, PAGES[name], page)[1] for name, page in data.items()}
+    text = overview(data, parts)
+    assert text == (STATIC / "llms-full.txt").read_text(encoding="utf-8"), "run the export again"
+    for name, page in PAGES.items():
+        assert f"\n## {page.title}\n" in text and f"/summaries/{name}.md" in text
+        assert not data[name].get("answer") or data[name]["answer"].rstrip(".") in text
+        for item in data[name].get("stats") or []:
+            assert f"- {item['label']}: " in text and item["period_label"] in text
+    assert "| ---" not in text
+    flags = data["flags"]
+    more = {**flags, "initiatives": flags["initiatives"] * 3}
+    contracts = data["contracts"]
+    vendors = {**contracts["top_vendors"], "rows": contracts["top_vendors"]["rows"] * 5}
+    grown = {**data, "flags": more, "contracts": {**contracts, "top_vendors": vendors}}
+    assert overview(grown, parts) == text
+
+
+def test_the_index_leads_to_each_task():
+    """llms.txt must be enough for a model that is given nothing else."""
+    text = (STATIC / "llms.txt").read_text(encoding="utf-8")
+    parts = {name: documents(name, PAGES[name], published(name))[1] for name in PAGES}
+    assert text == llms(json.loads((STATIC / "data" / "index.json").read_text(encoding="utf-8")), parts), (
+        "run the export again"
+    )
+    headings = [line for line in text.splitlines() if line.startswith("## ")]
+    assert headings == ["## Find a figure", "## Take the data", "## Cite it", "## Contribute"]
+    assert all(rule in text for rule in RULES)
+    for line in text.splitlines():
+        if line.startswith("- ["):  # every link says what is there
+            assert re.match(r"- \[[^]]+\]\([^)]+\): .+", line), line
+    # The addresses in the repository are of files that are there.
+    base = f"{setting('REPOSITORY')}/blob/main/"
+    for address in re.findall(rf"\({re.escape(base)}([^)#]+)", text):
+        assert (ROOT / address).exists(), address
+
+
+def test_the_guide_to_the_data_names_what_is_published():
+    """docs/data-access.md is written by hand, so its names are held against the files."""
+    guide = (ROOT / GUIDE).read_text(encoding="utf-8")
+    catalogue = json.loads((STATIC / "data" / "index.json").read_text(encoding="utf-8"))
+    for field in [*catalogue, *catalogue["files"][0], *catalogue["files"][0]["sources"][0]]:
+        assert f"`{field}`" in guide, field
+    site = setting("SITE_URL")
+    addresses = re.findall(rf"{re.escape(site)}/([^\s)`'\"<{{]+\.\w+)", guide)
+    assert addresses
+    for address in addresses:
+        assert (STATIC / address).exists(), address
+    assert "## Cite a figure" in guide  # llms.txt links to it
 
 
 def test_every_licence_a_source_names_has_its_terms():
@@ -216,6 +310,7 @@ def test_catalogue_describes_every_file(tmp_path, run_export):
     for row in listed:
         assert (STATIC / row["schema"].lstrip("/")).exists(), row["path"]
         assert row["summary"] is None or (out / row["summary"].lstrip("/")).exists()
+        assert all((out / part["path"].lstrip("/")).exists() for part in row["summary_parts"])
 
     site = setting("SITE_URL")
     assert f"Sitemap: {site}/sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")
@@ -236,10 +331,5 @@ def test_files_are_registered_for_every_folder_of_the_site():
     assert {family.path.split("/")[0] for family in FILES if "/" in family.path} == set(LISTS)
 
 
-def test_all_summaries_fit_in_one_file():
-    """When this fails, llms-full.txt is no longer written: raise the limit or shorten the summaries."""
-    assert (STATIC / "llms-full.txt").stat().st_size <= FULL_LIMIT
-
-
 def test_a_missing_block_is_left_out():
-    assert find({"annual_accounts": None}, "annual_accounts.timeline") is None
+    assert find({"debt": None}, "debt.owed") is None

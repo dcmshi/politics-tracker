@@ -489,10 +489,13 @@
 			"enum": [
 				"cad",
 				"cad_each",
+				"minutes",
 				"percent",
+				"points",
+				"times",
 				"count"
 			],
-			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. minutes: a length of time, 14.8 = 14 min 48 s. percent: a fraction, 0.125 = 12.5%. times: how many times another amount, 2.5 = 2.5 times. count: a plain number."
 		},
 		"Series": {
 			"type": "object",
@@ -562,6 +565,10 @@
 				"series_key": {
 					"type": "string",
 					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that says so, linked after the text. Left out when it is the source of the figures."
 				}
 			},
 			"required": [
@@ -571,6 +578,23 @@
 				"kind"
 			],
 			"additionalProperties": false
+		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
 		},
 		"ExploreOrganizationYear": {
 			"type": "object",
@@ -973,6 +997,10 @@
 						"null"
 					],
 					"description": "Vendor, recipient, payee or project."
+				},
+				"name_missing": {
+					"type": "string",
+					"description": "Why there is no name, in words, e.g. \"Name withheld by the publisher\". Only where `name` is null."
 				},
 				"description": {
 					"type": [

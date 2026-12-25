@@ -3,16 +3,19 @@
 Contract and grant values are commitments. They are never added to spending.
 """
 
+from collections import defaultdict
 from itertools import pairwise
 
 from export import headlines as say
 from export.common import (
+    all_starts,
     answer,
     bar,
     cad,
     compared_stat,
     counted,
     iso,
+    named,
     note,
     ranked,
     share,
@@ -21,14 +24,18 @@ from export.common import (
     table,
     time_series,
     titled,
+    unnamed_bars,
     whole,
     windows,
     year_after,
     year_end,
     year_label,
+    year_ranges,
     years_label,
 )
 from export.config import (
+    BATCH_LINES,
+    BATCH_RULES,
     CITY_CONTRACTS_FROM,
     CONTRACTS_FROM,
     GOVERNMENTS,
@@ -459,16 +466,18 @@ def contract_stats(db, yearly, window):
     )
 
 
-def no_name(label, value, remark):
-    """The bar of what the publisher does not name anyone for, set apart from a ranking. None when it is nothing."""
-    return bar(label, cad(value), None, remark) if value > 0 else None
-
-
 def top_vendors(db, level, first, last):
     if level not in db.contract_years:
         return None
     scope = {"level": level, "first": first, "last": last}
-    unnamed = db.rows("contracts_not_stated", scope)[0]
+    unnamed = db.rows(
+        "names_missing",
+        scope,
+        table="contracts",
+        column="vendor",
+        amount="value",
+        scope="level = $level AND year_start BETWEEN $first AND $last",
+    )
     rows = [
         bar(
             row["vendor"],
@@ -490,7 +499,7 @@ def top_vendors(db, level, first, last):
         "cad",
         years_label(first, last),
         refs(db, level, caveat),
-        apart=no_name("Vendor not stated", unnamed["value"], counted(unnamed["contracts"], "contract")),
+        not_named=unnamed_bars(unnamed, "contract"),
     )
     text = f"{{name}} holds {{value}} in {GOVERNMENTS[level].mid_name} contracts signed {{period}}, the most of any vendor"
     return titled(block, say.top_bar(block, text))
@@ -527,7 +536,7 @@ def organizations(db, window, levels):
         [
             {
                 "level": row["level"],
-                "organization": row["organization"],
+                **named(row, "organization"),
                 "contracts": row["contracts"],
                 "value": cad(row["value"]),
                 "non_competitive_share": share(row["nc_value"])
@@ -568,8 +577,8 @@ def growth(db):
             {
                 "level": row["level"],
                 "contract_id": row["contract_id"],
-                "organization": row["organization"],
-                "vendor": row["vendor"],
+                **named(row, "organization"),
+                **named(row, "vendor"),
                 "description": row["description"],
                 "contract_date": iso(row["contract_date"]),
                 "original_value": cad(row["original_value"]),
@@ -600,7 +609,7 @@ def growth_chart(grown):
         "end_label": "Value now",
         "rows": [
             {
-                "label": row["vendor"] or "Not stated",
+                "label": row["vendor"] or row["vendor_missing"],
                 "note": ", ".join(filter(None, [row["organization"], f"signed {row['contract_date'][:4]}"])),
                 "start": row["original_value"],
                 "end": row["value"],
@@ -620,8 +629,8 @@ def largest(db, all_refs):
             {
                 "level": row["level"],
                 "contract_id": row["contract_id"],
-                "organization": row["organization"],
-                "vendor": row["vendor"],
+                **named(row, "organization"),
+                **named(row, "vendor"),
                 "description": row["description"],
                 "contract_date": iso(row["contract_date"]),
                 "value": cad(row["value"]),
@@ -653,6 +662,8 @@ def grant_sections(db):
             "grants_by_program",
             "grants_by_recipient_type",
             "top_recipients",
+            "batch_reports",
+            "batch_programs",
             "grants",
         ]
     )
@@ -681,7 +692,19 @@ def grant_sections(db):
         return db.ref(federal, year_end(last), caveat)
 
     ranks = {}
-    unnamed = db.rows("grants_not_stated", period)[0] if period else {"grants": 0, "value": 0}
+    db.setup("named")
+    unnamed = (
+        db.rows(
+            "names_missing",
+            period,
+            table="named_grants",
+            column="recipient",
+            amount="value",
+            scope="level = 'federal' AND agreement_date >= $first AND agreement_date < $last + INTERVAL 1 YEAR",
+        )
+        if period
+        else []
+    )
     for key, column, caveat in (
         ("grants_by_organization", "organization", None),
         (
@@ -698,7 +721,7 @@ def grant_sections(db):
             "top_recipients",
             "recipient",
             "Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies "
-            "paid only if the plants produce. Yearly batch totals for unnamed people are left out.",
+            "paid only if the plants produce.",
         ),
     ):
         rows = db.rows("grants_top", period, column=column) if period else []
@@ -717,11 +740,7 @@ def grant_sections(db):
                 "cad",
                 years_label(complete_from, last),
                 [federal_ref(caveat)],
-                apart=no_name(
-                    "Recipient not stated", unnamed["value"], counted(unnamed["grants"], "agreement")
-                )
-                if key == "top_recipients"
-                else None,
+                not_named=unnamed_bars(unnamed, "agreement") if key == "top_recipients" else (),
             )
             if rows
             else None
@@ -752,6 +771,7 @@ def grant_sections(db):
             incomplete_series="federal",  # the City's list has no such gap
         ),
         **ranks,
+        **batch_reports(db, period, federal_ref),
         "grants": table(
             [
                 {
@@ -759,7 +779,7 @@ def grant_sections(db):
                     "grant_id": row["grant_id"],
                     "organization": row["organization"],
                     "program": row["program"],
-                    "recipient": row["recipient"],
+                    **named(row, "recipient"),
                     "recipient_province": row["recipient_province"],
                     "agreement_date": iso(row["agreement_date"]),
                     "value": cad(row["value"]),
@@ -771,6 +791,86 @@ def grant_sections(db):
             count,
         ),
     }
+
+
+def batches(db, first, last):
+    """Federal grants that are one entry for many recipients, by department, program and year."""
+    db.setup("named")
+    return db.rows("grants_batches", {"first": first, "last": last})
+
+
+def batch_reports(db, period, federal_ref):
+    """What departments report without saying who got it one by one: by year, and by program."""
+    rows = batches(db, **period) if period else []
+    if not rows:
+        return {"batch_reports": None, "batch_programs": None}
+    totals, years = defaultdict(float), defaultdict(lambda: defaultdict(float))
+    programs = defaultdict(list)
+    for row in rows:
+        totals[row["organization"]] += row["value"]
+        programs[row["organization"], row["program"]].append(row)
+    largest = sorted(totals, key=lambda name: (-totals[name], name))[:BATCH_LINES]
+    for row in rows:
+        years[row["organization"] if row["organization"] in largest else None][row["year_start"]] += row[
+            "value"
+        ]
+    lines = [(f"department_{place}", name, years[name]) for place, name in enumerate(largest, 1)]
+    if None in years:
+        lines.append(("other", "Other departments", years[None]))
+    block = stacked(lines, "year", [federal_ref()])
+    label = years_label(period["first"], period["last"])
+    return {
+        "batch_reports": titled(
+            block, say.batch_reports(sum(row["entries"] for row in rows), totals, largest[0], label)
+        ),
+        "batch_programs": table(
+            [
+                {
+                    "organization": organization,
+                    "program": program,
+                    "years": year_ranges(row["year_start"] for row in found),
+                    "entries": sum(row["entries"] for row in found),
+                    "value": cad(sum(row["value"] for row in found)),
+                }
+                for (organization, program), found in sorted(
+                    programs.items(), key=lambda item: (-sum(row["value"] for row in item[1]), item[0])
+                )
+            ],
+            [federal_ref()],
+        ),
+    }
+
+
+def batch_notes(db):
+    """What a batch report is, and the years in which the department with most of them has none."""
+    first = INCOMPLETE_BEFORE[FEDERAL_GRANTS]
+    last = db.contract_years.get("federal", {}).get("complete")
+    rows = batches(db, first, last) if last and db.has("core.grants") else []
+    if not rows:
+        return []
+    found = [
+        note(
+            "What a batch report is",
+            "The Treasury Board lets departments report many small awards as one, for example where the recipients’ personal information "
+            "may not be published. The name reads “batch report” and the amount is the total for all of them. The file does not say how many "
+            "they are.",
+            "batch_reports",
+            source=BATCH_RULES,
+        )
+    ]
+    totals = defaultdict(float)
+    for row in rows:
+        totals[row["organization"]] += row["value"]
+    top = max(sorted(totals), key=lambda name: totals[name])
+    days = {row["year_start"] for row in rows if row["organization"] == top}
+    absent = [day for day in all_starts(dict.fromkeys(days), "year") if day not in days]
+    if absent:
+        text = (
+            f"The file has no batch report of {top} for {say.and_list([year_label(day) for day in absent])}, though it has them for the years before "
+            "and after. The figure for that time is probably too low."
+        )
+        found += [note("A gap in the file", text, about) for about in ("batch_reports", "grants_by_year")]
+    return found
 
 
 def consulting(db):
@@ -841,4 +941,4 @@ def notes(db):
                     "top_vendors_toronto",
                 ),
             )
-    return result
+    return result + batch_notes(db)

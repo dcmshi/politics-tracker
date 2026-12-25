@@ -62,13 +62,13 @@
 	</Fold>
 	<Browse
 		title="Debts given up, by organization and law"
-		remote={{ count: data.written_off_rows, load: () => loadFile(from(), 'federal/written_off') }}
+		remote={{ count: data.written_off_rows, load: () => loadFile(from(), 'federal_finances/written_off') }}
 		columns={writtenOff}
 		searchLabel="Search organization, law or year"
 	/>
 	<Browse
 		title="Losses, by organization and kind"
-		remote={{ count: data.losses_rows, load: () => loadFile(from(), 'federal/losses') }}
+		remote={{ count: data.losses_rows, load: () => loadFile(from(), 'federal_finances/losses') }}
 		columns={losses}
 		searchLabel="Search organization, kind or year"
 	/>

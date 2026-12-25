@@ -13,6 +13,7 @@
 	import LevelFlag from './LevelFlag.svelte';
 	import PageFiles from './PageFiles.svelte';
 	import PageHead from './PageHead.svelte';
+	import PageTabs from './PageTabs.svelte';
 	import Notes from './Notes.svelte';
 	import StatRow from './StatRow.svelte';
 
@@ -44,6 +45,8 @@
 	let sections = $state.raw<{ id: string; label: string }[]>([]);
 	/** The section being read. */
 	let current = $state<string | null>(null);
+	/** Whether the reader is above the first section, where none is current. */
+	let above = $state(true);
 	let bar = $state.raw<HTMLElement>();
 	$effect(() => {
 		void page;
@@ -56,6 +59,7 @@
 				for (const c of changes) if (c.isIntersecting) inView.add(c.target.id);
 					else inView.delete(c.target.id);
 				current = found.find((s) => inView.has(s.id))?.id ?? null;
+				above = found[0]?.getBoundingClientRect().top > innerHeight / 3;
 			},
 			{ rootMargin: '-33% 0px -66% 0px' }
 		);
@@ -65,6 +69,7 @@
 	$effect(() => {
 		const link = current && bar?.querySelector<HTMLElement>(`a[href="#${current}"]`);
 		if (link && bar) bar.scrollLeft = link.offsetLeft - bar.clientWidth / 3;
+		else if (above && bar) bar.scrollLeft = 0;
 	});
 </script>
 
@@ -84,6 +89,7 @@
 		</h1>
 		{#if level}<LevelFlag {level} height="2.25rem" />{/if}
 	</div>
+	<PageTabs />
 	<p>{intro}</p>
 	{#if answer}<p class="answer">{fmt.keepYears(answer).replace(/\.?$/, '.')}</p>{/if}
 	{#if answer && page?.answer_counted}<CountedAs {...page.answer_counted} />{/if}
@@ -108,6 +114,7 @@
 			/>
 		{/if}
 		{@render children?.(page)}
+		<PageTabs next />
 		{#if result.status === 'live'}<PageFiles page={result.page} />{/if}
 	</div>
 {:else}

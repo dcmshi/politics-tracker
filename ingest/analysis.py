@@ -10,6 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from ingest.common import EXTRACTED, raw_files, replace_source, sql_path
+from tracker_scrapers.held import is_held
 
 BASIS = "model_read"
 # The other units (positions, count, percent) are not dollars, so they give no amount in dollars.
@@ -137,9 +138,12 @@ PROJECTS = {
 
 
 def results():
-    """Every finished result, as (document id, content). Documents in review are not among them."""
+    """Every finished result, as (document id, content). Documents in review are not among them,
+    nor those of a publisher that has withdrawn its consent."""
     for path in raw_files(EXTRACTED, "documents", "*/*.json"):
         content = json.loads(path.read_text(encoding="utf-8"))
+        if is_held(*content["source_file"].split("/")[:2]):
+            continue
         yield f"{content['family']}/{path.stem}", content
 
 

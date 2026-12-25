@@ -130,7 +130,7 @@
 		{/if}
 		{#if loaded.largest}<Browse title="Largest lines of their reports" data={loaded.largest} columns={lines} searchLabel="Search purpose or supplier" />{/if}
 		{#if loaded.declarations?.rows.some((r) => r.kind === 'penalty')}
-			<p>A penalty in this list is for a report to the commissioner that was late or left something out. It is not a finding that anyone gained from a conflict of interest.</p>
+			<p>A penalty in this list is for not reporting or declaring something in time. It is not a finding that anyone gained from a conflict of interest.</p>
 		{/if}
 		{#if loaded.declarations}<Browse title="What they declared to the ethics commissioner" data={loaded.declarations} columns={declared} searchLabel="Search kind or organization" />{/if}
 	{/if}

@@ -35,7 +35,7 @@ from export.common import (
     year_label,
 )
 from export.config import CABINET_ROLES, LARGEST_PURCHASES, MEMBER_LINES, OFFICES, PURCHASES
-from export.private import organization
+from export.private import known_names, organization
 from export.sources import BASES
 
 COMMONS_LINES = "parliament.commons_expense_details"
@@ -381,27 +381,33 @@ def lines_ref(db, role):
     return db.ref(LINES_OF[role], period_end(max(quarters), "quarter") if quarters else None)
 
 
-def purchase_row(row):
+def purchase_row(row, known):
     return {
         "period_label": period_words(row["period_start"], "quarter"),
         "period_start": iso(row["period_start"]),
         "date": iso(row["day"]),
         "kind": row["kind"],
         "purpose": row["purpose"],
-        "supplier": organization(row["supplier"]),
+        "supplier": organization(row["supplier"], known),
         "amount": cad(row["amount"]),
     }
 
 
-def declaration_row(row):
+NOT_IN_TIME = "For a report or declaration not made in time"
+
+
+def declaration_row(row, known):
     return {
         "disclosed_date": iso(row["disclosed_date"]),
         "kind": row["kind"],
-        "given_by": organization(row["counterpart"]),
+        "given_by": organization(row["counterpart"], known),
         "place": row["place"],
         "start_date": iso(row["start_date"]),
         "end_date": iso(row["end_date"]),
-        "remark": "Forfeited" if row["forfeited"] else row["status"],
+        # Said in the row itself: a penalty beside a name must not read as one for a conflict of interest.
+        "remark": "Forfeited"
+        if row["forfeited"]
+        else row["status"] or (NOT_IN_TIME if row["kind"] == "penalty" else None),
         "penalty": cad(row["value"]),
     }
 
@@ -444,6 +450,7 @@ def yearly_purchases(db):
 def record_files(db):
     """{path in politicians/: content}. Use db.once(record_files)."""
     files = {}
+    known = db.once(known_names)
     now = db.once(sitting)
     largest, of_all, yearly = defaultdict(list), [], {}
     if db.once(prepare_purchases):
@@ -454,7 +461,7 @@ def record_files(db):
             if row["role"] == "mp" and row["place_of_all"] <= LARGEST_PURCHASES:
                 of_all.append(row)
         files["largest_purchases"] = table(
-            [{"name": row["name"], **purchase_row(row)} for row in of_all],
+            [{"name": row["name"], **purchase_row(row, known)} for row in of_all],
             [lines_ref(db, "mp")],
             db.rows("purchases_count", {"role": "mp"})[0]["lines"],
         )
@@ -466,7 +473,7 @@ def record_files(db):
             [
                 {
                     "name": row["name"],
-                    "sponsor": organization(row["sponsor"]),
+                    "sponsor": organization(row["sponsor"], known),
                     "place": row["place"],
                     "start_date": iso(row["start_date"]),
                     "end_date": iso(row["end_date"]),
@@ -488,9 +495,9 @@ def record_files(db):
                 "name": name,
                 "role": role,
                 "purchases": table(rows, ref),
-                "largest": table([purchase_row(row) for row in lines], ref),
+                "largest": table([purchase_row(row, known) for row in lines], ref),
                 "declarations": table(
-                    [declaration_row(row) for row in declarations], [db.ref(ETHICS, money=False)]
+                    [declaration_row(row, known) for row in declarations], [db.ref(ETHICS, money=False)]
                 ),
             }
     return {path: content for path, content in files.items() if content}
@@ -563,7 +570,7 @@ def senate_contracts(db):
         [
             {
                 "office": row["office"] or "Senate Administration",
-                "supplier": organization(row["vendor"]),
+                "supplier": organization(row["vendor"], db.once(known_names)),
                 "subject": row["subject"],
                 "contract_period": row["contract_period"],
                 "original_value": cad(row["original_value"]),
@@ -626,9 +633,14 @@ def notes(db):
         ),
         note(
             "Penalties here are for reports, not for gain",
-            "The Conflict of Interest Act sets these penalties for filing a report late or leaving something out of it. They are not a finding "
-            "that anyone gained from a conflict. An order asks an office-holder to do something the Act requires.",
+            "Section 52 of the Conflict of Interest Act sets these penalties for not reporting to the commissioner, or not declaring in public, "
+            "what the Act asks for in time, such as assets, gifts and job offers. They are not a finding that anyone gained from a conflict. An order "
+            "asks an office-holder to do something the Act requires.",
             "penalties_by_office",
+            source=(
+                "Conflict of Interest Act, section 52, as passed",
+                "https://www.parl.ca/documentviewer/en/39-1/bill/C-2/royal-assent/page-98",
+            ),
         ),
         note(
             "Who is named",

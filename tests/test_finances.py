@@ -411,6 +411,26 @@ def test_school_board_lines_keep_one_name_over_the_years(con, write, lines):
     assert set(lines(source, "measure = 'budget'").values()) == {90}
 
 
+def test_only_grants_for_earlier_years_are_kept_of_the_schedule_of_revenue(con, write, lines):
+    header = ["Cell Name:", "Area:", "Period:", "Year:", "Cycle:", "Account:", "Category:", "SubCategory:", "Example DSB"]  # fmt: skip
+    start = ["X1", "Sch. 09: Revenues", "Y", "2023-24", "F", "Total Revenues"]
+    write(
+        "ontario_open_data/school_board_finances/efis_2023-24.csv",
+        [
+            header,
+            [*start, "Grant Adjustments", "No SubCategory", "90"],
+            [*start, "Prior Years Grant Adjustments 1", "No SubCategory", "90"],
+            [*start, "Remark", "No SubCategory", "line 8.30 of table 9, as asked by A Person"],
+        ],
+    )
+    ontario_finances.load_school_board_finances(con)
+    assert lines("ontario_finances.school_board_finances") == {
+        ("2023-24", "Grants for earlier years", None): 90
+    }
+    kept = con.execute("SELECT DISTINCT category FROM raw.ontario_school_board_finances").fetchall()
+    assert kept == [("Grant Adjustments",)]
+
+
 # --- Toronto --------------------------------------------------------------------------------
 
 

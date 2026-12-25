@@ -10,7 +10,7 @@ from pathlib import Path
 import openpyxl
 
 from ingest.common import RAW_DIR, first_match, raw_files, replace_source, sql_path
-from ingest.names import stated_name, without_markup
+from ingest.names import name_kind, stated_name, without_markup
 
 # --- Helpers ------------------------------------------------------------------
 
@@ -474,6 +474,7 @@ def load_payments(con):
                make_date(left(fiscal_year, 4)::INT, 4, 1) AS period_start,
                make_date(left(fiscal_year, 4)::INT + 1, 3, 31) AS period_end,
                organization, payment_detail AS program, {stated_name("recipient")} AS payee,
+               {name_kind("recipient")} AS payee_name_kind,
                CASE
                    WHEN category ILIKE 'Transfer Payment%' THEN 'transfer'
                    WHEN category ILIKE 'Statutory%' AND payment_detail ILIKE 'Transfer Payment%' THEN 'transfer'

@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/politicians/
 - Data (JSON): https://public-money-tracker.onrender.com/data/politicians.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/politicians.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T15:07:00Z
 - Data through: 2026-12-18. Each section gives its own date.
 
 **Half of MPs had total office expenses above $523,192 in 2025-26; the middle 80% ranged from $429,929 to $611,690.**
@@ -238,7 +238,7 @@ Period: August 2014 to December 2026.
 
 Source: [Conflict of Interest and Ethics Commissioner, public registry](https://www.ethicscanada.ca/en/public-registry), covers 2012 to 2026, data as of 2026-12-15. Gifts and sponsored travel are published without a dollar value. Declarations about private assets, debts and family are not shown on this site. Declaring a gift, a trip or a recusal is what the rules ask for, not a sign of wrongdoing. How an office is sorted is our reading of its published title.
 
-Penalties here are for reports, not for gain: The Conflict of Interest Act sets these penalties for filing a report late or leaving something out of it. They are not a finding that anyone gained from a conflict. An order asks an office-holder to do something the Act requires.
+Penalties here are for reports, not for gain: Section 52 of the Conflict of Interest Act sets these penalties for not reporting to the commissioner, or not declaring in public, what the Act asks for in time, such as assets, gifts and job offers. They are not a finding that anyone gained from a conflict. An order asks an office-holder to do something the Act requires. See [Conflict of Interest Act, section 52, as passed](https://www.parl.ca/documentviewer/en/39-1/bill/C-2/royal-assent/page-98).
 
 ## How often parties vote the same way
 

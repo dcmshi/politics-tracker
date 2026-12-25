@@ -8,7 +8,9 @@ it was fetched. Anyone can re-create the files with the spiders and compare.
 
 Outputs:
     inventory/files.csv    one row per file under data/raw/
-    inventory/sources.csv  one row per source folder (file count, total size)
+    inventory/held.csv     the same for held files: their publishers have not agreed to any reuse
+                           (see tracker_scrapers/held.py), so nothing on the site comes from them
+    inventory/sources.csv  one row per source folder (file count, total size, and whether it is held)
 
 Checksums are cached between runs (by path, size and modification time), so
 only new or changed files are read again.
@@ -19,6 +21,8 @@ import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
+
+from tracker_scrapers.held import is_held
 
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT / "data" / "raw"
@@ -55,6 +59,13 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def write_table(path, rows, columns):
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     urls, fetched = known_urls()
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
@@ -88,10 +99,11 @@ def main():
     OUT.mkdir(exist_ok=True)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(new_cache), encoding="utf-8")
-    with open(OUT / "files.csv", "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    tables = {"files.csv": [], "held.csv": []}
+    for row in rows:
+        tables["held.csv" if is_held(row["spider"], row["source"]) else "files.csv"].append(row)
+    for name, found in tables.items():
+        write_table(OUT / name, found, list(rows[0]))
 
     totals = defaultdict(lambda: [0, 0, 0])
     for row in rows:
@@ -101,13 +113,13 @@ def main():
         entry[2] += 1 if row["url"] else 0
     with open(OUT / "sources.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(["spider", "source", "files", "bytes", "files_with_known_url"])
+        writer.writerow(["spider", "source", "files", "bytes", "files_with_known_url", "held"])
         for (spider, source), (count, size, with_url) in sorted(totals.items()):
-            writer.writerow([spider, source, count, size, with_url])
+            writer.writerow([spider, source, count, size, with_url, "yes" if is_held(spider, source) else ""])
     total_bytes = sum(row["bytes"] for row in rows)
     print(
         f"{len(rows):,} files, {total_bytes / 1e9:.2f} GB, "
-        f"{sum(1 for row in rows if row['url']):,} with a known source URL"
+        f"{sum(1 for row in rows if row['url']):,} with a known source URL, {len(tables['held.csv']):,} held"
     )
 
 

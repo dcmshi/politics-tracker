@@ -3,6 +3,7 @@
 	import type { TimeSeriesData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import { seriesCssColor } from '#lib/design/palette.ts';
+	import Cited from '#lib/components/Cited.svelte';
 	import ChartFrame from './ChartFrame.svelte';
 	import { countingNotes, cutsFor, segments } from './breaks.ts';
 	import LinePanel from './marks/LinePanel.svelte';
@@ -58,7 +59,7 @@
 				}))}
 			/>
 			<!-- The frame prints the first panel's. -->
-			{#if i > 0}{#each countingNotes(p.data) as n (n)}<p>{n}</p>{/each}{/if}
+			{#if i > 0}{#each countingNotes(p.data) as n (n.text)}<p><Cited {...n} /></p>{/each}{/if}
 		</div>
 	{/each}
 </ChartFrame>

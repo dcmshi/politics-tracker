@@ -129,11 +129,11 @@ Put in scope by the owner on 2026-12-24, for all three governments. Checked onli
 | Source | What it gives | Granularity | Format | Status |
 |---|---|---|---|---|
 | Elections Canada, contributions | Parties, riding associations, candidates, leadership and nomination contestants, 1993 on | Per contribution; weekly update | CSV (7 zip files, 330 MB) | In |
-| Elections Ontario, contributions | The same for Ontario, 2014 on, for donors above $100 | Per contribution; nightly | CSV (zip) | Waits for written consent: its terms forbid scripts |
-| Toronto campaign contributions | Candidates in the 2018 election | Per contribution | Zip | robots.txt; waits for the browser step |
-| Federal lobbying registry | Registrations since 1996; contacts with officials since 2008 | Per registration and contact; weekly | CSV (zip) | Firewall; waits for the browser step |
+| Elections Ontario, contributions | The same for Ontario, 2014 on, for donors above $100 | Per contribution; nightly | CSV (zip) | Held (2026-12-25): loaded for analysis, not published until it consents in writing |
+| Toronto campaign contributions | Candidates for council and school boards in the 2018 election, and advertisers | Per contribution | Zip of workbooks | In, by the browser step |
+| Federal lobbying registry | Registrations since 1996; contacts with officials since 2008 | Per registration and contact; weekly | CSV (zip) | Its firewall stops the browser step too (2026-12-25) |
 | Ontario lobbyists registry | Active registrations: client, subjects, goals, ministries and members named | Per registration | Search form | In, first reading under way |
-| Toronto lobbyist registry | Registrations and communications | Daily | XML (zip) | robots.txt; waits for the browser step |
+| Toronto lobbyist registry | Registrations since 2008, and every contact with an office-holder: date, office, title, how | Daily | XML (zip) | In, by the browser step |
 | Federal ethics registry | Gifts, sponsored travel, recusals, orders, penalties, assets and debts | Per declaration | Search pages | In |
 | Ontario MPPs' disclosure statements | Income sources, assets, gifts over $200, no amounts, 2005 on | Per member and year | Form | Not built |
 | Ontario travel, meal and hospitality expenses | Ministers, parliamentary assistants, staff, senior public servants, 2009-10 on | Per claim | JSON, one file a year | In |
@@ -141,9 +141,9 @@ Put in scope by the owner on 2026-12-24, for all three governments. Checked onli
 These sources name private people, and they invite conclusions the records do not support. Rules for using them:
 
 - **No private donor is named or can be looked up.** The site is built around those who receive money or are lobbied, the organizations that lobby, and office-holders. Donors' names stay in schema raw, their addresses are not loaded, and nothing under `web/static/data` may hold either. Figures that rest on fewer than five contributions are hidden.
-- **Lobbyists are not named** on the site: clients and organizations are. Staff and appointees in the ethics registry are counted, not named; elected members and ministers may be named. Declarations about private assets, debts and family stay in raw.
+- **Lobbyists are not named** on the site: clients and organizations are. Staff and appointees in the ethics registry are counted, not named; elected members and ministers may be named. Staff whom lobbyists contacted are counted under their office, and those of a council member under that member; their names stay in raw. Declarations about private assets, debts and family stay in raw.
 - **No cause is suggested.** A donation, a lobbying registration and a contract or grant are never put side by side as if one led to another. A link is "worth a closer look" at most, and says what the records show (who, when, how much) and what they do not (why, or whether anything followed). Timing alone is not shown as a finding.
-- **A name is shown only if it says it is an organization** (`export/private.py`), wherever a register or an expense report names who gave or was paid. A company whose name does not show what it is stays hidden too.
+- **A name is shown only if it is an organization's** (`export/private.py`), wherever a register or an expense report names who gave or was paid: it says so ("Inc.", "University"), or it is a well-known company of `ingest/seeds/known_organizations.csv`, or it is a vendor in the governments' own lists and has a word of trade in it and no initial or common first name. What people are called is read from Ontario's salary list. Someone who works under their own name stays hidden, and so does any company that could be taken for a person, unless the register itself says that it is a corporation or an association.
 - **Different things are not added.** Donations are private money, not spending. Lobbying has no dollar value. Gifts and trips are published without one. Each source has its own `basis`, or none.
 
 ## 4. Planned outputs
@@ -386,10 +386,11 @@ What the owner has decided, so that the code and the site can be read against it
 
 | Decision | Detail |
 |---|---|
-| Browser fetching approved | Toronto open data files under the portal's blocked path (operating and capital budgets, community grants, consulting, councillor office expenses, development charge revenues, the City's provincial return); the federal infrastructure project list; CanadaBuys award notices and contract history |
+| Browser fetching approved | Toronto open data files under the portal's blocked path (operating and capital budgets, community grants, consulting, councillor office expenses, development charge revenues, the City's provincial return); the federal infrastructure project list; CanadaBuys award notices and contract history. **2026-12-25**: the federal lobbying files (4; the site's check for robots stopped the browser too, and we do not try to get around one), Toronto's lobbyist registry (2) and 2018 campaign contributions (2), Toronto's paramedic files (8), the TTC's ridership since 1985 (1), and the federal Community-Building Fund's file and two pages on what federal transit funds give each city |
 | Put in scope | Political donations, lobbying registries, the federal ethics registry, Ontario travel and hospitality expenses (section 3.5) |
 | CanadaBuys kept | Raw tables, plus one section of its own on the Contracts page. Never added to the disclosed contracts. Valued standing offers stay in |
 | Restrictive or unclear terms | Keep showing the figures as they are (CIHI and the Library of Parliament included). The site is non-commercial, which several terms require |
+| Four publishers that ask for written consent (2026-12-25) | Elections Ontario, Metrolinx, the TTC and Ontario Health. The owner decided to fetch for local analysis now, and to draft requests for consent later. Nothing derived from them is published until the consent is on record. That is enforced, not only noted: `held: true` in `sources.yaml`, a schema of its own, and an export that refuses to read it (`export/held.py`; how it works is in the README under "Data that is held"). `permission: true` for Elections Ontario covers fetching only. None of these documents is sent to a language model, because that would pass them to others |
 
 ### Figures
 
@@ -401,16 +402,24 @@ What the owner has decided, so that the code and the site can be read against it
 | "Worth a closer look" summary | Names the top items of each signal, each under its rule and ordinary reason |
 | Possible duplicates (2026-12-25) | Detected, marked and listed, never removed. The rule: same organization, name, day and amount of $1 million or more under another reference (`export/queries/setup_possible_duplicates.sql`, threshold in `export/config.py`). A contract is compared by its value at award, because two reports of one contract often differ in the value now |
 | Canadian Grain Commission (2026-12-25) | Stays in the "approved money not spent" signal. The signal now says in which vote or fund each organization left money, and what a revolving fund is |
-| Names that name nobody (2026-12-25) | "REDACTED", "Name withheld", "NULL" and the like are "not stated" for vendors, recipients and payees alike, by one list (`ingest/names.py`) |
+| Names that name nobody (2026-12-25) | "REDACTED", "NULL", "Individual" and the like are no names, for vendors, recipients and payees alike, by one list (`ingest/names.py`). Each is one of four kinds, kept beside the empty name and labelled apart: withheld by the publisher, not filled in, a kind of supplier or recipient, or one entry for many recipients. Leaving out private people's names is said to be normal practice, not a gap |
+| Batch reports (2026-12-25) | Entries that stand for many recipients are taken out of the ranking of recipients and shown beside it in a chart and a table of their own, by year, department and program. They stay in every total. For the same reason no amount without a name is a bar in any ranking of names: it is listed beside the bars with its label |
+| Finance signals (2026-12-25) | Four, with these lines: a school board 5% or more above its plan in 3 or more of the newest 6 years; a Crown corporation with a net loss above $10 million in 3 or more of the newest 5, counted after money from the government; debts written off, forgiven or waived at least twice an organization's usual year (the middle one of its other years) and $50 million or more; interest taking a larger share of a government's revenue 3 years in a row |
+| A government's result (2026-12-25) | Revenue minus spending and interest on debt are headline numbers of the finances page only, from the audited accounts. Where the unaudited monthly accounts are used, the name of the count says they are before year-end changes, and the gap to the final result is broken down beside the figure and, year by year, on the federal finances page |
+| School boards in 2023-24 (2026-12-25) | The year counts towards the signal, although all 72 boards were over their plans. The reason, back pay for the years under Bill 124 that the Province funded, is printed with it (`PERIOD_NOTES` in `export/config.py`). What a board spent above plan beyond its extra revenue is shown as a second reading; the rule is unchanged |
+| Penalties under a member's name (2026-12-25) | Kept. The row itself says that a penalty is for a report or declaration not made in time |
+| Well-known companies (2026-12-25) | Not hidden: Amazon, Rogers and the like are named where members' offices bought from them. The rule is in section 3.5 |
+| Transit signals (2026-12-25) | Rest on the returns every Ontario municipality files, not on round numbers. Against its own past: the share of running costs paid by fares is more than 4.3 points below the service's average of 2015 to 2019. The margin is the 5th percentile of the 243 changes from one year to the next, 2009 to 2019, in the 25 services with a million trips or more. Against its peers: the cost of a trip beyond fares is in the highest quarter of those services in the year. No size bands: size mattered somewhat before 2020 (rank correlation -0.4 to -0.5) and hardly since 2022. Both results are shown for every service on the Transportation page |
 
 ### The site
 
 | Decision | Detail |
 |---|---|
 | Name and identity | "Canada Public Money Tracker"; a maple leaf mark; the flags of Canada and Ontario; one preview image for shared links. It must not look like a government site, and says it is independent and non-commercial |
+| Two pages for each government (2026-12-25) | What it spends, and its finances (revenue, debt, what is not collected, what it owns, staff), for all three alike. The rule is in `web/README.md` |
 | Hosting | Render static site, built from `web/`, redeployed on each push to `main` |
 | Open to contributions | Every page links to the repository; `CONTRIBUTING.md` for people, `AGENTS.md` for coding agents; issue and pull-request templates |
-| Open to programs | `llms.txt`, `llms-full.txt` (up to 600 KB), `data/index.json`, `schema/`, `summaries/*.md`, a sitemap |
+| Open to programs | `llms.txt`, `llms-full.txt`, `data/index.json`, `schema/`, `summaries/`, a sitemap. **2026-12-25**: `llms-full.txt` no longer repeats every summary. It holds each page's finding, main figures and list of sections, up to 120 KB, and does not grow with the length of any list. A summary longer than 40 KB is split into a file for each section. The guide is `docs/data-access.md` |
 
 ### PDF analysis
 

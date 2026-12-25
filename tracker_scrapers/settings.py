@@ -24,7 +24,12 @@ DOWNLOAD_SLOTS = {
     "www150.statcan.gc.ca": {"delay": 2, "concurrency": 1},
     # These ask for nothing; the delays are ours, for small public offices.
     "www.elections.ca": {"delay": 10, "concurrency": 1},
-    "finances.elections.on.ca": {"delay": 10, "concurrency": 1},
+    "finances.elections.on.ca": {"delay": 12, "concurrency": 1},
+    "www.metrolinx.com": {"delay": 12, "concurrency": 1},
+    "assets.metrolinx.com": {"delay": 12, "concurrency": 1},
+    "www.ttc.ca": {"delay": 12, "concurrency": 1},
+    "cdn.ttc.ca": {"delay": 12, "concurrency": 1},
+    "www.ontariohealth.ca": {"delay": 12, "concurrency": 1},
     "www.ethicscanada.ca": {"delay": 8, "concurrency": 1},
     "lobbyist.oico.on.ca": {"delay": 6, "concurrency": 1},
 }

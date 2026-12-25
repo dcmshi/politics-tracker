@@ -1,9 +1,10 @@
 """Published names: ones that name nobody, and ones with a web page's markup left in them.
 
-Publishers write "REDACTED", "Name withheld", "NULL" or "Local Supplier" where a name belongs. Taken
-as a name, such a word becomes one large supplier that does not exist. Loaders pass every such column
-through stated_name(): core tables then hold NULL, which the site shows as "not stated" and counts
-apart, and the raw tables keep what was published.
+Publishers write "REDACTED", "Names withheld (71,331 recipients)", "NULL" or "Local Supplier" where a
+name belongs. Taken as a name, such a word becomes one large supplier that does not exist. Loaders pass
+every such column through stated_name() and keep what stood there with name_kind(): core tables then hold
+no name and one of four kinds in the column beside it. The site gives each kind its own label
+(NAME_KINDS in export/config.py) and counts it apart; the raw tables keep what was published.
 
 The list is a module and not a file in seeds/, so that a change to it reloads the loaders that use it
 (see code_files in ingest/__main__.py).
@@ -12,74 +13,113 @@ The list is a module and not a file in seeds/, so that a change to it reloads th
 import html
 import re
 
+WITHHELD = "withheld"  # the publisher keeps the name back and says so
+BLANK = "blank"  # nothing was filled in, or a filler or a number stands in the field
+CATEGORY = "category"  # a kind of supplier or recipient, not which one
+MANY = "many"  # one entry that adds up what many recipients got, such as a "batch report"
+
 # Written as name_words() leaves them: small letters without accents, digits or punctuation. The
-# whole name has to be one of these. "Shoppers Confidential" and "Classified Media" are companies.
-NOT_STATED = (
-    # The publisher keeps the name back.
-    "redacted",
-    "redacted caviarde",
-    "caviarde",
-    "caviardee",
-    "name redacted",
-    "names redacted",
-    "vendor redacted",
-    "supplier redacted",
-    "recipient redacted",
-    "nom caviarde",
-    "noms caviardes",
-    "withheld",
-    "withheld retenu",
-    "retenu",
-    "name withheld",
-    "name whithheld",
-    "name s withheld",
-    "names withheld",
-    "names withheld payees",
-    "names withheld recipient",
-    "names withheld recipients",
-    "name withheld recipient",
-    "transfer payments greater than recipients names withheld",
-    "nom retenu",
-    "noms retenus",
-    "nom non divulgue",
-    "noms non divulgues",
-    "non divulgue",
-    "not disclosed",
-    "undisclosed",
-    "information withheld",
-    "information protected",
-    "access information",
-    "access information protected",
-    "renseignements retenus",
-    "renseignements proteges",
-    "protected",
-    "protege",
-    "confidential",
-    "confidentiel",
-    "classified",
-    # Nothing was filled in.
-    "null",
-    "none",
-    "n a",
-    "na",
-    "name",  # "#NAME?", an error of the spreadsheet
-    "nom du beneficiaire",
-    "not stated",
-    "not available",
-    "unknown",
-    "inconnu",
-    # A kind of supplier or recipient, not which one.
-    "individual",
-    "individual x",
-    "individual recipient",
-    "payment made to individual paiement emis a un individu",
-    "local supplier",
-    "multiple suppliers",
-    "multiple suppliers gatineau que",
-    "other vendor autre fournisseur",
-    "other ac vendor autre fournisseur c",
-    "various",
-    "various see comments",
+# whole name has to be one of these. "Shoppers Confidential" and "Media Classified" are companies, and
+# so is "Access Information Protected", which stores records. Numbers are dropped, so a word that is a
+# name with one ("The 519", "Local 2041") cannot be listed.
+NOT_STATED = {
+    **dict.fromkeys(
+        (
+            "redacted",
+            "redacted caviarde",
+            "caviarde",
+            "caviardee",
+            "name redacted",
+            "names redacted",
+            "vendor redacted",
+            "supplier redacted",
+            "recipient redacted",
+            "nom caviarde",
+            "noms caviardes",
+            "withheld",
+            "witheld",
+            "withheld retenu",
+            "retenu",
+            "name whithheld",
+            "nom retenu",
+            "noms retenus",
+            "nom non divulgue",
+            "noms non divulgues",
+            "non divulgue",
+            "not disclosed",
+            "undisclosed",
+            "information withheld",
+            "renseignements retenus",
+            "renseignements proteges",
+            "protected",
+            "protege",
+            "confidential",
+            "confidentiel",
+            "classified",
+        ),
+        WITHHELD,
+    ),
+    **dict.fromkeys(
+        (
+            "null",
+            "none",
+            "n a",
+            "na",
+            "name",  # "#NAME?", an error of the spreadsheet
+            "nom du beneficiaire",
+            "not stated",
+            "not available",
+            "not applicable",
+            "unknown",
+            "inconnu",
+            "test",
+            "contract",
+            "no invoice",
+            "not a valid employee",
+        ),
+        BLANK,
+    ),
+    **dict.fromkeys(
+        (
+            "individual",
+            "individual x",
+            "individual recipient",
+            "payment made to individual paiement emis a un individu",
+            "local supplier",
+            "multiple suppliers",
+            "multiple suppliers gatineau que",
+            "multiple vendor numbers for fhbg payment",
+            "other vendor autre fournisseur",
+            "other ac vendor autre fournisseur c",
+            "other accounts",
+            "other accounts autres comptes",
+            "various",
+            "various see comments",
+            "various recipients administered by human resources and skills development canada",
+        ),
+        CATEGORY,
+    ),
+    **dict.fromkeys(("batch", "contracts for other government departments"), MANY),
+}
+
+# Forms that no list of words can hold, tried in this order on the published text (RE2, any case).
+PATTERNS = (
+    # Also inside a longer text: "Province of Ontario (Names withheld - 241 recipients)".
+    (r"\bname(s|\(s\))? withheld\b", WITHHELD),
+    # "Batch report", "batch report / rapport en lots", "BATCH REPORT VICTIMS OF CRIME (PAROLE COMPONENT)".
+    (r"^\s*batch (report|rapport)\b", MANY),
+    # One line for several. Not every name with such a number is one: "Justice, Ottawa, Ontario (1 payee)"
+    # is a department, and "Recoveries (9 recipients)" is money paid back, which says more than a label.
+    (
+        r"^(contributions in support of|(transfer|service) payments? (over|greater than))\b.*\([\d,]+ (recipients?|payees?)\)\s*$",
+        MANY,
+    ),
+    # Punctuation or one letter alone; a number alone, unless it can be a numbered company's (7 or 8 digits)
+    # or a year used as a name; a date, a business number or a Defence contract number.
+    (
+        r"^\s*([^\p{L}\d]*|\pL\.?|\d{1,3}|\d{5,6}|\d{9,}|0\d*|\d{4}-\d\d-\d\d[ \d:]*|\d{9} ?[A-Z]{2} ?\d{4}|W\d{3}[A-Z\d] ?- ?[A-Z\d/-]+)\s*$",
+        BLANK,
+    ),
 )
 
 
@@ -88,10 +128,21 @@ def name_words(column):
     return f"trim(regexp_replace(lower(strip_accents({column})), '[^a-z]+', ' ', 'g'))"
 
 
+def name_kind(column):
+    """SQL for what stands in the place of a name: withheld, blank, category or many. NULL for a name."""
+    listed = {}
+    for words, kind in NOT_STATED.items():
+        listed.setdefault(kind, []).append(f"'{words}'")
+    tests = [
+        f"WHEN {name_words(column)} IN ({', '.join(words)}) THEN '{kind}'" for kind, words in listed.items()
+    ]
+    tests += [f"WHEN regexp_matches({column}, '{pattern}', 'i') THEN '{kind}'" for pattern, kind in PATTERNS]
+    return f"CASE WHEN {column} IS NULL THEN '{BLANK}' {' '.join(tests)} END"
+
+
 def stated_name(column):
     """SQL for a published name, or NULL where the words in its place name nobody."""
-    words = ", ".join(f"'{words}'" for words in NOT_STATED)
-    return f"CASE WHEN {name_words(column)} NOT IN ({words}) THEN {column} END"
+    return f"CASE WHEN {name_kind(column)} IS NULL THEN {column} END"
 
 
 # "the <em>Patent Act</em>", and a typesetter's "<MI>Sechelt Indian Band Act<D>".

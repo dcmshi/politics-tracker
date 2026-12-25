@@ -13,7 +13,7 @@
 	import { filterRows, levelsIn } from '#lib/data/levels.ts';
 	import { loadFile } from '#lib/data/load.ts';
 	import { METHOD_LABEL } from '#lib/data/methods.ts';
-	import type { ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level, PossibleDuplicateRow, SmallContractRow } from '#lib/data/types.ts';
+	import type { BatchProgramRow, ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level, PossibleDuplicateRow, SmallContractRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
@@ -72,6 +72,13 @@
 		{ key: 'recipient_province', label: 'Province' },
 		{ key: 'value', label: 'Value', format: 'cad' },
 		{ key: 'possible_duplicate_of', label: 'May be the same as', optional: true }
+	];
+	const batchColumns: Column<BatchProgramRow>[] = [
+		{ key: 'program', label: 'Program', wide: true },
+		{ key: 'value', label: 'Value', format: 'cad' },
+		{ key: 'organization', label: 'Department', wide: true },
+		{ key: 'entries', label: 'Entries', format: 'count' },
+		{ key: 'years', label: 'Years', wide: true }
 	];
 	const duplicateColumns: Column<PossibleDuplicateRow>[] = [
 		{ key: 'kind', label: 'Kind', map: { grants: 'Grant', contracts: 'Contract' } },
@@ -174,8 +181,17 @@
 				description="Full value of grant agreements by the year they start."
 				data={d.grants_by_year}
 			/>
-			<RankedBarChart title="Largest federal grant recipients" description="Total grant value." data={d.top_recipients} />
 			<RankedBarChart title="Federal grants by department" description="Total grant value." data={d.grants_by_organization} />
+			<RankedBarChart title="Largest federal grant recipients" description="Total grant value." data={d.top_recipients} />
+			<div class="stack">
+				<StackedAreaChart
+					title="Paid to many recipients in one entry (batch reports)"
+					description="Grants reported as one amount for everyone a program paid, by year and department. They are in every total of grants, and in no ranking of recipients."
+					data={d.batch_reports}
+					opens="amount"
+				/>
+				<Browse title="Batch reports by program" data={d.batch_programs} columns={batchColumns} searchLabel="Search department or program" />
+			</div>
 			<RankedBarChart title="Federal grants by program" description="Total grant value." data={d.grants_by_program} />
 			<RankedBarChart title="Federal grants by type of recipient" description="Total grant value." data={d.grants_by_recipient_type} />
 		</Section>

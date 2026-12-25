@@ -1,4 +1,4 @@
-import type { EventMarker, Point, TimeSeriesData } from '#lib/data/types.ts';
+import type { Citation, EventMarker, Point, TimeSeriesData } from '#lib/data/types.ts';
 
 /** Dates on which one line is cut because the way of counting changed. */
 export const cutsFor = (key: string, events: EventMarker[]): string[] =>
@@ -20,15 +20,15 @@ export function incompleteLine(block: unknown): string | undefined {
 	return nominal.find((s) => s.key === key)?.label;
 }
 
-/** Breaks and unusual periods of a block in words. Every chart prints them; one without any gives []. */
-export function countingNotes(block: unknown): string[] {
+/** Breaks and unusual periods of a block in words, each with the page it rests on. Every chart prints them; one without any gives []. */
+export function countingNotes(block: unknown): { text: string; source?: Citation }[] {
 	const { events = [], incomplete_before: before, partial_after: after, partial_label: label } = (block ?? {}) as Partial<TimeSeriesData>;
 	const whose = incompleteLine(block);
 	const year = (date: string) => date.slice(0, 4);
 	return [
 		// Several lines can be cut by one change.
-		...new Set(events.filter((e) => e.kind === 'break').map((e) => e.text)),
-		...(before ? [`${whose ? `${whose} records` : 'Records'} before ${year(before)} are incomplete.`] : []),
-		...(after && label ? [`${label} from ${year(after)}.`] : [])
+		...new Map(events.filter((e) => e.kind === 'break').map((e) => [e.text, { text: e.text, source: e.source }])).values(),
+		...(before ? [{ text: `${whose ? `${whose} records` : 'Records'} before ${year(before)} are incomplete.` }] : []),
+		...(after && label ? [{ text: `${label} from ${year(after)}.` }] : [])
 	];
 }

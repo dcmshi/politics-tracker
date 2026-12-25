@@ -263,6 +263,17 @@
 					"type": "string",
 					"description": "The everyday explanation, always shown with the signal."
 				},
+				"reason_source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page that reason rests on, where it is not the figures themselves."
+				},
+				"period_notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PeriodNote"
+					},
+					"description": "What was particular about some of the years that raised it. They are counted all the same."
+				},
 				"metric_label": {
 					"type": "string"
 				},
@@ -270,6 +281,8 @@
 					"type": "string",
 					"enum": [
 						"percent",
+						"points",
+						"times",
 						"count"
 					]
 				},
@@ -303,6 +316,30 @@
 					],
 					"description": "What the list opens on: most dollars, or most years."
 				},
+				"section": {
+					"anyOf": [
+						{
+							"type": "object",
+							"properties": {
+								"path": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"path",
+								"title"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Where the site shows what is tested, for bodies without a page in the explorer. `{level}` in the path is the government's."
+				},
 				"initiatives": {
 					"type": "number",
 					"description": "How many raise it. Not a score: it depends on how much is published."
@@ -322,6 +359,7 @@
 				"ordinary_reason",
 				"other_reading",
 				"rule",
+				"section",
 				"sources"
 			],
 			"additionalProperties": false,
@@ -390,12 +428,57 @@
 			"type": "string",
 			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
 		},
+		"Citation": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string"
+				},
+				"url": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"name",
+				"url"
+			],
+			"additionalProperties": false,
+			"description": "An official page that a statement rests on."
+		},
+		"PeriodNote": {
+			"type": "object",
+			"properties": {
+				"years": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"description": "As in SignalYear.fiscal_year."
+				},
+				"title": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				},
+				"source": {
+					"$ref": "#/definitions/Citation"
+				}
+			},
+			"required": [
+				"years",
+				"title",
+				"text"
+			],
+			"additionalProperties": false,
+			"description": "Why some years of a source stand out, from config.PERIOD_NOTES."
+		},
 		"Initiative": {
 			"type": "object",
 			"properties": {
 				"id": {
 					"type": "string",
-					"description": "e.g. \"federal/133/equipment-support\"."
+					"description": "e.g. \"federal/133/equipment-support\"; \"federal\" for the government as a whole."
 				},
 				"level": {
 					"$ref": "#/definitions/Level"
@@ -863,6 +946,10 @@
 						"null"
 					],
 					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				},
+				"source": {
+					"$ref": "#/definitions/Citation",
+					"description": "The official page it rests on, linked after the text. Left out when the data itself says it."
 				}
 			},
 			"required": [

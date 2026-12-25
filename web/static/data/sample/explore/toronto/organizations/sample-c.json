@@ -124,7 +124,7 @@
 			"fiscal_year": "2025",
 			"name": "Sample Division C",
 			"amount": 4250000000,
-			"change_real": -0.0772,
+			"change_real": -0.0611,
 			"change_status": "ok",
 			"plan": null,
 			"ministers": [],
@@ -136,7 +136,7 @@
 					"sector": "social_services_and_housing",
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": -0.0325,
+					"change_real": -0.0647,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -146,7 +146,7 @@
 					"sector": "social_services_and_housing",
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0492,
+					"change_real": -0.0266,
 					"change_status": "ok",
 					"plan": null
 				}
@@ -159,7 +159,7 @@
 					"sector": null,
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": -0.0306,
+					"change_real": 0.0486,
 					"change_status": "ok",
 					"plan": null
 				},
@@ -169,7 +169,7 @@
 					"sector": null,
 					"amount": 2125000000,
 					"share": 0.5,
-					"change_real": 0.0814,
+					"change_real": -0.0335,
 					"change_status": "ok",
 					"plan": null
 				}

@@ -1,4 +1,6 @@
-"""politics_money.json: private money given to federal parties and candidates, and what the public pays towards it.
+"""politics_money.json: private money given to parties and candidates, what the public pays towards it, and lobbying.
+
+Toronto's blocks are in city_politics.py.
 
 Contributions are private money and public support is not, so no chart holds both. Donors are never
 named: see DESIGN.md, section 3.5. A figure resting on fewer than FEWEST_CONTRIBUTIONS is not shown, and
@@ -37,6 +39,7 @@ from export.config import (
     WINDOW,
 )
 from export.pages.about import access_issues
+from export.pages.city_politics import city_blocks, city_lists, city_notes, city_stats
 
 DONATIONS = "donations.elections_canada"
 LOBBYING = "lobbying.ontario"
@@ -81,7 +84,7 @@ def politics_money(db):
     kinds = recipient_types(db, year)
     return {
         **answer(ranking),
-        "stats": stats(db, by_party, year, kinds, credit),
+        "stats": [*stats(db, by_party, year, kinds, credit), *city_stats(db)],
         "party_ranking": ranking,
         "parties_over_time": parties_over_time(db, by_party, year),
         "recipient_types": kinds,
@@ -98,9 +101,13 @@ def politics_money(db):
         "tax_credit": credit,
         "ontario_support": ontario_support(db),
         "lobbying": lobbying(db),
+        **city_blocks(db),
         "missing": missing(),
-        "record_lists": {"ridings": len(db.once(riding_rows)) or None},
-        "notes": notes(db, by_party, year),
+        "record_lists": {
+            "ridings": len(db.once(riding_rows)) or None,
+            **{name: rows and len(rows["rows"]) for name, rows in db.once(city_lists).items()},
+        },
+        "notes": [*notes(db, by_party, year), *city_notes(db)],
     }
 
 
@@ -364,7 +371,7 @@ def top_ridings(db, year):
 
 
 def riding_files(db):
-    """The full list, in a file of its own. Use db.once(...)."""
+    """The full list by riding, in a file of its own."""
     rows = sorted(
         db.once(riding_rows),
         key=lambda row: (
@@ -389,6 +396,11 @@ def riding_files(db):
         [db.ref(DONATIONS, date(rows[0]["year"], 12, 31))] if rows else [],
     )
     return {"ridings": listed} if listed else {}
+
+
+def politics_lists(db):
+    """The files of the folder politics_money/."""
+    return {**riding_files(db), **{name: rows for name, rows in db.once(city_lists).items() if rows}}
 
 
 # --- What the public pays ------------------------------------------------------------------------

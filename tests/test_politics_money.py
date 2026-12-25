@@ -4,6 +4,7 @@ Most of these are about privacy (DESIGN.md, section 3.5): who may be named, and 
 thin to show.
 """
 
+import csv
 import json
 import re
 from datetime import date
@@ -12,8 +13,9 @@ from pathlib import Path
 import pytest
 
 from export import headlines as say
+from export.common import Database
 from export.config import BREAKS, FEWEST_CONTRIBUTIONS, OFFICES, PURCHASES
-from export.private import organization
+from export.private import SEED, known_names, organization
 from ingest import accountability
 from ingest.common import connect
 
@@ -60,13 +62,93 @@ def export_site(tmp_path, run_export):
         ("Jane Roe Consulting", None),
         ("Board of Directors of the Example Association and Jane Roe", None),
         ("Leslie Church", None),
-        ("Amazon", None),
+        # Well-known companies, by ingest/seeds/known_organizations.csv.
+        ("Amazon", "Amazon"),
+        ("AMAZON.CA", "AMAZON.CA"),
+        ("Rogers", "Rogers"),
+        ("Staples Canada #131", "Staples Canada #131"),
+        ("McDonald’s", "McDonald’s"),
+        ("Costco (Jane Roe)", "Costco"),
+        ("Example Foods (Canada) Ltd.", "Example Foods (Canada) Ltd."),
+        ("Jane Rogers", None),
+        ("ROGERS, JANE", None),
+        ("Rogers Jane", None),
+        ("McDonald", None),
         ("", None),
         (None, None),
     ],
 )
 def test_only_organizations_are_named(published, shown):
     assert organization(published) == shown
+
+
+@pytest.fixture(scope="module")
+def known(tmp_path_factory):
+    """Lists of vendors and of people's names, as the export reads them."""
+    path = tmp_path_factory.mktemp("names") / "test.duckdb"
+    con = connect(path)
+    con.execute(
+        "INSERT INTO core.public_salaries (level, source, year, last_name, first_name, salary) "
+        "SELECT 'ontario', 'x', 2025, last_name, first_name, 1 FROM (VALUES ('Smith'), ('Star'), ('Roe'), ('Doe'), ('Poe')) a(last_name), "
+        "(VALUES ('John'), ('Jane')) b(first_name)"
+    )
+    # Ten companies called Photography, and fifty called Star, which is also two people's last name.
+    vendors = [f"Company{i} Photography Ltd." for i in range(10)] + [
+        f"Company{i} Star Inc." for i in range(50)
+    ]
+    vendors += [
+        "John Smith Photography",
+        "J. Smith Photography",
+        "Smith Photography",
+        "Zorblat",
+        "Smith",
+        "Quux Wibble",
+    ]
+    con.execute(
+        "INSERT INTO core.payments (level, source, payee, payment_type) VALUES ('ontario', 'ontario.payments', 'Morning Star', 'vendor')"
+    )
+    con.executemany(
+        "INSERT INTO core.contracts (level, source, vendor, value) VALUES ('federal', 'federal.contracts', ?, 1)",
+        [[name] for name in vendors],
+    )  # fmt: skip
+    con.close()
+    return known_names(Database(str(path)))
+
+
+@pytest.mark.parametrize(
+    ("published", "shown"),
+    [
+        ("Smith Photography", True),  # a vendor, with a word that companies end their names with
+        ("Morning Star", True),
+        ("Zorblat", True),  # a vendor whose name nobody has
+        ("John Smith Consulting Inc.", True),
+        ("John Smith", False),
+        ("J. Smith", False),
+        ("Smith", False),
+        ("John Smith Photography", False),  # someone working under their own name, though a vendor
+        ("J. Smith Photography", False),
+        ("Quux Wibble", False),  # a vendor, but nothing says that it is no person
+        ("Roe Photography", False),  # not a vendor, and has a last name in it
+        ("SMITH, PHOTOGRAPHY", False),
+    ],
+)
+def test_vendors_are_named_unless_they_may_be_a_person(known, published, shown):
+    assert bool(organization(published, known)) == shown
+
+
+def test_the_lists_are_needed_to_know_vendors(tmp_path):
+    con = connect(tmp_path / "test.duckdb")
+    con.close()
+    assert known_names(Database(str(tmp_path / "test.duckdb"))) is None
+
+
+def test_every_well_known_company_is_found_by_its_own_name():
+    with SEED.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    names = [row["name"] for row in rows]
+    assert names == sorted(set(names), key=lambda name: name.removeprefix("The ").casefold())
+    assert all(row["match"] in {"start", "whole"} and row["evidence"] for row in rows)
+    assert [name for name in names if organization(name) is None] == []
 
 
 # --- Contributions -----------------------------------------------------------------------
@@ -160,7 +242,7 @@ def test_ridings_list_no_row_with_few_gifts(export_site):
     )
     (row,) = pages["politics_money/ridings"]["rows"]
     assert (row["riding"], row["amount"], row["contributions"]) == ("North–South", 600, 6)
-    assert pages["politics_money"]["record_lists"] == {"ridings": 1}
+    assert pages["politics_money"]["record_lists"]["ridings"] == 1
     assert [bar["label"] for bar in pages["politics_money"]["top_ridings"]["rows"]] == ["North–South"]
 
 
@@ -364,6 +446,9 @@ PUBLISHED = [
     *DATA.glob("politics_money*.json"),
     *DATA.glob("politics_money/*.json"),
     *DATA.glob("politicians/**/*.json"),
+    *DATA.glob("transportation/*.json"),
+    DATA / "health.json",
+    *(DATA.parent / "summaries").glob("politics_money.md"),
 ]
 POSTAL_CODE = re.compile(r"\b[A-CEGHJ-NPR-TVXY]\d[A-CEGHJ-NPR-TV-Z][ -]?\d[A-CEGHJ-NPR-TV-Z]\d\b")
 

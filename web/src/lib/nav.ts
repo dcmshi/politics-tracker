@@ -8,6 +8,10 @@ export interface NavLink {
 	/** What a reader finds there, in one line. Shown wherever pages are listed, and searched. */
 	about: string;
 	level?: Level;
+	/** Its name beside the other pages of its group, where the name of the group is in view. */
+	tab?: string;
+	/** Pages about a part of the same thing. In the menu they stand under it, and each page of the group links to the others. */
+	children?: NavLink[];
 	/** The question the page answers. Pages with one are offered as a way in on the overview. */
 	ask?: string;
 }
@@ -17,7 +21,14 @@ export const NAV: { heading: string | null; links: NavLink[] }[] = [
 	{ heading: null, links: [{ href: resolve('/'), label: 'Overview', about: 'The main figures for all three governments.' }] },
 	{
 		heading: 'Governments',
-		links: LEVEL_KEYS.map((level) => ({ href: resolve('/[level=level]', { level }), label: LEVELS[level].label, about: LEVELS[level].intro, level }))
+		links: LEVEL_KEYS.map((level) => ({
+			href: resolve('/[level=level]', { level }),
+			label: LEVELS[level].label,
+			tab: 'Spending',
+			about: LEVELS[level].intro,
+			level,
+			children: [{ href: resolve('/[level=level]/finances', { level }), label: LEVELS[level].finances.title, tab: 'Finances', about: LEVELS[level].finances.intro }]
+		}))
 	},
 	{
 		heading: 'Follow the money',
@@ -43,4 +54,17 @@ export const NAV: { heading: string | null; links: NavLink[] }[] = [
 	{ heading: null, links: [{ href: resolve('/about'), label: 'About the data', about: 'Sources, licences, ways of counting, and what is missing.' }] }
 ];
 
-export const PAGES: NavLink[] = NAV.flatMap((group) => group.links);
+export const PAGES: NavLink[] = NAV.flatMap((group) => group.links).flatMap((link) => [link, ...(link.children ?? [])]);
+
+const plain = (path: string) => path.replace(/\/+$/, '');
+/** Whether a link leads to the page at this address. */
+export const isAt = (href: string, pathname: string) => plain(href) === plain(pathname);
+
+/** The pages grouped with the one at this address, itself included, in the order of the menu. Null where it stands alone. */
+export function familyOf(pathname: string): { of: string; pages: NavLink[] } | null {
+	const parent = PAGES.find((link) => link.children && [link, ...link.children].some((p) => isAt(p.href, pathname)));
+	return parent ? { of: parent.label, pages: [parent, ...(parent.children ?? [])] } : null;
+}
+
+/** Where a link to a section that is no longer on a page leads: the page under it. */
+export const movedTo = (pathname: string): string | undefined => PAGES.find((link) => isAt(link.href, pathname))?.children?.[0].href;

@@ -11,7 +11,7 @@ from decimal import Decimal
 
 from ingest.common import first_match, raw_files, replace_source
 from ingest.legislatures import _save_raw
-from ingest.names import stated_name, without_markup
+from ingest.names import name_kind, stated_name, without_markup
 
 PORTAL = "canada_open_data"
 
@@ -24,8 +24,9 @@ AMOUNT = "Aggregate-payments_Versements-totalisant"
 PUNCTUATION = {code: bytes([code]).decode("cp1252", "ignore") for code in range(0x80, 0xA0)}
 
 # Payees under $100,000 are not named. Their total is one line, worded in many
-# ways: "Transfer payments under $100,000 (12 recipients)".
-UNNAMED = re.compile(r"payments? under \$", re.I)
+# ways, some misspelled: "Transfer payments under $100,000 (12 recipients)", "Service paymentsunder
+# $100,000 (5 payees)", "Service paiements under 100,000 $".
+UNNAMED = re.compile(r"pa[iy]e?ments? ?(und?er|less than) \$?\W?\d", re.I)
 UNNAMED_PAYEES = "Accounts under $100,000"  # as in Ontario's payments
 
 # Government-wide standard objects, in their official order: columns 1 to 12.
@@ -114,6 +115,7 @@ def _load_payees(con, name, payment_type, type_column, payee_column, place_colum
         f"""
         SELECT {PERIOD}, organization, program,
             CASE WHEN is_unnamed_total THEN '{UNNAMED_PAYEES}' ELSE {stated_name("payee")} END AS payee,
+            {name_kind("payee")} AS payee_name_kind,
             '{payment_type}' AS payment_type, amount, source_file
         FROM raw.federal_{name}
     """,
