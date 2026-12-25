@@ -19,15 +19,21 @@ WITH central AS (
     SELECT vendor_name, vendor_key(vendor_name) AS vendor
     FROM (SELECT DISTINCT vendor_name FROM raw.federal_contracts WHERE vendor_name IS NOT NULL)
 ), disclosed AS (
-    SELECT DISTINCT contract_date, unnest([contract_value, original_value]) AS value, vendor
+    SELECT DISTINCT contract_date, unnest([contract_value, original_value]) AS value, vendor,
+        (contract_date - DATE '2000-01-01') // $days AS span
     FROM raw.federal_contracts LEFT JOIN names USING (vendor_name)
     WHERE contract_date >= (SELECT min(award_date) - $days FROM central)
 ), found AS (
     SELECT contract_number FROM central WHERE whole_number IN (SELECT number FROM numbers) OR ($short_numbers AND short_number IN (SELECT number FROM numbers))
     UNION
-    SELECT contract_number FROM central c JOIN disclosed d ON d.contract_date = c.award_date AND abs(d.value - c.value) < 1
+    -- Values less than a dollar apart have the same whole dollars, or one more or less.
+    SELECT contract_number FROM (SELECT *, floor(value) + unnest([-1, 0, 1]) AS dollars FROM central) c
+    JOIN disclosed d ON d.contract_date = c.award_date AND floor(d.value) = c.dollars AND abs(d.value - c.value) < 1
     UNION
-    SELECT contract_number FROM central c JOIN disclosed d ON d.vendor = c.vendor AND d.vendor <> ''
+    -- Days at most $days apart are in the same span of $days or the next one, which spares comparing
+    -- all the contracts a vendor ever had with each other.
+    SELECT contract_number FROM (SELECT *, (award_date - DATE '2000-01-01') // $days + unnest([-1, 0, 1]) AS span FROM central) c
+    JOIN disclosed d ON d.vendor = c.vendor AND d.vendor <> '' AND d.span = c.span
         AND abs(d.contract_date - c.award_date) <= $days AND abs(d.value - c.value) <= $tolerance * c.value
 )
 SELECT count(*) AS contracts, count(*) FILTER (contract_number IN (SELECT contract_number FROM found)) AS found FROM central;

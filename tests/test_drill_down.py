@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 
 from export.common import dollars, real_change
+from export.pages.explore import plan_block
 from export.sources import DERIVED, SOURCES
 from ingest import accountability
 from ingest.common import connect
@@ -239,8 +240,9 @@ def test_member_ballots_line_up_with_votes(tmp_path, export_pages):
             ('federal', 'x', '44-1/9', '44-1', '2022-03-24', 'Concurrence in estimates', NULL, 'Agreed To', 1, 0)""")
     con.execute("""
         INSERT INTO core.vote_ballots (level, source, vote_id, person_name, party, district, ballot) VALUES
-            ('ontario', 'x', '43-1/1', 'Ann', 'Blue', 'A', 'yes'), ('ontario', 'x', '43-1/1', 'Bob', 'Red', 'B', 'no'),
-            ('ontario', 'x', '43-1/2', 'Ann', 'Blue', 'A', 'yes')""")
+            ('ontario', 'x', '43-1/1', 'Zoé', 'Blue', 'A', 'yes'), ('ontario', 'x', '43-1/1', 'Bob', 'Red', 'B', 'no'),
+            ('ontario', 'x', '43-1/2', 'Zoe', 'Blue', 'A', 'yes'),
+            ('ontario', 'x', '43-1/2', 'Acting Speaker', NULL, NULL, 'yes')""")
     accountability.load_money_votes(con)
     con.close()
     _, pages = export_pages()
@@ -248,7 +250,8 @@ def test_member_ballots_line_up_with_votes(tmp_path, export_pages):
     (item,) = page["items"]
     assert (item["kind"], item["fiscal_year"], item["votes"]) == ("appropriation", "2023-24", [0, 1])
     assert [vote["decides"] for vote in page["votes"]] == [True, False]
-    assert {row["name"]: row["ballots"] for row in page["members"]} == {"Ann": "yy", "Bob": "n."}
+    assert {row["name"]: row["ballots"] for row in page["members"]} == {"Zoé": "yy", "Bob": "n."}
+    assert [row["party"] for row in page["votes"][1]["parties"]] == ["Blue", "Not identified"]
     # A motion that does not say which year it funds is left without one.
     (motion,) = pages["votes/federal"]["items"]
     assert (motion["kind"], motion["fiscal_year"], motion["fiscal_year_basis"]) == ("estimates", None, None)
@@ -333,6 +336,28 @@ def test_money_under_plan_mirrors_money_over_plan(tmp_path, small_government, ex
         if block["signal"] == "under_plan"
     ]
     assert (under["metric"], under["amount"]) == (0.4, 400_000_000)
+
+
+def test_negative_spending_is_not_money_left_unspent(tmp_path, small_government, export_pages):
+    # A body that earns more than it costs, such as the Grain Commission in some years.
+    con = connect(tmp_path / "test.duckdb")
+    con.execute(
+        """UPDATE core.spending SET amount = -20e6
+           WHERE source = 'federal.infobase_org' AND fiscal_year = '2024-25' AND measure = 'actual'"""
+    )
+    con.close()
+    _, pages = export_pages()
+    raised = {block["signal"] for row in pages["flags"]["initiatives"] for block in row["signals"]}
+    assert "unspent" not in raised
+
+
+def test_a_gap_is_no_share_of_a_token_plan():
+    def share(plan):
+        return plan_block({"plan_measure": "budget", "plan": plan, "actual": 5e9})["gap_share"]
+
+    assert share(1000) is None  # Ontario's placeholder for what it cannot foresee
+    assert share(-5e6) is None
+    assert share(4e9) == 0.25
 
 
 def test_every_source_says_which_government_it_is_about():

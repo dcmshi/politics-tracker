@@ -23,7 +23,7 @@ from export.common import (
     year_end,
     year_label,
 )
-from export.config import GOVERNMENTS, MIN_TARGETS
+from export.config import GOVERNMENTS, MIN_PLAN, MIN_TARGETS
 from export.counts import DEBT, difference, explain, headline_totals, provincial_health, sector_years, way_ref
 from export.pages import spending as sp
 from export.pages.salaries import public_salaries
@@ -455,9 +455,8 @@ def program_table(db, picked):
                 "fiscal_year": year["fiscal_year"],
                 "budget": cad(budget),
                 "actual": cad(actual),
-                # A share of a negative or tiny budget says nothing useful.
                 "variance": share(actual - budget, budget)
-                if actual is not None and budget and budget >= 1e5
+                if actual is not None and budget and budget >= MIN_PLAN
                 else None,
             }
         )

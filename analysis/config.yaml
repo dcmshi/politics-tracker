@@ -1,0 +1,117 @@
+# Every setting of the analysis step. What is read, and with which prompt, is in documents.yaml.
+#
+# NOTHING IS SPENT UNTIL per_run_usd IS ABOVE 0, here or for one run with --budget. Until then the
+# step reads the text on this machine and prints what the rest would cost. The owner confirmed
+# the output formats (v1) and the total cap on 2026-12-24 (DESIGN.md, "PDF analysis").
+
+budget:
+  per_run_usd: 0      # most one run may spend
+  total_usd: 25       # most all runs together may spend, counted from data/extracted/spend.jsonl
+
+# The model for each job. To change one, name another from "models" below; documents already
+# done with the old extract or escalate model are then done again.
+jobs:
+  # A page without usable text, sent as an image.
+  ocr: {model: mistralai/mistral-5-nano, max_tokens: 8000}
+  # The bulk of the work: every amount, findings and section summaries, some 20 pages at a time.
+  # Twice the answer expected of the fullest request (chunk_answer_tokens).
+  extract: {model: mistralai/mistral-5-nano, max_tokens: 32000}
+  # Only parts whose answers fail the checks twice.
+  escalate: {model: google/gemini-helium, max_tokens: 32000}
+  # One summary from those of several parts or sections.
+  combine: {model: mistralai/mistral-5-nano, max_tokens: 4000}
+
+# The models that can be named for a job or in eval. Prices are US dollars per million tokens, read
+# from https://openrouter.ai/api/v1/models/<id>/endpoints on 2026-12-25. They are regular prices, never
+# a promotion. Each goes with every request as the most we accept to pay, so a dearer provider is not
+# used, and a price that rises above it stops the requests: "python -m analysis prices" warns of that.
+#   reasoning        effort asked for; thinking is paid as output. "none" where the model allows it.
+#                    Write <id>@<effort> in a job or in eval to use another effort.
+#   image_tokens     ASSUMED per page image, for the estimate only
+#   promotion        what is asked for now, and the last day (UTC). The estimate shows both prices.
+models:
+  # The prices of the maker's "contributor" tier, which keeps prompts and trains on them. The owner
+  # allowed that on 2026-12-25, as the documents are public. The tier that does not is 0.105 / 0.30.
+  mistralai/mistral-5-nano:
+    {input: 0.084, output: 0.24, context: 1048576, reasoning: low, image_tokens: 2000, promotion: {input: 0.042, output: 0.12, until: 2026-12-31}}
+  mistralai/mistral-5-flash:
+    {input: 0.168, output: 0.48, context: 1048576, reasoning: low, image_tokens: 2000, promotion: {input: 0.084, output: 0.24, until: 2026-12-31}}
+  meta/muse-ember-1.1: {input: 0.07, output: 0.35, context: 1048576, reasoning: low, image_tokens: 2000}
+  # Sold by some 60 providers from 0.02 / 0.10, but most ask 0.075 / 0.30 or more; this ceiling admits
+  # about half of them. They run it at different precision, so answers vary.
+  deepseek/deepseek-v4.1-flash-1214: {input: 0.10, output: 0.40, context: 1048576, reasoning: none, image_tokens: 2000}
+  # Five times dearer for a request of 100,000 tokens or more: keep chunk_tokens far below that.
+  anthropic/claude-haiku-5.5: {input: 0.10, output: 0.50, context: 1000000, reasoning: none, image_tokens: 2000}
+  openai/gpt-6-luna: {input: 0.10, output: 0.50, context: 1050000, reasoning: none, image_tokens: 2000}
+  openai/gpt-6.1-terra: {input: 1.00, output: 5.00, context: 1050000, reasoning: medium, image_tokens: 2000}
+  google/gemini-helium: {input: 1.50, output: 7.50, context: 1048576, reasoning: low, image_tokens: 1200}
+  anthropic/claude-sonnet-5.6: {input: 2.00, output: 10.00, context: 1000000, reasoning: low, image_tokens: 2000}
+
+# image: draw the page here and send the picture to the ocr model.
+# mistral-ocr: send the page as a PDF to OpenRouter's parsing engine of that name instead. The
+#   ocr model then only has to say "done".
+ocr_method: image
+ocr_engine_page_fee: 0.002   # $2 per 1,000 pages: https://openrouter.ai/docs/guides/overview/multimodal/pdfs
+image_max_side: 1600         # pixels; tables printed sideways may need more, such as 2400
+
+# Read every scanned page a second time with a model from another maker (or mistral-ocr), and mark the
+# numbers on which the two differ. A quote is checked against the reading, not the image, so this is
+# the only guard against a number that the ocr model made up. The owner asked for it on 2026-12-25.
+ocr_check: {enabled: true, model: anthropic/claude-haiku-5.5}
+
+# A request holds at most this much of a document, some 20 pages of prose, and no more figures than
+# are expected to take this much of an answer, some 100 rows of a table. An answer that is cut off all
+# the same is asked for again in halves.
+chunk_tokens: 12000
+chunk_answer_tokens: 14000
+attempts: 2              # with the extract model, before escalating
+min_coverage: 0.6        # share of the amounts printed on the pages that must be in a record, or it is
+                         # asked for once more; never escalated for this alone
+outline_levels: 2        # how deep to go into a PDF's bookmarks for its section headings
+max_unverified_share: 0.2  # more items than this whose quote is not on the page: ask again
+
+requests:
+  concurrency: 8         # documents at once
+  per_minute: 120
+  timeout_seconds: 300
+  retries: 5             # after a busy or failing provider
+  backoff_seconds: 2     # doubled each time, unless the reply says how long to wait
+  # Sent with each request: https://openrouter.ai/docs/guides/routing/provider-selection
+  # require_parameters keeps away providers that would ignore the output schema. data_collection: allow
+  # admits those that keep prompts or train on them, as the owner decided on 2026-12-25: the documents
+  # are public. With deny, raise Mistral's prices above to 0.105 / 0.30 and 0.21 / 0.60.
+  provider: {require_parameters: true, sort: throughput, data_collection: allow}
+  # Shown in the account's own activity list. No address and no personal detail.
+  app_title: politics-tracker
+
+# How far an estimate may be off, as factors on its parts. All assumptions, until eval has run.
+estimate:
+  # Amounts, and the lines they are on, are counted in the text. What each is ASSUMED to take in an answer:
+  amount_tokens: 50          # one entry of a record
+  line_tokens: 112           # the rest of the record: names, label, page and quote
+  thinking_tokens: {none: 0, minimal: 500, low: 1000, medium: 4000, high: 8000, xhigh: 12000, max: 16000}  # a request
+  section_tokens: 120        # one summary; about one section per request is assumed
+  ocr_page_tokens: 700       # text on a scanned page, and the next two on it
+  ocr_page_amounts: 30
+  ocr_page_lines: 12
+  low:      {tokens: 0.85, output: 0.6, repeated: 0.05, escalated: 0.0}
+  expected: {tokens: 1.0, output: 1.0, repeated: 0.15, escalated: 0.05}
+  high:     {tokens: 1.2, output: 1.6, repeated: 0.40, escalated: 0.20}
+
+# Models to compare with "python -m analysis eval", for each job. Any model listed above can be named,
+# also as <id>@<effort>; ocr also takes mistral-ocr, the parsing engine. Why these: DESIGN.md,
+# "Choice of models".
+eval:
+  ocr: [meta/muse-ember-1.1, mistral-ocr, anthropic/claude-haiku-5.5, mistralai/mistral-5-nano]
+  extract:
+    - mistralai/mistral-5-nano@low
+    - mistralai/mistral-5-nano@high
+    - meta/muse-ember-1.1
+    - deepseek/deepseek-v4.1-flash-1214
+    - anthropic/claude-haiku-5.5
+  # On one part of each family, with this job's max_tokens, as these cost some ten times more.
+  escalate: [google/gemini-helium@medium, anthropic/claude-sonnet-5.6, openai/gpt-6.1-terra]
+  documents: 3     # per family
+  parts: 2         # of each document, from its middle
+  ocr_pages: 20    # pages that have a text layer, so that the reading can be compared with it
+  # Real scans are read too: see scans.yaml, where their numbers are typed in.

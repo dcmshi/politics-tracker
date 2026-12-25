@@ -5,6 +5,7 @@ writes rows into one or more ``core`` tables with :func:`replace_source`.
 Loaders must be safe to run again: each run replaces that loader's rows.
 """
 
+import os
 import re
 from pathlib import Path
 
@@ -14,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 DEFAULT_DB = ROOT / "data" / "tracker.duckdb"
 SCHEMA_SQL = Path(__file__).with_name("schema.sql")
+# Columns whose texts are this long on average (bytes) are compressed with zstd. DuckDB's own limit,
+# 4096, leaves the CanadaBuys descriptions as they are: 115 MB of an 849 MB file.
+SETTINGS = "SET zstd_min_string_length = 250"
 
 
 def connect(db_path=None):
@@ -21,6 +25,7 @@ def connect(db_path=None):
     path = Path(db_path) if db_path else DEFAULT_DB
     path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(path))
+    con.execute(SETTINGS)
     con.execute(SCHEMA_SQL.read_text(encoding="utf-8"))
     update_columns(con)
     update_checks(con)
@@ -96,6 +101,7 @@ def compact(db_path=None):
     if used and used[1] < WORTH_COMPACTING * used[0]:
         return before, before
     with duckdb.connect() as con:
+        con.execute(SETTINGS)
         con.execute(f"ATTACH {sql_path(path)} AS old; ATTACH {sql_path(copy)} AS new")
         con.execute("COPY FROM DATABASE old TO new")
         counts = {"old": {}, "new": {}}
@@ -116,6 +122,15 @@ def compact(db_path=None):
 inputs_read = set()
 
 
+# In place of a spider's name: what the analysis step read from documents, under data/extracted/.
+EXTRACTED = "extracted"
+
+
+def input_folder(spider, name):
+    """The folder a loader names as (spider, name)."""
+    return (RAW_DIR.parent / EXTRACTED if spider == EXTRACTED else RAW_DIR / spider) / name
+
+
 def note_input(spider, name):
     """Record that the running loader reads data/raw/<spider>/<name>/.
 
@@ -128,8 +143,34 @@ def note_input(spider, name):
 def raw_files(spider, name, pattern="*"):
     """Sorted files under data/raw/<spider>/<name>/ matching a glob pattern."""
     note_input(spider, name)
-    folder = RAW_DIR / spider / name
-    return sorted(p for p in folder.glob(pattern) if p.is_file() and not p.name.endswith(".meta.json"))
+    folder = input_folder(spider, name)
+    return sorted(p for p in file_states(folder.glob(pattern)) if not p.name.endswith(".meta.json"))
+
+
+def file_states(paths):
+    """{path: (size, time of the last change)} for those of ``paths`` that are files.
+
+    Reads each folder's list instead of asking about its files one by one, which takes minutes
+    for thousands of files on a hard disk.
+    """
+    paths = set(paths)
+    return {
+        path: state
+        for folder in {path.parent for path in paths}
+        for path, state in folder_states(folder)
+        if path in paths
+    }
+
+
+def folder_states(folder, below=False):
+    """(path, (size, time of the last change)) of each file in a folder, and ``below`` it if asked."""
+    with os.scandir(folder) as entries:
+        for entry in entries:
+            if entry.is_file():
+                state = entry.stat()
+                yield Path(entry.path), (state.st_size, state.st_mtime_ns)
+            elif below and entry.is_dir():
+                yield from folder_states(entry.path, below)
 
 
 def first_match(pattern, text):

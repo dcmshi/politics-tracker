@@ -31,10 +31,11 @@ RESERVED_NAMES = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\.|$)", re.IGNORECAS
 
 # Reason given for a "PDF" that is really a web page, as firewalls send.
 NOT_A_PDF = "the site sent something other than a PDF"
+NOT_THE_FILE = "the site sent something other than the file"  # the same for data files
 
 BLOCKED = "Forbidden by robots.txt"  # Scrapy's own wording
 
-# After this many web pages in a row in place of PDFs, a host's firewall has
+# After this many web pages in a row in place of files, a host's firewall has
 # stopped us, and nothing more is requested from it in the same run.
 FIREWALL_LIMIT = 3
 STOPPED = "not requested: the site had begun to refuse files"
@@ -59,9 +60,20 @@ def file_sha256(path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def is_fake_pdf(relative, start):
-    """Whether a file named .pdf does not start like one."""
-    return relative.lower().endswith(".pdf") and b"%PDF" not in start[:1024]
+def wrong_kind(relative, start):
+    """Why the first bytes of a download cannot be the file its name says, or None if they can.
+
+    Sites answer "200 OK" with a page that says no, and a saved page would replace good data.
+    """
+    kind = PurePosixPath(relative.lower()).suffix
+    if kind == ".pdf":
+        return None if b"%PDF" in start[:1024] else NOT_A_PDF
+    if kind in (".zip", ".xlsx"):
+        return None if start.startswith(b"PK") else NOT_THE_FILE
+    if kind in (".csv", ".json", ".xls", ".xml"):
+        text = start[:1024].removeprefix(b"\xef\xbb\xbf").lstrip().lower()
+        return NOT_THE_FILE if text.startswith((b"<!doctype html", b"<html")) else None
+    return None
 
 
 class FileState:
@@ -130,14 +142,15 @@ class FileState:
         """Move a finished download into place and record it.
 
         Returns the entry for the pull log. Raises OSError, and removes the
-        download, if it is empty or a web page sent in place of a PDF.
+        download, if it is empty or a web page sent in place of the file.
         """
         path = self.store / relative
         with open(partial, "rb") as handle:
             start = handle.read(1024)
-        if not start or is_fake_pdf(relative, start):
+        problem = wrong_kind(relative, start) if start else "the file is empty"
+        if problem:
             partial.unlink()
-            raise OSError(NOT_A_PDF if start else "the file is empty")
+            raise OSError(problem)
         size, sha256 = partial.stat().st_size, file_sha256(partial)
         same = self.same_content(relative, size, sha256)
         if same:
@@ -210,7 +223,7 @@ class RawFilesPipeline(FilesPipeline):
     def __init__(self, store_uri, *args, crawler, **kwargs):
         super().__init__(store_uri, *args, crawler=crawler, **kwargs)
         self.state = FileState(store_uri, crawler.settings)
-        self.refusals = Counter()  # host -> web pages sent in place of PDFs, in a row
+        self.refusals = Counter()  # host -> web pages sent in place of files, in a row
 
     def media_to_download(self, request, info, *, item=None):
         relative = self.file_path(request, info=info, item=item)
@@ -228,9 +241,10 @@ class RawFilesPipeline(FilesPipeline):
             self.state.confirm(relative)
             return self._unchanged(request, relative)
         host = urlparse(request.url).netloc
-        if response.status == 200 and is_fake_pdf(relative, response.body):
+        problem = wrong_kind(relative, response.body) if response.status == 200 and response.body else None
+        if problem:
             self.refusals[host] += 1
-            raise FileException(NOT_A_PDF)
+            raise FileException(problem)
         if response.status == 200:
             del self.refusals[host]
         size, sha256 = len(response.body), hashlib.sha256(response.body).hexdigest()
@@ -356,6 +370,33 @@ class StreamFilesPipeline:
                 for chunk in response.iter_content(chunk_size=1024 * 1024):
                     handle.write(chunk)
         return self.state.store_download(partial, relative, item, url, response.headers)
+
+
+class PageFilesPipeline:
+    """Pages a spider has already read (see TrackerSpider.page_item), saved like any other file."""
+
+    def __init__(self, settings):
+        self.state = FileState(settings["FILES_STORE"], settings)
+
+    @classmethod
+    def from_crawler(cls, crawler):
+        return cls(crawler.settings)
+
+    def process_item(self, item, spider=None):
+        if "content" not in item:
+            return item
+        content = item.pop("content")  # not for the pull log
+        relative = target_path(item, item["url"])
+        path = self.state.store / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_name(path.name + ".part")
+        partial.write_bytes(content)
+        try:
+            item["files"] = [self.state.store_download(partial, relative, item, item["url"], {})]
+        except OSError as error:
+            item["files"], item["not_downloaded"] = [], str(error)
+            logger.warning("Not saved (%s): %s", error, relative)
+        return item
 
 
 class PullReportPipeline:

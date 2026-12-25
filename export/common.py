@@ -74,12 +74,23 @@ class Database:
         parts = [
             f"SELECT source, '{table}', level, {day}, count(*), true FROM {table} GROUP BY ALL"
             for table, day in RECORD_DAYS.items()
+            if table in self.tables  # a database loaded before a table was added does not have it
         ] + [
             f"SELECT '{source}', '{table}', NULL, make_date({year}::INTEGER, 12, 31), count(*), false FROM {table} "
             f"WHERE {rows} AND make_date({year}::INTEGER, 12, 31) <= (SELECT last_day FROM loaded) GROUP BY ALL"
             for source, (table, year, rows) in RAW_SOURCES.items()
             if table in self.tables
         ]
+        # Lines for a period, not records: a plan counts only for a source that publishes nothing else.
+        known = "SELECT source FROM core.finances WHERE measure IN ('actual', 'estimate')"
+        for table, rows in {
+            "core.finances": f"measure IN ('actual', 'estimate') OR source NOT IN ({known})",
+            "core.counts": "true",
+        }.items():
+            if table in self.tables:
+                parts.append(
+                    f"SELECT source, '{table}', level, period_end, count(*), false FROM {table} WHERE {rows} GROUP BY ALL"
+                )
         budgets = [basis.source for basis in BASES.values() if basis.source and basis.measure == "budget"]
         return {
             "records": "".join(f"UNION ALL {part}\n    " for part in parts),
@@ -137,6 +148,10 @@ class Database:
             ).fetchall()
         )
 
+    def reached(self, day):
+        """A last day covered, or None if it was still to come when the data was loaded."""
+        return day if day and day <= self.last_day else None
+
     @cached_property
     def coverage(self):
         """{source: first days of the years it covers}."""
@@ -152,6 +167,7 @@ class Database:
         ``caveat`` replaces the source's own; ``extra`` is added to it. ``as_of`` is the newest day
         in the block when that is not the newest of the source. ``basis`` is a key of BASES when the
         source is counted another way than usual. ``money=False``: the block shows no dollars.
+        A budget for a year that is not over has no newest day: ``covers`` says which years it is for.
         """
         info = SOURCES.get(source)  # None for a loader export/sources.py does not describe yet
         words = [caveat if caveat is not None else info["caveat"], info["always"]] if info else []
@@ -160,7 +176,7 @@ class Database:
         return {
             "name": info["name"] if info else source,
             "url": info["url"] if info else "",
-            "as_of": iso(as_of or self.through.get(source)),
+            "as_of": iso(self.reached(as_of or self.through.get(source))),
             "covers": year_ranges(years) if len(years) > 1 else None,
             "caveat": " ".join(filter(None, [*(self.fill(text) for text in words), extra])) or None,
             "basis": basis_block(found) if found else None,
@@ -298,6 +314,7 @@ class Deflator:
 
     def __init__(self, con):
         self.series = {}
+        self._means = {}  # the explorer asks for the same few hundred half a million times
         for series, place, day, value in con.execute(
             "SELECT series, geography, period_date, value FROM core.reference_series "
             "WHERE value IS NOT NULL ORDER BY period_date"
@@ -308,21 +325,25 @@ class Deflator:
             months.setdefault(day.year, set()).add(day.month)
         self.base_year = max((year for year, found in months.items() if len(found) == 12), default=None)
 
-    @staticmethod
-    def _mean(points, start, end):
-        values = [value for day, value in points.items() if start <= day <= end]
-        return sum(values) / len(values) if values else None
+    def _mean(self, series, start, end):
+        key = (series, start, end)
+        if key not in self._means:
+            values = [value for day, value in self.series.get(series, {}).items() if start <= day <= end]
+            self._means[key] = sum(values) / len(values) if values else None
+        return self._means[key]
 
     def prices(self, level, start, end):
-        points = self.series.get(("cpi", GOVERNMENTS[level].price_place), {})
+        series = ("cpi", GOVERNMENTS[level].price_place)
+        points = self.series.get(series, {})
         # A year the index only starts part-way through has no average.
         if not points or next(iter(points)) > start:
             return None
-        return self._mean(points, start, end)
+        return self._mean(series, start, end)
 
     def people(self, level, start, end):
-        points = self.series.get(("population", GOVERNMENTS[level].people_place), {})
-        mean = self._mean(points, start, end)
+        series = ("population", GOVERNMENTS[level].people_place)
+        points = self.series.get(series, {})
+        mean = self._mean(series, start, end)
         if mean:
             return mean
         earlier = [day for day in points if day <= start]

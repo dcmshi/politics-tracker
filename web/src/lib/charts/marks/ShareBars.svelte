@@ -15,6 +15,7 @@
 
 <script lang="ts">
 	import * as fmt from '#lib/design/format.ts';
+	import { roving } from './roving.ts';
 	interface Props {
 		parts: SharePart[];
 		rows: ShareRow[];
@@ -23,6 +24,7 @@
 		print?: 'share' | 'number';
 	}
 	let { parts, rows, label, print = 'share' }: Props = $props();
+	const tip = (r: ShareRow, p: SharePart) => `${p.label}: ${fmt.percent(share(r, p.key))}, ${fmt.number(r.values[p.key])}`;
 	const share = (r: ShareRow, key: string) => {
 		const total = parts.reduce((a, p) => a + r.values[p.key], 0);
 		return total ? r.values[key] / total : 0;
@@ -32,14 +34,15 @@
 <ul>
 	{#each parts as p (p.key)}<li><span class={['key', p.tone]}></span>{p.label}</li>{/each}
 </ul>
-<div role="img" aria-label={label}>
-	{#each rows as r (r.label)}
+<div role="group" aria-label={label} {@attach roving}>
+	{#each rows as r, n (r.label)}
 		<div class="row">
 			<span>{r.label}{#if r.note}<small>{r.note}</small>{/if}</span>
 			<span class="bar">
-				{#each parts as p (p.key)}
+				{#each parts.filter((p) => share(r, p.key) > 0) as p, i (p.key)}
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex (arrow keys read each part) -->
 					<!-- A part too thin to print its share is still in the table. -->
-					<span class={p.tone} style:width="{share(r, p.key) * 100}%">{share(r, p.key) >= 0.08 ? (print === 'share' ? fmt.percent(share(r, p.key), 0) : fmt.number(r.values[p.key])) : ''}</span>
+					<span role="img" tabindex={n === 0 && i === 0 ? 0 : -1} aria-label="{r.label}, {tip(r, p)}" data-tip={tip(r, p)} class={[p.tone, { 'tip-left': i > 0 }]} style:width="{share(r, p.key) * 100}%">{share(r, p.key) >= 0.1 ? (print === 'share' ? fmt.percent(share(r, p.key), 0) : fmt.number(r.values[p.key])) : ''}</span>
 				{/each}
 			</span>
 		</div>
@@ -86,7 +89,6 @@
 		place-items: center;
 		font-size: 0.75rem;
 		font-weight: 600;
-		overflow: hidden;
 		border-radius: 2px;
 	}
 	.mark {

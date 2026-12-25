@@ -4,14 +4,15 @@ Each site in sources.yaml gives a start page and regular expressions for:
     next:   pagination links to keep listing (optional)
     follow: links to visit one level down (optional)
     files:  file links to download
+    stream: regex of files that are large (200 MB or so), to write straight to disk (optional)
 
 Files found on a followed page are named <page>--<file>, because publishers
 reuse file names: two FAO reports both link "2020-21-Spending-by-Ministry-and-
 Program.xlsx" with different contents. The page name also carries the fiscal
 year and quarter, which the file name often does not.
 
-Used for the FAO Expenditure Monitor spreadsheets and the CIHI health
-spending tables.
+Used for the FAO Expenditure Monitor spreadsheets, the CIHI health spending
+tables and Elections Canada's contribution files, among others.
 
 Usage:
     uv run scrapy crawl page_links
@@ -43,7 +44,8 @@ class PageLinksSpider(TrackerSpider):
             filename = None
             if not listing:
                 filename = f"{page}--{PurePosixPath(unquote(urlparse(url).path)).name}"
-            yield self.file_item(site["name"], url, filename=filename, found_on=response.url)
+            large = bool(re.search(site.get("stream", r"(?!)"), url))
+            yield self.file_item(site["name"], url, filename=filename, stream=large, found_on=response.url)
 
         follow = set()
         if listing:

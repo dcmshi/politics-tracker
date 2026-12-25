@@ -5,6 +5,7 @@
 	import type { FlagsData, Initiative, InitiativeSignal, SignalCase, SignalInfo } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import DataTable, { type Column } from './DataTable.svelte';
+	import ScrollArea from './ScrollArea.svelte';
 	import SignalBadge from './SignalBadge.svelte';
 
 	let { initiative, signals, marked }: { initiative: Initiative; signals: SignalInfo[]; marked: FlagsData['marked_years'] } = $props();
@@ -48,7 +49,7 @@
 			{#if block.other}
 				<p>{info.metric_label}, all years: {fmt.byUnit(block.metric, info.metric_unit, true)}. {info.other_reading}: {fmt.byUnit(block.other.metric, info.metric_unit, true)}, or {fmt.cadCompact(block.other.amount)}.</p>
 			{/if}
-			<div class="scroll">
+			<ScrollArea label="{info.label}, by year">
 				<table>
 					<caption class="visually-hidden">{info.label}, by year</caption>
 					<thead>
@@ -72,7 +73,7 @@
 						{/each}
 					</tbody>
 				</table>
-			</div>
+			</ScrollArea>
 			{#if block.cases.length}
 				<DataTable caption="{info.label}: {initiative.organization}" columns={caseColumns(info)} rows={caseRows(block)} totalRows={block.cases_total} pageSize={5} />
 			{/if}
@@ -93,9 +94,6 @@
 	}
 	p {
 		max-width: 75ch;
-	}
-	.scroll {
-		overflow-x: auto;
 	}
 	table {
 		border-collapse: collapse;

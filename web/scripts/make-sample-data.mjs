@@ -687,7 +687,7 @@ write('explore', {
 	levels: LEVELS.map((level) => ({ level, amount_label: level === 'toronto' ? 'Approved budget' : 'Spending', first_year: yearName(level, EXPLORE_YEARS[0]), last_year: yearName(level, EXPLORE_YEARS[1]), headline: null })),
 	notes
 });
-writeSample('governments', { meta, levels: LEVELS.map((level) => ({ level, bands: [{ ...leader(level), source_url: null }] })), cautions: ['Made-up leaders.'] });
+writeSample('governments', { meta, levels: LEVELS.map((level) => ({ level, bands: [{ ...leader(level), source_url: null }], marked: [] })), cautions: ['Made-up leaders.'] });
 
 // --- votes ------------------------------------------------------------------
 const tally = (level) => (level === 'toronto' ? [['City Council', 2, 1]] : [['Sample Party A', 2, 0], ['Sample Party B', 0, 1]]);

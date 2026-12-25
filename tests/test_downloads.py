@@ -15,7 +15,14 @@ from scrapy.utils.test import get_crawler
 import pipeline
 from tracker_scrapers import browser_fetch
 from tracker_scrapers.base import browser_datasets, load_sources
-from tracker_scrapers.pipelines import FIREWALL_LIMIT, NOT_A_PDF, STOPPED, FileState, RawFilesPipeline
+from tracker_scrapers.pipelines import (
+    FIREWALL_LIMIT,
+    NOT_A_PDF,
+    NOT_THE_FILE,
+    STOPPED,
+    FileState,
+    RawFilesPipeline,
+)
 from tracker_scrapers.spiders.page_links import PageLinksSpider
 
 URL = "https://example.org/download/budget.csv"
@@ -100,13 +107,22 @@ def test_identical_download_leaves_the_file_untouched(state):
 
 @pytest.mark.parametrize(
     ("relative", "content", "reason"),
-    [("portal/budget/a.pdf", b"<html>Blocked", NOT_A_PDF), (PATH, b"", "the file is empty")],
+    [
+        ("portal/budget/a.pdf", b"<html>Blocked", NOT_A_PDF),
+        (PATH, b"", "the file is empty"),
+        (PATH, b"\xef\xbb\xbf\n<!DOCTYPE html><title>Blocked", NOT_THE_FILE),
+        ("portal/budget/a.zip", b"<html>Blocked", NOT_THE_FILE),
+        ("portal/budget/a.xlsx", b'{"error": "try later"}', NOT_THE_FILE),
+        ("portal/budget/a.xml", b"<HTML>Blocked", NOT_THE_FILE),
+    ],
 )
 def test_unusable_download_is_rejected_and_the_old_file_kept(state, relative, content, reason):
-    save(state, b"%PDF old", relative)
+    path = state.store / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"old")
     with pytest.raises(OSError, match=reason):
         save(state, content, relative)
-    assert (state.store / relative).read_bytes() == b"%PDF old"
+    assert path.read_bytes() == b"old"
     assert not (state.store / f"{relative}.part").exists()
 
 

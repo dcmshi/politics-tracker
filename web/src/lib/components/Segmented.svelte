@@ -32,12 +32,20 @@
 	}
 	label {
 		position: relative;
-		padding: 0.25rem 0.7rem;
+		display: flex;
+		align-items: center;
+		min-height: calc(var(--tap) - 6px);
+		padding: 0.15rem 0.7rem;
 		font-size: var(--text-xs);
 		font-weight: 550;
 		border-radius: 3px;
 		cursor: pointer;
 		color: var(--ink-2);
+	}
+	@media (pointer: coarse), (max-width: 40rem) {
+		label {
+			min-height: var(--tap);
+		}
 	}
 	label:hover {
 		color: var(--ink);

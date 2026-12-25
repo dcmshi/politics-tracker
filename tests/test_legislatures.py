@@ -51,7 +51,7 @@ def divisions(tmp_path, monkeypatch, members):
             f"<body><table>{rows}</table></body></html>",
             encoding="utf-8",
         )
-        return list(legislatures._divisions(path, members))
+        return list(legislatures._votes(legislatures._printed_divisions(path), members))
 
     return read
 
@@ -163,6 +163,27 @@ def test_riding_printed_below_the_name_and_headings_repeated_on_a_new_page(divis
         ("Bill O’Toole", "yes"),
         ("Paul Miller", "no"),
     ]
+
+
+def test_names_printed_twice_are_not_two_votes(divisions):
+    # The page of 2019-04-04 prints two of four columns twice, so the other names are missing.
+    page = side("AYES / POUR - 4", ["Del Duca"], ["O'Toole"], ["Del Duca"], ["O'Toole"])
+    page += side("NAYS / CONTRE - 1", ["Miller (Parry Sound-Muskoka)"])
+    ((vote, ballots),) = divisions(page)
+    assert (vote["yeas"], vote["nays"]) == (4, 1)
+    assert [(b["person_name"], b["ballot"]) for b in ballots] == [
+        ("Teresa Del Duca", "yes"),
+        ("Bill O’Toole", "yes"),
+        ("Ann Miller", "no"),
+    ]
+    longer = page.replace("POUR - 4", "POUR - 9")
+    assert divisions(longer)[0][1] == []  # too many missing to show who voted
+
+
+def test_two_names_in_one_place_and_marks_for_nobody(divisions):
+    page = side("AYES / POUR - 4", ["Del Duca O'Toole", "_____________"], ["miller (Parry Sound-Muskoka)"])
+    ((_, ballots),) = divisions(page)
+    assert [b["person_name"] for b in ballots] == ["Teresa Del Duca", "Bill O’Toole", "Ann Miller"]
 
 
 def test_names_run_together_are_not_guessed_at(divisions):

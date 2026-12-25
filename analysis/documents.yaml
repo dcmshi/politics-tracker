@@ -1,0 +1,132 @@
+# Which saved documents are read, and how. Add a family here rather than in code.
+#
+# types: one kind of document. Its prompt is prompts/<type>.md (after the rules that all
+#   share, prompts/_rules.md) and its output format is schemas/<type>.json.
+#   output_share: tokens written per token read besides the amounts (findings, reasons), assumed
+#   for the cost estimate. The amounts are counted.
+# families: documents saved by one spider, in the order they are read; within a family the
+#   newest go first, so a small budget buys the most recent.
+#   folder     data/raw/<folder>, as <spider>/<dataset>
+#   files      file name pattern (default *.pdf)
+#   skip       regular expression of file names to leave out
+#   content    CSS selector of the text, for web pages
+#   default    false: read only when named with --only
+
+types:
+  variance_report: {output_share: 0.05}
+  pay_and_expenses: {output_share: 0.0}
+  audit_report: {output_share: 0.17}
+  financial_report: {output_share: 0.0}
+  bill: {output_share: 0.0}
+
+families:
+  toronto_variance_reports:
+    title: Operating and capital variance reports
+    publisher: City of Toronto
+    level: toronto
+    type: variance_report
+    folder: reports/toronto_variance_reports
+
+  toronto_council_remuneration:
+    title: Remuneration and expenses of members of council
+    publisher: City of Toronto
+    level: toronto
+    type: pay_and_expenses
+    folder: reports/toronto_council_remuneration
+
+  # The reports of 1998 and 1999 were published as web pages.
+  toronto_council_remuneration_web:
+    title: Remuneration and expenses of members of council
+    publisher: City of Toronto
+    level: toronto
+    type: pay_and_expenses
+    folder: reports/toronto_council_remuneration
+    files: "*.htm"
+
+  ontario_member_expenses:
+    title: Members' annual expenses
+    publisher: Legislative Assembly of Ontario
+    level: ontario
+    type: pay_and_expenses
+    folder: reports/ola_member_expenses_annual
+
+  auditor_general_canada:
+    title: Audit reports
+    publisher: Auditor General of Canada
+    level: federal
+    type: audit_report
+    folder: reports/auditor_general_canada
+    skip: 'nla-aln|_i_\d'  # Inuktitut editions of reports that are also there in English
+
+  auditor_general_ontario:
+    title: Annual and special reports
+    publisher: Auditor General of Ontario
+    level: ontario
+    type: audit_report
+    folder: reports/auditor_general_ontario
+
+  toronto_auditor_general:
+    title: Audit reports
+    publisher: Auditor General of Toronto
+    level: toronto
+    type: audit_report
+    folder: reports/toronto_auditor_general
+
+  pbo:
+    title: Publications
+    publisher: Parliamentary Budget Officer
+    level: federal
+    type: financial_report
+    folder: pbo/publications
+
+  ontario_budget:
+    title: Budgets and fall economic statements
+    publisher: Government of Ontario
+    level: ontario
+    type: financial_report
+    folder: reports/ontario_budget
+
+  # The figures of the next two are already loaded from data tables, for most years.
+  fiscal_monitor:
+    title: The Fiscal Monitor
+    publisher: Department of Finance Canada
+    level: federal
+    type: financial_report
+    folder: reports/fiscal_monitor
+    default: false
+
+  public_accounts_canada:
+    title: Public Accounts of Canada
+    publisher: Receiver General for Canada
+    level: federal
+    type: financial_report
+    folder: reports/public_accounts_canada
+    default: false
+
+  # Transportation. Off by default, so that adding them does not raise the cost of a normal run.
+  toronto_transit_reports:
+    title: Transit budget notes and financial statements
+    publisher: Toronto Transit Commission
+    level: toronto
+    type: financial_report
+    folder: reports/toronto_transit_reports
+    default: false
+
+  catsa_reports:
+    title: Annual and quarterly reports
+    publisher: Canadian Air Transport Security Authority
+    level: federal
+    type: financial_report
+    folder: reports/catsa_reports
+    default: false
+
+  # Web pages, not PDFs. Every bill since 1995; most say nothing about money.
+  ontario_bills:
+    title: Bills
+    publisher: Legislative Assembly of Ontario
+    level: ontario
+    type: bill
+    folder: reports/ola_bills
+    files: "*.html"
+    content: "[role=main]"
+    default: false

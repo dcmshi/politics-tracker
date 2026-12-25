@@ -10,6 +10,8 @@
 --   agree or tie, which would always give 100%. Private members' bills are often free votes.
 -- * with_majority: yes/no votes on the side that won; shown for Ontario only.
 -- A name printed with and without its accents ("Leitão", "Leitao") is one member.
+-- Ballots of nobody in particular ("Acting Speaker", a misspelled name) have no party. They count
+-- for their vote and get no row of their own.
 WITH ballots AS (
     SELECT v.level, v.session, v.vote_id, v.vote_date, v.is_spending, b.party, b.ballot,
         max(b.person_name) OVER (PARTITION BY v.level, lower(strip_accents(b.person_name))) AS person_name
@@ -48,4 +50,5 @@ SELECT b.level, b.session, b.person_name, arg_max(b.party, (b.vote_date, b.vote_
     count(*) FILTER (is_spending AND ballot = 'no') AS spending_no
 FROM ballots b JOIN eligible e USING (level, session, person_name)
 JOIN chamber c USING (level, vote_id) LEFT JOIN sides s USING (level, vote_id, party)
-GROUP BY b.level, b.session, b.person_name ORDER BY b.level, b.session DESC, b.person_name;
+GROUP BY b.level, b.session, b.person_name HAVING bool_or(b.party IS NOT NULL)
+ORDER BY b.level, b.session DESC, b.person_name;

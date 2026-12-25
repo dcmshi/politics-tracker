@@ -13,12 +13,13 @@ import argparse
 import hashlib
 import importlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
 
 from ingest import common
-from ingest.common import RAW_DIR, connect
+from ingest.common import connect
 
 LOADER_MODULES = [
     "reference",
@@ -29,8 +30,19 @@ LOADER_MODULES = [
     "ontario",
     "ontario_pages",
     "toronto",
+    "apis",
     "legislatures",
+    "health",
+    "donations",
+    "lobbying",
+    "disclosures",
+    "transport",
     "accountability",
+    "government_finances",
+    "federal_finances",
+    "ontario_finances",
+    "city_finances",
+    "analysis",
 ]
 
 
@@ -50,25 +62,43 @@ def collect():
     return loaders
 
 
+def code_files(module_file):
+    """A loader's module and the other loader modules it takes helpers from, directly or not.
+
+    ingest/common.py is left out: it holds no parsing, and a change to it would reload everything.
+    """
+    found, waiting = [], [module_file]
+    while waiting:
+        path = waiting.pop()
+        found.append(path)
+        names = re.findall(r"^from ingest\.(\w+) import", path.read_text(encoding="utf-8"), re.M)
+        waiting += [
+            other
+            for name in sorted(set(names) - {"common"})
+            if (other := path.with_name(f"{name}.py")) not in [*found, *waiting] and other.exists()
+        ]
+    return sorted(found)
+
+
 def fingerprint(module_file, inputs):
-    """Hash of a loader's code and of every file in the raw folders it reads.
+    """Hash of a loader's code (see code_files) and of every file in the folders it reads.
 
     Files are identified by path, size and modification time, which is enough
     to notice a new, removed or re-downloaded file without reading gigabytes.
     """
-    digest = hashlib.sha256(module_file.read_bytes())
+    digest = hashlib.sha256()
+    for path in code_files(module_file):
+        digest.update(path.read_bytes())
     for spider, name in sorted(inputs):
-        folder = RAW_DIR / spider / name
+        folder = common.input_folder(spider, name)
         if not folder.exists():
             digest.update(f"{spider}/{name}:missing".encode())
             continue
-        for path in sorted(folder.rglob("*")):
+        for path, (size, changed) in sorted(common.folder_states(folder, below=True)):
             # Download bookkeeping files change without the data changing.
-            if path.is_file() and not path.name.endswith((".meta.json", ".part")):
-                stat = path.stat()
-                digest.update(
-                    f"{path.relative_to(RAW_DIR).as_posix()}|{stat.st_size}|{stat.st_mtime_ns}".encode()
-                )
+            if not path.name.endswith((".meta.json", ".part")):
+                relative = f"{spider}/{name}/{path.relative_to(folder).as_posix()}"
+                digest.update(f"{relative}|{size}|{changed}".encode())
     return digest.hexdigest()
 
 
@@ -83,6 +113,8 @@ def is_current(con, name, module_file):
 
 def run_loader(con, name, function, module_file):
     common.inputs_read.clear()
+    # A loader that fails may have replaced some of its tables, so it must not pass for current.
+    con.execute("DELETE FROM core.load_state WHERE loader = ?", [name])
     function(con)
     inputs = sorted(common.inputs_read)
     con.execute(
@@ -116,6 +148,9 @@ def main():
         print("\n".join(loaders))
         return 0
     wanted = [w.strip() for w in args.only.split(",") if w.strip()]
+    unknown = sorted(set(wanted) - set(loaders) - {name.split(".")[0] for name in loaders})
+    if unknown:
+        parser.error(f"unknown loader: {', '.join(unknown)}")
     if wanted:
         loaders = {n: v for n, v in loaders.items() if n in wanted or n.split(".")[0] in wanted}
 

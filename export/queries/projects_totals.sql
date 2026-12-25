@@ -6,4 +6,4 @@ SELECT level, count(*) AS projects, count(total_cost) AS with_cost, sum(total_co
     count(*) FILTER (status = 'Planning') AS planning,
     count(*) FILTER (status IS NULL OR status NOT IN ('Complete', 'Under construction', 'Planning')) AS other_status,
     count(*) FILTER (named_elsewhere) AS named_elsewhere
-FROM projects GROUP BY level;
+FROM projects GROUP BY level ORDER BY level;

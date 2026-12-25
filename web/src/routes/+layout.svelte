@@ -1,52 +1,29 @@
 <script lang="ts">
 	import '@fontsource-variable/public-sans/wght.css';
+	import font from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
 	import '#lib/design/app.css';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import LevelFlag from '#lib/components/LevelFlag.svelte';
 	import MapleLeaf from '#lib/components/MapleLeaf.svelte';
+	import SearchIcon from '#lib/components/SearchIcon.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
+	import SiteSearch from '#lib/components/SiteSearch.svelte';
 	import { REPOSITORY, REPOSITORY_ISSUES, SITE_INDEPENDENCE, SITE_NAME, SITE_PLACES } from '#lib/config.ts';
-	import { LEVELS, LEVEL_KEYS } from '#lib/data/levels.ts';
-	import type { Level } from '#lib/data/types.ts';
 	import { levelCssColor } from '#lib/design/palette.ts';
 	import { theme, type ThemeChoice } from '#lib/design/theme.svelte.ts';
+	import { NAV } from '#lib/nav.ts';
+	import { searchBox } from '#lib/search.svelte.ts';
 
 	let { children } = $props();
-
-	/** The menu. A new page is one line here, in the group it belongs to. */
-	const NAV: { heading: string | null; links: { href: string; label: string; level?: Level }[] }[] = [
-		{ heading: null, links: [{ href: resolve('/'), label: 'Overview' }] },
-		{
-			heading: 'Governments',
-			links: LEVEL_KEYS.map((level) => ({ href: resolve('/[level=level]', { level }), label: LEVELS[level].label, level }))
-		},
-		{
-			heading: 'Follow the money',
-			links: [
-				{ href: resolve('/explore'), label: 'Explore' },
-				{ href: resolve('/sectors'), label: 'Sectors' },
-				{ href: resolve('/contracts'), label: 'Contracts and grants' },
-				{ href: resolve('/infrastructure'), label: 'Infrastructure' },
-				{ href: resolve('/flags'), label: 'Worth a closer look' }
-			]
-		},
-		{
-			heading: 'Who decides',
-			links: [
-				{ href: resolve('/politicians'), label: 'Politicians' },
-				{ href: resolve('/votes'), label: 'Votes on public money' },
-				{ href: resolve('/ridings'), label: 'Grants by riding' }
-			]
-		},
-		{ heading: null, links: [{ href: resolve('/about'), label: 'About the data' }] }
-	];
 
 	const plain = (path: string) => path.replace(/\/+$/, '');
 	const samePage = (href: string) => plain(href) === plain(page.url.pathname);
 
+	/** The menu on a small screen. */
 	let open = $state(false);
+	let menu = $state.raw<HTMLButtonElement>();
 	afterNavigate(() => (open = false));
 
 	let choice = $state<ThemeChoice>(theme.choice);
@@ -55,17 +32,30 @@
 	});
 </script>
 
-<svelte:head><link rel="icon" href={resolve('/favicon.svg')} type="image/svg+xml" /></svelte:head>
+<svelte:head>
+	<link rel="icon" href={resolve('/favicon.svg')} type="image/svg+xml" />
+	<!-- Asked for with the page, not after its styles, so the text is drawn once. -->
+	<link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key !== 'Escape' || !open) return;
+		open = false;
+		menu?.focus();
+	}}
+/>
+<SiteSearch />
 <div class="site">
-	<aside>
+	<aside aria-label="Site">
 		<div class="top">
 			<a class="brand" href={resolve('/')}>
 				<MapleLeaf size="1.75rem" />
 				<span>{SITE_NAME}<small>{SITE_PLACES}</small></span>
 			</a>
-			<button class="btn menu" aria-expanded={open} aria-controls="nav" onclick={() => (open = !open)}>Menu</button>
+			<button class="btn find" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" onclick={() => searchBox.open()}><SearchIcon /><span>Search</span><kbd aria-hidden="true">/</kbd></button>
+			<button class="btn menu" aria-expanded={open} aria-controls="nav" bind:this={menu} onclick={() => (open = !open)}>{open ? 'Close' : 'Menu'}</button>
 		</div>
 		<nav id="nav" class={{ open }} aria-label="Main">
 			{#each NAV as group, i (i)}
@@ -130,14 +120,36 @@
 		border-right: 1px solid var(--rule);
 		padding: var(--s5) var(--s4);
 		background: var(--surface);
+		/* Stays in view, and scrolls by itself in a window too short for the menu. */
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		overflow-y: auto;
+	}
+	.find {
+		display: flex;
+		align-items: center;
+		gap: var(--s2);
+		width: 100%;
+		margin-top: var(--s5);
+		border-color: var(--axis);
+		color: var(--ink-2);
+		font-size: var(--text-sm);
+		font-weight: 400;
+	}
+	kbd {
+		margin-left: auto;
+		padding: 0 0.4rem;
+		border: 1px solid var(--rule);
+		border-radius: 3px;
+		font: inherit;
+		font-size: var(--text-xs);
 	}
 	nav {
-		position: sticky;
-		top: var(--s4);
 		display: flex;
 		flex-direction: column;
 		gap: var(--s4);
-		margin-top: var(--s5);
+		margin-top: var(--s4);
 	}
 	.brand {
 		display: flex;
@@ -175,7 +187,8 @@
 		display: flex;
 		align-items: center;
 		gap: var(--s2);
-		padding: 0.35rem var(--s3);
+		min-height: var(--tap);
+		padding: 0.2rem var(--s3);
 		border-radius: var(--radius);
 		color: var(--ink);
 		text-decoration: none;
@@ -244,15 +257,29 @@
 			grid-template-rows: auto 1fr;
 		}
 		aside {
+			position: static;
+			height: auto;
 			border-right: 0;
 			border-bottom: 1px solid var(--rule);
 			padding: var(--s3) var(--s4);
 		}
 		.top {
 			display: flex;
-			justify-content: space-between;
 			align-items: center;
-			gap: var(--s3);
+			gap: var(--s2);
+		}
+		.brand {
+			margin-right: auto;
+		}
+		.find {
+			width: auto;
+			margin: 0;
+			color: var(--ink);
+			font-size: var(--text-xs);
+			font-weight: 550;
+		}
+		kbd {
+			display: none;
 		}
 		.brand {
 			padding: 0;
@@ -263,13 +290,27 @@
 		}
 		nav {
 			display: none;
-			position: static;
 		}
 		nav.open {
 			display: flex;
 		}
 		main {
 			padding-top: var(--s5);
+		}
+	}
+	/* Two buttons and the name on one line: the places are named again in the opening line. */
+	@media (max-width: 30rem) {
+		.brand small,
+		.find span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.find {
+			justify-content: center;
+			min-width: var(--tap);
 		}
 	}
 	@media print {

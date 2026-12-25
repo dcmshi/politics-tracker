@@ -3,14 +3,18 @@
     uv run python pipeline.py            # every step, in order
     uv run python pipeline.py pull       # download source files (all spiders)
     uv run python pipeline.py browser    # browser downloads for robots-blocked files
+    uv run python pipeline.py analyze    # read saved PDFs: text locally, findings with a model if a budget is set
     uv run python pipeline.py ingest     # load raw files into data/tracker.duckdb
     uv run python pipeline.py export     # write the site's JSON from the database
     uv run python pipeline.py inventory  # refresh inventory/ (list of source files)
     uv run python pipeline.py site       # build the static site into web/build
 
 Several steps can be named: `pipeline.py ingest export site`.
-`--only a,b` is passed to pull (spider names), ingest (loader names) and
-export (page names). `--force` re-runs ingest loaders whose inputs are unchanged.
+`--only a,b` is passed to pull (spider names), analyze (document families),
+ingest (loader names) and export (page names). `--force` re-runs ingest loaders whose inputs are unchanged.
+
+The analyze step spends nothing until a budget is set in analysis/config.yaml,
+and never repeats finished documents, --force or not: see analysis/__main__.py.
 
 Every step is incremental: files the publisher has not changed are not
 downloaded again, loaders whose inputs are unchanged are skipped, and JSON
@@ -28,7 +32,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-STEPS = ["pull", "browser", "ingest", "export", "inventory", "site"]
+STEPS = ["pull", "browser", "analyze", "ingest", "export", "inventory", "site"]
 
 
 def run(command, cwd=ROOT):
@@ -42,6 +46,11 @@ def python(*args):
 
 def pull(only, force):
     listed = subprocess.run(python("-m", "scrapy", "list"), cwd=ROOT, capture_output=True, text=True)
+    # Without this a broken spider file, or a misspelled name, would pass for a finished pull.
+    unknown = sorted(set(only) - set(listed.stdout.split()))
+    if listed.returncode or unknown:
+        print(listed.stderr if listed.returncode else f"unknown spider: {', '.join(unknown)}")
+        return 1
     spiders = [name for name in listed.stdout.split() if not only or name in only]
     logs = ROOT / "data" / "raw" / "_logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -73,6 +82,14 @@ def pull(only, force):
 
 def browser(only, force):
     return run(python("-m", "tracker_scrapers.browser_fetch"))
+
+
+def analyze(only, force):
+    # force is for the loaders. Paid work is only repeated by running the analysis itself with it.
+    command = python("-m", "analysis")
+    if only:
+        command += ["--only", ",".join(only)]
+    return run(command)
 
 
 def ingest(only, force):
@@ -110,7 +127,9 @@ def site(only, force):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("steps", nargs="*", help=f"steps to run (default: all): {', '.join(STEPS)}")
-    parser.add_argument("--only", default="", help="comma-separated names for pull, ingest or export")
+    parser.add_argument(
+        "--only", default="", help="comma-separated names for pull, analyze, ingest or export"
+    )
     parser.add_argument("--force", action="store_true", help="re-run unchanged ingest loaders")
     args = parser.parse_args()
 

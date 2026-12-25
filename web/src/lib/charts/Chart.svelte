@@ -12,14 +12,33 @@
 		height?: number;
 		/** Below this width the chart scrolls sideways instead of squeezing. */
 		minWidth?: number;
+		/** Places along the horizontal axis, oldest first, that the arrow keys read one by one. */
+		stops?: string[];
+		/** One place in words, for a screen reader. */
+		say?: (stop: string) => string;
 	}
-	let { option, label, height = 340, minWidth = 0 }: Props = $props();
+	let { option, label, height = 340, minWidth = 0, stops = [], say = (stop) => stop }: Props = $props();
 
 	let host: HTMLDivElement;
 	let chart = $state.raw<EChartsType | null>(null);
 	let width = $state(0);
 	let failed = $state(false);
 	const narrow = $derived(width > 0 && width < 560);
+
+	let stop = $state<number | null>(null);
+	const reading = $derived(Math.min(stop ?? stops.length - 1, stops.length - 1));
+	function read(to: number | null) {
+		stop = to === null ? null : Math.min(stops.length - 1, Math.max(0, to));
+		if (stop === null) chart?.dispatchAction({ type: 'hideTip' });
+		else chart?.dispatchAction({ type: 'showTip', x: Number(chart.convertToPixel({ xAxisIndex: 0 }, stops[stop])), y: height / 2 });
+	}
+	function key(event: KeyboardEvent) {
+		const now = stop ?? stops.length;
+		const to = { ArrowLeft: now - 1, ArrowDown: now - 1, ArrowRight: now + 1, ArrowUp: now + 1, Home: 0, End: stops.length - 1, Escape: null }[event.key];
+		if (to === undefined) return;
+		event.preventDefault();
+		read(to);
+	}
 
 	$effect(() => {
 		let disposed = false;
@@ -60,11 +79,32 @@
 
 <div class="scroll">
 	<div class="host" role="img" aria-label={label} style:height="{height}px" style:min-width="{minWidth}px" bind:this={host}></div>
+	{#if stops.length}
+		<!-- Lets the mouse through: it is only for the keyboard. -->
+		<div
+			class="keys"
+			role="slider"
+			tabindex="0"
+			aria-label="Read one period at a time"
+			aria-valuemin="0"
+			aria-valuemax={stops.length - 1}
+			aria-valuenow={reading}
+			aria-valuetext={say(stops[reading])}
+			onkeydown={key}
+			onblur={() => read(null)}
+		></div>
+	{/if}
 	{#if failed}<p>The chart could not be drawn. The figures are available under “Show table”.</p>{/if}
 </div>
 
 <style>
+	.keys {
+		position: absolute;
+		inset: 2px;
+		pointer-events: none;
+	}
 	.scroll {
+		position: relative;
 		overflow-x: auto;
 	}
 	.host {

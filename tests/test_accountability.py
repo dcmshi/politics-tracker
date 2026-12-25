@@ -5,6 +5,8 @@ from itertools import pairwise
 
 import pytest
 
+from export.config import GOVERNMENTS
+from export.pages.governments import pandemic
 from ingest import accountability as acc
 
 
@@ -235,3 +237,12 @@ def test_loaders_without_files_write_nothing(con, raw_dir):
     assert con.execute("SELECT count(*) FROM core.governments WHERE level <> 'toronto'").fetchone() == (0,)
     # Toronto's mayors are a hand-checked list, so they need no download.
     assert con.execute("SELECT count(*) FROM core.governments WHERE leader = 'Rob Ford'").fetchone() == (1,)
+
+
+def test_pandemic_years_follow_each_governments_fiscal_year():
+    assert pandemic(GOVERNMENTS["federal"]) == {
+        "label": "Pandemic years",
+        "start_date": "2020-04-01",
+        "end_date": "2022-03-31",
+    }
+    assert pandemic(GOVERNMENTS["toronto"])["end_date"] == "2021-12-31"

@@ -37,6 +37,7 @@ from export.common import (
     year_label,
     year_ranges,
 )
+from export.config import MIN_PLAN
 from export.counts import difference
 from export.pages.governments import government_block, governments_by_level, in_office
 from export.pages.payees import PayeeLists, payee_page
@@ -860,7 +861,7 @@ def plan_block(plan):
         "plan": cad(plan["plan"]),
         "actual": cad(plan["actual"]),
         "gap": cad(gap),
-        "gap_share": share(gap, plan["plan"]) if plan["plan"] > 0 else None,
+        "gap_share": share(gap, plan["plan"]) if plan["plan"] >= MIN_PLAN else None,
     }
 
 

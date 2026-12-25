@@ -1,6 +1,6 @@
 <!--
-	The first screen of every page, in one order: what it answers, up to three numbers (on a
-	phone), the lead chart. Then the folded cautions and the page's own sections.
+	The first screen of every page, in one order: what it covers, what it answers, up to three
+	numbers (on a phone), the lead chart. Then the folded cautions and the page's own sections.
 -->
 <script lang="ts" generics="T extends { meta: PageMeta; answer?: string | null; answer_counted?: Counted | null; stats?: Stat[]; notes?: DataNote[] }">
 	import type { Snippet } from 'svelte';
@@ -18,7 +18,7 @@
 
 	interface Props {
 		title: string;
-		/** What the page covers. Shown as the opening line only when the data gives no answer. */
+		/** What the page covers, in a sentence or two: the first thing under the title. */
 		intro: string;
 		/** Adds the government's colour to the heading, and its flag at the far end of the line. */
 		level?: Level;
@@ -27,7 +27,8 @@
 		result: LoadResult<T>;
 		/** The one chart a reader should see first. */
 		lead?: Snippet<[T]>;
-		children: Snippet<[T]>;
+		/** The page's sections. Leave out on a page that is all lead. */
+		children?: Snippet<[T]>;
 	}
 	let { title, intro, level, flag = false, result, lead, children }: Props = $props();
 
@@ -41,12 +42,29 @@
 	/** Links to the page's sections, read from the page itself so the two cannot differ. */
 	let body = $state.raw<HTMLElement>();
 	let sections = $state.raw<{ id: string; label: string }[]>([]);
+	/** The section being read. */
+	let current = $state<string | null>(null);
+	let bar = $state.raw<HTMLElement>();
 	$effect(() => {
 		void page;
-		sections = [...(body?.querySelectorAll('section[id]') ?? [])].map((s) => ({
-			id: s.id,
-			label: s.querySelector('h2')?.textContent ?? s.id
-		}));
+		const found = [...(body?.querySelectorAll('section[id]') ?? [])];
+		sections = found.map((s) => ({ id: s.id, label: s.querySelector('h2')?.textContent ?? s.id }));
+		const inView = new Set<string>();
+		// A line a third of the way down the screen: the section that crosses it is the one being read.
+		const watch = new IntersectionObserver(
+			(changes) => {
+				for (const c of changes) if (c.isIntersecting) inView.add(c.target.id);
+					else inView.delete(c.target.id);
+				current = found.find((s) => inView.has(s.id))?.id ?? null;
+			},
+			{ rootMargin: '-33% 0px -66% 0px' }
+		);
+		for (const s of found) watch.observe(s);
+		return () => watch.disconnect();
+	});
+	$effect(() => {
+		const link = current && bar?.querySelector<HTMLElement>(`a[href="#${current}"]`);
+		if (link && bar) bar.scrollLeft = link.offsetLeft - bar.clientWidth / 3;
 	});
 </script>
 
@@ -66,25 +84,30 @@
 		</h1>
 		{#if level}<LevelFlag {level} height="2.25rem" />{/if}
 	</div>
-	<p class={{ answer }}>{answer ? fmt.keepYears(answer).replace(/\.?$/, '.') : intro}</p>
+	<p>{intro}</p>
+	{#if answer}<p class="answer">{fmt.keepYears(answer).replace(/\.?$/, '.')}</p>{/if}
 	{#if answer && page?.answer_counted}<CountedAs {...page.answer_counted} />{/if}
 </header>
 
 {#if page}
 	<div class="body" bind:this={body}>
-		<nav aria-label="On this page">
-			{#each sections as s (s.id)}<a href="#{s.id}">{s.label}</a>{/each}
-		</nav>
+		{#if children}
+			<nav aria-label="On this page" bind:this={bar}>
+				<a href="#main">Top</a>
+				{#each sections as s (s.id)}<a href="#{s.id}" aria-current={s.id === current ? 'location' : undefined}>{s.label}</a>{/each}
+			</nav>
+		{/if}
+		<!-- The parts before the first section need a heading of their own, or chart titles would hang under nothing. -->
+		{#if page.stats || lead}<h2 class="visually-hidden">At a glance</h2>{/if}
 		{#if page.stats}<StatRow stats={page.stats} />{/if}
 		{@render lead?.(page)}
 		{#if page.notes}
 			<Notes
-				intro={answer ? intro : null}
 				notes={generalNotes(page)}
 				updated={result.status === 'live' ? `Updated ${fmt.date(page.meta.generated_at)}` : null}
 			/>
 		{/if}
-		{@render children(page)}
+		{@render children?.(page)}
 		{#if result.status === 'live'}<PageFiles page={result.page} />{/if}
 	</div>
 {:else}
@@ -109,6 +132,7 @@
 		color: var(--ink-2);
 	}
 	header .answer {
+		margin-top: var(--s3);
 		color: var(--ink);
 		font-size: var(--text-lg);
 		line-height: 1.35;
@@ -120,18 +144,38 @@
 		border-radius: 3px;
 		margin-right: 0.4em;
 	}
+	/* Stays in view down a long page. Cut off at the edge of the screen, so it shows there is more. */
 	nav {
+		position: sticky;
+		top: 0;
+		z-index: 6;
 		display: flex;
-		gap: var(--s4);
+		gap: var(--s5);
 		overflow-x: auto;
+		scrollbar-width: none;
 		white-space: nowrap;
 		font-size: var(--text-sm);
-		/* Holds its place until the links are read from the page. */
-		min-height: 2rem;
-		align-items: center;
+		background: var(--plane);
+		border-bottom: 1px solid var(--rule);
+		margin-inline: calc(-1 * var(--side));
+		padding-inline: var(--side);
+		mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 	}
 	nav a {
-		padding: 0.25rem 0;
+		display: flex;
+		align-items: center;
+		min-height: max(var(--tap), 2.5rem);
+		color: var(--ink-2);
+		text-decoration: none;
+		border-bottom: 2px solid transparent;
+	}
+	nav a:hover,
+	nav a[aria-current] {
+		color: var(--ink);
+		border-bottom-color: var(--accent);
+	}
+	nav a:focus-visible {
+		outline-offset: -2px;
 	}
 	.banner {
 		background: var(--notice-bg);
@@ -147,10 +191,15 @@
 		flex-direction: column;
 		gap: var(--s5);
 	}
-	.body nav {
-		margin-bottom: calc(-1 * var(--s3));
+	@media print {
+		nav {
+			display: none;
+		}
 	}
 	@media (max-width: 40rem) {
+		header p {
+			font-size: var(--text-sm);
+		}
 		header .answer {
 			font-size: var(--text-md);
 		}

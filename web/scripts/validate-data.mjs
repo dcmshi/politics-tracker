@@ -42,6 +42,27 @@ const checks = new Map();
 let bad = 0;
 let good = 0;
 
+/** What a chart needs of its block beyond the right types: a wrong order or a mixed count draws without an error. */
+function chartProblems(value, at = '') {
+	if (!value || typeof value !== 'object') return [];
+	const found = Object.entries(value).flatMap(([key, inner]) => chartProblems(inner, `${at}/${key}`));
+	if (Array.isArray(value) || !value.grain) return found;
+	const datesOf = (line) => line.points.map((p) => p[0]);
+	const lines = [value.nominal, value.real_per_capita, value.series].filter(Array.isArray).flat();
+	for (const line of lines) {
+		if (datesOf(line).some((d, i, all) => i > 0 && d <= all[i - 1])) found.push(`${at}: the dates of "${line.key}" do not ascend`);
+	}
+	if (value.nominal && value.real_per_capita && String(value.nominal.map((l) => l.key)) !== String(value.real_per_capita.map((l) => l.key)))
+		found.push(`${at}: the per-person view has other lines than the total`);
+	if (value.series) {
+		// These parts are added up, so they must cover the same periods, be counted one way and not be negative.
+		if (new Set(value.series.map((l) => String(datesOf(l)))).size > 1) found.push(`${at}: stacked parts cover different dates`);
+		if (value.series.some((l) => l.points.some((p) => p[1] < 0))) found.push(`${at}: a stacked part is negative`);
+		if (new Set((value.sources ?? []).map((s) => s.basis?.label)).size > 1) found.push(`${at}: stacked parts are counted in more than one way`);
+	}
+	return found;
+}
+
 /** @param schema undefined when nothing on the site reads the file */
 function checkFile(path, schema, sample) {
 	const problems = [];
@@ -53,6 +74,7 @@ function checkFile(path, schema, sample) {
 			if (!checks.has(schema)) checks.set(schema, ajv.compile(schema));
 			const check = checks.get(schema);
 			if (!check(data)) problems.push(...check.errors.slice(0, 10).map((e) => `${e.instancePath || '/'} ${e.message} ${JSON.stringify(e.params)}`));
+			problems.push(...chartProblems(data).slice(0, 10));
 			if (data.meta?.is_sample !== sample) problems.push(`meta.is_sample should be ${sample}`);
 		}
 	} catch (e) {

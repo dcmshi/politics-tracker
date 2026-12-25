@@ -71,6 +71,11 @@
 	{/snippet}
 	{#snippet children()}
 		{#if chosen && period}
+			<Section title="How a member voted" intro="In order of name. Voting yes or no on money does not make a member responsible for how it was spent.">
+				{#if file && typeof file !== 'string' && file.level === chosen.level}
+					<MemberVotes {file} member={query.get('member')} href={(member) => query.href({ gov: chosen.level, member })} />
+				{/if}
+			</Section>
 			<Section title="Bills and motions" intro="{period.label}. Votes that decide a measure come first; votes on amendments and procedure are folded away under each.">
 				<ul>
 					{#each chosen.cautions as c (c)}<li>{c}</li>{/each}
@@ -81,11 +86,6 @@
 					<MoneyItems {file} items={period.items} />
 				{:else}
 					<p role="status">Loading the list…</p>
-				{/if}
-			</Section>
-			<Section title="How a member voted" intro="In order of name. Voting yes or no on money does not make a member responsible for how it was spent.">
-				{#if file && typeof file !== 'string' && file.level === chosen.level}
-					<MemberVotes {file} member={query.get('member')} href={(member) => query.href({ gov: chosen.level, member })} />
 				{/if}
 			</Section>
 		{/if}

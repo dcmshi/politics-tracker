@@ -1,13 +1,15 @@
+<!-- Parts of a whole over time (StackedAreaData): one column per period, as shares or as amounts. -->
 <script lang="ts">
 	import Segmented from '#lib/components/Segmented.svelte';
 	import type { Series, StackedAreaData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
-	import { NEUTRAL_KEYS, SECTOR_ORDER, seriesColor, seriesCssColor } from '#lib/design/palette.ts';
-	import type { ChartTheme } from '#lib/design/theme.svelte.ts';
-	import Chart from './Chart.svelte';
+	import { NEUTRAL_KEYS, SECTOR_ORDER, seriesCssColor } from '#lib/design/palette.ts';
 	import ChartFrame from './ChartFrame.svelte';
 	import Legend from './Legend.svelte';
-	import { altText, timeAxis, tipRow, tipTitle, tooltip, valueAxis } from './options.ts';
+	import StackedColumns, { type StackColumn } from './marks/StackedColumns.svelte';
+	import { altText } from './options.ts';
+	import { linear, stepped } from './scale.ts';
+	import { spaced } from './series.ts';
 	import { seriesTable } from './tables.ts';
 
 	interface Props {
@@ -16,7 +18,7 @@
 		data: StackedAreaData | null | undefined;
 		height?: number;
 	}
-	let { title, description, data, height = 360 }: Props = $props();
+	let { title, description, data, height = 320 }: Props = $props();
 
 	let view = $state<'share' | 'amount'>('share');
 	const unit = $derived(data?.unit ?? 'cad');
@@ -54,39 +56,23 @@
 		return v === null || !total ? null : v / total;
 	};
 
-	const option = $derived((t: ChartTheme) => ({
-		textStyle: { fontFamily: t.font },
-		grid: { top: 16, right: 16, bottom: 8, left: 4, outerBoundsMode: 'same' as const, outerBoundsContain: 'axisLabel' as const },
-		tooltip: {
-			...tooltip(t),
-			trigger: 'axis' as const,
-			axisPointer: { lineStyle: { color: t.ink, type: 'solid' as const } },
-			formatter: (items: { seriesIndex: number; seriesName: string; color: string; dataIndex: number }[]) => {
-				const at = (i: (typeof items)[number]) => series[i.seriesIndex].points[i.dataIndex];
-				const day = at(items[0])[0];
-				// Top of the stack first, to match what is on screen.
-				const rows = [...items].reverse().map((i) => {
-					const v = at(i)[1];
-					return tipRow(i.seriesName, `${fmt.percent(shareOf(day, v))}  ${fmt.byUnit(v, unit)}`, i.color);
-				});
-				return tipTitle(`${fmt.period(day, data!.grain)}: ${fmt.byUnit(totals.get(day) ?? null, unit)}`) + rows.join('');
-			}
-		},
-		xAxis: { ...timeAxis(t, data!.grain), boundaryGap: [0, 0] },
-		yAxis: { ...valueAxis(t, (v) => fmt.byUnit(v, view === 'share' ? 'percent' : unit)), ...(view === 'share' ? { max: 1, interval: 0.25 } : {}) },
-		series: series.map((s, i) => ({
-			name: s.label,
-			type: 'line' as const,
-			stack: 'total',
-			data: s.points.map(([d, v]) => [d, view === 'share' ? shareOf(d, v) : v]),
-			color: seriesColor(t, s.key, i),
-			// The surface-coloured line leaves a gap between neighbouring areas.
-			lineStyle: { width: 2, color: t.surface },
-			areaStyle: { opacity: 1 },
-			symbol: 'none',
-			emphasis: { disabled: true }
+	const hasShare = $derived(view === 'share');
+	const dates = $derived([...totals.keys()].sort());
+	const newest = $derived(dates[dates.length - 1]);
+	const labelled = $derived(new Set(spaced(dates, data?.grain === 'year' ? 4 : 3)));
+	const valueOf = (s: Series, d: string) => s.points.find((p) => p[0] === d)?.[1] ?? null;
+	const y = $derived(hasShare ? stepped(0.25, 1) : linear(0, Math.max(0, ...totals.values())));
+	const columns: StackColumn[] = $derived(
+		dates.map((d) => ({
+			key: d,
+			tick: labelled.has(d) ? fmt.period(d, data!.grain) : '',
+			values: series.map((s) => (hasShare ? shareOf(d, valueOf(s, d)) : valueOf(s, d)) ?? 0),
+			// Top of the stack first, to match what is on screen.
+			tip: [`${fmt.period(d, data!.grain)}: ${fmt.byUnit(totals.get(d) ?? null, unit)}`, ...[...series].reverse().map((s) => `${s.key === 'other' ? 'Other' : s.label}: ${fmt.percent(shareOf(d, valueOf(s, d)))}, ${fmt.byUnit(valueOf(s, d), unit)}`)].join('\n')
 		}))
-	}));
+	);
+	/** A change in how one part is counted moves the shares of all of them. */
+	const cuts = $derived([...new Map((data?.events ?? []).filter((e) => e.kind === 'break').map((e) => [e.date, { key: e.date, label: e.label }])).values()]);
 
 	const table = $derived(seriesTable(data?.series ?? [], data?.grain ?? 'year', unit));
 </script>
@@ -103,5 +89,14 @@
 		/>
 	{/snippet}
 	<Legend items={series.map((s, i) => ({ key: s.key, label: s.label, color: seriesCssColor(s.key, i) }))} />
-	<Chart {option} {height} label={altText('Stacked area chart', title, data, description)} />
+	<StackedColumns
+		parts={series.map((s, i) => ({ key: s.key, label: s.label, color: seriesCssColor(s.key, i) }))}
+		{columns}
+		{y}
+		{cuts}
+		{height}
+		format={(v) => fmt.byUnit(v, hasShare ? 'percent' : unit)}
+		ends={series.map((s) => `${s.key === 'other' ? 'Other' : s.label} ${hasShare ? fmt.percent(shareOf(newest, valueOf(s, newest)), 0) : fmt.byUnit(valueOf(s, newest), unit)}`)}
+		label={altText('Stacked columns', title, data, description)}
+	/>
 </ChartFrame>

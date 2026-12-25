@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/flags/
 - Data (JSON): https://public-money-tracker.onrender.com/data/flags.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/flags.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-12-18. Each section gives its own date.
 
 **614 organizations and programs match at least one of 12 fixed rules. Each is worth a closer look; none is proof of waste.**
@@ -64,7 +64,7 @@ Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/datase
 
 Source: [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor), covers 2020-21 to 2025-26, data as of 2026-03-31.
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026.
 
 Source: [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/), covers 2016 to 2023, data as of 2023-12-31.
 
@@ -99,7 +99,7 @@ Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/datase
 
 Source: [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor), covers 2020-21 to 2025-26, data as of 2026-03-31.
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026.
 
 Source: [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/), covers 2016 to 2023, data as of 2023-12-31.
 
@@ -124,11 +124,11 @@ The first 10 of 36, in order of most years, then most dollars. Worth a closer lo
 | Office of the Superintendent of Financial Institutions | Federal | 11 | 2014-15, 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 32.9% | $898,384,157 |
 | Department of Industry | Federal | 10 | 2013-14, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 50.9% | $15,774,865,597 |
 | Department of Transport | Federal | 10 | 2011-12, 2012-13, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 37.2% | $7,929,334,714 |
-| Canadian Grain Commission | Federal | 10 | 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 120.3% | $1,265,146,870 |
 | VIA Rail Canada Inc. | Federal | 9 | 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 68.6% | $4,890,003,384 |
 | Department of Citizenship and Immigration | Federal | 8 | 2014-15, 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22 (2 of them in the pandemic years) | up to 43.3% | $9,380,423,364 |
 | Department of Crown-Indigenous Relations and Northern Affairs | Federal | 7 | 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 38.3% | $29,891,203,013 |
 | Department of Housing, Infrastructure and Communities | Federal | 7 | 2011-12, 2012-13, 2016-17, 2017-18, 2020-21, 2022-23, 2023-24 (1 of them in the pandemic years) | up to 40.0% | $15,728,287,116 |
+| Canadian Grain Commission | Federal | 7 | 2018-19, 2019-20, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | up to 98.4% | $856,605,372 |
 
 Source: [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f), covers 2011-12 to 2025-26, data as of 2026-03-31.
 
@@ -154,7 +154,7 @@ The first 10 of 25, in order of most dollars. Worth a closer look; not proof of 
 | Department of Fisheries and Oceans | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 12491.1% | $2,230,915,058 |
 | Canadian Space Agency | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | up to 5879.7% | $1,543,931,928 |
 | Public Health Agency of Canada | Federal | 7 | 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 14826.2% | $1,155,964,183 |
-| Department of Citizenship and Immigration | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 3209.5% | $945,190,903 |
+| Department of Citizenship and Immigration | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 3209.5% | $956,225,900 |
 | Department of Employment and Social Development | Federal | 7 | 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 5971.4% | $933,471,070 |
 | Canada Border Services Agency | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 12953.7% | $629,072,744 |
 | Department of Health | Federal | 6 | 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 6569.3% | $331,362,719 |
@@ -218,7 +218,7 @@ The first 10 of 19, in order of most dollars. Worth a closer look; not proof of 
 | Organization | Government | Years raised | Which years | Share of competitive contract value | Awarded on one bid |
 | --- | --- | --- | --- | --- | --- |
 | Department of Fisheries and Oceans | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 90.2% | $11,710,646,105 |
-| Department of National Defence | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.2% | $1,932,880,260 |
+| Department of National Defence | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.2% | $1,932,916,894 |
 | Department of Health | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 85.9% | $1,018,537,525 |
 | Public Health Agency of Canada | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 90.3% | $689,351,380 |
 | Department of Employment and Social Development | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.4% | $562,776,972 |
@@ -246,7 +246,7 @@ Every one that matches, in order of most dollars. Worth a closer look; not proof
 
 | Organization | Government | Years raised | Which years | Held by three vendors | Contracts with the three vendors |
 | --- | --- | --- | --- | --- | --- |
-| Department of Veterans Affairs | Federal | 3 | 2021-22, 2022-23, 2024-25 (1 of them in the pandemic years) | 90.0% | $1,563,830,354 |
+| Department of Veterans Affairs | Federal | 3 | 2021-22, 2022-23, 2024-25 (1 of them in the pandemic years) | 90.1% | $1,563,830,354 |
 | Treasury Board Secretariat | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 75.1% | $1,043,254,686 |
 | Solid Waste Management Services | Toronto | 4 | 2021, 2022, 2024, 2025 (1 of them in the pandemic years) | 77.9% | $396,405,134 |
 | Invest in Canada Hub | Federal | 4 | 2021-22, 2022-23, 2023-24, 2024-25 (1 of them in the pandemic years) | 85.9% | $183,182,658 |
@@ -274,7 +274,7 @@ The first 10 of 14, in order of most dollars. Worth a closer look; not proof of 
 | --- | --- | --- | --- | --- | --- |
 | Shared Services Canada | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 28.6% | $3,011,233,285 |
 | Department of Employment and Social Development | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 52.9% | $1,747,258,391 |
-| Department of Citizenship and Immigration | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 44.0% | $672,264,112 |
+| Department of Citizenship and Immigration | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 44.3% | $672,264,112 |
 | Department of Industry | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 27.0% | $308,375,482 |
 | Canada Revenue Agency | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 32.8% | $279,008,348 |
 | Office of the Chief Electoral Officer | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 56.2% | $267,543,727 |
@@ -408,7 +408,7 @@ An even spread would be 8.3% a month.
 | Month | Share of the year |
 | --- | --- |
 | April | 8.3% |
-| May | 7.6% |
+| May | 7.7% |
 | June | 7.8% |
 | July | 7.6% |
 | August | 7.3% |

@@ -1,5 +1,6 @@
 // Opens every page of the built site in headless Chromium and fails on console
 // errors, failed requests, requests to other sites, blank charts or sideways overflow.
+// Then uses the search, the menu and the links they lead to, as a reader would.
 //   npm run build && npm run smoke             add a folder to save screenshots there
 // Set BASE_PATH to the same value used for the build.
 // Needs Google Chrome, or run once: npx playwright install chromium
@@ -91,7 +92,71 @@ for (const mode of [
 		failures += problems.length;
 		await page.close();
 	}
+	await use(context, mode);
 	await context.close();
+}
+
+/** The parts that only work when used: the search and what it leads to, addresses that survive a reload, the menu. */
+async function use(context, mode) {
+	const phone = mode.viewport.width < 600;
+	const page = await context.newPage();
+	const step = async (name, run) => {
+		try {
+			await run();
+			console.log(`ok   ${mode.name} ${name}`);
+		} catch (e) {
+			failures++;
+			console.log(`FAIL ${mode.name} ${name}\n       ${e.message.split('\n')[0]}`);
+		}
+	};
+	const expect = (found, what) => {
+		if (!found) throw new Error(what);
+	};
+	const box = page.locator('dialog input[type=search]');
+	const entries = read('../search')?.entries ?? [];
+	await page.goto(`${origin}${base}`, { waitUntil: 'networkidle' });
+	await step('the search lists something of every kind', async () => {
+		const kinds = new Set(entries.map((e) => e[0]));
+		expect(kinds.size === 5, `search.json holds only: ${[...kinds].join(', ') || 'nothing'}`);
+	});
+	for (const kind of new Set(entries.map((e) => e[0]))) {
+		// The longest name: the least likely to have a namesake.
+		const [, name, note] = entries.filter((e) => e[0] === kind).reduce((a, b) => (b[1].length > a[1].length ? b : a));
+		await step(`search finds a ${kind} and opens it: ${name}`, async () => {
+			await page.getByRole('button', { name: 'Search', exact: true }).click();
+			await box.fill(name);
+			const hit = page.locator('dialog li a').filter({ hasText: name }).filter({ hasText: note }).first();
+			await hit.waitFor({ timeout: 10000 });
+			await hit.click();
+			await page.waitForURL(/\?/);
+			await page.waitForLoadState('networkidle');
+			for (const visit of ['opened', 'reloaded']) {
+				if (visit === 'reloaded') await page.reload({ waitUntil: 'networkidle' });
+				await page.locator('main :is(h2, h3)').filter({ hasText: name }).first().waitFor({ timeout: 10000 });
+				const { hash } = new URL(page.url());
+				if (hash) expect(await page.locator(hash).count(), `no section ${hash} on the page (${visit})`);
+			}
+		});
+	}
+	await step('the search opens with a key and closes with Escape', async () => {
+		await page.keyboard.press('Control+k');
+		await box.waitFor({ timeout: 5000 });
+		await page.keyboard.press('Escape');
+		await box.waitFor({ state: 'hidden', timeout: 5000 });
+	});
+	if (phone)
+		await step('the menu opens, closes with Escape, and leads to a page', async () => {
+			const about = page.locator('#nav a[href$="/about/"], #nav a[href$="/about"]');
+			await page.locator('button[aria-controls=nav]').click();
+			await about.waitFor({ timeout: 5000 });
+			await page.keyboard.press('Escape');
+			await about.waitFor({ state: 'hidden', timeout: 5000 });
+			await page.locator('button[aria-controls=nav]').click();
+			await about.click();
+			await page.waitForURL(/\/about/);
+			await about.waitFor({ state: 'hidden', timeout: 5000 });
+		});
+	await page.close();
 }
 await browser.close();
 await server.close();

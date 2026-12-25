@@ -67,7 +67,7 @@ npm run build && npm run smoke -- shots    # opens every page in headless Chrome
 ```
 
 It scrolls through every built page first, because charts load as they come near the screen, and prints each page's height and the
-position of its first chart. It also opens views behind a choice (a department, a member, each signal), picked from the data. It fails on console errors, failed requests, requests to other sites, charts that did not draw, and pages wider
+position of its first chart. It also opens views behind a choice (a department, a member, each signal), picked from the data. Then it uses the search, the menu and the addresses they lead to. It fails on console errors, failed requests, requests to other sites, charts that did not draw, and pages wider
 than the screen. Use the same `BASE_PATH` for both commands.
 
 ## Hosting
@@ -108,8 +108,19 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | Who governed, behind a line | `level` on `TimeSeriesChart`. Bands are grey: a party's colour would read as a government or a verdict |
 | Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
-| Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it |
+| Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it. Attach `marks/roving` to the marks' parent, so the arrow keys read them one by one |
+| A small line plot, or several on one time axis | `marks/LinePanel`; bind `at` so that all of them read the same period |
+| Parts of a whole over time | `StackedAreaChart`: one column per period |
+| Spending against a plan | `BudgetVsActualBars`: the difference, either side of zero |
+| Something worked out from a line's points | a function in `src/lib/charts/series.ts`, with a test in `tests/series.test.ts` (`npm test`) |
 | The site's name and address, what it covers, the line saying it is independent, or a link to the repository | `src/lib/config.ts`, the one place each is written |
+| A page in the menu | an entry in `src/lib/nav.ts`: its group, its name and one line about it. The menu, the search and, when it has a question (`ask`), the ways in on the overview follow |
+| Something a reader can look up by name | a kind in `SEARCH_KINDS` (`src/lib/data/search.ts`) and its entries in `src/routes/search.json/+server.ts`, which makes the list from the data files when the site is built. Never private people |
+| Opening the search from a page | `searchBox.open(text)` |
+| A headline number | `StatCard`: how it is counted is always in view, and opens to the definition, the total and the source |
+| A table wider than the screen | `ScrollArea`, which `DataTable` uses: keyboard scrolling, a shaded edge where more is hidden, headings that stay |
+| Filters beside the main one | `MoreFilters`: one button on a phone |
+| Height of anything to press | `--tap` in `app.css`, 44 px where fingers do the pressing |
 | Links to a page's JSON and Markdown | `PageFiles`, which `PageShell` puts at the end of every page |
 | The title, description, address and preview image of a page | `PageHead`, which `PageShell` fills in |
 | The picture a shared link shows | `static/preview.png`, one for every page. `npm run preview-image` redraws it from `config.ts`, `app.css` and the leaf |

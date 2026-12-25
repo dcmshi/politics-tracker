@@ -79,6 +79,7 @@ def test_party_agreement_in_ontario_scorecards(tmp_path, run_export):
         ('ontario', 'x', '44-1/1', 'Dee', 'Liberal', 'D', 'yes'),
         ('ontario', 'x', '44-1/1', 'Eve', 'Green', 'E', 'yes'),
         ('ontario', 'x', '44-1/1', 'Flo', 'Green', 'F', 'yes'),
+        ('ontario', 'x', '44-1/1', 'Acting Speaker', NULL, NULL, 'yes'),
         ('ontario', 'x', '44-1/2', 'Ann', 'Liberal', 'A', 'no'),
         ('ontario', 'x', '44-1/2', 'Bob', 'Liberal', 'B', 'no'),
         ('ontario', 'x', '44-1/2', 'Cal', 'Liberal', 'C', 'no'),
@@ -91,6 +92,7 @@ def test_party_agreement_in_ontario_scorecards(tmp_path, run_export):
         row["name"]: (row["party"], row["party_agreement"])
         for row in pages["politicians"]["scorecards"]["rows"]
     }
+    # "Acting Speaker" is nobody in particular, so that ballot has no scorecard.
     assert found == {
         "Ann": ("Liberal", 1.0),
         "Bob": ("Liberal", 1.0),
@@ -99,3 +101,18 @@ def test_party_agreement_in_ontario_scorecards(tmp_path, run_export):
         "Eve": ("Green", None),  # two members can only agree or tie
         "Flo": ("Green", None),
     }
+
+
+def test_claim_without_an_end_date_is_counted(tmp_path, run_export):
+    con = connect(tmp_path / "test.duckdb")
+    con.execute("INSERT INTO core.load_log VALUES ('x', 'core.expenses', 3, TIMESTAMP '2026-01-01')")
+    con.execute("""
+        INSERT INTO core.expenses (level, source, role, organization, period_start, period_end, category, amount) VALUES
+        ('federal', 'parliament.travel_expenses', 'official', 'Ports', '2025-05-01', '2025-05-03', 'travel', 100),
+        ('federal', 'parliament.travel_expenses', 'official', 'Ports', '2025-05-01', NULL, 'travel', 20),
+        ('federal', 'parliament.travel_expenses', 'official', 'Ports', '2026-05-01', NULL, 'travel', 3)
+    """)
+    con.close()
+    _, pages = run_export("--only", "politicians")
+    (row,) = pages["politicians"]["officials_expenses"]["rows"]
+    assert (row["fiscal_year"], row["travel"], row["claims"]) == ("2025-26", 120, 2)

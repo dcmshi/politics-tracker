@@ -85,6 +85,43 @@ def test_load_state_records_the_newest_run(con, raw_dir, tmp_path):
     assert con.execute("SELECT loaded_at FROM core.load_state").fetchone()[0] > datetime(2021, 1, 1)
 
 
+def test_loader_that_failed_part_way_runs_again(con, raw_dir, tmp_path):
+    code = tmp_path / "loader.py"
+    code.touch()
+
+    def load(con):
+        common.raw_files("spider", "folder")
+
+    def fail(con):
+        load(con)
+        raise ValueError("after replacing one of its tables")
+
+    runner.run_loader(con, "x", load, code)
+    assert runner.is_current(con, "x", code)
+    with pytest.raises(ValueError, match="one of its tables"):
+        runner.run_loader(con, "x", fail, code)  # as with --force, on unchanged files
+    assert not runner.is_current(con, "x", code)
+
+
+def test_loader_runs_again_when_a_module_it_takes_helpers_from_changes(con, raw_dir, tmp_path):
+    (tmp_path / "loader.py").write_text("from ingest.helpers import a\nfrom ingest.common import raw_files\n")
+    (tmp_path / "helpers.py").write_text("from ingest.deeper import b\n")
+    (tmp_path / "deeper.py").write_text("from ingest.loader import c\n")  # a circle ends too
+    code = tmp_path / "loader.py"
+    runner.run_loader(con, "x", lambda con: common.raw_files("spider", "folder"), code)
+    assert runner.is_current(con, "x", code)
+    (tmp_path / "deeper.py").write_text("b = 2\n")
+    assert not runner.is_current(con, "x", code)
+
+
+def test_unknown_loader_is_rejected(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["ingest", "--only", "federal.contracts,federal.contract"])
+    with pytest.raises(SystemExit) as stopped:
+        runner.main()
+    assert stopped.value.code == 2
+    assert "unknown loader: federal.contract\n" in capsys.readouterr().err
+
+
 def test_compact_shrinks_the_file_and_keeps_the_rows(tmp_path):
     path = tmp_path / "db.duckdb"
     con = common.connect(path)
@@ -152,7 +189,9 @@ def load_grants(con, write_raw):
             "agreement_value",
         )
         same = {"recipient_legal_name": "Example Laboratory", "owner_org": department}
-        rows = [dict(zip(names, grant, strict=True)) | same for grant in grants]
+        # A seventh value is the recipient, an eighth the department.
+        names = (*names, "recipient_legal_name", "owner_org")
+        rows = [same | dict(zip(names, grant, strict=False)) for grant in grants]
         write_raw("canada_open_data/grants", "grants.csv", GRANT_COLUMNS, rows)
         federal.load_grants(con)
         return {
@@ -211,6 +250,83 @@ def test_addition_reported_by_both_halves_of_a_split_department_counts_once(load
         department="aandc-aadnc",
     )
     assert grants == {"aandc-aadnc:1617-BC-3": 135, "aandc-aadnc:1819-HQ-1": 239}
+
+
+def test_grant_with_a_reworded_number_or_recipient_counts_once(load_grants):
+    may = ("2020-05-25", "2021-03-31")
+    grants = load_grants(
+        # The number was typed again another way, in the same report or under a new reference.
+        ("R-1", "2021 Canada-Alberta", 0, *may, 204),
+        ("R-1", "2021 Canada-Alberta Feed", 1, *may, 205),
+        ("R-2", "000015688", 0, *may, 55),
+        ("R-3", "15688", 1, *may, 56),
+        # The recipient changed its name, or is written in another language.
+        ("R-4", "514281", 2, *may, 139, "Ryerson University"),
+        ("R-4", "514281", 3, "2022-01-01", "", 64, "Toronto Metropolitan University"),
+        ("R-5", "", 0, *may, 150, "Government of Quebec"),
+        ("R-5", "162735", 1, *may, 151, "Quebec Government"),
+        ("R-6", "7062701 D1", 0, *may, 125, "CFGB - Foodgrains Bank"),
+        ("R-6", "5007062701 P1", 1, *may, 126, "Foodgrains Bank"),
+    )
+    assert sorted(grants.values()) == [56, 64, 126, 151, 205]
+
+
+def test_reference_used_again_for_another_agreement_stays_separate(load_grants):
+    grants = load_grants(
+        ("R-1", "BC-2167", 0, "2016-11-10", "2019-03-31", 2, "Sun Country Farm"),
+        ("R-1", "ACS-OF-79", 1, "2022-02-07", "2024-09-27", 49, "Soil Association"),
+        ("R-3", "CASPP-068", 0, "2021-04-01", "2023-03-31", 1925, "Canadian Food Network"),
+        ("R-3", "CASPP-058", 1, "2020-11-17", "2023-03-31", 577, "Canadian Centre for Pigs"),
+        # The same day, but another recipient, number and amount.
+        ("R-2", "COVID19-02", 0, "2020-05-25", "2021-03-31", 1, "Aviation Council"),
+        ("R-2", "COVID19-07", 1, "2020-05-25", "2021-03-31", 171, "A University"),
+    )
+    assert sorted(grants.values()) == [1, 2, 49, 171, 577, 1925]
+
+
+def test_research_council_reference_used_again_is_a_new_award(load_grants):
+    grants = load_grants(
+        ("110_2023_2024_Q4_360", "110_2023_2024_Q4_360", 0, "2024-03-15", "2028-03-14", 1195000),
+        ("110_2023_2024_Q4_360", "110_2023_2024_Q4_360", 1, "2023-09-01", "2023-12-31", 6000),
+        department="nserc-crsng",
+    )
+    assert sorted(grants.values()) == [6000, 1195000]
+
+
+def test_agreement_reported_by_two_departments_counts_once(load_grants):
+    claim = ("1819-HQ-430", 0, "2018-11-06", "2019-03-31", 145, "Example Nation")
+    grants = load_grants(
+        ("910A-2019-2020-Qrt1-0001072", *claim, "isc-sac"),
+        ("0420-2019-2020-Qrt1-0000030", *claim, "aandc-aadnc"),
+        # Each has money of its own under one number.
+        ("910A-2019-2020-Qrt1-0001073", "1819-HQ-9", *claim[1:4], 7, "Example Nation", "isc-sac"),
+        ("0420-2019-2020-Qrt1-0000031", "1819-HQ-9", *claim[1:4], 5, "Example Nation", "aandc-aadnc"),
+    )
+    assert grants == {"aandc-aadnc:1819-HQ-430": 145, "aandc-aadnc:1819-HQ-9": 5, "isc-sac:1819-HQ-9": 7}
+
+
+def test_contract_whose_number_is_typed_in_two_ways_counts_once(con, add_raw):
+    path = add_raw("contracts.csv", "canada_open_data", "contracts", "contracts.csv")
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        award, *_ = [row for row in csv.DictReader(handle) if row["original_value"]]
+    award |= {
+        "instrument_type": "C",
+        "reporting_period": "2023-2024-Q1",
+        "reference_number": "C-2023-2024-Q1-1",
+    }
+    amendment = award | {
+        "instrument_type": "A",
+        "reporting_period": "2023-2024-Q2",
+        "reference_number": "C-2023-2024-Q2-1",
+        "contract_value": "900000",
+    }
+    award["procurement_id"], amendment["procurement_id"] = "W8485-04-QH10", "w8485-04QH10"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, list(award))
+        writer.writeheader()
+        writer.writerows([award, amendment])
+    federal.load_contracts(con)
+    assert con.execute("SELECT value FROM core.contracts").fetchall() == [(900000,)]
 
 
 def test_award_facts_come_from_the_award_when_an_amendment_is_in_the_same_quarter(con, add_raw):

@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/toronto/
 - Data (JSON): https://public-money-tracker.onrender.com/data/toronto.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/toronto.schema.json
-- Loaded from the publishers: 2026-12-24T10:50:31Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2025-12-31. Each section gives its own date.
 
 **City of Toronto spending per person rose 10% after inflation between 2023 and 2025, to $4,864.**
@@ -189,7 +189,7 @@ Period: 2026. The 15 largest of 30.
 | Toronto Paramedic Services | $451,281,675 | 2.5% |
 | Seniors Services & Long-Term Care | $451,130,810 | 2.5% |
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31. “Planned at start” is the plan approved at the start of the year. Negative entries, such as accounting offsets, are netted within each organization.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026. “Planned at start” is the plan approved at the start of the year. Negative entries, such as accounting offsets, are netted within each organization.
 
 City of Toronto spending in total, counted each way. These are the same subject, never to be added:
 
@@ -236,7 +236,7 @@ Period: 2026.
 | Contribution From Reserves/Reserve Funds | $1,823,093,701 |
 | Federal Subsidies | $1,261,811,470 |
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31. The file does not show property tax on its own line. Charges between divisions are left out here.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026. The file does not show property tax on its own line. Charges between divisions are left out here.
 
 City of Toronto spending in total, counted each way. These are the same subject, never to be added:
 
@@ -286,9 +286,9 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 17 periods.
 | 2025 | $5,542 | $1,603 |
 | 2026 | $5,451 | $1,580 |
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
 
-Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026, data as of 2026-12-31. The first year of each ten-year plan. No complete plan is published for 2014.
+Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026. The first year of each ten-year plan. No complete plan is published for 2014.
 
 Do not add the operating and capital budgets: Part of the operating budget is money set aside for capital projects, so adding the two would count it twice.
 

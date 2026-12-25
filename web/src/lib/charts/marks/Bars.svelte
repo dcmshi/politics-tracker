@@ -120,8 +120,19 @@
 		outline-offset: -1px;
 	}
 	.value {
+		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
 		margin-left: var(--s2);
+	}
+	/* With a second line under the names, a narrow column of words would be taller than it is useful. */
+	@media (max-width: 40rem) {
+		li:has(.note) {
+			grid-template-columns: 1fr;
+			gap: 0.15rem;
+		}
+		ol:has(.note) {
+			gap: var(--s3);
+		}
 	}
 	button {
 		justify-self: start;

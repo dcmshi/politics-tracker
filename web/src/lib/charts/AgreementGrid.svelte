@@ -1,7 +1,7 @@
 <!-- How often each pair of parties' majorities voted the same way. The figure is printed in every cell; the shade repeats it. -->
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
-	import Segmented from '#lib/components/Segmented.svelte';
+	import Select from '#lib/components/Select.svelte';
 	import { LEVELS } from '#lib/data/levels.ts';
 	import type { PartyAgreementData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
@@ -25,7 +25,7 @@
 <ChartFrame {title} description="{description}{grid ? ` ${name(grid)}: ${fmt.number(grid.votes)} recorded votes.` : ''}" block={grid} empty={!rows.length} table={{ columns, rows }}>
 	{#snippet controls()}
 		{#if data && data.length > 1}
-			<Segmented legend="Parliament" bind:value={() => name(grid!), (v) => (chosen = v)} options={data.map((g) => ({ value: name(g), label: name(g) }))} />
+			<Select label="Parliament" bind:value={() => name(grid!), (v) => (chosen = v)} options={data.map((g) => ({ value: name(g), label: name(g) }))} />
 		{/if}
 	{/snippet}
 	<table>

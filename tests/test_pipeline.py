@@ -36,7 +36,7 @@ def test_all_steps_run_in_order(run):
     code, calls = run()
     assert code == 0
     assert calls == [
-        (step, [], False) for step in ("pull", "browser", "ingest", "export", "inventory", "site")
+        (step, [], False) for step in ("pull", "browser", "analyze", "ingest", "export", "inventory", "site")
     ]
 
 
@@ -77,6 +77,13 @@ def test_commands_built_for_ingest_and_export(monkeypatch):
     ]
 
 
+def test_analysis_is_never_forced(monkeypatch):
+    commands = []
+    monkeypatch.setattr(pipeline, "run", lambda command, **_: commands.append(command[1:]) or 0)
+    pipeline.analyze(["pbo"], True)
+    assert commands == [["-m", "analysis", "--only", "pbo"]]
+
+
 def test_database_is_compacted_only_after_a_good_ingest(monkeypatch):
     commands = []
     codes = {"--force": 1, "--compact": 0}
@@ -113,3 +120,15 @@ def test_pull_says_what_each_spider_missed(monkeypatch, tmp_path, capsys):
     assert "5 unchanged, 2 failed\n" in printed
     assert "crashes did not finish" in printed
     assert "9 downloaded" not in printed
+
+
+@pytest.mark.parametrize(
+    ("code", "only", "said"), [(1, [], "ImportError"), (0, ["elsewhere"], "unknown spider: elsewhere")]
+)
+def test_pull_fails_when_there_is_no_spider_to_run(monkeypatch, capsys, code, only, said):
+    # A broken spider file lists none, which used to pass for a finished pull.
+    listed = subprocess.CompletedProcess([], code, stdout="" if code else "statcan\n", stderr="ImportError")
+    monkeypatch.setattr(pipeline.subprocess, "run", lambda *_, **__: listed)
+    monkeypatch.setattr(pipeline, "run", lambda *_, **__: pytest.fail("nothing should run"))
+    assert pipeline.pull(only, False) == 1
+    assert said in capsys.readouterr().out

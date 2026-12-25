@@ -10,6 +10,10 @@
 		/** Names the dot in its hover text and, with `shape`, tells it apart without colour. */
 		name: string;
 		shape?: 'circle' | 'ring' | 'square' | 'diamond';
+		/** Its words in the key. Default: `name`. */
+		key?: string;
+		/** Hover text. Default: the name and the value. */
+		tip?: string;
 	}
 	export interface DotRow {
 		label: string;
@@ -22,6 +26,7 @@
 
 <script lang="ts">
 	import { linear } from '../scale.ts';
+	import { roving } from './roving.ts';
 
 	interface Props {
 		rows: DotRow[];
@@ -36,16 +41,16 @@
 	let { rows, format, label, joined = false, guide, max }: Props = $props();
 	const scale = $derived(linear(0, Math.max(max ?? 0, ...rows.flatMap((r) => r.dots.map((d) => d.value))), 4));
 	/** The key, when rows hold more than one kind of dot. */
-	const kinds = $derived([...new Map(rows.flatMap((r) => r.dots).map((d) => [d.name, d])).values()]);
+	const kinds = $derived([...new Map(rows.flatMap((r) => r.dots).sort((a, b) => Number(!!a.key) - Number(!!b.key)).map((d) => [d.name, d])).values()]);
 	const range = (r: DotRow) => r.dots.map((d) => scale.at(d.value));
 </script>
 
 {#if kinds.length > 1}
 	<ul class="key">
-		{#each kinds as k (k.name)}<li><span class={['dot', k.shape]} style:--c={k.color}></span>{k.name}</li>{/each}
+		{#each kinds as k (k.name)}<li><span class={['dot', k.shape]} style:--c={k.color}></span>{k.key ?? k.name}</li>{/each}
 	</ul>
 {/if}
-<div role="img" aria-label={label} class={{ valued: rows.some((r) => r.value) }}>
+<div role="group" aria-label={label} {@attach roving} class={{ valued: rows.some((r) => r.value) }}>
 	<div class="axis">
 		<span></span>
 		<span class="track">
@@ -62,7 +67,8 @@
 					<i class="join" style:left="{Math.min(...range(r))}%" style:right="{100 - Math.max(...range(r))}%"></i>
 				{/if}
 				{#each r.dots as d (d.name)}
-					<b class={['dot', d.shape, { 'tip-left': scale.at(d.value) > 55 }]} style:left="{scale.at(d.value)}%" style:--c={d.color} data-tip="{d.name}: {format(d.value)}"></b>
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex (arrow keys read each dot) -->
+					<b role="img" tabindex={i === 0 && d === r.dots[0] ? 0 : -1} aria-label="{r.label}, {d.tip ?? `${d.name}: ${format(d.value)}`}" class={['dot', d.shape, { 'tip-left': scale.at(d.value) > 55 }]} style:left="{scale.at(d.value)}%" style:--c={d.color} data-tip={d.tip ?? `${d.name}: ${format(d.value)}`}></b>
 				{/each}
 			</span>
 			{#if r.value}<span class="value">{r.value}</span>{/if}

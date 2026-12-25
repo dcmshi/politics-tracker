@@ -7,10 +7,10 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ridings/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ridings.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ridings.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-12-15. Each section gives its own date.
 
-**48% of the 82,120 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
+**48% of the 82,089 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
 
 ## Before you use these figures
 
@@ -25,26 +25,26 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 
 ## How many grants can be tied to a riding
 
-48% of the 82,120 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.
+48% of the 82,089 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.
 
 Counted as: the full value of agreements when signed.
 
 | Year | Tied to a riding and its member | No riding stated | Riding or date not matched |
 | --- | --- | --- | --- |
-| 2015-16 | 65 | 7,100 | 0 |
-| 2016-17 | 295 | 23,002 | 13 |
-| 2017-18 | 726 | 40,809 | 11 |
-| 2018-19 | 5,447 | 74,733 | 184 |
-| 2019-20 | 11,534 | 79,234 | 153 |
-| 2020-21 | 20,309 | 90,348 | 60 |
-| 2021-22 | 16,438 | 93,099 | 197 |
-| 2022-23 | 54,495 | 47,912 | 596 |
-| 2023-24 | 32,703 | 74,587 | 431 |
-| 2024-25 | 31,771 | 70,386 | 669 |
-| 2025-26 | 39,387 | 39,756 | 2,977 |
+| 2015-16 | 54 | 7,043 | 0 |
+| 2016-17 | 289 | 22,848 | 12 |
+| 2017-18 | 713 | 40,639 | 11 |
+| 2018-19 | 5,393 | 74,556 | 182 |
+| 2019-20 | 11,370 | 79,020 | 151 |
+| 2020-21 | 20,152 | 90,153 | 60 |
+| 2021-22 | 16,351 | 92,955 | 195 |
+| 2022-23 | 54,393 | 47,856 | 595 |
+| 2023-24 | 32,671 | 74,490 | 429 |
+| 2024-25 | 31,739 | 70,336 | 663 |
+| 2025-26 | 39,370 | 39,744 | 2,975 |
 | 2026-27 | 39,264 | 27,200 | 1,436 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 Source: [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo). Who held each riding, by date.
 

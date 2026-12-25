@@ -97,9 +97,23 @@ def central_overlap(db):
     )
 
 
+def lobbying_ontario_read(db):
+    """How many registrations were read in full: the first reading of the register takes days."""
+    if not db.has("core.lobbying_registrations"):
+        return ""
+    row = db.rows("facts_lobbying_ontario")[0]
+    if not row["registrations"] or row["in_full"] == row["registrations"]:
+        return ""
+    return (
+        f"Subjects and targets are known for {row['in_full']:,} of {row['registrations']:,} registrations; "
+        "the others were not read in full yet."
+    )
+
+
 FACTS = {
     fact.__name__: fact
     for fact in (
+        lobbying_ontario_read,
         duplicates,
         method_unknown,
         undated,

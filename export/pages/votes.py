@@ -16,6 +16,8 @@ from ingest.accountability import KINDS
 
 BALLOT_LETTER = {"yes": "y", "no": "n", "paired": "p", "absent": "a", "other": "o"}
 NO_BALLOT = "."
+# Ballots printed for nobody in particular ("Acting Speaker"), or for a name two members share.
+NOT_IDENTIFIED = "Not identified"
 
 
 def votes(db):
@@ -131,7 +133,8 @@ def level_file(db, level):
     ballots = defaultdict(list)
     for row in db.rows("money_ballots", {"level": level}):
         # A chamber without parties is one line, under its own name.
-        party = party_name(row["party"]) or GOVERNMENTS[level].chamber
+        unknown = GOVERNMENTS[level].chamber if GOVERNMENTS[level].votes_by == "session" else NOT_IDENTIFIED
+        party = party_name(row["party"]) or unknown
         ballots[row["vote_id"]].append({**row, "party": party})
     position = {vote["vote_id"]: index for index, vote in enumerate(rows)}
     by_item = defaultdict(list)
@@ -197,6 +200,8 @@ def member_ballots(ballots, position):
     members = {}
     for rows in ballots.values():
         for row in rows:
+            if row["party"] == NOT_IDENTIFIED:
+                continue  # counted in its vote, but no member to list
             member = members.setdefault(
                 row["person_name"], {"parties": {}, "districts": {}, "letters": [NO_BALLOT] * len(position)}
             )

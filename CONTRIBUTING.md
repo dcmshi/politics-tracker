@@ -54,10 +54,12 @@ After changing a page, also run `npm run smoke` in `web/`. It opens every page o
 - When a source changes what it counts, add the change to `BREAKS` in `export/config.py`, so no line or change is drawn across it.
 - A signal is a reason to look closer, not proof of waste. It names programs, organizations and contracts, never people, and always gives the ordinary explanation.
 - What a language model read in a document is labelled as such, with its page and quote, and is never added to figures from data files.
+- Never name or make searchable a private donor or a lobbyist, and never present a donation, a lobbying contact and a contract as cause and effect. The rules are in `DESIGN.md`, section 3.5.
 - Record gaps, blocked files and odd values in `ACCESS_LOG.md`.
 
 ## Rules for spiders
 
+- Read the site's terms of use before the first request, not only its `robots.txt`. If they forbid scripts, stop and log it.
 - Obey each site's `robots.txt` and the delay it asks for. Do not turn off `ROBOTSTXT_OBEY`, and do not work around a block or a login.
 - Keep the generic user agent. Do not put a name or an email address in it.
 - A file that `robots.txt` keeps from the spiders is only listed. Fetching one with the browser step (`browser: true` in `sources.yaml`) is the maintainer's decision: ask in an issue first.

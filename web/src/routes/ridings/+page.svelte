@@ -10,6 +10,7 @@
 	import Section from '#lib/components/Section.svelte';
 	import Select from '#lib/components/Select.svelte';
 	import { Query } from '#lib/data/query.svelte.ts';
+	import { searchBox } from '#lib/search.svelte.ts';
 	import * as fmt from '#lib/design/format.ts';
 	let { data } = $props();
 	const query = new Query();
@@ -103,10 +104,9 @@
 								bind:value={typed}
 								onchange={() => {
 									const hit = ridings.find((r) => r.name.toLowerCase() === typed.trim().toLowerCase());
-									if (hit) {
-										query.set({ riding: hit.id });
-										typed = '';
-									}
+									if (hit) query.set({ riding: hit.id });
+									else if (typed.trim()) searchBox.open(typed);
+									typed = '';
 								}}
 							/>
 							<datalist id="{id}-list">{#each ridings as r (r.id)}<option value={r.name}></option>{/each}</datalist>
@@ -159,12 +159,6 @@
 		max-width: 80ch;
 	}
 	input {
-		border: 1px solid var(--axis);
-		border-radius: var(--radius);
-		background: var(--surface);
-		padding: 0.3rem 0.7rem;
-		font-size: var(--text-sm);
 		width: 17rem;
-		max-width: 100%;
 	}
 </style>

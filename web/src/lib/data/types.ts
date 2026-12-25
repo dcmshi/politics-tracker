@@ -1337,10 +1337,18 @@ export interface Government {
 	end_date: IsoDate | null;
 	note: string | null;
 }
+/** A span of years named above a line, because figures in it are out of the ordinary. Not an explanation of them. */
+export interface MarkedYears {
+	/** e.g. "Pandemic years". */
+	label: string;
+	start_date: IsoDate;
+	/** Last day of the last of those fiscal years. */
+	end_date: IsoDate;
+}
 export interface GovernmentsData {
 	meta: PageMeta;
-	/** Oldest first within each government. */
-	levels: { level: Level; bands: (Government & { source_url: string | null })[] | null }[];
+	/** `bands`: oldest first within each government. */
+	levels: { level: Level; bands: (Government & { source_url: string | null })[] | null; marked: MarkedYears[] }[];
 	cautions: string[];
 }
 

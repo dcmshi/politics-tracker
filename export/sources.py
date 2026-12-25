@@ -31,6 +31,11 @@ SALARY_ACT = "Public Sector Salary Disclosure Act"
 FAO_NOTICE = "© King's Printer for Ontario, no terms given"
 CIHI_TERMS = "CIHI Terms of Use"
 TORONTO_COPYRIGHT = "City of Toronto, copyright information"
+ELECTIONS_CANADA_NOTICE = "Elections Canada, Important Notices"
+ELECTIONS_ONTARIO_TERMS = "Elections Ontario, terms of use"
+ETHICS_NOTICE = "Conflict of Interest and Ethics Commissioner, Important Notices"
+INTEGRITY_NOTICE = "© Office of the Integrity Commissioner of Ontario, no terms given"
+CANADA_CA_TERMS = "Canada.ca Terms and Conditions"
 
 
 @dataclass(frozen=True)
@@ -131,6 +136,31 @@ LICENCES = {
     TORONTO_COPYRIGHT: Licence(
         "https://www.toronto.ca/home/copyright-information/",
         "The website may not be copied or published without the copyright owner's written permission, except as copyright law allows.",
+    ),
+    ELECTIONS_CANADA_NOTICE: Licence(
+        "https://www.elections.ca/content.aspx?section=pri&document=index&lang=e",
+        "Non-commercial reproduction is free if accurate, with the title and author named and a statement that it is a copy of the version "
+        "at the linked address. Commercial reproduction needs permission. Open Canada lists the same files under the Open Government "
+        "Licence – Canada.",
+    ),
+    ELECTIONS_ONTARIO_TERMS: Licence(
+        "https://www.elections.on.ca/en/terms-of-use.html",
+        "Personal use only. Copying data with scripts, and republishing without written consent, are not allowed.",
+    ),
+    ETHICS_NOTICE: Licence(
+        "https://www.ethicscanada.ca/en/important-notices",
+        "Non-commercial copying is free if accurate, with the Commissioner's Office named as the source, and not shown as official or "
+        "endorsed. Commercial redistribution needs written permission.",
+    ),
+    INTEGRITY_NOTICE: Licence(
+        "https://www.oico.on.ca/en/policies",
+        "The office's sites carry this copyright notice. We found no terms of use on them.",
+    ),
+    CANADA_CA_TERMS: Licence(
+        "https://www.canada.ca/en/transparency/terms.html",
+        "Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy "
+        "of the version at the linked address. Commercial reproduction needs written permission.",
+        checked="2026-12-25",
     ),
 }
 
@@ -306,12 +336,123 @@ BASES = {
     "expenses": Basis(
         "expenses as disclosed", "Costs published under each member's or official's name or office."
     ),
+    "major_transfers": Basis(
+        "major federal transfers, finance ministry's table",
+        "What Ottawa owes each province under the law for the year, or expects to. One-time additions are left out. Federal money that "
+        "each province counts again when it spends it.",
+    ),
+    "health_institutions": Basis(
+        "income and costs of hospitals and other health institutions",
+        "The books of all such institutions in Ontario together, under Statistics Canada's method, with depreciation. Most of the money "
+        "is the province's own health spending, seen by those who receive it.",
+    ),
+    "care_homes": Basis(
+        "income and costs of nursing and residential care homes",
+        "What the homes took in and spent, including what residents paid themselves. Not a measure of public spending.",
+    ),
+    "transit_accounts": Basis(
+        "transit in the City's yearly return",
+        "What running transit cost, what riders paid, and what each government gave, as the City files them with the Province. The costs "
+        "are part of the City's actual spending, not on top of it.",
+    ),
+    "transit_fares": Basis(
+        "fares and other income of transit agencies",
+        "What transit agencies took in from riders and other business in the month. Subsidies are left out, so this is not public "
+        "spending.",
+    ),
+    "highway_ranges": Basis(
+        "expected cost of highway work, as a range",
+        "The range the ministry gives for each highway contract, planned or under way. A forecast for the whole contract, not a year's "
+        "spending, and too rough to add up to one figure.",
+    ),
+    # --- Not public money, or not money at all ---
+    "donations": Basis(
+        "political contributions received",
+        "Private money, and the value of goods and services, given to parties, riding associations, candidates and contestants. Not "
+        "public spending, and never added to it. Money a party hands on to a contestant is counted once.",
+    ),
     "staff_cost": Basis(
         "personnel spending per full-time equivalent",
         "All spending on an organization's own people in the year (pay, pension and benefit contributions, overtime, severance), "
         "divided by its full-time equivalents. Not an average salary.",
     ),
     "card_purchases": Basis("card purchases", "What staff bought on city purchasing cards."),
+    # --- Whole governments' finances and money outside departments' spending (core.finances) ---
+    "audited_accounts": Basis(
+        "the government's audited accounts, as the federal finance ministry sets them side by side",
+        "Revenue, costs, interest and debt of the whole government at the end of the fiscal year, Employment Insurance and benefits paid "
+        "through the tax system included.",
+    ),
+    "statistics_accounts": Basis(
+        "government income and costs, Statistics Canada method",
+        "Every government counted by the same international rules, with depreciation as a cost. Totals differ from each government's own "
+        "accounts.",
+    ),
+    "federal_debt": Basis(
+        "federal debt at the end of the month",
+        "What the federal government owes and owns, unaudited, as in the Fiscal Monitor.",
+    ),
+    "pension_plan": Basis(
+        "the Canada Pension Plan's own books",
+        "Contributions, benefits and investments of the plan. Its money is kept apart from the government's and is not federal spending.",
+    ),
+    "employment_insurance": Basis(
+        "the Employment Insurance account",
+        "Premiums paid by workers and employers, and benefits and costs charged to the account. It is part of the government's total "
+        "costs, but not of the department spending approved by Parliament.",
+    ),
+    "tax_expenditures": Basis(
+        "estimated cost of a tax measure",
+        "The tax the government would have collected without the measure, if nothing else changed. Each one is estimated alone, so they "
+        "cannot be added up, and none is spending.",
+    ),
+    "parliament_votes": Basis(
+        "what Parliament was asked to approve",
+        "Amounts in the Estimates at the time they were tabled. A plan, not money spent.",
+    ),
+    "enterprise_results": Basis(
+        "the books of government businesses",
+        "Income, costs, assets and debts of companies that a government owns. Only what they pay to their owner, or get from it, is public "
+        "money.",
+    ),
+    "money_given_up": Basis(
+        "debts written off, forgiven or waived",
+        "Money owed to the government that it stopped collecting, or gave up, in the year. Not a payment, and most of it is not new: "
+        "the debt can be many years old.",
+    ),
+    "losses": Basis(
+        "losses reported in the year",
+        "Public money and property lost through theft, fraud, damage or accident, in the year each loss was first reported. Part of it "
+        "is recovered later.",
+    ),
+    "settlements": Basis(
+        "claims, court awards and goodwill payments",
+        "What was paid in the year to settle claims against the government. It is already inside the departments' spending.",
+    ),
+    "taxes_receivable": Basis(
+        "taxes owed at the end of the year",
+        "Taxes assessed but not paid on March 31, by how long they have been owed.",
+    ),
+    "travel_totals": Basis(
+        "travel, hospitality and conference costs reported by each organization",
+        "Yearly totals of the organizations that report here. Already inside their spending.",
+    ),
+    "ontario_consolidated": Basis(
+        "the Province's consolidated audited accounts",
+        "Everything the Province answers for, with hospitals, school boards and colleges, which the ministries' own accounts leave out.",
+    ),
+    "school_boards": Basis(
+        "the school boards' own accounts",
+        "What the boards took in and spent. Most of the money is the Province's grants and the education property tax.",
+    ),
+    "universities": Basis(
+        "the universities' own income",
+        "Everything universities took in, from governments, students, donors and investments. Only the governments' part is public spending.",
+    ),
+    "city_balances": Basis(
+        "what the City holds and owes at year end",
+        "Reserves and long-term debt on December 31, as filed with the Province.",
+    ),
 }
 
 
@@ -687,6 +828,58 @@ SOURCES = {
         "Travel, hospitality and office costs. Senators' staff pay is not included.",
         basis="expenses",
     ),
+    "donations.elections_canada": _source(
+        "federal",
+        "Elections Canada, contributions to political entities",
+        "https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e",
+        "Per contribution; small ones as one total per return",
+        ELECTIONS_CANADA_NOTICE,
+        "Each return is taken as Elections Canada reviewed it, or as filed until then, and the newest year of the parties from their "
+        "quarterly returns. Contributions too small to be listed by name are one total. Donors' names are not shown on this site. "
+        "Rules changed in 2004 and 2007: businesses and unions could give before, and cannot now.",
+        basis="donations",
+        always="A contribution does not show why it was given, or that anything was done in return.",
+    ),
+    "donations.elections_ontario": _source(
+        "ontario",
+        "Elections Ontario, contributions",
+        "https://finances.elections.on.ca/en/finances-overview",
+        "Per contribution of a donor who gave more than $100",
+        ELECTIONS_ONTARIO_TERMS,
+        "Leaves out donors who gave $100 or less in all, so it is below the parties' own totals. The kind of donor is not published. "
+        "Donors' names are not shown on this site.",
+        basis="donations",
+        always="A contribution does not show why it was given, or that anything was done in return.",
+    ),
+    "lobbying.ontario": _source(
+        "ontario",
+        "Office of the Integrity Commissioner of Ontario, lobbyists registry",
+        "https://lobbyist.oico.on.ca/Pages/Public/PublicSearch/Default.aspx",
+        "Per active registration",
+        INTEGRITY_NOTICE,
+        "{lobbying_ontario_read} Ended registrations are not included. Ontario does not publish meetings or their dates.",
+        always="A registration says whom someone means to contact, and about what. It does not show that they met, or what came of it.",
+    ),
+    "disclosures.federal_ethics": _source(
+        "federal",
+        "Conflict of Interest and Ethics Commissioner, public registry",
+        "https://www.ethicscanada.ca/en/public-registry",
+        "Per declaration, order or penalty",
+        ETHICS_NOTICE,
+        "Gifts and sponsored travel are published without a dollar value. Declarations about private assets, debts and family are not "
+        "shown on this site.",
+        always="Declaring a gift, a trip or a recusal is what the rules ask for, not a sign of wrongdoing.",
+    ),
+    "disclosures.ontario_expenses": _source(
+        "ontario",
+        "Ontario.ca, travel, meal and hospitality expenses",
+        "https://www.ontario.ca/page/travel-meal-and-hospitality-expenses",
+        "Per claim",
+        ONTARIO_TERMS,
+        "Ministers, parliamentary assistants, their staff and senior public servants. Provincial agencies publish theirs on their own "
+        "sites. Separate from members' expenses at the legislature.",
+        basis="expenses",
+    ),
     "toronto.operating_budget": _source(
         "toronto",
         "City of Toronto, approved operating budget",
@@ -836,6 +1029,97 @@ SOURCES = {
         STATCAN_LICENCE,
         "Covers the City of Toronto only, not the metropolitan area.",
     ),
+    "transport.transit_trips": _source(
+        None,
+        "Statistics Canada, tables 23-10-0251 and 23-10-0307 (transit trips)",
+        STATCAN + "2310030701",
+        "Monthly, for Canada and for large agencies",
+        STATCAN_LICENCE,
+        "Metrolinx is GO Transit and the airport train. The figures for single agencies start in 2023.",
+    ),
+    "transport.transit_fares": _source(
+        None,
+        "Statistics Canada, tables 23-10-0251, 23-10-0307 and 23-10-0078 (transit revenue)",
+        STATCAN + "2310025101",
+        "Monthly, for Canada and for large agencies",
+        STATCAN_LICENCE,
+        "The TTC's revenue is not published here. The table for the years before 2017 covers other companies, so the two are not one line.",
+        basis="transit_fares",
+    ),
+    "transport.municipal_transit": _source(
+        "toronto",
+        "Ontario municipal affairs ministry, Financial Information Return (transit lines)",
+        "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per municipality",
+        OGL_ONTARIO,
+        "What transit earns from advertising and rent is not in the fares. The newest return may still be revised.",
+        basis="transit_accounts",
+        always="Transit for people with disabilities is on a line of its own in some years and inside the total in others.",
+    ),
+    "transport.highway_programs": _source(
+        "ontario",
+        "Ontario, highway programs",
+        "https://data.ontario.ca/dataset/https-www-ontario-ca-page-ontarios-highway-programs",
+        "Per contract, planned or under way",
+        ONTARIO_COPYRIGHT,
+        "Costs are published as ranges, the widest “Over $1 billion”. Some of the same work is also in Ontario Builds.",
+        basis="highway_ranges",
+    ),
+    "health.institutions": _source(
+        "ontario",
+        "Statistics Canada, table 10-10-0018 (health and social service institutions)",
+        STATCAN + "1010001801",
+        "Yearly, all of Ontario's institutions together",
+        STATCAN_LICENCE,
+        "The newest years are preliminary. Never add it to the ministries' spending, which pays for most of it.",
+        basis="health_institutions",
+    ),
+    "health.residential_care": _source(
+        None,
+        "Statistics Canada, tables 13-10-0101 and 13-10-0102 (nursing and residential care homes)",
+        STATCAN + "1310010101",
+        "Yearly, publicly and privately run homes apart",
+        STATCAN_LICENCE,
+        "Takes in homes for people with disabilities, mental illness or addictions. The table of publicly run homes is published a year "
+        "later than the other.",
+        basis="care_homes",
+    ),
+    "health.population_by_age": _source(
+        None,
+        "Statistics Canada, table 17-10-0005 (population by age)",
+        STATCAN + "1710000501",
+        "Yearly, on July 1",
+        STATCAN_LICENCE,
+        "The newest years are revised as more is known.",
+    ),
+    "health.ambulance_response": _source(
+        "ontario",
+        "Ontario, land ambulance response times",
+        "https://data.ontario.ca/dataset/land-ambulance-response-time-standard-response-times",
+        "Yearly, per ambulance service and urgency of the call",
+        OGL_ONTARIO,
+        "Each service sets its own targets, so services cannot be compared. Results for 2023 are not filled in yet.",
+    ),
+    "health.major_transfers": _source(
+        "federal",
+        "Department of Finance Canada, major federal transfers",
+        "https://www.canada.ca/en/department-finance/programs/federal-transfers/major-federal-transfers.html",
+        "Yearly, per province and transfer",
+        CANADA_CA_TERMS,
+        "The years still to come are preliminary. One-time additions to the Canada Health Transfer from 2019-20 to 2022-23 are left "
+        "out, so those years are below what was paid.",
+        basis="major_transfers",
+    ),
+    "public_accounts.transfers_by_province": _source(
+        "federal",
+        "Public Accounts of Canada, major transfer payments by province",
+        OPEN_CANADA + "fcf3e4d7-054c-4165-ac34-b8809b2ae0cd",
+        "Yearly, per province and transfer",
+        OGL_CANADA,
+        "Published in whole millions of dollars. Before 2009-10 the transfers for health and for social programs are one amount. Only "
+        "cash is counted, not the tax room Ottawa gave up in 1977.",
+        basis="payments",
+    ),
     "accountability.parlinfo": _source(
         "federal",
         "Library of Parliament, ParlInfo",
@@ -859,5 +1143,349 @@ SOURCES = {
         "Per term",
         TORONTO_COPYRIGHT,
         "Dates were checked by hand on City news releases and in the Municipal Elections Act.",
+    ),
+    "government_finances.reference_tables": _source(
+        "federal",
+        "Department of Finance Canada, Fiscal Reference Tables",
+        "https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html",
+        "Yearly, federal since 1966-67 and provinces since 1990-91",
+        CANADA_CA_TERMS,
+        "The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts.",
+        basis="audited_accounts",
+    ),
+    "government_finances.accounts": _source(
+        None,
+        "Statistics Canada, table 10-10-0172 (government operations and balance sheet, yearly)",
+        STATCAN + "1010017201",
+        "Yearly, per level of government",
+        STATCAN_LICENCE,
+        "Calendar years. The figure for all governments together counts transfers between them once and includes the Canada and Quebec Pension Plans, so the levels do not add up to it.",
+        basis="statistics_accounts",
+    ),
+    "government_finances.consolidated": _source(
+        None,
+        "Statistics Canada, table 10-10-0147 (consolidated governments)",
+        STATCAN + "1010014701",
+        "Yearly",
+        STATCAN_LICENCE,
+        "Fiscal years ending nearest to December 31. Leaves out the Canada and Quebec Pension Plans and government businesses.",
+        basis="statistics_accounts",
+    ),
+    "government_finances.pension_plan": _source(
+        None,
+        "Statistics Canada, table 10-10-0022 (Canada Pension Plan)",
+        STATCAN + "1010002201",
+        "Yearly",
+        STATCAN_LICENCE,
+        None,
+        basis="pension_plan",
+    ),
+    "government_finances.education": _source(
+        "ontario",
+        "Statistics Canada, table 10-10-0019 (universities, colleges and school boards)",
+        STATCAN + "1010001901",
+        "Yearly",
+        STATCAN_LICENCE,
+        "All of them in Ontario together. Most of the income of school boards, and part of that of universities and colleges, is provincial spending.",
+        basis="statistics_accounts",
+    ),
+    "government_finances.enterprises": _source(
+        None,
+        "Statistics Canada, table 10-10-0023 (government business enterprises)",
+        STATCAN + "1010002301",
+        "Yearly",
+        STATCAN_LICENCE,
+        "All federal businesses together, and all of Ontario's.",
+        basis="enterprise_results",
+    ),
+    "government_finances.liquor": _source(
+        "ontario",
+        "Statistics Canada, table 10-10-0012 (liquor authorities)",
+        STATCAN + "1010001201",
+        "Yearly",
+        STATCAN_LICENCE,
+        "The published taxes go to both governments.",
+        basis="enterprise_results",
+    ),
+    "government_finances.cannabis": _source(
+        "ontario",
+        "Statistics Canada, table 10-10-0165 (cannabis authorities)",
+        STATCAN + "1010016501",
+        "Yearly",
+        STATCAN_LICENCE,
+        "The published taxes go to both governments.",
+        basis="enterprise_results",
+    ),
+    "government_finances.school_boards": _source(
+        "ontario",
+        "Statistics Canada, table 37-10-0064 (school board expenditures)",
+        STATCAN + "3710006401",
+        "Yearly, per purpose and type of cost",
+        STATCAN_LICENCE,
+        "Calendar years until 2011, then fiscal years. From 2004 Ontario's figures are higher because its boards report in another way.",
+        basis="school_boards",
+    ),
+    "government_finances.universities": _source(
+        "ontario",
+        "Statistics Canada, table 37-10-0026 (revenue of universities)",
+        STATCAN + "3710002601",
+        "Yearly, per source of revenue",
+        STATCAN_LICENCE,
+        "All universities in Ontario together, for every kind of fund.",
+        basis="universities",
+    ),
+    "government_finances.public_employment": _source(
+        None,
+        "Statistics Canada, table 14-10-0202 (employment by industry, yearly)",
+        STATCAN + "1410020201",
+        "Yearly, per level of government",
+        STATCAN_LICENCE,
+        "People at work in government offices, police and courts. Schools, hospitals and transit are other industries and are not in it.",
+    ),
+    "government_finances.federal_debt": _source(
+        "federal",
+        "Statistics Canada, table 10-10-0002 (central government debt)",
+        STATCAN + "1010000201",
+        "Monthly",
+        STATCAN_LICENCE,
+        "Unaudited.",
+        basis="federal_debt",
+    ),
+    "federal_finances.tax_expenditures": _source(
+        "federal",
+        "Department of Finance Canada, Report on Federal Tax Expenditures",
+        "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures.html",
+        "Yearly, per tax measure",
+        OGL_CANADA,
+        "The three newest years of each report are projections. Measures whose cost is not known or is kept confidential have no figure. The finance ministry warns against adding measures up.",
+        basis="tax_expenditures",
+    ),
+    "federal_finances.crown_corporations": _source(
+        "federal",
+        "Public Accounts of Canada, Crown corporations",
+        OPEN_CANADA + "d594608a-2882-40b9-ae8f-79d1a07ea029",
+        "Yearly, per corporation",
+        OGL_CANADA,
+        "Corporations that depend on Parliament are also inside the government's own accounts.",
+        basis="enterprise_results",
+    ),
+    "federal_finances.employment_insurance": _source(
+        "federal",
+        "Public Accounts of Canada, Employment Insurance Operating Account",
+        OPEN_CANADA + "a0b27ff0-0f23-489e-840a-90464ba92e3a",
+        "Yearly",
+        OGL_CANADA,
+        "The account was closed and started again in 2009-10.",
+        basis="employment_insurance",
+    ),
+    "federal_finances.taxes_receivable": _source(
+        "federal",
+        "Public Accounts of Canada, aging of taxes receivable",
+        OPEN_CANADA + "fd9ede21-859d-41d8-8c4a-d3f24d98ef55",
+        "Yearly",
+        OGL_CANADA,
+        "The allowance is what the government does not expect to collect.",
+        basis="taxes_receivable",
+    ),
+    "federal_finances.debt_charges": _source(
+        "federal",
+        "Public Accounts of Canada, public debt charges",
+        OPEN_CANADA + "38be36d2-7c40-40c8-a782-783f4c56c4ce",
+        "Yearly, per kind of debt",
+        OGL_CANADA,
+        None,
+        basis="audited_accounts",
+    ),
+    "federal_finances.debts_written_off": _source(
+        "federal",
+        "Public Accounts of Canada, debts, obligations and claims written off or forgiven",
+        OPEN_CANADA + "257d9576-1d54-43bd-aee8-294c955c956d",
+        "Yearly, per organization and law",
+        OGL_CANADA,
+        "A write-off ends the effort to collect, not always the debt.",
+        basis="money_given_up",
+    ),
+    "federal_finances.losses": _source(
+        "federal",
+        "Public Accounts of Canada, losses of public money or property",
+        OPEN_CANADA + "024ec008-653b-4632-ade8-3d6c0c27729a",
+        "Yearly, per organization and kind of loss",
+        OGL_CANADA,
+        "Losses of earlier years are listed again until they are settled; they are left out here. For tax cases before the courts, the amount is the revenue agency's estimate.",
+        basis="losses",
+    ),
+    "federal_finances.settlements": _source(
+        "federal",
+        "Public Accounts of Canada, claims against the Crown, court awards and ex gratia payments",
+        OPEN_CANADA + "d7ea1810-69d6-4934-a5ad-1cfdce27d45b",
+        "Yearly, per organization",
+        OGL_CANADA,
+        "The people who were paid are not named here. A few amounts are withheld by the publisher.",
+        basis="settlements",
+    ),
+    "federal_finances.land_and_buildings": _source(
+        "federal",
+        "Public Accounts of Canada, acquisition of land, buildings and works",
+        OPEN_CANADA + "8776785b-445c-42bb-bb53-c29a1bff44dd",
+        "Yearly, per contractor and project",
+        OGL_CANADA,
+        "Contracts under $250,000 are one line per department, and work for other departments is a line without a payee. Years before 2009-10 are short of the total.",
+        basis="payments",
+    ),
+    "federal_finances.machinery_and_equipment": _source(
+        "federal",
+        "Public Accounts of Canada, acquisition of machinery and equipment",
+        OPEN_CANADA + "2667652d-0484-4e93-b67e-9aa129cf152d",
+        "Yearly, per kind of equipment",
+        OGL_CANADA,
+        "No supplier is named.",
+        basis="federal_departments",
+    ),
+    "federal_finances.votes_before_2013": _source(
+        "federal",
+        "GC InfoBase, amounts voted by Parliament",
+        OPEN_CANADA + "a35cf382-690c-4221-a971-cf0fd189a46f",
+        "Yearly, per organization and vote",
+        OGL_CANADA,
+        "Only money that needs a vote. Spending set by law, more than half of the total, is not in it.",
+        basis="parliament_votes",
+    ),
+    "federal_finances.main_estimates": _source(
+        "federal",
+        "Treasury Board Secretariat, Main Estimates by type of spending and by purpose",
+        OPEN_CANADA + "e4f16feb-dc6f-438f-9d76-330f9e2251f5",
+        "Yearly, per organization",
+        OGL_CANADA,
+        "Supplementary Estimates, asked for later in the year, come on top. The table by type for 2025-26 lacks VIA Rail and the Windsor-Detroit Bridge Authority.",
+        basis="parliament_votes",
+    ),
+    "federal_finances.travel_hospitality": _source(
+        "federal",
+        "Government of Canada, Annual Expenditures on Travel, Hospitality and Conferences",
+        OPEN_CANADA + "4ae27978-0931-49ab-9c17-0b119c0ba92f",
+        "Yearly, per organization",
+        OGL_CANADA,
+        "Not every organization reports here, and the number that does has grown, so there is no government total and no trend.",
+        basis="travel_totals",
+    ),
+    "federal_finances.position_reclassifications": _source(
+        "federal",
+        "Government of Canada, Position Reclassification",
+        OPEN_CANADA + "f132b8a6-abad-43d6-b6ad-2301e778b1b6",
+        "Per position",
+        OGL_CANADA,
+        "Few organizations reported before 2012. No cost is published.",
+    ),
+    "ontario_finances.annual_report": _source(
+        "ontario",
+        "Public Accounts of Ontario, Annual Report",
+        "https://data.ontario.ca/dataset/public-accounts-annual-report",
+        "Yearly, per sector and source of revenue",
+        ONTARIO_TERMS,
+        "Sectors were renamed and regrouped over the years. Each year is taken from the newest report that has it.",
+        basis="ontario_consolidated",
+    ),
+    "ontario_finances.quarterly_revenue": _source(
+        "ontario",
+        "Ontario Quarterly Finances, revenue",
+        "https://www.ontario.ca/page/ontario-quarterly-finances",
+        "Yearly, updated each quarter",
+        ONTARIO_TERMS,
+        "A plan and a forecast for the year. What was received is in the audited accounts.",
+        basis="ontario_outlook",
+    ),
+    "ontario_finances.standard_accounts": _source(
+        "ontario",
+        "Ontario Expenditure Estimates, standard accounts and Supplementary Estimates",
+        "https://www.ontario.ca/page/expenditure-estimates",
+        "Yearly, per ministry, type of spending and transfer program",
+        ONTARIO_TERMS,
+        "Only money the legislature votes. Amounts set by law, such as interest, are not in it. Supplementary Estimates come on top of the Estimates.",
+        basis="ontario_estimates",
+    ),
+    "ontario_finances.school_board_finances": _source(
+        "ontario",
+        "Ontario Ministry of Education, school board financial reports",
+        "https://data.ontario.ca/dataset/school-board-financial-reports-estimates-revised-estimates-and-financial-statements",
+        "Yearly, per school board",
+        OGL_ONTARIO,
+        "School years, September to August, as the boards submitted them. Budgets are those at the start of the year, before later grants and pay settlements.",
+        basis="school_boards",
+    ),
+    "ontario_finances.social_assistance": _source(
+        "ontario",
+        "Ontario, social assistance caseloads",
+        "https://data.ontario.ca/dataset/social-assistance-caseloads",
+        "Monthly",
+        OGL_ONTARIO,
+        "A case is a single person or a family.",
+    ),
+    "city_finances.property_tax": _source(
+        "toronto",
+        "Financial Information Return, Toronto: property tax by class",
+        "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per class of property",
+        OGL_ONTARIO,
+        "What was billed, before write-offs. The school boards' part goes to the Province's school system, not to the City.",
+        basis="city_accounts",
+    ),
+    "city_finances.reserves": _source(
+        "toronto",
+        "Financial Information Return, Toronto: reserves",
+        "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per purpose",
+        OGL_ONTARIO,
+        "Much of it may only be used for a set purpose, such as development charges.",
+        basis="city_balances",
+    ),
+    "city_finances.debt": _source(
+        "toronto",
+        "Financial Information Return, Toronto: long-term debt",
+        "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per purpose",
+        OGL_ONTARIO,
+        "Net of the money put aside to repay it.",
+        basis="city_balances",
+    ),
+    "city_finances.companies": _source(
+        "toronto",
+        "Financial Information Return, Toronto: companies the City owns",
+        "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per company",
+        OGL_ONTARIO,
+        "No company is listed for 2021 and 2022.",
+        basis="enterprise_results",
+    ),
+    "city_finances.staff": _source(
+        "toronto",
+        "Financial Information Return, Toronto: staff",
+        "https://efis.fma.csc.gov.on.ca/fir/",
+        "Yearly, per service",
+        OGL_ONTARIO,
+        "Funded positions, full-time and part-time, not full-time equivalents.",
+    ),
+    "city_finances.attendance": _source(
+        "toronto",
+        "City of Toronto, council meeting attendance",
+        OPEN_TORONTO + "members-of-toronto-city-council-meeting-attendance/",
+        "Per member and session",
+        OGL_TORONTO,
+        "Absence has many ordinary reasons, such as illness or another meeting at the same time. Attendance before 2009 is not published.",
+    ),
+    "city_finances.police_by_command": _source(
+        "toronto",
+        "Toronto Police Service, personnel by command",
+        OPEN_TORONTO + "police-annual-statistical-report-personnel-by-command/",
+        "Yearly, per command",
+        OGL_TORONTO,
+        "Commands were reorganized over the years. The total is lower than in the table by rank, which also has volunteers and part-time staff.",
+    ),
+    "city_finances.police_by_rank": _source(
+        "toronto",
+        "Toronto Police Service, personnel by rank",
+        OPEN_TORONTO + "police-annual-statistical-report-personnel-by-rank/",
+        "Yearly, per rank",
+        OGL_TORONTO,
+        None,
     ),
 }

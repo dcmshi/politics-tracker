@@ -1,0 +1,270 @@
+# Real scanned pages with their numbers typed in, for the OCR part of "python -m analysis eval".
+# The other pages eval reads are drawn from their own text, so they are cleaner than any scan.
+#
+# Keyed by assistant from the page image on 2026-12-25, to be spot-checked by the owner: open the page
+# beside a few rows, correct what is wrong, and set "checked_by_owner: true". "check" says what was
+# compared to find misreadings; a row that did not add up was left out. Not every number on a page is
+# here, so this measures what a reading misses or gets wrong, not what it adds.
+#
+# To add a page: file (under data/raw), page (counted in the file) and rows of numbers as printed. A
+# page without rows is reported as "not yet keyed" and is not sent.
+
+- file: reports/toronto_council_remuneration/council--cc010530--adm6rpt--cl004.pdf
+  page: 16
+  what: table printed sideways
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed total
+  rows:
+    Adams: "3,100 8,400 1,243 13,270 2,577 544 817 7,361 2,783 8,492 48,587 54,083"
+    Altobello: "3,603 5,050 413 240 3,204 251 12,761 59,000"
+    Ashton: "6,478 104 20,619 1,107 6,906 3,444 58 980 206 39,902 59,000"
+    Augimeri: "13,682 1,658 24,787 1,277 3,013 553 3,508 6,174 54,652 59,000"
+    Balkissoon: "5,894 1,370 27,059 856 1,532 3,165 802 2,764 43,442 59,000"
+    Berardinetti: "782 5,675 92 14,431 711 6,508 5,016 3,094 1,126 37,435 59,000"
+    Berger: "3,006 669 33 4,898 371 3,778 12,755 54,083"
+    Bossons: "3,798 1,720 18,422 587 281 4,419 972 30,199 54,083"
+    Brown: "6,229 1,600 1,263 1,060 313 1,905 19,877 647 175 858 33,927 54,083"
+    Bussin: "4,456 4,693 180 24,997 1,030 2,565 8,889 7,830 141 2,722 57,503 59,000"
+    Cho: "5,859 2,725 39,921 480 1,986 3,959 740 55,670 59,000"
+    Chong: "6,987 4,707 861 7,049 340 747 355 1,800 6,957 29,803 54,083"
+    Chow: "13,701 7,552 434 15,486 1,521 4,055 3,574 9,066 826 56,215 59,000"
+    Davis: "1,412 7,777 4,532 20,466 1,140 1,973 4,846 408 3,990 46,544 51,026"
+    Di Giorgio: "1,721 1,382 46 443 382 40 4,014 4,917"
+    Disero: "3,323 281 25,280 1,021 3,267 389 881 10,665 9,343 54,450 59,000"
+    Duguid: "1,364 2,329 495 34,739 1,370 2,315 1,499 44,111 59,000"
+    Feldman: "3,792 626 11,580 3,067 424 943 600 2,647 23,679 59,000"
+    Filion: "16,934 2,669 822 31,442 1,801 303 339 453 2,270 57,033 59,000"
+    Flint: "9,602 128 5,529 136 313 2,122 1,179 19,009 59,000"
+    Fotinos: "233 756 989 4,917"
+    Gardner: "4,085 2,717 204 21,520 617 520 6,549 1,411 536 38,159 54,083"
+    Giansante: "998 22 16,588 1,279 638 206 332 20,063 54,083"
+    Hall: "820 255 337 27 497 114 2,050 4,917"
+    Holyday: "649 148 646 455 470 603 2,971 59,000"
+    Jakobek: "2,830 2,728 611 17,751 830 1,178 11,540 6,543 6,577 1,347 51,935 54,083"
+    Johnston: "15,375 3,853 1,977 17,162 792 451 2,077 443 1,404 43,534 59,000"
+    Jones: "165 1,940 27 28,684 345 2,953 3,204 105 391 37,814 59,000"
+    Kelly: "3,493 6,231 6,729 19,193 850 4,803 684 2,162 3,285 47,430 59,000"
+    Kinahan: "935 658 48,130 785 1,563 1,215 317 473 54,076 54,083"
+    King: "923 698 12,352 1,026 60 679 312 653 16,703 54,083"
+    Korwin-Kuczynski: "2,101 5,081 3,309 34,800 622 5,199 4,021 1,502 1,035 57,670 59,000"
+    Layton: "5,974 1,750 13,869 3,602 1,725 5,352 14,945 2,277 49,494 59,000"
+    Li Prreti: "504 4,313 27 2,820 2,604 18,569 4,797 80 8,297 42,011 59,000"
+    Lindsay Luby: "1,355 239 18,387 969 20 645 628 22,243 59,000"
+    Mahood: "1,887 177 2,754 600 5,418 54,083"
+    Mammoliti: "1,065 2,267 80 11,099 2,655 4,565 13,645 350 3,018 3,020 3,610 45,374 47,053"
+
+- file: reports/toronto_council_remuneration/council--cc010530--adm6rpt--cl004.pdf
+  page: 45
+  what: table printed sideways
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed total
+  rows:
+    M. Lastman, Mayor: "1,218 2,611 6,578 6,808 6,234 15,398 3,246 42,093"
+    A. Debruyn: "587 100 815 91 601 2,194"
+    R. De Luca: "88 382 1,081 315 1,866"
+    S. Goetz-Gadon: "2,249 927 117 5 22 3,320"
+    R. Phillips: "138 2,766 821 220 3,945"
+    A. Stein: "78 527 19 624"
+    J. Warren: "622 100 2,089 89 453 758 4,111"
+    Sub-total: "2,473 5,371 6,578 6,808 14,025 1,378 1,298 15,398 5,305 58,634"
+    Misc.-Others: "907 1,195 71 7,009 4,540 22,311 14,031 17,564 136,112 13,620 5,000 25,134 247,494"
+    Total Mayor's Office: "1,096,063 3,380 6,566 6,649 13,817 18,565 23,689 15,329 17,564 136,112 29,018 5,000 30,439 1,402,191"
+    Paid by City Depts: "15,264 1,914 17,178"
+    Total Expenses: "1,293,907 3,380 21,830 6,649 13,817 18,565 23,689 15,329 17,564 136,112 29,018 5,000 32,353 1,617,213"
+
+- file: reports/toronto_council_remuneration/council--cc030414--adm3rpt--cl009.pdf
+  page: 16
+  what: table printed sideways
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed total
+  rows:
+    Soknacki: "1,116 180 23,472 404 2,400 920 6,690 1,401 36,583 53,100"
+    Sutherland: "1,737 6,197 418 10,632 3,581 1,443 1,653 5,227 30,888 53,100"
+    Tziretas: "2,200 1,427 20,635 6,785 1,449 4,800 5,630 448 1,659 45,033 53,100"
+    Walker: "108 2,940 183 25,727 3,010 4,067 10,537 1,588 48,160 53,100"
+    Total: "144,278 177,699 61,530 653,059 59,720 80,879 173,795 108,664 80,779 16,947 119,456 1,676,806 2,336,400"
+    Lastman (Mayor's Office): "19,994 8,738 12,620 13,434 63,807 7,853 89,518 215,964"
+    Grand total: "1,892,770"
+
+- file: reports/toronto_council_remuneration/council--cc020416--adm4rpt--cl026.pdf
+  page: 20
+  what: table printed sideways
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: Hall's trips add up to the printed total
+  rows:
+    Hall: "2,301 475 1,933 221 4,930"
+    Filion: "1,816"
+
+- file: reports/toronto_council_remuneration/council--cc020416--adm4rpt--cl026.pdf
+  page: 12
+  what: upright table
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed total
+  rows:
+    Altobello: "65,832 11,664 77,496 77,496"
+    Augimeri: "65,832 11,664 77,496 910 78,406"
+    Balkissoon: "65,832 11,388 77,220 390 77,610"
+    Berardinetti: "65,832 9,801 75,633 75,633"
+    Bussin: "65,832 11,664 77,496 260 77,756"
+    Cho: "65,832 11,664 77,496 975 78,471"
+    Chow: "65,832 11,670 77,502 77,502"
+    Di Giorgio: "65,832 11,556 77,388 77,388"
+    Disero: "65,832 11,629 77,461 77,461"
+    Feldman: "65,832 3,820 69,652 69,652"
+    Filion: "65,832 8,172 74,004 74,004"
+    Flint: "65,832 10,225 76,057 76,057"
+    Ford: "65,832 11,556 77,388 260 77,648"
+    Hall: "65,832 11,534 77,366 585 77,951"
+    Johnston: "65,832 8,985 74,817 74,817"
+    Jones: "65,832 11,664 77,496 1,365 78,861"
+    Korwin-Kuczynski: "65,832 11,499 77,331 77,331"
+    Lindsay Luby: "65,832 11,555 77,387 77,387"
+    McConnell: "65,832 11,664 77,496 780 78,276"
+    Mihevc: "65,832 11,665 77,497 77,497"
+    Milczyn: "65,832 9,691 75,523 455 75,978"
+    Miller: "65,832 11,458 77,290 77,290"
+    Minnan-Wong: "65,832 8,443 74,275 74,275"
+    Moeser: "65,832 11,667 77,499 1,040 78,539"
+    Nunziata: "65,832 11,560 77,392 77,392"
+    Prue: "42,635 8,399 51,034 51,034"
+    Shaw: "65,832 11,388 77,220 77,220"
+    Soknacki: "55,000 10,621 65,621 65,621"
+
+- file: reports/ola_member_expenses_annual/2016-2017-members-expenses-en.pdf
+  page: 3
+  what: table with empty cells
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed total, give or take rounding
+  rows:
+    Coteau: "631 1493 2.0 338 2,461"
+    Crack: "13,038 690 5.0 7,215 21,190 42,132"
+    Damerla: "1504 5.0 225 1,728"
+    Del Duca: "1212 2.0 1,212"
+    Delaney: "3,628 1392 13.0 2,400 7,419"
+    Des Rosiers: "10,612 559 21.0 5 4,800 15,975"
+    Dhillon: "4,532 2314 16.0 1,915 8,761"
+    Dickson: "4,417 1347 17.0 1,731 7,495"
+    DiNovo: "519 2513 8.0 565 3,597"
+    Dong: "2009 26.0 521 2,531"
+    Fedeli: "24,498 8476 50.5 6,423 18,270 57,666"
+    Fife: "8,131 518 3.0 295 20,634 29,577"
+    Flynn: "1163 2.0 727 1,891"
+    Forster: "2,257 121 3.0 1,538 22,185 26,101"
+    Fraser: "15,317 47 258 39.0 22,185 37,806"
+    French: "1,104 988 5.0 22,185 24,278"
+    Gates: "4,686 878 1.0 2,592 20,354 28,510"
+    Gelinas: "14,022 677 33.0 6,303 19,752 40,754"
+
+- file: reports/ola_member_expenses_annual/2016-2017-members-expenses-en.pdf
+  page: 10
+  what: table with empty cells
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed totals, give or take rounding
+  rows:
+    Delaney: "140,349 43,788 52,467 40,682 277,286 14 14 277,300"
+    Des Rosiers: "49,623 10,377 14,485 2,912 77,398 99 99 77,498"
+    Dhillon: "195,928 31,311 22,088 22,504 271,832 90 90 271,922"
+    Dickson: "176,763 27,594 32,917 43,205 280,479 90 90 280,570"
+    DiNovo: "213,863 30,610 31,848 3,798 280,119 49 49 280,168"
+    Dong: "159,528 45,567 34,207 37,493 276,795 10 10 276,805"
+    Duguid: "185,901 46,943 10,011 499 243,354 48 48 243,403"
+    Fedeli: "178,350 20,155 66,935 13,394 278,834 444 444 279,278"
+    Fife: "201,391 45,675 28,183 4,575 279,824 352 352 280,175"
+    Flynn: "180,845 52,411 32,790 1,576 267,622 71 71 267,693"
+    Forster: "231,920 17,281 38,524 2,500 290,225 257 257 290,482"
+    Fraser: "166,522 39,611 42,016 20,501 268,650 228 228 268,878"
+    French: "221,702 27,476 25,144 9,809 284,131 296 296 284,426"
+    Gates: "212,789 40,549 25,689 1,255 280,283 313 313 280,595"
+    Gelinas: "230,900 24,259 36,405 6,580 298,143 235 235 298,378"
+    Gravelle: "202,090 42,432 39,496 9,373 293,391 320 320 293,710"
+    Gretzky: "233,045 27,800 16,540 960 278,345 414 414 278,759"
+    Hardeman: "202,994 23,242 34,556 10,902 271,694 295 295 271,989"
+    Harris: "193,799 48,890 28,131 7,097 277,916 584 584 278,501"
+    Hatfield: "214,820 26,378 33,758 4,272 279,228 205 205 279,433"
+    Hillier: "185,332 32,276 18,921 15,397 251,926 699 699 252,625"
+    Hoggarth: "153,969 39,384 53,205 14,205 260,763 173 173 260,936"
+
+- file: reports/ola_member_expenses_annual/2017-2018-members-expenses-en.pdf
+  page: 4
+  what: table with empty cells
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each row adds up to its printed total, give or take rounding
+  rows:
+    Gravelle: "4,211 6.5 563 16,364 21,138"
+    Gretzky: "13,000 1,419 326 15.5 297 21,723 36,765"
+    Hardeman: "17,710 3,285 5.0 10,954 1,665 33,614"
+    Harris: "6,591 2,480 616 5.5 7,730 20,438 37,856"
+    Hatfield: "5,767 1,922 2.0 21,819 29,509"
+    Hillier: "10,935 410 2,288 8.5 4,376 22,518 40,526"
+    Hoggarth: "2,728 622 16.0 731 22,518 26,599"
+    Horwath: "3,083 474 22,690 26,248"
+    Hunter: "140 2.0 115 255"
+    Jaczek: "312 1.0 990 1,393 2,696"
+    Jones: "3,227 2,248 9.0 3,328 18,370 27,173"
+    Kiwala: "6,571 282 2.0 102 20,377 27,332"
+    Kwinter: "1,479 230 4.0 1,709"
+    Lalonde: "13,673 345 33.5 1,849 23,301 39,168"
+    Leal: "123 1.0 23,518 23,641"
+    Levac: "4,805 1,096 2,886 9.0 4,265 13,053"
+    MacCharles: "96 4.0 267 363"
+    MacLaren: "21,907 1,409 946 38.5 1,795 22,518 48,575"
+
+- file: reports/toronto_auditor_general/arenas-2012-audited-financial-statements--backgroundfile-59751.pdf
+  page: 5
+  what: audited statement
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each column adds up to its printed total
+  rows:
+    Assets 2012: "79,540 10,419 535 60,108 258,717 6,705 416,024"
+    Assets 2011: "81,806 23,616 535 6,471 75,761 270,318 9,176 467,683"
+    Liabilities 2012: "46,080 4,118 32,001 60,108 15,000 258,717 416,024"
+    Liabilities 2011: "29,912 44,046 32,646 75,761 15,000 270,318 467,683"
+
+- file: reports/toronto_auditor_general/arenas-2012-audited-financial-statements--backgroundfile-59753.pdf
+  page: 6
+  what: audited statement
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: each column adds up to its printed total
+  rows:
+    Revenue 2012: "235,581 596,919 17,889 26,471 934 2,958 880,752"
+    Revenue 2011: "241,047 500,111 20,663 18,806 1,023 3,758 785,408"
+    Expenditure 2012: "349,516 95,774 117,392 183,720 90,379 37,880 9,102 8,220 2,740 894,723"
+    Expenditure 2011: "349,405 82,369 115,397 168,885 110,980 40,079 10,696 7,277 2,740 887,828"
+    After reserve 2012: "(13,971) (11,000) 22,231 (2,740)"
+    After reserve 2011: "(102,420) (11,000) 116,849 3,429"
+    Surplus 2012: "6,008 3,268"
+    Surplus 2011: "2,579 6,008"
+
+- file: reports/auditor_general_ontario/specialreports2004--2004_autism_en.pdf
+  page: 9
+  what: prose
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: read once; nothing on the page to add up
+  rows:
+    text: "15 23 82 146"
+
+- file: reports/auditor_general_ontario/specialreports2004--2004_autism_en.pdf
+  page: 14
+  what: prose with a small table
+  keyed_by: assistant, from the page image
+  checked_by_owner: false
+  check: read once; the cost per hour figures of $82 and $146 are repeated on page 9
+  rows:
+    Region 1 direct service: "76,708 92,727 146 126"
+    Region 1 direct funding: "24,349 29,506 18 20"
+    Region 2 direct service: "48,553 65,510 82 108"
+    Region 2 direct funding: "34,744 21,848 29 19"
+    Region 3 direct service: "71,032 80,873 116 120"
+    Region 3 direct funding: "36,240 30,024 24 27"
+    text: "23 15 15 14"

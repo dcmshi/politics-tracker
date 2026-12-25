@@ -67,7 +67,7 @@ class TrackerSpider(scrapy.Spider):
         state_dir = Path(self.settings["FILES_STORE"], "_state", self.name, folder)
         return [json.loads(path.read_text(encoding="utf-8")) for path in state_dir.glob("*.json")]
 
-    def file_item(self, subdir, url, filename=None, size=None, **meta):
+    def file_item(self, subdir, url, filename=None, size=None, stream=False, **meta):
         """Describe one file to download into data/raw/<spider>/<subdir>/.
 
         Optional extras decide when a file already on disk is fetched again:
@@ -77,6 +77,8 @@ class TrackerSpider(scrapy.Spider):
                        fetched again only if our copy dates from when it could
         expires_days:  for a file whose publisher gives no date: how old our
                        last check may be (default: the FILES_EXPIRES setting)
+
+        stream=True streams a large file whose size the page does not state.
         """
         item = {"source": self.name, "subdir": str(subdir), "url": url, **meta}
         if filename:
@@ -85,8 +87,20 @@ class TrackerSpider(scrapy.Spider):
             item["size"] = size
         if self.dry_run:
             item["dry_run"] = True
-        elif size and int(size) >= STREAM_THRESHOLD_BYTES:
+        elif stream or (size and int(size) >= STREAM_THRESHOLD_BYTES):
             item["stream_url"] = url
         else:
             item["file_urls"] = [url]
         return item
+
+    def page_item(self, subdir, response, filename, **meta):
+        """A page the spider has already read, to be saved as it is.
+
+        For pages that have no address of their own because the site answers a
+        form, so the file pipelines cannot ask for them again. The spider itself
+        decides whether one is current, from recorded_files().
+        """
+        item = {"source": self.name, "subdir": str(subdir), "url": response.url, "filename": filename, **meta}
+        if self.dry_run:
+            return {**item, "dry_run": True}
+        return {**item, "content": response.body}

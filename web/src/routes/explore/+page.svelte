@@ -10,5 +10,4 @@
 	result={data.result}
 >
 	{#snippet lead(d)}<Explorer levels={d.levels} first={data.first} />{/snippet}
-	{#snippet children()}{/snippet}
 </PageShell>

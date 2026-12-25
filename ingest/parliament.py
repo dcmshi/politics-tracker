@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import polars as pl
 
 from ingest.common import ROOT, raw_files, replace_source, sql_path
+from ingest.parsed import parsed_rows
 
 SEED_PAY = ROOT / "ingest" / "seeds" / "politician_pay.csv"
 
@@ -168,14 +169,19 @@ def load_votes(con):
 BALLOTS = {"Yea": "yes", "Nay": "no", "Paired": "paired"}
 
 
-def load_ballots(con):
-    """How each MP voted. One file per vote, one row per MP who voted or was paired.
+BALLOT_COLUMNS = {
+    "vote_id": str,
+    "person_name": str,
+    "party": str,
+    "district": str,
+    "ballot": str,
+    "source_file": str,
+}
 
-    The House does not list absent MPs, so no ballot is ever "absent".
-    """
-    files = raw_files("parliament", "ballots", "*/*.xml")
-    rows = [
-        {
+
+def _ballot_rows(path):
+    for r in _records(path, "VoteParticipant"):
+        yield {
             "vote_id": _vote_id(r),
             "person_name": f"{r['PersonOfficialFirstName']} {r['PersonOfficialLastName']}",
             "party": r.get("CaucusShortName"),
@@ -183,16 +189,21 @@ def load_ballots(con):
             "ballot": BALLOTS.get(r.get("VoteValueName"), "other"),
             "source_file": _relative(path),
         }
-        for path in files
-        for r in _records(path, "VoteParticipant")
-    ]
-    if not rows:
+
+
+def load_ballots(con):
+    """How each MP voted. One file per vote, one row per MP who voted or was paired.
+
+    The House does not list absent MPs, so no ballot is ever "absent".
+    """
+    files = raw_files("parliament", "ballots", "*/*.xml")
+    if not files:
         print("note    parliament.ballots: no ballot files found, skipped")
         return
-    with _as_parquet(rows) as table:
-        replace_source(
-            con, "core.vote_ballots", "parliament.ballots", f"SELECT 'federal' AS level, * FROM {table}"
-        )
+    rows = parsed_rows(files, _ballot_rows, BALLOT_COLUMNS)
+    replace_source(
+        con, "core.vote_ballots", "parliament.ballots", f"SELECT 'federal' AS level, * FROM {rows}"
+    )
 
 
 # --- MPs' expenses ------------------------------------------------------------
@@ -268,8 +279,18 @@ DETAIL_FIELDS = {
 }
 
 
-def _detail_rows(kind, path):
-    """The costed lines of one MP's detail report."""
+DETAIL_COLUMNS = {
+    "kind": str,
+    "person_name": str,
+    "quarter": str,
+    **dict.fromkeys(DETAIL_FIELDS, str),
+    "source_file": str,
+}
+
+
+def _detail_rows(path):
+    """The costed lines of one MP's detail report. The folders are named by kind, then quarter."""
+    kind = path.parent.parent.name
     with open(path, encoding="utf-8-sig", newline="") as handle:
         # First line: "Members – Detailed Travel Expenditures Report – Yip, Jean – Q1 2026"
         title = next(csv.reader(handle))[0].split(" – ")
@@ -306,22 +327,20 @@ def load_commons_expense_details(con):
     One row per claim or invoice, in raw.commons_expense_details only: the
     summary already in core.expenses contains the same money.
     """
-    rows = [
-        row
+    files = [
+        path
         for kind in ["travel", "hospitality", "contract"]
         for path in raw_files("commons_expenses", kind, "*/*.csv")
-        for row in _detail_rows(kind, path)
     ]
-    if not rows:
+    if not files:
         print("note    parliament.commons_expense_details: no detail files found, skipped")
         return
-    with _as_parquet(rows) as table:
-        con.execute(f"""
-            CREATE OR REPLACE TABLE raw.commons_expense_details AS
-            SELECT * REPLACE (start_date::DATE AS start_date, end_date::DATE AS end_date,
-                              amount::DOUBLE AS amount)
-            FROM {table}
-        """)
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.commons_expense_details AS
+        SELECT * REPLACE (start_date::DATE AS start_date, end_date::DATE AS end_date,
+                          amount::DOUBLE AS amount)
+        FROM {parsed_rows(files, _detail_rows, DETAIL_COLUMNS)}
+    """)
 
 
 # --- Travel and hospitality of ministers, their staff and senior officials ------

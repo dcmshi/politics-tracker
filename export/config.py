@@ -189,6 +189,11 @@ RECORD_DAYS = {
     "core.expenses": "period_end",
     "core.bills": "latest_date",
     "core.votes": "vote_date",
+    "core.donations": "coalesce(donation_date, period_end)",
+    "core.lobbying_registrations": "changed_date",
+    "core.lobbying_communications": "contact_date",
+    "core.ethics_disclosures": "disclosed_date",
+    "core.attendance": "session_date",
 }
 # Sources that fill no core table, because their rows are totals: {source: (table, year column, rows)}.
 # A year that is not over is not counted as covered.
@@ -207,6 +212,17 @@ RAW_SOURCES = {
     ),
     "toronto.fir_return": ("raw.toronto_fir_return", "year", "true"),
     "reference.cofog_consolidated": ("raw.cofog", "ref_year", "table_id = '10-10-0005'"),
+    "transport.transit_fares": ("raw.transit_monthly", "year(month)", "fare_revenue IS NOT NULL"),
+    "transport.municipal_transit": ("raw.ontario_municipal_transit", "year", "true"),
+    "transport.highway_programs": ("raw.ontario_highway_program", "year(published)", "true"),
+    "health.institutions": ("raw.statcan_health_institutions", "ref_year", "true"),
+    "health.residential_care": ("raw.statcan_residential_care", "ref_year", "true"),
+    "health.major_transfers": ("raw.federal_major_transfers", "left(fiscal_year, 4)", "NOT is_plan"),
+    "public_accounts.transfers_by_province": (
+        "raw.federal_transfers_by_province",
+        "left(fiscal_year, 4)",
+        "true",
+    ),
 }
 
 # --- Contracts and grants ---
@@ -231,6 +247,11 @@ STAFF_COST_TYPE = "Personnel"
 # Every year's cost for each full-time equivalent is shown. The site names the years with fewer staff
 # than this, and those above this many times the year's middle organization, and says why.
 STAFF_FEW, STAFF_COST_HIGH = 10, 2
+
+# --- Plans ---
+# A gap from the plan is given as a share only of a plan this large. Ontario votes $1,000 as a
+# placeholder for money it cannot foresee, and a share of that says nothing.
+MIN_PLAN = 100_000
 
 # --- Results, projects and pay ---
 # Targets with an outcome a department needs before its share is shown.

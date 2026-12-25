@@ -30,6 +30,7 @@
 
 <script lang="ts">
 	import { linear } from '../scale.ts';
+	import { roving } from './roving.ts';
 
 	interface Props {
 		columns: ColumnMark[];
@@ -53,14 +54,15 @@
 	const down = $derived(guides.filter((g) => g.at !== undefined));
 </script>
 
-<div class="wrap" role="img" aria-label={label}>
+<div class="wrap" role="group" aria-label={label} {@attach roving}>
 	<div class="plot" style:height="{height}px">
 		{#each scale.ticks as t (t)}
 			<div class={['grid', { zero: t === 0 }]} style:bottom="{scale.at(t)}%"><span>{format(t)}</span></div>
 		{/each}
 		<div class={['columns', { joined }]}>
 			{#each columns as c, i (c.key)}
-				<div class={['slot', { 'tip-left': i > columns.length / 2 }]} data-tip={c.tip}>
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex (arrow keys read each column) -->
+				<div role="img" aria-label={c.tip} tabindex={i === columns.length - 1 ? 0 : -1} class={['slot', { 'tip-left': i > columns.length / 2 }]} data-tip={c.tip}>
 					<div
 						class={['bar', c.tone, { partial: c.partial, below: c.value < 0 }]}
 						style:bottom="{Math.min(scale.at(0), scale.at(c.value))}%"
@@ -155,6 +157,10 @@
 		transform: translateX(-50%);
 		white-space: nowrap;
 		font-weight: 650;
+		z-index: 1;
+		padding: 0 2px;
+		line-height: 1.2;
+		background: var(--surface);
 	}
 	.value.end {
 		left: auto;

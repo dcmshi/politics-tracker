@@ -7,10 +7,10 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Data (JSON): https://public-money-tracker.onrender.com/data/contracts.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/contracts.schema.json
-- Loaded from the publishers: 2026-12-24T11:06:14Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-11-30. Each section gives its own date.
 
-**97 of 349,217 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.**
+**97 of 349,097 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.**
 
 Counted as: the full value of contracts when signed. Total: $150 billion (2021-22 to 2025-26).
 
@@ -30,18 +30,18 @@ Counted as: the full value of contracts when signed. Total: $150 billion (2021-2
 
 |  | Value | Period | Before | Counted as | Source |
 | --- | --- | --- | --- | --- | --- |
-| Federal contracts signed | $18,303,289,033 | 2025-26 | $50,313,340,881 (2024-25) | the full value of contracts when signed | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
+| Federal contracts signed | $18,282,014,361 | 2025-26 | $50,303,084,268 (2024-25) | the full value of contracts when signed | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Federal value awarded without competition | 27.8% | 2025-26 | 7.8% (2024-25) | the full value of contracts when signed. Total: $18.3 billion (2025-26) | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Growth of federal contracts after award | 32.6% | Signed 2017-18 to 2025-26 | — | the full value of contracts when signed. Total: $193 billion (value at award) | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Federal contracts to former public servants on a pension | 1,042 | 2021-22 to 2025-26 | — | the full value of contracts when signed | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Toronto contracts awarded | $2,670,715,776 | 2025 | $2,092,811,391 (2024) | contract ceilings at award | [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/) |
-| Federal grants and contributions agreed | $51,946,038,987 | 2025-26 | $66,824,626,678 (2024-25) | the full value of agreements when signed | [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) |
+| Federal grants and contributions agreed | $51,874,011,773 | 2025-26 | $66,654,193,727 (2024-25) | the full value of agreements when signed | [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) |
 
 ## Federal contracts by size
 
 Commitments at their full value when signed. Never add them to spending.
 
-97 of 349,217 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.
+97 of 349,097 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.
 
 Counted as: the full value of contracts when signed. Total: $150 billion (2021-22 to 2025-26).
 
@@ -49,11 +49,11 @@ Period: 2021-22 to 2025-26.
 
 | Size | Contracts | Value | Share of contracts | Share of value | Awarded without competition | Awarded after an advance notice |
 | --- | --- | --- | --- | --- | --- | --- |
-| Under $25,000 | 168,681 | $2,756,582,452 | 48.3% | 1.8% | $1,072,999,258 | $4,825,917 |
-| $25,000 to $100,000 | 116,504 | $5,764,539,783 | 33.4% | 3.8% | $1,579,363,823 | $47,034,677 |
-| $100,000 to $1 million | 53,614 | $15,848,271,009 | 15.3% | 10.6% | $2,619,194,265 | $346,917,662 |
-| $1 million to $10 million | 9,250 | $24,350,712,510 | 2.6% | 16.2% | $3,737,726,200 | $1,023,258,012 |
-| $10 million to $100 million | 1,071 | $24,701,502,727 | 0.3% | 16.5% | $4,722,921,415 | $449,027,004 |
+| Under $25,000 | 168,646 | $2,755,970,662 | 48.3% | 1.8% | $1,072,884,731 | $4,825,917 |
+| $25,000 to $100,000 | 116,465 | $5,762,392,744 | 33.4% | 3.8% | $1,579,138,725 | $47,000,371 |
+| $100,000 to $1 million | 53,579 | $15,835,384,797 | 15.3% | 10.6% | $2,616,295,818 | $346,917,662 |
+| $1 million to $10 million | 9,242 | $24,328,813,080 | 2.6% | 16.2% | $3,731,596,200 | $1,023,258,012 |
+| $10 million to $100 million | 1,068 | $24,653,881,562 | 0.3% | 16.4% | $4,711,766,879 | $449,027,004 |
 | $100 million or more | 97 | $76,600,496,716 | 0.0% | 51.1% | $15,445,334,625 | $2,422,542,022 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Entries with no positive value are left out. A deal held jointly by two suppliers can be listed once under each, and then counts twice. Purchases of $10,000 or less are not in the chart: 1,938,794 of them, worth $1.4 billion, in 2025.
@@ -70,17 +70,17 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
 | Period | Federal |
 | --- | --- |
-| 2015-16 | $23,279,985,928 |
-| 2016-17 | $20,901,333,950 |
-| 2017-18 | $31,128,004,362 |
-| 2018-19 | $18,335,686,886 |
-| 2019-20 | $29,118,570,469 |
-| 2020-21 | $28,567,236,311 |
-| 2021-22 | $27,538,449,564 |
-| 2022-23 | $21,913,241,973 |
-| 2023-24 | $31,913,546,130 |
-| 2024-25 | $50,313,340,881 |
-| 2025-26 | $18,303,289,033 |
+| 2015-16 | $23,225,393,766 |
+| 2016-17 | $20,866,691,097 |
+| 2017-18 | $31,101,253,762 |
+| 2018-19 | $18,329,030,333 |
+| 2019-20 | $29,111,254,507 |
+| 2020-21 | $28,560,074,594 |
+| 2021-22 | $27,517,124,580 |
+| 2022-23 | $21,889,623,702 |
+| 2023-24 | $31,904,855,034 |
+| 2024-25 | $50,303,084,268 |
+| 2025-26 | $18,282,014,361 |
 
 Dollars of each year, not adjusted for inflation. Newest 11 of 14 periods.
 
@@ -155,8 +155,8 @@ Counted as: the full value of contracts when signed; contract ceilings at award.
 | 2019-20 | 23.3% |
 | 2020-21 | 30.4% |
 | 2021-22 | 32.8% |
-| 2022-23 | 23.1% |
-| 2023-24 | 19.0% |
+| 2022-23 | 23.2% |
+| 2023-24 | 18.9% |
 | 2024-25 | 7.8% |
 | 2025-26 | 27.8% |
 
@@ -186,15 +186,15 @@ Counted as: the full value of contracts when signed.
 
 | Period | Competitive contracts | Contracts after an advance notice | Contracts without competition | Not stated |
 | --- | --- | --- | --- | --- |
-| 2017-18 | 49,959 | 549 | 17,675 | 800 |
-| 2018-19 | 51,406 | 688 | 18,606 | 46 |
-| 2019-20 | 48,034 | 545 | 19,996 | 2 |
-| 2020-21 | 43,598 | 431 | 19,452 | 20 |
-| 2021-22 | 46,150 | 432 | 20,163 | 15 |
-| 2022-23 | 49,261 | 430 | 22,407 | 0 |
-| 2023-24 | 49,187 | 573 | 23,042 | 0 |
-| 2024-25 | 44,676 | 560 | 22,958 | 0 |
-| 2025-26 | 48,287 | 583 | 23,310 | 0 |
+| 2017-18 | 49,936 | 549 | 17,665 | 800 |
+| 2018-19 | 51,388 | 687 | 18,605 | 46 |
+| 2019-20 | 48,008 | 545 | 19,992 | 2 |
+| 2020-21 | 43,578 | 431 | 19,448 | 20 |
+| 2021-22 | 46,137 | 432 | 20,159 | 15 |
+| 2022-23 | 49,243 | 430 | 22,401 | 0 |
+| 2023-24 | 49,173 | 573 | 23,038 | 0 |
+| 2024-25 | 44,656 | 559 | 22,953 | 0 |
+| 2025-26 | 48,256 | 583 | 23,306 | 0 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
 
@@ -208,15 +208,15 @@ Counted as: the full value of contracts when signed. Total: $18.3 billion (2025-
 
 | Period | Competitive contracts | Contracts after an advance notice | Contracts without competition | Not stated |
 | --- | --- | --- | --- | --- |
-| 2017-18 | $27,962,027,260 | $263,885,554 | $2,826,999,761 | $75,091,787 |
-| 2018-19 | $14,609,071,158 | $1,229,362,255 | $2,494,315,043 | $2,938,431 |
-| 2019-20 | $17,804,362,908 | $4,526,209,163 | $6,787,564,957 | $433,441 |
-| 2020-21 | $19,552,952,008 | $315,328,145 | $8,696,006,640 | $2,949,518 |
-| 2021-22 | $17,938,173,309 | $569,477,262 | $9,030,256,714 | $542,279 |
-| 2022-23 | $16,551,943,074 | $291,568,479 | $5,069,730,421 | $0 |
-| 2023-24 | $25,247,194,348 | $613,233,600 | $6,053,118,182 | $0 |
-| 2024-25 | $43,752,220,296 | $2,628,471,560 | $3,932,649,024 | $0 |
-| 2025-26 | $13,028,593,816 | $190,835,182 | $5,083,860,034 | $0 |
+| 2017-18 | $27,949,228,321 | $263,885,554 | $2,813,048,101 | $75,091,787 |
+| 2018-19 | $14,602,712,113 | $1,229,234,842 | $2,494,144,947 | $2,938,431 |
+| 2019-20 | $17,797,760,855 | $4,526,209,163 | $6,786,851,048 | $433,441 |
+| 2020-21 | $19,550,760,952 | $315,328,145 | $8,691,035,979 | $2,949,518 |
+| 2021-22 | $17,929,437,724 | $569,477,262 | $9,017,667,316 | $542,279 |
+| 2022-23 | $16,529,112,265 | $291,568,479 | $5,068,942,958 | $0 |
+| 2023-24 | $25,244,152,390 | $613,233,600 | $6,047,469,044 | $0 |
+| 2024-25 | $43,742,826,288 | $2,628,437,255 | $3,931,820,726 | $0 |
+| 2025-26 | $13,007,987,454 | $190,835,182 | $5,083,191,724 | $0 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
 
@@ -230,10 +230,10 @@ Period: 2021-22 to 2025-26.
 
 | Name | Number |
 | --- | --- |
-| Number not stated (set apart, not compared) | 138,877 |
+| Number not stated (set apart, not compared) | 138,782 |
 | One bid | 61,116 |
 | Two bids | 11,195 |
-| Three bids | 13,605 |
+| Three bids | 13,604 |
 | Four or more bids | 12,768 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Competitive contracts only. Departments often leave the number blank or enter zero, so the true share with one bid is not known. Buying from a pre-qualified supplier list can also be recorded as one bid.
@@ -318,7 +318,7 @@ Source: [CanadaBuys, contract history](https://open.canada.ca/data/en/dataset/4f
 
 ## Federal contracts that grew the most
 
-2,982 federal contracts at least doubled after award; the largest increase was from $920 million to $3.5 billion.
+2,986 federal contracts at least doubled after award; the largest increase was from $920 million to $3.5 billion.
 
 Counted as: the full value of contracts when signed.
 
@@ -467,17 +467,17 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
 | Period | Federal |
 | --- | --- |
-| 2015-16 (incomplete) | $17,142,611,030 |
-| 2016-17 (incomplete) | $30,432,894,107 |
-| 2017-18 (incomplete) | $45,147,465,859 |
-| 2018-19 | $71,587,509,927 |
-| 2019-20 | $63,677,241,127 |
-| 2020-21 | $85,443,759,483 |
-| 2021-22 | $56,339,138,182 |
-| 2022-23 | $51,678,636,916 |
-| 2023-24 | $102,672,526,210 |
-| 2024-25 | $66,824,626,678 |
-| 2025-26 | $51,946,038,987 |
+| 2015-16 (incomplete) | $15,702,948,995 |
+| 2016-17 (incomplete) | $29,102,564,518 |
+| 2017-18 (incomplete) | $44,524,601,156 |
+| 2018-19 | $69,978,583,315 |
+| 2019-20 | $62,640,824,738 |
+| 2020-21 | $84,355,838,936 |
+| 2021-22 | $55,555,646,566 |
+| 2022-23 | $51,393,723,896 |
+| 2023-24 | $101,681,111,298 |
+| 2024-25 | $66,654,193,727 |
+| 2025-26 | $51,874,011,773 |
 
 Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
@@ -495,7 +495,7 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 | 2024 | $95,151,557 |
 | 2025 | $100,995,801 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 Source: [City of Toronto, community grants](https://open.toronto.ca/dataset/community-grants-allocations/), covers 2010 to 2025, data as of 2025-12-31. In 2019 the amounts for two school food charities look swapped at the source.
 
@@ -515,7 +515,7 @@ Period: 2018-19 to 2025-26.
 | --- | --- | --- |
 | NEXTSTAR ENERGY INC. | $15,056,000,000 | 2 agreements |
 | PowerCo Canada Inc. | $13,853,475,083 | 2 agreements |
-| Government of Quebec | $9,760,415,520 | 20 agreements |
+| Government of Quebec | $9,610,715,520 | 19 agreements |
 | Government of Ontario - Ministry of Health and Long-Term Care | $8,577,441,049 | 8 agreements |
 | First Nations Health Authority | $8,208,001,673 | 9 agreements |
 | MINISTRE DES FINANCES DU QUÉBEC | $7,590,920,780 | 33 agreements |
@@ -523,13 +523,13 @@ Period: 2018-19 to 2025-26.
 | Canada Foundation for Innovation | $5,625,004,987 | 3 agreements |
 | Government of British Columbia - Ministry of Health | $4,077,065,351 | 13 agreements |
 | Government of Alberta | $3,686,751,422 | 18 agreements |
-| City of Toronto | $2,891,191,384 | 86 agreements |
+| City of Toronto | $2,873,297,295 | 85 agreements |
 | Government of Alberta - Ministry of Health | $2,728,066,444 | 10 agreements |
 | CREE NATION GOVERNMENT | $2,571,472,515 | 56 agreements |
-| PROVINCE OF ONTARIO | $2,387,404,448 | 122 agreements |
+| PROVINCE OF ONTARIO | $2,381,788,283 | 121 agreements |
 | MINISTRY OF CHILDREN, COMMUNITY AND SOCIAL SERVICES | $2,342,974,552 | 1 agreement |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies paid only if the plants produce. Yearly batch totals for unnamed people are left out. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies paid only if the plants produce. Yearly batch totals for unnamed people are left out. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Federal grants by department
 
@@ -543,23 +543,23 @@ Period: 2018-19 to 2025-26.
 
 | Name | Amount | Note |
 | --- | --- | --- |
-| Indigenous Services Canada | $133,365,324,137 | 4,501 agreements |
-| Innovation, Science and Economic Development Canada | $58,467,784,806 | 31,312 agreements |
+| Indigenous Services Canada | $133,217,572,496 | 4,499 agreements |
+| Innovation, Science and Economic Development Canada | $57,198,690,701 | 31,273 agreements |
 | Department of Housing, Infrastructure and Communities | $46,974,080,095 | 2,080 agreements |
 | Crown-Indigenous Relations and Northern Affairs Canada | $43,244,970,673 | 2,709 agreements |
-| Global Affairs Canada | $32,374,847,254 | 10,577 agreements |
+| Global Affairs Canada | $31,479,287,988 | 10,366 agreements |
 | Veterans Affairs Canada | $30,797,714,586 | 1,995 agreements |
 | Health Canada | $30,056,519,812 | 1,417 agreements |
-| Immigration, Refugees and Citizenship Canada | $20,506,601,384 | 2,204 agreements |
-| Employment and Social Development Canada | $20,407,348,770 | 293,187 agreements |
+| Immigration, Refugees and Citizenship Canada | $20,470,706,869 | 2,200 agreements |
+| Employment and Social Development Canada | $18,706,736,425 | 293,016 agreements |
 | Canadian Heritage | $15,652,835,830 | 87,279 agreements |
-| Natural Resources Canada | $13,664,574,814 | 7,174 agreements |
+| Natural Resources Canada | $13,645,758,565 | 7,167 agreements |
 | Social Sciences and Humanities Research Council of Canada | $11,732,381,394 | 48,688 agreements |
-| Transport Canada | $11,113,294,976 | 44,058 agreements |
-| Public Safety Canada | $8,945,086,841 | 2,382 agreements |
+| Transport Canada | $10,254,769,471 | 43,979 agreements |
+| Public Safety Canada | $8,958,819,996 | 2,382 agreements |
 | Canadian Institutes of Health Research | $8,890,048,093 | 27,343 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Federal grants by program
 
@@ -575,21 +575,21 @@ Period: 2018-19 to 2025-26.
 | --- | --- | --- |
 | Electric Vehicle Battery Manufacturers | $27,709,475,083 | 2 agreements |
 | Treaties and Aboriginal Government | $26,407,771,559 | 633 agreements |
-| International Development Assistance Program | $20,383,153,114 | 1,633 agreements |
+| International Development Assistance Program | $19,844,410,904 | 1,578 agreements |
 | Investing in Canada Infrastructure Program | $16,806,978,793 | 12 agreements |
 | Shared Health Priorities Initiative | $15,668,112,549 | 28 agreements |
-| Reaching Home | $11,844,025,228 | 669 agreements |
+| Reaching Home | $11,781,062,702 | 650 agreements |
 | Tripartite Health Governance | $8,205,622,618 | 1 agreement |
 | Child and Family Services | $7,732,529,222 | 180 agreements |
 | Canadian Health Systems and Programs | $6,615,340,804 | 220 agreements |
-| Settlement | $6,062,690,904 | 1,429 agreements |
+| Settlement | $6,026,796,389 | 1,425 agreements |
 | Canada-Québec Accord Grant | $5,702,661,000 | 8 agreements |
 | Canada Foundation For Innovation | $5,624,954,987 | 2 agreements |
 | Insight research | $5,483,885,137 | 13,161 agreements |
 | Community Infrastructure | $4,694,636,970 | 289 agreements |
 | Investigator-Initiated Research | $4,582,197,788 | 5,677 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Program names as published. One program can appear under several names. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Program names as published. One program can appear under several names. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Federal grants by type of recipient
 
@@ -603,24 +603,24 @@ Period: 2018-19 to 2025-26.
 
 | Name | Amount | Note |
 | --- | --- | --- |
-| Indigenous recipients | $129,147,593,766 | 21,444 agreements |
-| Government | $99,099,115,172 | 22,500 agreements |
-| Not-for-profit organizations and charities | $86,077,230,252 | 197,604 agreements |
-| For-profit organizations | $69,469,639,239 | 205,374 agreements |
-| Not stated | $69,376,864,659 | 156,111 agreements |
-| Other | $55,280,627,502 | 12,555 agreements |
-| Individual or sole proprietorships | $23,016,714,990 | 152,692 agreements |
-| Academia | $16,525,460,262 | 17,206 agreements |
-| International (non-government) | $2,176,231,667 | 1,920 agreements |
+| Indigenous recipients | $128,819,936,310 | 21,254 agreements |
+| Government | $98,086,826,357 | 22,397 agreements |
+| Not-for-profit organizations and charities | $83,167,489,618 | 197,010 agreements |
+| Not stated | $68,939,893,578 | 155,957 agreements |
+| For-profit organizations | $68,328,663,262 | 204,942 agreements |
+| Other | $55,269,729,786 | 12,549 agreements |
+| Individual or sole proprietorships | $23,030,010,660 | 152,676 agreements |
+| Academia | $16,318,531,556 | 17,098 agreements |
+| International (non-government) | $2,172,853,123 | 1,916 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. “Not stated” means the department left the type blank. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. “Not stated” means the department left the type blank. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Also in the data file
 
 - `organizations`: 152 organizations, with how their contracts were awarded
-- `contract_growth`: 300 of 2,982 contracts that at least doubled after award
-- `contracts`: 2,000 of 1,147,715 largest contracts
-- `grants`: 1,500 of 1,056,596 largest grants
+- `contract_growth`: 300 of 2,986 contracts that at least doubled after award
+- `contracts`: 2,000 of 1,146,941 largest contracts
+- `grants`: 1,500 of 1,054,334 largest grants
 - `small_contracts`: 74 federal purchases of $10,000 or less, by department
 
 ## Licences

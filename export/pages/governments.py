@@ -4,9 +4,10 @@ Also the pieces other pages use to say who was in office in a period.
 """
 
 from collections import defaultdict
+from datetime import date, timedelta
 
 from export.common import iso, party_name
-from export.config import GOVERNMENTS
+from export.config import GOVERNMENTS, PANDEMIC_YEARS
 
 
 def governments(db):
@@ -17,13 +18,26 @@ def governments(db):
                 "level": level,
                 "bands": [{**government_block(row), "source_url": row["source_url"]} for row in found[level]]
                 or None,
+                "marked": [pandemic(government)],
             }
-            for level in GOVERNMENTS
+            for level, government in GOVERNMENTS.items()
         ],
         "cautions": [
             "A government inherits commitments made before it. Spending in a year is not all that government's choice.",
             "Toronto's council has no parties, so only the mayor is shown.",
         ],
+    }
+
+
+def pandemic(government):
+    """The pandemic years as days, from the first of a government's fiscal years to the end of the last."""
+    label, starts = PANDEMIC_YEARS
+    first = date(min(starts), government.first_month, 1)
+    after = date(max(starts) + 1, government.first_month, 1)
+    return {
+        "label": label.removeprefix("the ").capitalize(),
+        "start_date": iso(first),
+        "end_date": iso(after - timedelta(days=1)),
     }
 
 

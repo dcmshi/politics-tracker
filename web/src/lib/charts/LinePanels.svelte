@@ -1,7 +1,8 @@
 <!--
-	Small multiples: one panel per series, that series in accent and every other in grey
-	behind it. One scale for all by default. A phone shows up to four panels, or one at a
-	time with a menu when there are more.
+	Two views of the same lines. "Change": where each stood ten years ago and where it stands
+	now, one row each, largest rise first. "Every year": small multiples, one panel per series,
+	that series in accent and every other in grey behind it, on one scale by default. A phone
+	shows up to four panels, or one at a time with a menu when there are more.
 -->
 <script lang="ts">
 	import Segmented from '#lib/components/Segmented.svelte';
@@ -9,9 +10,11 @@
 	import * as fmt from '#lib/design/format.ts';
 	import ChartFrame from './ChartFrame.svelte';
 	import { cutsFor, segments } from './breaks.ts';
+	import DotRows from './marks/DotRows.svelte';
 	import LinePanel from './marks/LinePanel.svelte';
 	import { altText } from './options.ts';
 	import { linear } from './scale.ts';
+	import { longRun } from './series.ts';
 	import { seriesTable } from './tables.ts';
 
 	interface Props {
@@ -38,11 +41,41 @@
 	const dates = $derived(series.flatMap((s) => s.points.map((p) => p[0])).sort());
 	const lines = $derived(series.map((s) => ({ key: s.key, label: s.label, parts: segments(s.points, cutsFor(s.key, data!.events)) })));
 	const many = $derived(series.length > 4);
+	/** The period being read, in every panel at once. */
+	let at = $state<string | null>(null);
+
+	const LONG_RUN = 10;
+	const changes = $derived(
+		series
+			.flatMap((s) => {
+				const change = longRun(s.points, cutsFor(s.key, data?.events ?? []), LONG_RUN);
+				return change ? [{ label: s.label, ...change, before: change.from[1]!, now: change.to[1]! }] : [];
+			})
+			.sort((a, b) => b.now - b.before - (a.now - a.before))
+	);
+	const period = (date: string) => fmt.period(date, data!.grain);
+	/** The start most rows share; a row cut later says so under its name. */
+	const start = $derived(changes.map((c) => c.from[0]).sort()[0]);
+	const canCompare = $derived(changes.length > 1 && data?.grain === 'year');
+	let chosen = $state<'change' | 'years' | null>(null);
+	/** Prices are taken out only in the per-person view, so only that opens on the change. */
+	const view = $derived(!canCompare ? 'years' : (chosen ?? (data?.real_per_capita ? 'change' : 'years')));
 </script>
 
 <ChartFrame {title} description="{description}{unitNote}" block={data} empty={!dates.length} table={seriesTable(series, data?.grain ?? 'year', data?.unit ?? 'cad')}>
 	{#snippet controls()}
 		{@render extra?.()}
+		{#if canCompare}
+			<Segmented
+				legend="View"
+				bind:value={() => view, (v) => (chosen = v)}
+				options={[
+					{ value: 'change', label: `Change over ${LONG_RUN} years` },
+					{ value: 'years', label: 'Every year' }
+				]}
+			/>
+		{/if}
+		{#if view === 'years'}
 		<Segmented
 			legend="Vertical scale"
 			bind:value={scaleBy}
@@ -51,7 +84,8 @@
 				{ value: 'own', label: 'Own scale' }
 			]}
 		/>
-		{#if many}
+		{/if}
+		{#if many && view === 'years'}
 			<label class="menu" for="{id}-s">
 				Show
 				<select id="{id}-s" class="btn" bind:value={() => shown, (v) => (picked = v)}>
@@ -60,16 +94,34 @@
 			</label>
 		{/if}
 	{/snippet}
+	{#if view === 'change'}
+		<DotRows
+			joined
+			{format}
+			label={altText('Dumbbell chart', title, data, `${description} Change from ${period(start)}, or from the last change in how a line is counted.`)}
+			rows={changes.map((c) => ({
+				label: c.label,
+				note: c.from[0] > start ? (c.cut ? `since ${period(c.from[0])}, when the count changed` : `since ${period(c.from[0])}`) : null,
+				value: `${c.now >= c.before ? '+' : ''}${fmt.byUnit(c.now - c.before, data!.unit, true)} (${fmt.percentChange(c.now / c.before - 1).replace(/\.\d/, '')})`,
+				dots: [
+					{ name: 'Start', key: c.from[0] > start ? undefined : period(start), value: c.before, color: 'var(--pair-2)', shape: 'ring', tip: `${period(c.from[0])}: ${fmt.byUnit(c.before, data!.unit, true)}` },
+					{ name: 'Now', key: period(c.to[0]), value: c.now, color: 'var(--mark)', tip: `${period(c.to[0])}: ${fmt.byUnit(c.now, data!.unit, true)}` }
+				]
+			}))}
+		/>
+	{:else}
 	<div class="panels">
 		{#each series as s (s.key)}
 			<div class={{ folded: many && s.key !== shown }}>
 				<h4>{s.label}</h4>
 				<LinePanel
+					bind:at
 					from={dates[0]}
 					to={dates[dates.length - 1]}
 					grain={data!.grain}
 					y={scaleBy === 'shared' ? shared : axis([s])}
 					{format}
+					exact={(v) => fmt.byUnit(v, data!.unit, true)}
 					label={altText('Small line chart', s.label, data, description)}
 					lines={(scaleBy === 'shared' ? lines : lines.filter((l) => l.key === s.key)).map((l) => ({
 						...l,
@@ -80,6 +132,7 @@
 			</div>
 		{/each}
 	</div>
+	{/if}
 </ChartFrame>
 
 <style>

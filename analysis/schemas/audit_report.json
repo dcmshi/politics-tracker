@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audit findings and recommendations, with every amount (v2: fields added to the v1 that the owner confirmed on 2026-12-24)",
+  "type": "object",
+  "properties": {
+    "document": {
+      "type": "object",
+      "properties": {
+        "audit_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "value_for_money",
+            "financial_statements",
+            "follow_up",
+            "special_examination",
+            "investigation",
+            "annual_report",
+            "work_plan_or_budget",
+            "other",
+            null
+          ],
+          "description": "What kind of report it is. value_for_money: also called a performance audit."
+        },
+        "period_audited": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The period the audit covered, copied exactly."
+        },
+        "rating": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The auditor's overall verdict where it has a set wording, copied exactly, such as \"significant deficiency\" or \"unsatisfactory\"."
+        }
+      },
+      "required": [
+        "audit_type",
+        "period_audited",
+        "rating"
+      ],
+      "additionalProperties": false,
+      "description": "Facts about the whole document, where these pages state them. null for each that they do not."
+    },
+    "sections": {
+      "type": "array",
+      "description": "One for each section on these pages, in order. Empty only if they hold nothing but a cover, a table of contents or blank forms.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The section's heading, copied exactly. null if the pages have none."
+          },
+          "first_page": {
+            "type": "integer",
+            "description": "First of these pages that the section is on, by [Page N] line."
+          },
+          "last_page": {
+            "type": "integer",
+            "description": "Last of these pages that the section is on."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Two to five plain sentences on what the section says on these pages, with the amounts that matter most."
+          }
+        },
+        "required": [
+          "heading",
+          "first_page",
+          "last_page",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Each finding and recommendation of the auditor.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number printed with the recommendation or finding, such as 1.33 or Recommendation 5."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "finding",
+              "recommendation",
+              "follow_up"
+            ],
+            "description": "follow_up: whether an earlier recommendation was carried out."
+          },
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Department, ministry, agency or division the item is about, as written."
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Program, service or project, as written."
+          },
+          "sector": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "@sectors",
+              null
+            ],
+            "description": "The sector the program belongs to, from the list in the instructions. null if none fits."
+          },
+          "finding": {
+            "type": "string",
+            "description": "What the auditor found or recommends, in one plain sentence."
+          },
+          "seriousness": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "not_stated"
+            ],
+            "description": "By the scale in the instructions."
+          },
+          "seriousness_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "auditor_rating",
+              "stated_facts",
+              null
+            ],
+            "description": "Whether the auditor rated it, or facts on the page decide. null for not_stated."
+          },
+          "seriousness_basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The words that decide the seriousness, copied exactly from these pages. null for not_stated."
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "agreed",
+              "partly_agreed",
+              "disagreed",
+              null
+            ],
+            "description": "Whether the audited body accepts the recommendation, if it says so."
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the audited body answered or plans, in one sentence, if printed."
+          },
+          "target_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the body says it will be done, as written."
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "implemented",
+              "in_progress",
+              "little_or_no_progress",
+              "will_not_be_implemented",
+              "no_longer_applicable",
+              null
+            ],
+            "description": "For a follow-up: how far the earlier recommendation has got."
+          },
+          "status_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "auditor",
+              "management",
+              null
+            ],
+            "description": "Who says so: the auditor checked it, or it is only reported by the audited body. null if not a follow-up."
+          },
+          "follows_up": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The earlier report that a follow-up or repeated finding refers to, as written."
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The main dollar amount at stake, as printed and without the unit. null if none is stated for this finding."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "dollars",
+              "thousands",
+              "millions",
+              "billions",
+              "positions",
+              "count",
+              "percent",
+              null
+            ],
+            "description": "What the number counts, from the sentence or the table's heading. thousands, millions and billions are of dollars. null if not stated."
+          },
+          "amount_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cost_overrun",
+              "overpayment",
+              "ineligible_payment",
+              "unsupported_spending",
+              "lost_revenue",
+              "potential_savings",
+              "program_cost",
+              "other",
+              null
+            ],
+            "description": "What the amount is."
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The period the number is for, as written, such as 2025-26 or \"April to September 2026\"."
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number in the [Page N] line above the text the quote is from."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The words this was read from, copied exactly from that page, with every number recorded here. For a table, the whole row; for a sentence, at most about 40 words."
+          }
+        },
+        "required": [
+          "number",
+          "kind",
+          "organization",
+          "program",
+          "sector",
+          "finding",
+          "seriousness",
+          "seriousness_from",
+          "seriousness_basis",
+          "answer",
+          "response",
+          "target_date",
+          "status",
+          "status_from",
+          "follows_up",
+          "amount",
+          "unit",
+          "amount_kind",
+          "period",
+          "page",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "figures": {
+      "type": "array",
+      "description": "One record for each sentence or table row that holds amounts.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Department, ministry, agency or division the item is about, as written."
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Program, service or project, as written."
+          },
+          "label": {
+            "type": "string",
+            "description": "What the numbers are about, in a few plain words; for a table, the row's label."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spending",
+              "revenue",
+              "balance",
+              "debt",
+              "interest",
+              "reserve",
+              "transfer",
+              "contract",
+              "cost_estimate",
+              "savings",
+              "pay",
+              "price_or_rate",
+              "economy",
+              "other"
+            ],
+            "description": "The kind of thing measured. balance: a surplus or deficit. transfer: paid to another government, body or person. economy: growth, inflation, jobs and the like."
+          },
+          "is_total": {
+            "type": "boolean",
+            "description": "Whether this is a total or subtotal of other rows."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A number that identifies the project, contract, bill, vote or reserve, as printed. null if there is none."
+          },
+          "amounts": {
+            "type": "array",
+            "description": "Every number in the sentence or row that the rules ask for, in printed order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "measure": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What this number is among the others of the record, such as the column's heading. null if there is only one."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "actual",
+                    "interim",
+                    "planned",
+                    "forecast",
+                    "estimate",
+                    "change",
+                    "other"
+                  ],
+                  "description": "actual: spent or received. interim: expected for a year not yet closed. planned: budgeted or approved. forecast: expected in later years. estimate: worked out by the authors. change: the difference between two numbers."
+                },
+                "period": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The period the number is for, as written, such as 2025-26 or \"April to September 2026\"."
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "As printed, without the unit: 8.1 for \"$8.1 million\". Negative if printed with a minus sign or in brackets."
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "dollars",
+                    "thousands",
+                    "millions",
+                    "billions",
+                    "positions",
+                    "count",
+                    "percent",
+                    null
+                  ],
+                  "description": "What the number counts, from the sentence or the table's heading. thousands, millions and billions are of dollars. null if not stated."
+                }
+              },
+              "required": [
+                "measure",
+                "kind",
+                "period",
+                "amount",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number in the [Page N] line above the text the quote is from."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The words this was read from, copied exactly from that page, with every number recorded here. For a table, the whole row; for a sentence, at most about 40 words."
+          }
+        },
+        "required": [
+          "organization",
+          "program",
+          "label",
+          "category",
+          "is_total",
+          "reference",
+          "amounts",
+          "page",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "document",
+    "sections",
+    "findings",
+    "figures"
+  ],
+  "additionalProperties": false
+}

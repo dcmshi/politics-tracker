@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Every amount, with what it measures (v2: fields added to the v1 that the owner confirmed on 2026-12-24)",
+  "type": "object",
+  "properties": {
+    "document": {
+      "type": "object",
+      "properties": {
+        "about": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The bill, budget measure or program that the report costs or examines, copied exactly, such as Bill C-47."
+        },
+        "sign_convention": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "How the document says its signs or brackets are to be read, copied exactly, such as \"A positive number implies a deterioration in the budgetary balance\"."
+        }
+      },
+      "required": [
+        "about",
+        "sign_convention"
+      ],
+      "additionalProperties": false,
+      "description": "Facts about the whole document, where these pages state them. null for each that they do not."
+    },
+    "sections": {
+      "type": "array",
+      "description": "One for each section on these pages, in order. Empty only if they hold nothing but a cover, a table of contents or blank forms.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The section's heading, copied exactly. null if the pages have none."
+          },
+          "first_page": {
+            "type": "integer",
+            "description": "First of these pages that the section is on, by [Page N] line."
+          },
+          "last_page": {
+            "type": "integer",
+            "description": "Last of these pages that the section is on."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Two to five plain sentences on what the section says on these pages, with the amounts that matter most."
+          }
+        },
+        "required": [
+          "heading",
+          "first_page",
+          "last_page",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "figures": {
+      "type": "array",
+      "description": "One record for each sentence or table row that holds amounts.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Department, ministry, agency or division the item is about, as written."
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Program, service or project, as written."
+          },
+          "label": {
+            "type": "string",
+            "description": "What the numbers are about, in a few plain words; for a table, the row's label."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spending",
+              "revenue",
+              "balance",
+              "debt",
+              "interest",
+              "reserve",
+              "transfer",
+              "contract",
+              "cost_estimate",
+              "savings",
+              "pay",
+              "price_or_rate",
+              "economy",
+              "other"
+            ],
+            "description": "The kind of thing measured. balance: a surplus or deficit. transfer: paid to another government, body or person. economy: growth, inflation, jobs and the like."
+          },
+          "is_total": {
+            "type": "boolean",
+            "description": "Whether this is a total or subtotal of other rows."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A number that identifies the project, contract, bill, vote or reserve, as printed. null if there is none."
+          },
+          "amounts": {
+            "type": "array",
+            "description": "Every number in the sentence or row that the rules ask for, in printed order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "measure": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What this number is among the others of the record, such as the column's heading. null if there is only one."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "actual",
+                    "interim",
+                    "planned",
+                    "forecast",
+                    "estimate",
+                    "change",
+                    "other"
+                  ],
+                  "description": "actual: spent or received. interim: expected for a year not yet closed. planned: budgeted or approved. forecast: expected in later years. estimate: worked out by the authors. change: the difference between two numbers."
+                },
+                "period": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The period the number is for, as written, such as 2025-26 or \"April to September 2026\"."
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "As printed, without the unit: 8.1 for \"$8.1 million\". Negative if printed with a minus sign or in brackets."
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "dollars",
+                    "thousands",
+                    "millions",
+                    "billions",
+                    "positions",
+                    "count",
+                    "percent",
+                    null
+                  ],
+                  "description": "What the number counts, from the sentence or the table's heading. thousands, millions and billions are of dollars. null if not stated."
+                }
+              },
+              "required": [
+                "measure",
+                "kind",
+                "period",
+                "amount",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number in the [Page N] line above the text the quote is from."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The words this was read from, copied exactly from that page, with every number recorded here. For a table, the whole row; for a sentence, at most about 40 words."
+          }
+        },
+        "required": [
+          "organization",
+          "program",
+          "label",
+          "category",
+          "is_total",
+          "reference",
+          "amounts",
+          "page",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "document",
+    "sections",
+    "figures"
+  ],
+  "additionalProperties": false
+}

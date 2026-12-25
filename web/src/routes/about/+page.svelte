@@ -2,6 +2,7 @@
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
+	import ScrollArea from '#lib/components/ScrollArea.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import { REPOSITORY, REPOSITORY_CONTRIBUTING, REPOSITORY_ISSUES, REPOSITORY_README, SITE_ABOUT, SITE_INDEPENDENCE, SITE_NAME, USE_THE_DATA } from '#lib/config.ts';
 	import { asset } from '$app/paths';
@@ -63,8 +64,8 @@
 	const nameOf = (g: CountingGroup) => (g.level ? LEVELS[g.level].title : 'All governments together');
 </script>
 
-{#snippet ways(caption: string, rows: CountedRow[])}
-	<div class="scroll">
+{#snippet ways(name: string, caption: string, rows: CountedRow[])}
+	<ScrollArea label="{name}: {caption}">
 		<table>
 			<caption>{caption}</caption>
 			<thead><tr><th scope="col">Counted as</th><th scope="col">Newest amount</th><th scope="col">Year</th><th scope="col">What that means</th></tr></thead>
@@ -74,7 +75,7 @@
 				{/each}
 			</tbody>
 		</table>
-	</div>
+	</ScrollArea>
 {/snippet}
 
 <PageShell
@@ -90,8 +91,8 @@
 			{#each d.counting ?? [] as g (g.level)}
 				<article>
 					<h3>{nameOf(g)}</h3>
-					{#if g.ways.length}{@render ways('Its spending', g.ways)}{/if}
-					{#if g.other_measures.length}{@render ways('Other measures, never added to spending', g.other_measures)}{/if}
+					{#if g.ways.length}{@render ways(nameOf(g), 'Its spending', g.ways)}{/if}
+					{#if g.other_measures.length}{@render ways(nameOf(g), 'Other measures, never added to spending', g.other_measures)}{/if}
 				</article>
 			{:else}
 				<EmptyState kind="missing" />
@@ -165,13 +166,13 @@
 					<dt>Summaries</dt>
 					<dd>
 						Each page has a summary in plain Markdown, linked at the bottom of the page.
-						<a href={file('/llms.txt')} rel="external">llms.txt</a> lists them all.
+						<a href={file('llms.txt')} rel="external">llms.txt</a> lists them all.
 					</dd>
 				</div>
 				<div>
 					<dt>Data files</dt>
 					<dd>
-						Each page also has a JSON file with every figure on it. The <a href={file('/data/index.json')} rel="external">catalogue</a>
+						Each page also has a JSON file with every figure on it. The <a href={file('data/index.json')} rel="external">catalogue</a>
 						describes every file: what it holds, its governments, sources, dates and size, how its money is counted, and its JSON Schema.
 					</dd>
 				</div>
@@ -253,9 +254,6 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--s3);
 	}
-	.scroll {
-		overflow-x: auto;
-	}
 	table {
 		border-collapse: collapse;
 		font-size: var(--text-sm);
@@ -264,13 +262,13 @@
 	caption {
 		text-align: left;
 		color: var(--ink-2);
-		padding-bottom: var(--s1);
+		padding: var(--s3) var(--s4) var(--s1);
 	}
 	th,
 	td {
 		text-align: left;
 		vertical-align: top;
-		padding: var(--s2) var(--s4) var(--s2) 0;
+		padding: var(--s2) var(--s4);
 		border-bottom: 1px solid var(--rule);
 	}
 	tbody th {

@@ -52,7 +52,7 @@ uv run python -m ingest --only reference --db data/try.duckdb
 uv run python -m export --db data/try.duckdb --out data/try-site     # sections without data are null
 ```
 
-Do not run the whole pipeline to test a change: the first pull takes about 15 hours.
+Do not run the whole pipeline to test a change: the first pull takes more than a day.
 
 ## Commands
 
@@ -89,7 +89,7 @@ The full text and reasons are in CONTRIBUTING: [figures](CONTRIBUTING.md#rules-f
 1. Read the publisher's `robots.txt` and licence. If either is unclear, open a "New data source" issue and stop.
 2. Add the dataset to `sources.yaml` under the spider that reads its publisher. Write a spider in `tracker_scrapers/spiders/` only if none does, with a test in `tests/test_spiders.py`.
 3. Check with `-a dry_run=1`, then fetch only that dataset with `-a only=<name>`.
-4. Write a loader in the module of `ingest/` for its level or publisher and add it to that module's `LOADERS`. Fill a table of `ingest/schema.sql`; use schema `raw` when none fits or its rows repeat another source.
+4. Write a loader in the module of `ingest/` for its level or publisher and add it to that module's `LOADERS`. Fill a table of `ingest/schema.sql`; use schema `raw` when none fits or its rows repeat another source. If it reads hundreds of files or more, read them through `parsed_rows` in `ingest/parsed.py`, which opens a file again only if it or the parser changed.
 5. Test the loader on a small made-up file in `tests/fixtures/` or written by the test.
 6. Describe it in `SOURCES` in `export/sources.py`, with a `basis` from `BASES`, or a new one if it counts money a new way, and a licence from `LICENCES`, or a new one with the publisher's terms. A source in schema `raw` also goes in `RAW_SOURCES` in `export/config.py`.
 7. Show it: see the next recipe.
@@ -115,8 +115,8 @@ The full text and reasons are in CONTRIBUTING: [figures](CONTRIBUTING.md#rules-f
 ### Add a document family or a prompt
 
 1. Add the folder to `families` in `analysis/documents.yaml`, with an existing type if one fits. Check it with `uv run python -m analysis --dry-run --only <family>`, which sends nothing.
-2. For a new kind of document, add a type there, `analysis/prompts/<type>.md` and `analysis/schemas/<type>.json`. Every field is required and unknown is `null`; every record has `page` and `quote`. The rules all types share are in `prompts/_rules.md`.
-3. Name lists of records `figures`, `findings` or `rows`, and reuse the field names of the other schemas: the loader (`ingest/analysis.py`) goes by them.
+2. For a new kind of document, add a type there, `analysis/prompts/<type>.md` and `analysis/schemas/<type>.json`. Every field is required and unknown is `null`; for a list of sectors write `"@sectors"`, which is filled in from `ingest/sectors.py`; every record has `page` and `quote`, and every type has `sections`. The rules all types share are in `prompts/_rules.md`.
+3. Name lists of records `figures`, `findings`, `rows` or `projects` (a figure holds its numbers in `amounts`), and reuse the field names of the other schemas: the loader (`ingest/analysis.py`) goes by them.
 4. Never raise a budget in `config.yaml` or send paid requests unless the maintainer asked for it. Changing a prompt or schema makes all its documents be paid for again: say so.
 5. Test with the fake client in `tests/test_analysis.py`.
 

@@ -16,6 +16,7 @@
 	import { usePage } from '#lib/data/page-context.ts';
 	import { Query, withQuery } from '#lib/data/query.svelte.ts';
 	import { LEVELS } from '#lib/data/levels.ts';
+	import { searchBox } from '#lib/search.svelte.ts';
 	import { METHOD_LABEL } from '#lib/data/methods.ts';
 	import type {
 		ExploreData,
@@ -67,6 +68,8 @@
 	/** Null when a file did not load; `problem` then says why. */
 	let files = $state.raw<Files | null>(untrack(() => (first ? { ...first, org: null, apart: null, payees: null } : null)));
 	let problem = $state<string | null>(null);
+	/** The view asked for is on its way; the one on screen is still the last. */
+	let waiting = $state(false);
 	let heading = $state.raw<HTMLElement>();
 	let followed = false;
 	beforeNavigate((navigation) => {
@@ -93,8 +96,10 @@
 	$effect(() => {
 		if (!query.live) return;
 		let stale = false;
+		waiting = true;
 		void read(level, query.get('year'), query.get('org'), query.get('apart'), query.get('paid')).then(async (found) => {
 			if (stale) return;
+			waiting = false;
 			problem = typeof found === 'string' ? found : null;
 			if (typeof found !== 'string') files = found;
 			if (followed) {
@@ -355,7 +360,8 @@
 {:else if !index || !year}
 	<p role="status">{problem ? `This view did not load: ${problem}. Try reloading the page.` : 'Loading…'}</p>
 {:else}
-	<div class="explorer">
+	<div class="explorer" aria-busy={waiting}>
+		<p class="visually-hidden" role="status">{waiting ? 'Loading…' : ''}</p>
 		<div class="controls">
 			<LevelFilter
 				all={false}
@@ -375,11 +381,12 @@
 					list="{id}-names"
 					placeholder="Go to an organization"
 					onchange={(e) => {
-						const hit = found(e.currentTarget.value);
-						if (hit) {
-							query.set({ ...at, ...TOP, org: hit.id });
-							e.currentTarget.value = '';
-						}
+						const text = e.currentTarget.value;
+						const hit = found(text);
+						if (hit) query.set({ ...at, ...TOP, org: hit.id });
+						// Not one of this government's: look for it everywhere.
+						else if (text.trim()) searchBox.open(text);
+						e.currentTarget.value = '';
 					}}
 				/>
 				<datalist id="{id}-names">
@@ -559,20 +566,25 @@
 		gap: var(--s2) var(--s4);
 		align-items: center;
 	}
+	/* A row of its own on a phone, where it would fit beside the year in one font and not in another. */
+	@media (max-width: 40rem) {
+		.controls > :global(fieldset) {
+			flex-basis: 100%;
+		}
+	}
 	.find {
 		flex: 0 1 17rem;
 	}
 	input {
 		width: 100%;
-		border: 1px solid var(--axis);
-		border-radius: var(--radius);
-		background: var(--surface);
-		padding: 0.3rem 0.7rem;
-		font-size: var(--text-sm);
 	}
-	input::placeholder {
-		color: var(--ink-2);
-		opacity: 1;
+	/* After a moment, so that a quick change does not flicker. */
+	.explorer > :global(:not(.controls)) {
+		transition: opacity 0.15s;
+	}
+	.explorer[aria-busy='true'] > :global(:not(.controls)) {
+		opacity: 0.45;
+		transition-delay: 0.2s;
 	}
 	nav ol {
 		list-style: none;
@@ -580,6 +592,15 @@
 		display: flex;
 		flex-wrap: wrap;
 		font-size: var(--text-sm);
+	}
+	nav li {
+		display: flex;
+		align-items: center;
+	}
+	nav a {
+		display: flex;
+		align-items: center;
+		min-height: max(1.5rem, var(--tap) - 0.5rem);
 	}
 	nav li:not(:last-child)::after {
 		content: '›';

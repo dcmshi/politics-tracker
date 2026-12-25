@@ -319,7 +319,11 @@ def _published_names(con, names):
                UNION ALL SELECT level, organization FROM core.contracts
                UNION ALL SELECT level, organization FROM core.grants
                UNION ALL SELECT level, organization FROM core.payments
-               UNION ALL SELECT level, organization FROM core.infrastructure_projects)
+               UNION ALL SELECT level, organization FROM core.infrastructure_projects
+               -- MPs', senators' and councillors' expenses name offices, not departments.
+               UNION ALL SELECT level, organization FROM core.expenses
+               WHERE source = 'disclosures.ontario_expenses'
+               UNION ALL SELECT level, target FROM core.lobbying_targets WHERE target_type = 'ministry')
            WHERE organization IS NOT NULL ORDER BY ALL""",
     )
     unmatched = {"organization_id": None, "relation": "unmatched", "note": None}

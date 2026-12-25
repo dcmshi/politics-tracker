@@ -6,13 +6,14 @@
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
+	import WaysIn from '#lib/components/WaysIn.svelte';
 	let { data } = $props();
 </script>
 
 <PageShell
 	title="Where public money goes in Canada"
 	flag
-	intro="Spending by the federal government, Ontario and the City of Toronto, built from the records they publish. Each figure links to its source."
+	intro="What the federal government, Ontario and the City of Toronto spend, from the records they publish."
 	result={data.result}
 >
 	{#snippet lead(d)}
@@ -23,6 +24,7 @@
 		/>
 	{/snippet}
 	{#snippet children(d)}
+		<Section title="Where to look next"><WaysIn /></Section>
 		<Section title="Surplus or deficit">
 			<BalanceChart
 				title="Federal revenue minus spending"

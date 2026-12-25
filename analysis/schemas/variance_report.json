@@ -1,0 +1,480 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Budget against actual by program and project, with every other amount (v2: fields added to the v1 that the owner confirmed on 2026-12-24)",
+  "type": "object",
+  "properties": {
+    "document": {
+      "type": "object",
+      "properties": {
+        "sign_convention": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "How the document says its signs or brackets are to be read, copied exactly, such as \"A positive number implies a deterioration in the budgetary balance\"."
+        }
+      },
+      "required": [
+        "sign_convention"
+      ],
+      "additionalProperties": false,
+      "description": "Facts about the whole document, where these pages state them. null for each that they do not."
+    },
+    "sections": {
+      "type": "array",
+      "description": "One for each section on these pages, in order. Empty only if they hold nothing but a cover, a table of contents or blank forms.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The section's heading, copied exactly. null if the pages have none."
+          },
+          "first_page": {
+            "type": "integer",
+            "description": "First of these pages that the section is on, by [Page N] line."
+          },
+          "last_page": {
+            "type": "integer",
+            "description": "Last of these pages that the section is on."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Two to five plain sentences on what the section says on these pages, with the amounts that matter most."
+          }
+        },
+        "required": [
+          "heading",
+          "first_page",
+          "last_page",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rows": {
+      "type": "array",
+      "description": "One record per program and measure.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Department, ministry, agency or division the item is about, as written."
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Program, service or project, as written."
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "gross_expenditure",
+              "revenue",
+              "net_expenditure",
+              "capital_expenditure",
+              "positions",
+              "other"
+            ]
+          },
+          "is_total": {
+            "type": "boolean",
+            "description": "Whether this is a total or subtotal of other rows."
+          },
+          "period_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last day the actual covers, as YYYY-MM-DD, if stated."
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "year_to_date",
+              "year_end_projection",
+              "full_year",
+              null
+            ],
+            "description": "Whether the figures are to date, projected to year end, or for a finished year."
+          },
+          "budget": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "As printed."
+          },
+          "actual": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Actual or projected actual, as printed."
+          },
+          "variance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "As printed, with its sign. Never worked out."
+          },
+          "direction": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "favourable",
+              "unfavourable",
+              null
+            ],
+            "description": "What the report calls the variance. null if it does not say."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "dollars",
+              "thousands",
+              "millions",
+              "billions",
+              "positions",
+              "count",
+              "percent",
+              null
+            ],
+            "description": "What the number counts, from the sentence or the table's heading. thousands, millions and billions are of dollars. null if not stated."
+          },
+          "explanation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reason given for the variance, in one sentence."
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number in the [Page N] line above the text the quote is from."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The words this was read from, copied exactly from that page, with every number recorded here. For a table, the whole row; for a sentence, at most about 40 words."
+          }
+        },
+        "required": [
+          "organization",
+          "program",
+          "measure",
+          "is_total",
+          "period_end",
+          "basis",
+          "budget",
+          "actual",
+          "variance",
+          "direction",
+          "unit",
+          "explanation",
+          "page",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "projects": {
+      "type": "array",
+      "description": "One record per capital project in a table of projects.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Department, ministry, agency or division the item is about, as written."
+          },
+          "project": {
+            "type": "string",
+            "description": "The project's name, as printed."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The project's number, if printed."
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The group it is listed under, such as State of Good Repair or Growth Related."
+          },
+          "is_total": {
+            "type": "boolean",
+            "description": "Whether this is a total or subtotal of other rows."
+          },
+          "year_budget": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Approved for the year, as printed."
+          },
+          "year_spent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Spent in the year to date, as printed."
+          },
+          "year_projected": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Expected to be spent by year end, as printed."
+          },
+          "total_budget": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Approved for the whole life of the project, as printed."
+          },
+          "total_spent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Spent over the project's life, as printed."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "dollars",
+              "thousands",
+              "millions",
+              "billions",
+              "positions",
+              "count",
+              "percent",
+              null
+            ],
+            "description": "What the number counts, from the sentence or the table's heading. thousands, millions and billions are of dollars. null if not stated."
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Progress, as printed, such as On Track or Delayed > 6 mths."
+          },
+          "delay_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reason for a delay, as printed, or from the note that the row refers to."
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number in the [Page N] line above the text the quote is from."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The words this was read from, copied exactly from that page, with every number recorded here. For a table, the whole row; for a sentence, at most about 40 words."
+          }
+        },
+        "required": [
+          "organization",
+          "project",
+          "reference",
+          "category",
+          "is_total",
+          "year_budget",
+          "year_spent",
+          "year_projected",
+          "total_budget",
+          "total_spent",
+          "unit",
+          "status",
+          "delay_reason",
+          "page",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "figures": {
+      "type": "array",
+      "description": "Every other sentence or table row that holds amounts.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Department, ministry, agency or division the item is about, as written."
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Program, service or project, as written."
+          },
+          "label": {
+            "type": "string",
+            "description": "What the numbers are about, in a few plain words; for a table, the row's label."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "spending",
+              "revenue",
+              "balance",
+              "debt",
+              "interest",
+              "reserve",
+              "transfer",
+              "contract",
+              "cost_estimate",
+              "savings",
+              "pay",
+              "price_or_rate",
+              "economy",
+              "other"
+            ],
+            "description": "The kind of thing measured. balance: a surplus or deficit. transfer: paid to another government, body or person. economy: growth, inflation, jobs and the like."
+          },
+          "is_total": {
+            "type": "boolean",
+            "description": "Whether this is a total or subtotal of other rows."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A number that identifies the project, contract, bill, vote or reserve, as printed. null if there is none."
+          },
+          "amounts": {
+            "type": "array",
+            "description": "Every number in the sentence or row that the rules ask for, in printed order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "measure": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What this number is among the others of the record, such as the column's heading. null if there is only one."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "actual",
+                    "interim",
+                    "planned",
+                    "forecast",
+                    "estimate",
+                    "change",
+                    "other"
+                  ],
+                  "description": "actual: spent or received. interim: expected for a year not yet closed. planned: budgeted or approved. forecast: expected in later years. estimate: worked out by the authors. change: the difference between two numbers."
+                },
+                "period": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The period the number is for, as written, such as 2025-26 or \"April to September 2026\"."
+                },
+                "amount": {
+                  "type": "number",
+                  "description": "As printed, without the unit: 8.1 for \"$8.1 million\". Negative if printed with a minus sign or in brackets."
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "dollars",
+                    "thousands",
+                    "millions",
+                    "billions",
+                    "positions",
+                    "count",
+                    "percent",
+                    null
+                  ],
+                  "description": "What the number counts, from the sentence or the table's heading. thousands, millions and billions are of dollars. null if not stated."
+                }
+              },
+              "required": [
+                "measure",
+                "kind",
+                "period",
+                "amount",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number in the [Page N] line above the text the quote is from."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The words this was read from, copied exactly from that page, with every number recorded here. For a table, the whole row; for a sentence, at most about 40 words."
+          }
+        },
+        "required": [
+          "organization",
+          "program",
+          "label",
+          "category",
+          "is_total",
+          "reference",
+          "amounts",
+          "page",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "document",
+    "sections",
+    "rows",
+    "projects",
+    "figures"
+  ],
+  "additionalProperties": false
+}

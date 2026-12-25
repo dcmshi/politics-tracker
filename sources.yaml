@@ -28,11 +28,48 @@ canada_open_data:
     - {name: public_accounts_professional_services, id: ac597ff8-ee13-48c3-b315-42e528090af2, formats: [CSV]}
     - {name: public_accounts_standard_objects, id: 9c4bcc95-bd73-4476-b86f-03553d489a45, formats: [CSV]}
     - {name: public_accounts_transfers_by_province, id: fcf3e4d7-054c-4165-ac34-b8809b2ae0cd, formats: [CSV]}
+    # More tables of the Public Accounts (used by ingest/federal_finances.py). Most are one
+    # file with every year.
+    - {name: public_accounts_land_and_buildings, id: 8776785b-445c-42bb-bb53-c29a1bff44dd, formats: [CSV]}
+    - {name: public_accounts_machinery_and_equipment, id: 2667652d-0484-4e93-b67e-9aa129cf152d, formats: [CSV]}
+    - {name: public_accounts_debts_written_off, id: 257d9576-1d54-43bd-aee8-294c955c956d, formats: [CSV]}
+    - {name: public_accounts_remissions, id: 192eaf3d-c5f0-4d0b-a2e9-504c96e796ea, formats: [CSV]}
+    - {name: public_accounts_losses, id: 024ec008-653b-4632-ade8-3d6c0c27729a, formats: [CSV]}
+    - {name: public_accounts_ex_gratia, id: 87906970-eae3-4b4a-8726-d688ee6dcaba, formats: [CSV]}
+    - {name: public_accounts_court_awards, id: d02f1c50-5e0b-4aa8-8874-6960b2d1c63e, formats: [CSV]}
+    - {name: public_accounts_claims, id: d7ea1810-69d6-4934-a5ad-1cfdce27d45b, formats: [CSV]}
+    - {name: public_accounts_debt_charges, id: 38be36d2-7c40-40c8-a782-783f4c56c4ce, formats: [CSV]}
+    - {name: public_accounts_employment_insurance, id: a0b27ff0-0f23-489e-840a-90464ba92e3a, formats: [CSV]}
+    - {name: public_accounts_taxes_receivable, id: fd9ede21-859d-41d8-8c4a-d3f24d98ef55, formats: [CSV]}
+    - {name: public_accounts_enterprise_position, id: ae2dd6b8-e846-4158-980b-41c9dfc63073, formats: [CSV]}
+    - {name: public_accounts_enterprise_results, id: d594608a-2882-40b9-ae8f-79d1a07ea029, formats: [CSV]}
+    - {name: public_accounts_crown_position, id: 7d619a41-3f53-4e3e-852d-0ffca2fccbe0, formats: [CSV]}
+    - {name: public_accounts_crown_results, id: 920b1c08-eb7f-4be0-bfdb-5a204ba6381d, formats: [CSV]}
+    - {name: public_accounts_crown_assistance, id: 5e6d0313-b81e-4c8b-a0d5-360e4411b77a, formats: [CSV]}
+    # Each organization's yearly total for travel, hospitality and conferences.
+    - {name: travel_hospitality_conferences, id: 4ae27978-0931-49ab-9c17-0b119c0ba92f, formats: [CSV]}
+    - {name: position_reclassifications, id: f132b8a6-abad-43d6-b6ad-2301e778b1b6, formats: [CSV]}
+    # Main Estimates by purpose and by type of spending. Each year is a dataset of its
+    # own, so a new one needs a line here (votes come with gc_infobase by themselves). The
+    # files of 2019-20 to 2021-22 are gone from canada.ca (HTTP 404).
+    - {name: main_estimates_2022_23, id: a81099a5-f73e-4c92-ba14-0603a00d40df, formats: [CSV], match: '(epp|beso|purpose|standard-object)[^/]*$'}
+    - {name: main_estimates_2023_24, id: 506539d5-e635-49ff-a70e-2ca4f7d59c88, formats: [CSV], match: '(epp|beso|purpose|standard-object)[^/]*$'}
+    - {name: main_estimates_2024_25, id: 51c45cfe-abad-4167-bafb-bad108e13cf1, formats: [CSV], match: '(epp|beso|purpose|standard-object)[^/]*$'}
+    - {name: main_estimates_2025_26, id: 4947d10c-31a8-442a-8b90-cd0ff74b5398, formats: [CSV], match: '(epp|beso|purpose|standard-object)[^/]*$'}
+    - {name: main_estimates_2026_27, id: e4f16feb-dc6f-438f-9d76-330f9e2251f5, formats: [CSV], match: '(epp|beso|purpose|standard-object)[^/]*$'}
     - {name: canadabuys_award_notices, id: a1acb126-9ce8-40a9-b889-5da2b1dd20cb, formats: [CSV], robots_blocked: true, browser: true}
     - {name: canadabuys_contract_history, id: 4fe645a1-ffcd-40c1-9385-2c771be956a4, formats: [CSV], robots_blocked: true, browser: true}
     # infrastructure.gc.ca disallows /alt-format/, but drops Scrapy's connection
     # before it can read that.
     - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true, browser: true}
+    # Lobbying registry. robots.txt of lobbycanada.gc.ca allows the files, but its
+    # firewall answers every script with HTTP 403. Listed, not requested; the
+    # browser step waits for the owner's approval (see ACCESS_LOG.md).
+    - {name: lobbying_registrations, id: 70ef2117-1095-4d77-80eb-b87f2bada2a4, formats: [CSV, XLS], robots_blocked: true}
+    - {name: lobbying_communications, id: a34eb330-7136-4f5e-9f5f-3ba41df58b06, formats: [CSV, XLS], robots_blocked: true}
+    # Federal money for local infrastructure (the old Gas Tax Fund) by municipality. The
+    # files are under /alt-format/, which robots.txt forbids. Listed only (see ACCESS_LOG.md).
+    - {name: community_building_fund, id: b61755fd-824b-469d-b75c-3448e31deb89, formats: [CSV], robots_blocked: true}
 
 # data.ontario.ca asks crawlers not to use its API, so dataset pages are read
 # instead (html: true) and files are taken from the links on the page.
@@ -42,7 +79,15 @@ ontario_open_data:
   datasets:
     - {name: public_accounts_payments, id: public-accounts-detailed-schedule-of-payments, formats: [CSV]}
     - {name: public_accounts_ministry_statements, id: public-accounts-ministry-statements-and-schedules, formats: [CSV]}
+    # Health: how often ambulances arrive in time. The drug programs' files are gone (see ACCESS_LOG.md).
+    - {name: ambulance_response_times, id: land-ambulance-response-time-standard-response-times, formats: [CSV]}
     - {name: ontario_builds, id: ontario-builds-key-infrastructure-projects, formats: [CSV]}
+    # Planned and current work on provincial highways, with costs as ranges.
+    - {name: highway_programs, id: https-www-ontario-ca-page-ontarios-highway-programs, formats: [CSV]}
+    - {name: school_board_finances, id: school-board-financial-reports-estimates-revised-estimates-and-financial-statements, formats: [CSV], match: 'Financial Statements'}
+    - {name: social_assistance_caseloads, id: social-assistance-caseloads, formats: [CSV, XLSX]}
+    # Revenue by source, spending by sector and by type for the whole province (audited).
+    - {name: public_accounts_annual_report, id: public-accounts-annual-report, formats: [CSV]}
     # municipal-financial-information only links to the ministry's own site; the
     # page_links spider takes those files (ontario_fir).
     # Sunshine List 1996-2020: one dataset per year. 2021+ is the ontario_sunshine spider.
@@ -74,6 +119,22 @@ toronto_open_data:
     - {name: police_operating_budget_by_feature, id: police-annual-statistical-report-gross-operating-budget}
     - {name: police_expenditures_by_division, id: police-annual-statistical-report-gross-expenditures-by-division}
     - {name: imit_incentives, id: imagination-manufacturing-innovation-and-technology-imit-program-recipients}
+    - {name: council_attendance, id: members-of-toronto-city-council-meeting-attendance}
+    - {name: police_personnel_by_command, id: police-annual-statistical-report-personnel-by-command}
+    - {name: police_personnel_by_rank, id: police-annual-statistical-report-personnel-by-rank}
+    # The council meeting system refuses scripts, but the City publishes these parts of it:
+    # the date of every council and committee meeting, and members' declared conflicts.
+    - {name: council_meeting_schedule, id: city-council-and-committees-meeting-schedule-reports}
+    - {name: council_declared_interests, id: registry-of-declared-interest}
+    # The portal's robots.txt keeps the spider from these two, and the owner has not
+    # been asked about the browser step for them (see ACCESS_LOG.md).
+    - {name: lobbyist_registry, id: lobbyist-registry}
+    - {name: ambulance_response_times, id: land-ambulance-response-time-standard}
+    - {name: paramedic_performance, id: pre-hospital-emergency-care-performance-metrics}
+    - {name: paramedic_incidents, id: paramedic-services-incident-data}
+    - {name: campaign_contributions, id: elections-campaign-contributions}
+    # TTC trips by kind of fare since 1985. Blocked by the portal's robots.txt too.
+    - {name: ttc_ridership_analysis, id: ttc-ridership-analysis}
 
 # --- Statistics Canada full-table downloads ----------------------------------
 statcan:
@@ -83,9 +144,33 @@ statcan:
     - {name: spending_by_function_by_component, id: 10100024}
     - {name: provincial_finance, id: 10100017}
     - {name: municipal_finance, id: 10100020}
+    # The same statement for each kind of public body, and all governments together.
+    - {name: all_governments_finance, id: 10100147}
+    - {name: federal_finance, id: 10100016}
+    - {name: college_university_finance, id: 10100019}
+    - {name: pension_plan_finance, id: 10100022}
+    - {name: government_business_finance, id: 10100023}
+    - {name: government_finance_annual, id: 10100172}  # federal, provincial and local, since 1990
+    - {name: accounts_reconciliation, id: 10100175}  # from the Public Accounts to the statistics
+    - {name: central_government_debt, id: 10100002}
+    - {name: liquor_revenue, id: 10100012}
+    - {name: cannabis_revenue, id: 10100165}
+    - {name: school_board_spending, id: 37100064}
+    - {name: university_revenue, id: 37100026}
+    - {name: employment_by_industry, id: 14100202}  # how many people governments employ
     - {name: population_quarterly, id: 17100009}  # Canada and provinces
     - {name: population_municipal, id: 17100155}  # every municipality, yearly (Toronto is 3520005)
     - {name: cpi_monthly, id: 18100004}
+    # Health: the books of hospitals and other health institutions, of nursing and
+    # residential care homes (publicly and privately run), and population by age.
+    - {name: health_institutions_finance, id: 10100018}
+    - {name: residential_care_public, id: 13100101}
+    - {name: residential_care_private, id: 13100102}
+    - {name: population_by_age, id: 17100005}
+    # Transit trips and fares by month: Canada since 2017, large agencies, and before 2017.
+    - {name: transit_monthly, id: 23100251}
+    - {name: transit_by_agency, id: 23100307}
+    - {name: transit_monthly_before_2017, id: 23100078}
 
 # --- Parliament of Canada ------------------------------------------------------
 parliament:
@@ -96,6 +181,8 @@ parliament:
   votes_url: "https://www.ourcommons.ca/members/en/votes/xml?s={session}"
   ballots_url: "https://www.ourcommons.ca/members/en/votes/{parliament}/{session}/{number}/xml"
   ballots: true  # how each member voted: one file per vote, fetched once
+  bill_url: "https://www.parl.ca/legisinfo/en/bill/{session}/{number}/json"
+  bill_details: true  # one file per bill, with its sponsor, which the lists leave blank
 
 # --- House of Commons members' expenses ---------------------------------------
 commons_expenses:
@@ -116,6 +203,19 @@ page_links:
     - name: cihi_health_spending
       start: https://www.cihi.ca/en/national-health-expenditure-trends
       files: 'nhex[^/]*\.(zip|xlsx)$'
+    # Federal and provincial finances since 1966-67. Each November's edition holds and
+    # revises every year. A script fills the page that lists the editions, so the address
+    # of a new one goes here.
+    - name: fiscal_reference_tables
+      start: https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html
+      files: '/frt-trf-\d\d-eng\.xlsx$'
+    # Contributions to parties, riding associations, candidates and contestants,
+    # one zipped CSV each: 2004 on as filed ("de") and as reviewed ("audt"), and
+    # the closed files for 1993 to 2004.
+    - name: elections_canada_contributions
+      start: https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e
+      files: '/fin/oda/[^/]*_e\.zip$'
+      stream: '/od_cntrbtn_'
     # Municipal finances after 2020. One CSV zip per year, all municipalities,
     # all schedules; Toronto is municipality 20002.
     - name: ontario_fir
@@ -188,6 +288,19 @@ reports:
       depth: 2
       files: '/cpc-pac/\d{4}/pdf/.*-eng\.pdf$'
       name_parts: 1
+    # Airport screening: annual and quarterly reports of the federal agency.
+    - name: catsa_reports
+      start: https://www.catsa-acsta.gc.ca/en/corporate-publications
+      follow: '/en/publications/[^/]*(annual-report-20\d\d|20\d\d-annual-report|quarterly-financial-report)$'
+      files: '/sites/default/files/.*\.pdf$'
+    # What tax breaks cost, as spreadsheets. Each edition covers eight years, the last ones
+    # as forecasts. The page that lists the editions links only their later parts.
+    - name: federal_tax_expenditures
+      start: https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures.html
+      derive: ['/(20\d\d)/part-8\.html$', '/\1.html']
+      follow: '/federal-tax-expenditures/20\d\d\.html$'
+      files: '/taxexp-depfisc[^/]*-eng\.xlsx$'
+      name_parts: 1
     # The salaries page fills its table from this public service (XML: every
     # senator, MP and office-holder rate, by date).
     - name: mp_salaries
@@ -196,6 +309,12 @@ reports:
           title: Indemnities, Salaries and Allowances (Library of Parliament)
           filename: salary-details.xml
           found_on: https://lop.parl.ca/en/parlinfo/people/indemnities
+
+    # Canada Health Transfer and the other major transfers, by province, ten years
+    # to next year's plan. One page, with a table per province.
+    - name: federal_major_transfers
+      documents:
+        - {url: "https://www.canada.ca/en/department-finance/programs/federal-transfers/major-federal-transfers.html", title: "Major federal transfers (Department of Finance)", filename: major-federal-transfers.html}
 
     # Ontario
     - name: auditor_general_ontario
@@ -329,6 +448,17 @@ reports:
         - {url: "https://www.toronto.ca/legdocs/mmis/2013/bu/bgrd/backgroundfile-54784.pdf", title: "Operating variance to 2012-09-30", filename: operating-2012-09-30-report--54784.pdf, period_end: "2012-09-30"}
         - {url: "https://www.toronto.ca/legdocs/mmis/2008/ex/bgrd/backgroundfile-13935.pdf", title: "Operating variance to 2007-12-31", filename: operating-2007-12-31-report--13935.pdf, period_end: "2007-12-31", date: "2008-06-17"}
 
+    # TTC budgets and accounts, from the City's site: the TTC's own site may not be
+    # copied (see ACCESS_LOG.md). Found with a web search, like the variance reports.
+    - name: toronto_transit_reports
+      documents:
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/bu/bgrd/backgroundfile-261481.pdf", title: "TTC budget notes 2026", filename: ttc-budget-notes-2026--261481.pdf}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2025/bu/bgrd/backgroundfile-252128.pdf", title: "TTC budget notes 2025", filename: ttc-budget-notes-2025--252128.pdf}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2024/bu/bgrd/backgroundfile-242096.pdf", title: "TTC budget notes 2024", filename: ttc-budget-notes-2024--242096.pdf}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2023/bu/bgrd/backgroundfile-230918.pdf", title: "TTC budget notes 2023", filename: ttc-budget-notes-2023--230918.pdf}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2022/bu/bgrd/backgroundfile-175370.pdf", title: "TTC budget notes 2022", filename: ttc-budget-notes-2022--175370.pdf}
+        - {url: "https://www.toronto.ca/legdocs/mmis/2026/ttc/bgrd/backgroundfile-287318.pdf", title: "TTC financial statements 2025 (draft)", filename: ttc-financial-statements-2025--287318.pdf}
+
     # Ontario MPPs since the 36th Parliament (1995, as far back as recorded votes):
     # one page per member, with party and riding history by date.
     - name: ola_members
@@ -349,3 +479,49 @@ reports:
         - {url: "https://loppublicservices.parl.ca/ParlinfowebAPI/Parliament/ListComplete", title: "Parliaments (Library of Parliament)", filename: parliaments.xml, found_on: "https://lop.parl.ca/en/parlinfo/parliament/parliaments"}
         - {url: "https://loppublicservices.parl.ca/ParlinfoWebApi/Person/GetPrimeMinisters", title: "Prime ministers (Library of Parliament)", filename: prime-ministers.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/primeministers"}
         - {url: "https://loppublicservices.parl.ca/ParlinfoWebAPI/Person/SearchAndRefine?expression=&refiners=5-4,", title: "Members of the House of Commons (Library of Parliament)", filename: members.xml, found_on: "https://lop.parl.ca/en/parlinfo/people/parliamentarians"}
+
+# --- Elections Ontario ---------------------------------------------------------
+# Political contributions since 2014, as bulk files. The list is the one the
+# download page shows. Switched off: the site's terms of use forbid scripts and
+# republishing without written consent. Only the owner sets permission: true,
+# once Elections Ontario has given it (see ACCESS_LOG.md).
+elections_ontario:
+  permission: false
+  page: https://finances.elections.on.ca/en/downloads
+  list_url: https://finances.elections.on.ca/api/bulk-data
+
+# --- Ontario travel, meal and hospitality expenses -----------------------------
+# Ministers, parliamentary assistants, their staff and senior public servants. The
+# page fills its table from one JSON file per fiscal year; its script has the years.
+ontario_expenses:
+  page: https://www.ontario.ca/page/travel-meal-and-hospitality-expenses
+  script_url: https://www.ontario.ca/libraries/travel-meal-hospitality/travel-meal-hospitality.js
+  file_url: https://files.ontario.ca/pd_annual_en/{year}/fiscal.json
+
+# --- Federal ethics registry ----------------------------------------------------
+# Declarations of ministers, their staff, office-holders and MPs, and the
+# Commissioner's orders and penalties: the registry's search, saved page by page.
+ethics_registry:
+  search_url: https://www.ethicscanada.ca/en/public-registry
+
+# --- Ontario lobbyists registry -------------------------------------------------
+# No bulk file is offered. The search is read page by page, then each registration
+# on it; one that has not changed is not read again. The first reading takes about
+# 16 hours; details: false leaves it at the list, which takes under an hour.
+ontario_lobbyists:
+  search_url: https://lobbyist.oico.on.ca/Pages/Public/PublicSearch/Default.aspx
+  details: true
+  statuses: [active]  # "any" adds the ended ones
+
+# --- Bank of Canada -------------------------------------------------------------
+# Interest rates, for context beside what governments pay on their debt. One file per
+# group with every month published. The names are ours, the codes the Bank's; list only
+# monthly series, because one request can hold only one kind of date.
+bank_of_canada:
+  observations_url: "https://www.bankofcanada.ca/valet/observations/{codes}/json"
+  groups:
+    - name: interest_rates
+      series:
+        policy_rate: STATIC_ATABLE_V39079  # target for the overnight rate, end of month
+        treasury_bill_3_month: V122531
+        bond_yield_over_10_years: V122487  # average of federal bonds

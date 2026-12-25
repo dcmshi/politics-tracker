@@ -46,6 +46,25 @@ Then: collapse long tables behind "Browse records"; in-page links.
 Captions: finding first, then what/where/when/unit; no cause unless a source states it. Units: real per person for spending trends; per $100 for mix; nominal for budgets, contracts, grants; counts beside contract dollars. Label lines directly. Missing data: leave the gap AND label it. Partial years: hollow marker or lighter bar "to September", never in a change figure. Phones: up to 4 stacked small multiples, else selector; tooltips never hold essential facts. Accessibility: keep table view; never colour alone; keyboard access to chart selection.
 Avoid: pie (9-11 sectors), dual axes, NOMINATE-style scatter (reads as ideology; in Canada first dimension is government vs opposition), log scales for lay readers (prefer labelled bands), treemap for "how much bigger", stacking the three governments.
 
+### Forms and their jobs (added 2026-12-25)
+
+From an audit of every chart on every page, on a desktop and a phone, in both themes.
+
+- **Against a plan**: draw the difference, not the two amounts. On an axis of whole budgets, a department $5 billion under its approval looks the same as one on target. Both amounts stay in words under the name. Neither side is coloured as good or bad. Ordered by the difference.
+- **Change by sector**: open on where each sector stood ten years ago and stands now, per person after inflation (`LinePanels`). The chart uses the rule of `long_run()` in `export/headlines.py`, so it shows what its headline says; a line cut by a change in counting starts at the cut and says so. "Every year" keeps the small multiples.
+- **Monthly and quarterly lines** carry a 12-month (4-quarter) average in front of thin raw lines: a March peak is accounting, not a trend. No average is taken across a gap or a break.
+- **Parts of a whole over time** are columns, one per period. Areas draw values between two years that nobody published, and cannot show a break. Breaks are dashed lines through the columns.
+- **Governments of very different size** never share one axis of totals: each gets a plot and a scale of its own, and the chart says so. This is decided from the data (ten times or more) and only for governments; the two lines of the salary list differ as much, and that gap is the point.
+- **Extreme years** are drawn in full by default. Where one or two years are three times the middle one and the line came back, the reader can scale to the usual years; the others are then marked at the edge with their value. No broken axes and no log scales.
+- **Organizations by size** open on ranked bars with each one's largest program; the boxes are the second view. The sector colours pass the colour-blindness check only between neighbours in a stack, and boxes put any two side by side.
+- **Flows** become two lists of bars, money in and money out, where the screen is too narrow for the diagram.
+- **Years on an axis** stand under their own values and carry their own names ("2025–26"). Years that start on different days (April, January) are read together, each under its own name.
+- **The pandemic years** are outlined and named behind every line about one government. The span is in `governments.json`, from `PANDEMIC_YEARS`. It is a mark, not an explanation.
+- **Reading values**: every chart answers to a pointer, a finger and the arrow keys. The tooltip of a line gives the period, every line's value, the unit and how it is counted. Small multiples read the same year in every panel.
+- **Colour checks** (validator of the `dataviz` skill, 2026-12-25): the three governments pass in any order in both themes (worst pair 10.9 light, 12.9 dark; at least 8 is needed). The eight sector hues pass in stack order (13.5 and 11.4). In any order they fail (1.8 and 1.0), so do not use them in maps, scatter plots or small multiples. The greys fail the chroma test by design: they mean "context".
+
+`npm run validate-data` also checks what a chart needs of its data: dates ascend, stacked parts cover the same periods, are never negative and are counted one way.
+
 ### One count per figure (added 2026-12-24)
 
 - Every total, share, per-person figure and change names how it is counted, with the total a share is of. The words come from `BASES` in `export/sources.py`, never from a page.

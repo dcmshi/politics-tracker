@@ -278,6 +278,20 @@ def test_records_dated_ahead_move_no_date(export_with):
     assert [day for day, _ in years[0]["points"]] == ["2025-01-01"]
 
 
+def test_a_budget_for_a_year_not_over_is_not_data_up_to_its_last_day(export_with):
+    pages = export_with(
+        "about,toronto",
+        "INSERT INTO core.load_log VALUES ('toronto.operating_budget', 'core.spending', 1, TIMESTAMP '2026-06-01')",
+        """INSERT INTO core.spending (level, source, fiscal_year, period_start, period_end, grain, organization, measure, amount)
+            SELECT 'toronto', 'toronto.operating_budget', y::VARCHAR, make_date(y, 1, 1), make_date(y, 12, 31), 'year',
+                'Parks', 'budget', 5e6 FROM (VALUES (2025), (2026)) AS t(y)""",
+    )
+    (row,) = pages["about"]["sources"]
+    assert (row["covers"], row["data_through"]) == ("2025 to 2026", None)
+    source = pages["toronto"]["spending_timeline"]["sources"][0]
+    assert (source["covers"], source["as_of"]) == ("2025 to 2026", None)
+
+
 def test_a_year_the_price_index_only_starts_in_has_no_average():
     con = duckdb.connect()
     con.execute("CREATE SCHEMA core")

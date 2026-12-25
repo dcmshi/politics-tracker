@@ -39,6 +39,7 @@
 	import * as fmt from '#lib/design/format.ts';
 	import EmptyState from './EmptyState.svelte';
 	import LevelTag from './LevelTag.svelte';
+	import ScrollArea from './ScrollArea.svelte';
 	import SourceFooter from './SourceFooter.svelte';
 
 	interface Props {
@@ -176,6 +177,8 @@
 			)
 		);
 	}
+	/** Text this long gets a wide column, or one cell would make its row a screen tall. */
+	const LONG = 160;
 	const safe = (url: unknown) => typeof url === 'string' && /^https?:\/\//.test(url);
 </script>
 
@@ -193,8 +196,7 @@
 			</button>
 		</div>
 
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex (lets keyboard users scroll a wide table) -->
-		<div class="scroll" tabindex="0" role="region" aria-label={caption}>
+		<ScrollArea label={caption} tall>
 			<table>
 				<caption class="visually-hidden">{caption}</caption>
 				<thead>
@@ -218,7 +220,7 @@
 						<tr>
 							{#each columns as c (c.key)}
 								{const v = $derived(r.original[c.key])}
-								<td class={{ num: isNumeric(c), wide: c.wide, date: c.format === 'date' }} title={c.format === 'cad_compact' ? fmt.cadFull(v as number) : undefined}>
+								<td class={{ num: isNumeric(c), wide: c.wide, long: c.wide && typeof v === 'string' && v.length > LONG, date: c.format === 'date' }} title={c.format === 'cad_compact' ? fmt.cadFull(v as number) : undefined}>
 									{#if c.custom && cell}
 										{@render cell(r.original, c)}
 									{:else if c.format === 'level' && v}
@@ -236,7 +238,7 @@
 					{/each}
 				</tbody>
 			</table>
-		</div>
+		</ScrollArea>
 
 		<div class="foot">
 			<span aria-live="polite">
@@ -288,21 +290,11 @@
 	}
 	input {
 		width: 100%;
-		border: 1px solid var(--axis);
-		border-radius: var(--radius);
-		background: var(--surface);
-		padding: 0.35rem 0.7rem;
-		font-size: var(--text-sm);
-	}
-	input::placeholder {
-		color: var(--ink-2);
-		opacity: 1;
-	}
-	.scroll {
-		overflow-x: auto;
 	}
 	table {
-		border-collapse: collapse;
+		/* Not collapsed: borders would scroll away from headings that stay. */
+		border-collapse: separate;
+		border-spacing: 0;
 		width: 100%;
 		font-size: var(--text-sm);
 		line-height: 1.4;
@@ -313,11 +305,31 @@
 		border-bottom: 1px solid var(--axis);
 		padding: var(--s2) var(--s3);
 		font-weight: 600;
+		background: var(--surface);
+		position: sticky;
+		top: 0;
+		z-index: 2;
+	}
+	/* What a row is about stays in view while its figures scroll by. */
+	th:first-child,
+	td:first-child {
+		position: sticky;
+		left: 0;
+		background: var(--surface);
+	}
+	th:first-child {
+		z-index: 3;
+	}
+	td:first-child {
+		z-index: 1;
 	}
 	th button {
 		all: unset;
 		cursor: pointer;
 		white-space: nowrap;
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap);
 	}
 	th button:focus-visible {
 		outline: 2px solid var(--accent);
@@ -343,6 +355,9 @@
 	td.wide {
 		min-width: 14rem;
 	}
+	td.long {
+		min-width: 30rem;
+	}
 	.date {
 		white-space: nowrap;
 	}
@@ -351,7 +366,8 @@
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
-	tbody tr:hover {
+	tbody tr:hover,
+	tbody tr:hover td:first-child {
 		background: var(--surface-2);
 	}
 	.none {
@@ -362,6 +378,17 @@
 	@media (max-width: 40rem) {
 		.framed {
 			padding: var(--s4);
+		}
+		td:first-child {
+			min-width: 6.5rem;
+			max-width: 10rem;
+			overflow-wrap: anywhere;
+		}
+		td.long {
+			min-width: 20rem;
+		}
+		.tools label {
+			flex: 1 1 100%;
 		}
 	}
 </style>

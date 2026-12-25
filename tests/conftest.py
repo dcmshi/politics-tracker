@@ -10,7 +10,6 @@ import jsonschema
 import pytest
 
 import export.__main__ as exporter
-import ingest.__main__ as runner
 from ingest import common, ontario, parliament
 
 FIXTURES = Path(__file__).with_name("fixtures")
@@ -45,7 +44,7 @@ def raw_dir(tmp_path, monkeypatch):
     """An empty stand-in for data/raw/, used by every module that reads it."""
     raw = tmp_path / "data" / "raw"
     raw.mkdir(parents=True)
-    for module in (common, runner, ontario):
+    for module in (common, ontario):
         monkeypatch.setattr(module, "RAW_DIR", raw)
     monkeypatch.setattr(parliament, "ROOT", tmp_path)
     return raw

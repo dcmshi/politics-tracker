@@ -1,3 +1,4 @@
+<!-- Money in and out of one pot, from one government and one year. A narrow screen gets the same amounts as two lists of bars. -->
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import type { SankeyData } from '#lib/data/types.ts';
@@ -6,6 +7,7 @@
 	import type { ChartTheme } from '#lib/design/theme.svelte.ts';
 	import Chart from './Chart.svelte';
 	import ChartFrame from './ChartFrame.svelte';
+	import Bars from './marks/Bars.svelte';
 	import { altText, tipRow, tipTitle, tooltip } from './options.ts';
 
 	interface Props {
@@ -25,6 +27,28 @@
 		}))
 	);
 	type Row = (typeof rows)[number];
+
+	/** Bars until the page knows it is wide, so the figures are there before any script runs. */
+	let wide = $state(false);
+	$effect(() => {
+		const query = matchMedia('(min-width: 72rem)');
+		const set = () => (wide = query.matches);
+		set();
+		query.addEventListener('change', set);
+		return () => query.removeEventListener('change', set);
+	});
+	/** Links into the pot, and links out of it. */
+	const sides = $derived.by(() => {
+		const links = data?.links ?? [];
+		const pots = new Set(links.map((l) => l.target).filter((id) => links.some((l) => l.source === id)));
+		const list = (key: 'source' | 'target', other: 'source' | 'target') =>
+			links.filter((l) => pots.has(l[other])).map((l) => ({ label: names.get(l[key]) ?? l[key], value: l.value })).sort((a, b) => b.value - a.value);
+		return [
+			{ title: 'Money in', bars: list('source', 'target') },
+			{ title: 'Money out', bars: list('target', 'source') }
+		];
+	});
+	const largest = $derived(Math.max(0, ...sides.flatMap((s) => s.bars.map((b) => b.value))));
 
 	const option = $derived((t: ChartTheme) => ({
 		textStyle: { fontFamily: t.font },
@@ -77,5 +101,21 @@
 	empty={!rows.length}
 	table={{ columns, rows }}
 >
-	<Chart {option} {height} minWidth={820} label={altText('Flow diagram', title, data, description)} />
+	{#if wide}
+	<Chart {option} {height} label={altText('Flow diagram', title, data, description)} />
+	{:else}
+		{#each sides as side (side.title)}
+			<div>
+				<h4>{side.title}</h4>
+				<Bars max={largest} bars={side.bars.map((b) => ({ ...b, text: fmt.cadCompact(b.value) }))} />
+			</div>
+		{/each}
+	{/if}
 </ChartFrame>
+
+<style>
+	h4 {
+		margin: 0 0 var(--s2);
+		font-size: var(--text-sm);
+	}
+</style>

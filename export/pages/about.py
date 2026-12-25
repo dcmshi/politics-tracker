@@ -24,6 +24,7 @@ def loaded_sources(db):
     for row in db.rows("source_status"):
         if row["source"] in DERIVED:
             continue
+        row["data_through"] = db.reached(row["data_through"])
         info = SOURCES.get(row["source"], {})
         rows.append(
             {

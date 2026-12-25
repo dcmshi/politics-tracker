@@ -70,6 +70,8 @@ def _stage_contracts(con, path):
             reference_number, owner_org, {_english("owner_org_title")} AS organization,
             -- Ids without any digit ("NULL", "N/A", "Acquisition Card") are not ids.
             CASE WHEN regexp_matches(procurement_id, '[0-9]') THEN trim(procurement_id) END AS procurement_id,
+            -- One id is typed in several ways: "W8485-04-QH10" and "W8485-04QH10", "F7048" and "f7048".
+            regexp_replace(replace(lower(procurement_id), '_x000d_', ''), '[^a-z0-9]', '', 'g') AS procurement_key,
             trim(vendor_name) AS vendor_name, vendor_postal_code, buyer_name,
             {_date("contract_date")} AS contract_date,
             {_date("contract_period_start")} AS contract_period_start,
@@ -115,7 +117,7 @@ def _link_contract_rows(con):
     """
     con.execute("""
         CREATE OR REPLACE TEMP TABLE contract_groups AS
-        SELECT row_id, row_id AS group_id, owner_org || ':' || procurement_id AS id_key,
+        SELECT row_id, row_id AS group_id, owner_org || ':' || procurement_key AS id_key,
             -- NULL link values must not match each other, so they become unique.
             coalesce(CASE WHEN NOT is_increment AND original_value > 0
                 THEN original_value::VARCHAR END, 'row' || row_id) AS by_original,
@@ -124,12 +126,12 @@ def _link_contract_rows(con):
             coalesce(CASE WHEN NOT is_increment
                 THEN vendor_key || contract_period_start END, 'row' || row_id) AS by_start,
             CASE WHEN owner_org = 'dnd-mdn' AND length(procurement_id) >= 8
-                    AND bool_or(is_total_amendment) OVER (PARTITION BY owner_org, procurement_id)
+                    AND bool_or(is_total_amendment) OVER (PARTITION BY owner_org, procurement_key)
                 -- A later running total already includes Defence's earlier
                 -- increments, even after the supplier was renamed or replaced.
                 THEN 'all'
                 WHEN bool_or(is_total_amendment)
-                    OVER (PARTITION BY owner_org, procurement_id, vendor_key)
+                    OVER (PARTITION BY owner_org, procurement_key, vendor_key)
                 THEN coalesce(vendor_key, 'row' || row_id)
                 -- Otherwise Defence increments only merge when repeated exactly.
                 WHEN is_increment THEN concat_ws('|', vendor_key, contract_date, contract_value)
@@ -137,7 +139,7 @@ def _link_contract_rows(con):
         FROM (SELECT *, NOT is_increment AND coalesce(instrument_type, 'A') = 'A' AS is_total_amendment
               FROM contract_rows)
         WHERE procurement_id IS NOT NULL
-        QUALIFY count(*) OVER (PARTITION BY owner_org, procurement_id) > 1
+        QUALIFY count(*) OVER (PARTITION BY owner_org, procurement_key) > 1
     """)
     # Spread the smallest row id along the links until nothing changes.
     while True:
@@ -192,7 +194,7 @@ def load_contracts(con):
     _link_contract_rows(con)
     con.execute("""
         CREATE OR REPLACE TABLE raw.federal_contracts AS
-        SELECT r.* EXCLUDE (row_id, vendor_key, is_increment),
+        SELECT r.* EXCLUDE (row_id, vendor_key, procurement_key, is_increment),
             -- Reference numbers are unique within a department.
             r.owner_org || ':' || first_value(r.reference_number) OVER (
                 PARTITION BY coalesce(g.group_id, r.row_id) ORDER BY r.row_id) AS contract_id,
@@ -298,6 +300,67 @@ NO_AGREEMENT_NUMBER = (
 )
 
 
+# One number is typed in several ways: "000015688" and "15688", "AMP-PAM - 1074" and "AMP-PAM-1074".
+AGREEMENT_KEY = "ltrim(trim(regexp_replace(lower(agreement_number), '[^a-z0-9]+', '-', 'g'), '-'), '0')"
+# Research councils and Canadian Heritage, which reuse or split agreement numbers across awards.
+NUMBERS_REUSED = "('nserc-crsng', 'sshrc-crsh', 'cihr-irsc', 'pch')"
+
+
+def _join_grant_reports(con):
+    """Give reports of one agreement one grant_id where its number or its recipient was reworded.
+
+    A department gives an agreement one ref_number and numbers the amendments under it, so rows
+    with the same ref_number are one agreement ("Ryerson University" became "Toronto Metropolitan
+    University"). A few departments used one again for something else, so the rows must also share
+    the recipient, the agreement number, or the start date together with the value or a part of
+    the number. The councils reuse references freely, even for one person's next award, so theirs
+    are left as they are. Works on the temp table grant_reports.
+    """
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE grant_links AS
+        WITH reports AS (
+            SELECT DISTINCT owner_org, ref_number, grant_id, agreement_key, agreement_number,
+                agreement_start_date, agreement_value,
+                -- Longer than recipient_key: many names begin with "Canadian" or "University".
+                left(regexp_replace(strip_accents(lower(recipient_legal_name)), '[^a-z0-9]', '', 'g'), 12) AS recipient,
+                nullif(regexp_extract(agreement_number, '[0-9]{{4,}}'), '') AS number_part
+            FROM grant_reports WHERE NOT reports_additions AND owner_org NOT IN {NUMBERS_REUSED}
+            WINDOW same_reference AS (PARTITION BY owner_org, ref_number)
+            QUALIFY min(grant_id) OVER same_reference <> max(grant_id) OVER same_reference
+        )
+        SELECT DISTINCT a.grant_id, b.grant_id AS other_id
+        FROM reports a JOIN reports b USING (owner_org, ref_number)
+        WHERE a.grant_id <> b.grant_id AND (
+            a.recipient = b.recipient OR a.agreement_key = b.agreement_key
+            OR (a.agreement_start_date = b.agreement_start_date AND (
+                a.agreement_value = b.agreement_value OR a.agreement_number IS NULL OR b.agreement_number IS NULL
+                OR contains(a.agreement_number, b.number_part) OR contains(b.agreement_number, a.number_part))))
+    """)
+    con.execute(
+        "CREATE OR REPLACE TEMP TABLE grant_groups AS SELECT DISTINCT grant_id, grant_id AS group_id FROM grant_links"
+    )
+    # Spread the first id in the alphabet along the links until nothing changes.
+    while True:
+        con.execute("""
+            CREATE OR REPLACE TEMP TABLE joined_groups AS
+            SELECT g.grant_id, least(g.group_id, min(o.group_id)) AS group_id
+            FROM grant_groups g JOIN grant_links l USING (grant_id) JOIN grant_groups o ON o.grant_id = l.other_id
+            GROUP BY g.grant_id, g.group_id
+        """)
+        changed = con.execute("""
+            SELECT count(*) FROM joined_groups j JOIN grant_groups g USING (grant_id)
+            WHERE j.group_id <> g.group_id
+        """).fetchone()[0]
+        con.execute("CREATE OR REPLACE TEMP TABLE grant_groups AS FROM joined_groups")
+        if not changed:
+            break
+    con.execute("""
+        UPDATE grant_reports SET grant_id = g.group_id FROM grant_groups g
+        WHERE grant_reports.grant_id = g.grant_id AND g.group_id <> g.grant_id
+    """)
+    con.execute("DROP TABLE grant_links; DROP TABLE grant_groups; DROP TABLE joined_groups")
+
+
 def load_grants(con):
     """Proactive Disclosure of Grants and Contributions.
 
@@ -310,6 +373,8 @@ def load_grants(con):
       Canadian Heritage reuse or split agreement numbers across separate awards,
       so for them (and for placeholders such as "N/A" and numbers shared by many
       recipients) the ref_number identifies the award.
+    - The number or the recipient's name is often reworded in an amendment. Rows with
+      the same ref_number are joined again (see _join_grant_reports).
     - A few agreements are renewed under the same number (TRIUMF's five-year
       contribution). An original (amendment 0) that starts once everything
       before it has ended is a new agreement, with ":2", ":3"... in its id.
@@ -337,6 +402,7 @@ def load_grants(con):
             federal_riding_number, {_english("prog_name_en")} AS prog_name_en,
             trim(agreement_title_en) AS agreement_title_en,
             CASE WHEN NOT {NO_AGREEMENT_NUMBER} THEN trim(agreement_number) END AS agreement_number,
+            CASE WHEN NOT {NO_AGREEMENT_NUMBER} THEN {AGREEMENT_KEY} END AS agreement_key,
             TRY_CAST(agreement_value AS DOUBLE) AS agreement_value,
             {_date("agreement_start_date")} AS agreement_start_date,
             {_date("agreement_end_date")} AS agreement_end_date,
@@ -347,20 +413,26 @@ def load_grants(con):
             regexp_matches(ref_number, 'Qrt[1-4]-[0-9]{{6}}$') AS has_total
         FROM read_csv({sql_path(path)}, {CSV_OPTIONS})
     """)
-    con.execute("""
-        CREATE OR REPLACE TABLE raw.federal_grants AS
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE grant_reports AS
         WITH shared AS (
-            SELECT owner_org, agreement_number FROM grant_rows
-            WHERE NOT reports_additions AND agreement_number IS NOT NULL
+            SELECT owner_org, agreement_key FROM grant_rows
+            WHERE NOT reports_additions AND agreement_key IS NOT NULL
             GROUP BY ALL HAVING count(DISTINCT recipient_key) > 5
-        ), keyed AS (
+        ), named AS (
             SELECT g.*, CASE
-                WHEN g.agreement_number IS NULL OR s.agreement_number IS NOT NULL
-                    OR g.owner_org IN ('nserc-crsng', 'sshrc-crsh', 'cihr-irsc', 'pch')
+                WHEN g.agreement_key IS NULL OR s.agreement_key IS NOT NULL
+                    OR g.owner_org IN {NUMBERS_REUSED}
                     THEN g.owner_org || ':' || g.ref_number
                 WHEN g.reports_additions THEN g.owner_org || ':' || g.agreement_number
-                ELSE concat_ws(':', g.owner_org, g.agreement_number, g.recipient_key) END AS base_id
-            FROM grant_rows g LEFT JOIN shared s USING (owner_org, agreement_number)
+                ELSE concat_ws(':', g.owner_org, g.agreement_number, g.recipient_key) END AS own_id,
+                own_id = concat_ws(':', g.owner_org, g.agreement_number, g.recipient_key) AS has_number
+            FROM grant_rows g LEFT JOIN shared s USING (owner_org, agreement_key)
+        ), keyed AS (
+            SELECT * EXCLUDE (own_id, has_number), CASE WHEN has_number
+                THEN min(own_id) OVER (PARTITION BY has_number, owner_org, agreement_key, recipient_key)
+                ELSE own_id END AS base_id
+            FROM named
         ), renewals AS (
             SELECT *, NOT reports_additions AND amendment_number = 0
                 AND agreement_start_date > max(agreement_start_date) OVER earlier
@@ -374,35 +446,38 @@ def load_grants(con):
                 ORDER BY agreement_start_date, agreement_end_date, ref_number, amendment_number
                 ROWS UNBOUNDED PRECEDING) AS term
             FROM renewals
-        ), identified AS (
-            SELECT * EXCLUDE (recipient_key, base_id, is_renewal, term),
-                base_id || CASE WHEN term > 1 THEN ':' || term ELSE '' END AS grant_id
-            FROM terms
         )
-        SELECT *,
+        SELECT * EXCLUDE (base_id, is_renewal, term),
+            base_id || CASE WHEN term > 1 THEN ':' || term ELSE '' END AS grant_id
+        FROM terms
+    """)
+    _join_grant_reports(con)
+    con.execute("""
+        CREATE OR REPLACE TABLE raw.federal_grants AS
+        SELECT * EXCLUDE (recipient_key, agreement_key),
             row_number() OVER (PARTITION BY grant_id
                 ORDER BY has_total DESC, amendment_number DESC,
                     coalesce(amendment_date, agreement_start_date) DESC NULLS LAST,
                     ref_number DESC, agreement_value DESC, recipient_legal_name, prog_name_en) = 1 AS is_latest
-        FROM identified
+        FROM grant_reports
     """)
-    con.execute("DROP TABLE grant_rows")
+    con.execute("DROP TABLE grant_rows; DROP TABLE grant_reports")
     replace_source(
         con,
         "core.grants",
         "federal.grants",
         f"""
         WITH numbered AS (
-            SELECT *, split_part(ref_number, '-', 1) AS office,
+            SELECT *, split_part(ref_number, '-', 1) AS office, coalesce(agreement_number, grant_id) AS claim,
                 regexp_extract(ref_number, '20[0-9]{{2}}-20[0-9]{{2}}-Qrt[1-4]') AS quarter,
-                row_number() OVER (PARTITION BY grant_id, office, quarter, amendment_number, amendment_date,
+                row_number() OVER (PARTITION BY claim, office, quarter, amendment_number, amendment_date,
                     agreement_start_date, agreement_value ORDER BY ref_number) AS copy
             FROM raw.federal_grants WHERE reports_additions
         ), reported AS (
             -- When the department split in 2019, both halves reported some of the same
-            -- amounts (references 910A-... and 1910-...). Those count once.
+            -- amounts (references 910A-... and 1910-..., or 0420-...). Those count once.
             SELECT * FROM numbered
-            QUALIFY row_number() OVER (PARTITION BY grant_id, quarter, amendment_number, amendment_date,
+            QUALIFY row_number() OVER (PARTITION BY claim, quarter, amendment_number, amendment_date,
                 agreement_start_date, agreement_value, copy ORDER BY office) = 1
         ), additions AS (
             SELECT grant_id,
@@ -440,7 +515,7 @@ def load_grants(con):
                 ELSE g.agreement_start_date END AS agreement_date, g.agreement_end_date AS end_date,
             coalesce(a.value, g.agreement_value) AS value, '{path.name}' AS source_file
         FROM raw.federal_grants g LEFT JOIN additions a USING (grant_id)
-        WHERE g.is_latest
+        WHERE g.is_latest AND (a.grant_id IS NOT NULL OR NOT g.reports_additions)
     """,
     )
 

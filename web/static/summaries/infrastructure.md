@@ -7,8 +7,8 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/infrastructure/
 - Data (JSON): https://public-money-tracker.onrender.com/data/infrastructure.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/infrastructure.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
-- Data through: 2026-12-24. Each section gives its own date.
+- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Data through: 2026-12-25. Each section gives its own date.
 
 **Costliest project on each list: Federal, Ontario Line (Investing in Canada Infrastructure Program Funding) ($7 billion); Ontario, Trillium Health Partners - Broader Redevelopment Project-Mississauga Hospital Site ($14.1 billion).**
 
@@ -70,7 +70,7 @@ Period: Newest list.
 | Calgary Green Line Light Rail Transit Project | $1,455,691,222 | Green Infrastructure Stream |
 | Expo and Millennium Upgrade Program | $1,429,220,000 | — |
 
-Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-24. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
+Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-25. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
 
 ### Ontario
 
@@ -116,7 +116,7 @@ Counted as: published project cost.
 | Federal | 20,807 | 18,349 | 1,442 | 1,016 | 0 | 20,807 | $207,556,359,572 | 834 |
 | Ontario | 6,283 | 4,307 | 1,007 | 923 | 46 | 3,991 | $81,643,145,722 | 835 |
 
-Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-24. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
+Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-25. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
 
 Source: [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects), data as of 2026-09-14. Ontario's own share of each project's cost is not published.
 
@@ -159,7 +159,7 @@ Period: 2026–2035 capital plan.
 | Scarborough-Agincourt (22) | $30,677,000 |
 | Scarborough-Guildwood (24) | $17,653,340 |
 
-Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026, data as of 2026-12-31. Most large projects, such as transit vehicles, water mains and road repair, are labelled “City Wide” even when the work is in particular places.
+Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026. Most large projects, such as transit vehicles, water mains and road repair, are labelled “City Wide” even when the work is in particular places.
 
 ## Also in the data file
 

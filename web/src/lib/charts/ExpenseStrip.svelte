@@ -130,13 +130,6 @@
 		font-size: var(--text-xs);
 		font-weight: 550;
 	}
-	input {
-		border: 1px solid var(--axis);
-		border-radius: var(--radius);
-		background: var(--surface);
-		padding: 0.3rem 0.6rem;
-		width: 11rem;
-	}
 	.plot,
 	.axis {
 		position: relative;

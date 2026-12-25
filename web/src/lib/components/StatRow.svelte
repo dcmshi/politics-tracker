@@ -4,12 +4,16 @@
 	import StatCard from './StatCard.svelte';
 	let { stats }: { stats: Stat[] } = $props();
 	const FIRST = 3;
+	/** Cards to a row, so that no row ends in a hole: 5 are 3 and 2, or one row where there is room. */
+	const n = $derived(stats.length);
+	const medium = $derived(n === 4 ? 2 : Math.min(n, 3));
+	const wide = $derived(n <= 5 ? n : Math.ceil(n / 2));
 	let all = $state(false);
 </script>
 
 {#if stats.length}
 	<div>
-		<dl class={{ three: stats.length === 6, all }}>
+		<dl class={{ all }} style:--medium={medium} style:--wide={wide}>
 			{#each stats as stat (stat.key)}<StatCard {stat} />{/each}
 		</dl>
 		{#if stats.length > FIRST}
@@ -22,27 +26,31 @@
 
 <style>
 	dl {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+		--per-row: var(--medium);
+		display: flex;
+		flex-wrap: wrap;
 		gap: 1px;
 		background: var(--rule);
 		border: 1px solid var(--rule);
 		border-radius: var(--radius);
 		overflow: hidden;
 	}
+	dl > :global(*) {
+		flex: 1 1 calc(100% / var(--per-row) - 1px);
+		min-width: 0;
+	}
 	.btn {
 		display: none;
 		margin-top: var(--s2);
 	}
-	/* Six cards fill two rows of three instead of leaving a hole. */
-	@media (min-width: 64rem) {
-		.three {
-			grid-template-columns: repeat(3, 1fr);
+	@media (min-width: 75rem) {
+		dl {
+			--per-row: var(--wide);
 		}
 	}
 	@media (max-width: 40rem) {
 		dl {
-			grid-template-columns: minmax(0, 1fr);
+			--per-row: 1;
 		}
 		dl:not(.all) > :global(:nth-child(n + 4)) {
 			display: none;

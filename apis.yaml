@@ -1,0 +1,304 @@
+# Official APIs of the three governments: what each offers, and whether the project uses it.
+# Every one was called on 2026-12-25, a few requests each, unless "why" says otherwise.
+#
+# It is a file of its own because sources.yaml is a list of what the spiders fetch, one
+# section per spider, and most of these are not fetched. tests/test_apis.py checks it.
+#
+#   status  used     the project reads it; "backs" names the spider, or spider/dataset, in sources.yaml
+#           later    works and would add something; nothing is built
+#           blocked  the publisher keeps scripts away, or a key or permission is needed
+#           unused   nothing the project needs, or a file does the same job better
+#   auth    none, or what has to be asked for; the project holds no keys but the one in .env.example
+#   robots  what robots.txt of the host said that day
+#   terms   as in LICENCES in export/sources.py; "not stated" where none were found
+
+apis:
+  # --- Federal ---
+  - name: Statistics Canada, Web Data Service
+    government: federal
+    url: https://www150.statcan.gc.ca/t1/wds/rest
+    offers: Release and correction dates of every table, single series, and links to whole tables
+    format: JSON (POST for most methods); tables as zipped CSV
+    auth: none
+    limits: 25 requests a second per address, 50 in all; some methods answer nothing from midnight to 8:30 Eastern
+    robots: allowed, crawl delay of 2 seconds
+    terms: Statistics Canada Open Licence
+    status: used
+    backs: [statcan]
+    why: One request (getCubeMetadata) tells which tables were released since the last pull, and only those are fetched. Single series are not used, because the loaders read whole tables.
+  - name: Bank of Canada, Valet
+    government: federal
+    url: https://www.bankofcanada.ca/valet
+    offers: Interest rates, bond yields, exchange rates and federal securities outstanding, daily to monthly
+    format: JSON, CSV or XML; several series in one request if their dates are of one kind
+    auth: none
+    limits: none stated in numbers; the terms forbid getting round any limit
+    robots: allowed
+    terms: Bank of Canada terms of use; reuse allowed with credit, and changes must be said
+    status: used
+    backs: [bank_of_canada/interest_rates]
+    why: Shows at what rates the federal government could borrow, beside what it pays in interest.
+  - name: LEGISinfo
+    government: federal
+    url: https://www.parl.ca/legisinfo/en/bills/json
+    offers: Bills by session, and each bill in full at /legisinfo/en/bill/{session}/{number}/json
+    format: JSON or XML, one list per session, no pages
+    auth: none
+    limits: none stated
+    robots: allowed
+    terms: Parliament of Canada, Important Notices; see the table of terms in ACCESS_LOG.md
+    status: used
+    backs: [parliament]
+    why: The lists leave every sponsor blank. The file of each bill has the sponsor, with role and riding, and the bill it was carried over from.
+  - name: House of Commons, open data
+    government: federal
+    url: https://www.ourcommons.ca/en/open-data
+    offers: Votes, members, constituencies, ministers, parliamentary secretaries, party standings and petitions
+    format: XML, JSON or CSV by adding the format to a page's address
+    auth: none
+    limits: none stated
+    robots: allowed, but not its searches (/PublicationSearch/, /Search/)
+    terms: Speaker's Permission; see the table of terms in ACCESS_LOG.md
+    status: used
+    backs: [parliament, commons_expenses]
+    why: Votes, ballots and quarterly expenses are read from it. The lists of members and ministers cover those in office only, and ParlInfo has them all since 1867.
+  - name: Library of Parliament, ParlInfo service
+    government: federal
+    url: https://loppublicservices.parl.ca/ParlinfoWebApi
+    offers: Every member, minister and parliament since 1867, and pay by date
+    format: XML
+    auth: none
+    limits: none stated
+    robots: no robots.txt (HTTP 404)
+    terms: Library of Parliament; permission asked for, see ACCESS_LOG.md
+    status: used
+    backs: [reports/parlinfo, reports/mp_salaries]
+    why: Not documented for outside use; it is what the ParlInfo pages themselves read.
+  - name: Parliamentary Budget Officer, publications service
+    government: federal
+    url: https://rest-393962616e6b.pbo-dpb.ca/publications
+    offers: Every publication with its dates, abstract and files
+    format: JSON, in pages
+    auth: none
+    limits: none stated
+    robots: no robots.txt (HTTP 404)
+    terms: not stated
+    status: used
+    backs: [pbo]
+    why: The office offers no service for the figures inside its reports.
+  - name: Open Canada, CKAN catalogue
+    government: federal
+    url: https://open.canada.ca/data/api/3/action
+    offers: The files of every federal dataset with their dates (package_show, package_search)
+    format: JSON
+    auth: none
+    limits: none stated
+    robots: allowed, crawl delay of 20 seconds
+    terms: Open Government Licence - Canada
+    status: used
+    backs: [canada_open_data]
+    why: A file is fetched again only when its date changes. The contracts file (655 MB) had been replaced that same morning, so it is probably fetched at every pull.
+  - name: Open Canada, CKAN datastore
+    government: federal
+    url: https://open.canada.ca/data/api/3/action/datastore_search
+    offers: Rows of tables such as the contracts disclosure, with filters and a row count
+    format: JSON, up to 32,000 rows a request by CKAN's own default
+    auth: none
+    limits: none stated; datastore_search_sql is switched off
+    robots: allowed, crawl delay of 20 seconds
+    terms: Open Government Licence - Canada
+    status: later
+    why: Rows carry no date of change, so amended and withdrawn ones could not be found without reading them all. The row count of one request could check that a file came down whole.
+  - name: Registered charities (T3010 returns) in the Open Canada datastore
+    government: federal
+    url: https://open.canada.ca/data/api/3/action/package_search?q=registered+charities+T3010
+    offers: Every charity's return by year (one dataset a year), with its registration number, financial statement and gifts to other charities
+    format: CSV, or JSON from the datastore
+    auth: none
+    limits: none stated
+    robots: allowed, crawl delay of 20 seconds
+    terms: Open Government Licence - Canada
+    status: later
+    why: Could show how much of a grant recipient's income is public money, if the financial table splits it so (not opened). Other tables name directors and should be left out.
+  - name: GC InfoBase
+    government: federal
+    url: https://www.tbs-sct.canada.ca/ems-sgd/edb-bdd/index-eng.html
+    offers: Departments' spending, staff and results, as shown in the InfoBase site
+    format: not documented
+    auth: none known
+    limits: unknown
+    robots: not readable; the site answers scripts with a security check (HTTP 403)
+    terms: Open Government Licence - Canada, for the same data as files
+    status: blocked
+    why: No public API was found, by search or by request. The data behind it is on Open Canada as files, which the project reads (gc_infobase).
+  - name: CanadaBuys tender, award and contract notices
+    government: federal
+    url: https://canadabuys.canada.ca/opendata/pub/
+    offers: Open tenders daily, awards and contract history
+    format: CSV; no JSON service. The Open Contracting (OCDS) feed was a pilot on the site CanadaBuys replaced
+    auth: none
+    limits: crawl delay of 5 seconds for the bots it admits
+    robots: disallowed for every bot not named
+    terms: Open Government Licence - Canada
+    status: blocked
+    why: Awards and contract history come from the approved browser step. Tender notices would need the owner's approval as well.
+  - name: Federal geospatial services (geo.ca, Statistics Canada, GeoGratis)
+    government: federal
+    url: https://geo.statcan.gc.ca/geo_wa/rest/services
+    offers: Boundaries of census areas and ridings, and transit systems with federal money, as map layers
+    format: ArcGIS REST (JSON, GeoJSON)
+    auth: none
+    limits: none stated
+    robots: no robots.txt at geo.statcan.gc.ca; geogratis.gc.ca forbids API addresses with a query
+    terms: Statistics Canada Open Licence; Open Government Licence - Canada
+    status: later
+    why: No page draws a map of ridings today. For one, take the boundary file of federal electoral districts from Open Canada once, for the representation order the grants use, and simplify it.
+  - name: Senate of Canada
+    government: federal
+    url: https://sencanada.ca/en/in-the-chamber/votes/
+    offers: Senators, votes and expenses as web pages
+    format: HTML; no data format was found by asking for one
+    auth: none
+    limits: none stated
+    robots: nothing disallowed
+    terms: Senate of Canada; non-commercial use with credit
+    status: unused
+    why: There is no API. Expenses are read from the pages (senate_expenses); Senate votes could be read the same way.
+  - name: Elections Canada
+    government: federal
+    url: https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e
+    offers: Contributions as bulk files, and election results
+    format: zipped CSV
+    auth: none
+    limits: none stated
+    robots: allowed, except /pol/can/sof/efr/
+    terms: Elections Canada; see LICENCES in export/sources.py
+    status: unused
+    why: There is no API. The bulk files are read by page_links (elections_canada_contributions).
+
+  # --- Ontario ---
+  - name: Ontario Data Catalogue, CKAN catalogue and datastore
+    government: ontario
+    url: https://data.ontario.ca/api/3/action
+    offers: The files of every Ontario dataset with exact dates, and rows of stored tables
+    format: JSON
+    auth: none, but permission would be needed
+    limits: crawl delay of 10 seconds
+    robots: disallowed (/api/), so it was not called
+    terms: Open Government Licence - Ontario
+    status: blocked
+    why: The dataset pages are read instead, at up to two requests a file. With permission, one request a dataset would do, with dates to the second.
+  - name: Legislative Assembly of Ontario
+    government: ontario
+    url: https://www.ola.org/en/office-assembly/library-research/data-resources
+    offers: Debates and committee transcripts by speaker, members' contact details, and monthly lists of government publications
+    format: CSV, XLSX and JSON files; the page speaks of APIs but describes none
+    auth: none
+    limits: none stated
+    robots: allowed
+    terms: Legislative Assembly of Ontario; excerpts for non-commercial use with credit
+    status: later
+    why: Bills and votes are not among the files and stay read from pages. The transcripts of the Public Accounts and Estimates committees could show what was said about a program.
+  - name: Ontario GeoHub and Land Information Ontario map services
+    government: ontario
+    url: https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA
+    offers: Provincial map layers
+    format: ArcGIS REST (JSON)
+    auth: none
+    limits: none stated
+    robots: no robots.txt at the service; geohub.lio.gov.on.ca asks for 60 seconds between pages
+    terms: Open Government Licence - Ontario
+    status: later
+    why: Only for maps by riding or health unit, which no page has.
+  - name: Ontario e-Laws
+    government: ontario
+    url: https://www.ontario.ca/laws
+    offers: Statutes and regulations
+    format: web pages; the addresses tried for a data service do not exist (HTTP 404)
+    auth: none
+    limits: none stated
+    robots: allowed, crawl delay of 1 second
+    terms: Ontario.ca; non-commercial use with credit
+    status: unused
+    why: Two Acts are needed, and reports fetches them (mpp_salary_statute).
+  - name: Ontario 511
+    government: ontario
+    url: https://511on.ca/developers/doc
+    offers: Road work and closures now
+    format: JSON or XML
+    auth: a free key, by registering ("Invalid Key" without one)
+    limits: 10 calls a minute, according to its documentation
+    robots: not read, because nothing is fetched
+    terms: not read
+    status: unused
+    why: Carries no money.
+  - name: Metrolinx Open Data
+    government: ontario
+    url: https://api.openmetrolinx.com/OpenDataAPI/
+    offers: GO Transit and UP Express service in real time
+    format: JSON or XML
+    auth: a key, by registering
+    limits: not read
+    robots: not read, because nothing is fetched
+    terms: not read
+    status: unused
+    why: Carries no money.
+
+  # --- Toronto ---
+  - name: Toronto Open Data, CKAN catalogue and datastore
+    government: toronto
+    url: https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action
+    offers: The files of every City dataset with dates; rows of stored tables, whole at /datastore/dump/{id}
+    format: JSON; the dump as CSV
+    auth: none
+    limits: none stated; datastore_search_sql is refused
+    robots: /api/ is allowed, and nothing forbids /datastore/dump/; /dataset/*/resource/*/download/* is disallowed
+    terms: Open Government Licence - Toronto
+    status: used
+    backs: [toronto_open_data]
+    why: Stored tables are taken whole by dump. Rows carry no date of change, so there is nothing to ask for in part. None of the files robots.txt blocks is a stored table under another address.
+  - name: Toronto council meetings (parts of the meeting system on the open data portal)
+    government: toronto
+    url: https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/package_show?id=city-council-and-committees-meeting-schedule-reports
+    offers: Every council and committee meeting since December 2006, declared conflicts of interest and attendance
+    format: CSV by datastore dump
+    auth: none
+    limits: none stated
+    robots: allowed
+    terms: Open Government Licence - Toronto
+    status: used
+    backs: [toronto_open_data/council_meeting_schedule, toronto_open_data/council_declared_interests, toronto_open_data/council_attendance]
+    why: Dates the council votes that the voting record leaves undated. The meeting numbers are those in the agenda items.
+  - name: Toronto council meeting system (TMMIS)
+    government: toronto
+    url: https://secure.toronto.ca/council/
+    offers: Agendas, reports and decisions
+    format: web pages
+    auth: none known
+    limits: refuses scripts
+    robots: not readable (HTTP 403)
+    terms: City of Toronto website; permission needed to copy
+    status: blocked
+    why: No API or list of agenda attachments was found on the open data portal. Only the City Clerk can open it.
+  - name: Toronto map services
+    government: toronto
+    url: https://gis.toronto.ca/arcgis/rest/services
+    offers: Wards, zoning, roads, works under way and other layers
+    format: ArcGIS REST (JSON, GeoJSON)
+    auth: none
+    limits: none stated
+    robots: none served (the address redirects)
+    terms: Open Government Licence - Toronto, for the layers on the open data portal
+    status: unused
+    why: The layers looked at carry no costs, and the site has the ward boundaries.
+  - name: Toronto Police Service, public safety data portal
+    government: toronto
+    url: https://services.arcgis.com/S9th0jAJ7bqgIRjw/arcgis/rest/services
+    offers: The police budget by year from 2020 to 2026 and by command, spending by division, and staff by rank
+    format: ArcGIS REST (JSON, GeoJSON), in pages
+    auth: none
+    limits: none stated
+    robots: none served (HTTP 403); the portal's pages ask for 60 seconds between requests
+    terms: Open Government Licence - Ontario, according to the portal; not checked
+    status: later
+    why: The City's portal copies the same tables, which the project reads. This is the place to look if a new year is late there.

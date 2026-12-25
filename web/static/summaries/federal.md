@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/federal/
 - Data (JSON): https://public-money-tracker.onrender.com/data/federal.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/federal.schema.json
-- Loaded from the publishers: 2026-12-24T10:50:31Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-09-30. Each section gives its own date.
 
 **Federal spending per person rose 26% after inflation between 2015-16 and 2025-26, to $13,266.**
@@ -417,7 +417,7 @@ Source: [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www1
 ## Also in the data file
 
 - `programs`: 1,208 programs, with budget and actual
-- `payees`: 1,000 of 23,431 payments to named payees
+- `payees`: 1,000 of 24,122 payments to named payees
 
 ## Licences
 
@@ -429,6 +429,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
 | [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
+| [Public Accounts of Canada, acquisition of land, buildings and works](https://open.canada.ca/data/en/dataset/8776785b-445c-42bb-bb53-c29a1bff44dd) | Open Government Licence – Canada |
 | [Public Accounts of Canada, professional and special services](https://open.canada.ca/data/en/dataset/ac597ff8-ee13-48c3-b315-42e528090af2) | Open Government Licence – Canada |
 | [Public Accounts of Canada, transfer payments](https://open.canada.ca/data/en/dataset/69bdc3eb-e919-4854-bc52-a435a3e19092) | Open Government Licence – Canada |
 | [GC InfoBase, results indicators](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |

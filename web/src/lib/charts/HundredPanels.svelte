@@ -74,7 +74,7 @@
 	}
 	.panels {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(17.25rem, 1fr));
 		gap: var(--s5);
 	}
 	/* The flag sits at the far end of the line, apart from the government's name. */
@@ -108,7 +108,7 @@
 	li,
 	.axis {
 		display: grid;
-		grid-template-columns: 9.5rem 1fr 2.4rem;
+		grid-template-columns: 8.5rem 1fr 2.2rem;
 		gap: var(--s2);
 		align-items: center;
 		font-size: var(--text-sm);

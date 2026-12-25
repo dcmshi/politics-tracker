@@ -8,8 +8,8 @@
 	let { page }: { page: PageName } = $props();
 	/** Files the export writes beside each other: see export/access.py. */
 	const file = (path: string) => asset(path as Parameters<typeof asset>[0]);
-	const json = $derived(file(`/data/${page}.json`));
-	const markdown = $derived(file(`/summaries/${page}.md`));
+	const json = $derived(file(`data/${page}.json`));
+	const markdown = $derived(file(`summaries/${page}.md`));
 </script>
 
 <svelte:head>

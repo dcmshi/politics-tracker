@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/politicians/
 - Data (JSON): https://public-money-tracker.onrender.com/data/politicians.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/politicians.schema.json
-- Loaded from the publishers: 2026-12-24T06:13:40Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-12-16. Each section gives its own date.
 
 **Half of MPs had total office expenses above $523,192 in 2025-26; the middle 80% ranged from $429,929 to $611,690.**
@@ -219,7 +219,7 @@ Source: [Pay rates checked by hand](https://www.ourcommons.ca/boie/en/by-laws-an
 - `people`: 592 sitting members, with pay and expenses, in order of name
 - `dissent`: 117 of 533 votes with the most members against their own party
 - `votes`: 1,334 of 27,046 recorded votes
-- `scorecards`: 4,040 voting records by member
+- `scorecards`: 4,029 voting records by member
 - `bills`: 1,500 of 5,372 bills
 - `ontario_pay_rules`: 25 positions whose pay Ontario law sets
 - `council_expenses`: 642 Toronto council expenses by member and year

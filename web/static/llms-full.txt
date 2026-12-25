@@ -30,7 +30,7 @@ Every page of the site has a Markdown summary and a JSON data file, made togethe
 
 - [Catalogue](https://public-money-tracker.onrender.com/data/index.json): Every data file with its contents, governments, sources, licences, ways of counting, dates, size and JSON Schema. Start here.
 - [Where public money goes in Canada](https://public-money-tracker.onrender.com/data/overview.json): Where each $100 goes, the federal balance, and spending by the three governments side by side. 54 KB.
-- [Government of Canada](https://public-money-tracker.onrender.com/data/federal.json): Federal spending by month, sector, department and type, budgets, results and payees. 472 KB.
+- [Government of Canada](https://public-money-tracker.onrender.com/data/federal.json): Federal spending by month, sector, department and type, budgets, results and payees. 473 KB.
 - [Ontario](https://public-money-tracker.onrender.com/data/ontario.json): Provincial spending by quarter, sector and ministry, plans, suppliers and the public salary list. 1.0 MB.
 - [City of Toronto](https://public-money-tracker.onrender.com/data/toronto.json): What the City spends, the budgets it approves and where its money comes from. 255 KB.
 - [Explore the spending](https://public-money-tracker.onrender.com/data/explore.json): From a whole government down to a sector, organization, program, type of spending and single records, for any year. 2 KB.
@@ -41,7 +41,7 @@ Every page of the site has a Markdown summary and a JSON data file, made togethe
 - [Politicians](https://public-money-tracker.onrender.com/data/politicians.json): What members are paid, how their expenses spread, and how parties vote. 2.5 MB.
 - [Votes on public money](https://public-money-tracker.onrender.com/data/votes.json): Budget, supply and tax votes, by party. Voting for money is not the same as being responsible for it. 37 KB.
 - [Grants by riding](https://public-money-tracker.onrender.com/data/ridings.json): Federal grants by the riding their recipient is based in, and how many can be tied to one. 657 KB.
-- [About the data](https://public-money-tracker.onrender.com/data/about.json): Every way of counting side by side, and every source with its years, licence and limits. 55 KB.
+- [About the data](https://public-money-tracker.onrender.com/data/about.json): Every way of counting side by side, and every source with its years, licence and limits. 105 KB.
 - [Who governed when](https://public-money-tracker.onrender.com/data/governments.json): Prime ministers, premiers and mayors with their terms, for the bands behind lines over time. 7 KB.
 - [Infrastructure projects of one government](https://public-money-tracker.onrender.com/data/infrastructure/{level}.json): Each project with its status, dates, cost and municipality, costliest first. 2 files, 3.0 MB in all.
 - [Votes on public money of one government](https://public-money-tracker.onrender.com/data/votes/{level}.json): Every bill or motion on money, each vote on it, and how each member voted. 3 files, 1.6 MB in all.
@@ -74,6 +74,10 @@ The data belongs to its publishers. The catalogue gives the licence of each sour
 - [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor): The office's reports carry this copyright notice. We found no terms of use on its site.
 - [CIHI Terms of Use](https://www.cihi.ca/en/about-cihi/terms-of-use): Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute credited as the source. Any other use needs its written permission.
 - [City of Toronto, copyright information](https://www.toronto.ca/home/copyright-information/): The website may not be copied or published without the copyright owner's written permission, except as copyright law allows.
+- [Elections Canada, Important Notices](https://www.elections.ca/content.aspx?section=pri&document=index&lang=e): Non-commercial reproduction is free if accurate, with the title and author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs permission. Open Canada lists the same files under the Open Government Licence – Canada.
+- [Conflict of Interest and Ethics Commissioner, Important Notices](https://www.ethicscanada.ca/en/important-notices): Non-commercial copying is free if accurate, with the Commissioner's Office named as the source, and not shown as official or endorsed. Commercial redistribution needs written permission.
+- [© Office of the Integrity Commissioner of Ontario, no terms given](https://www.oico.on.ca/en/policies): The office's sites carry this copyright notice. We found no terms of use on them.
+- [Canada.ca Terms and Conditions](https://www.canada.ca/en/transparency/terms.html): Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs written permission.
 
 ## Contribute
 
@@ -508,7 +512,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/federal/
 - Data (JSON): https://public-money-tracker.onrender.com/data/federal.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/federal.schema.json
-- Loaded from the publishers: 2026-12-24T10:50:31Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-09-30. Each section gives its own date.
 
 **Federal spending per person rose 26% after inflation between 2015-16 and 2025-26, to $13,266.**
@@ -918,7 +922,7 @@ Source: [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www1
 ## Also in the data file
 
 - `programs`: 1,208 programs, with budget and actual
-- `payees`: 1,000 of 23,431 payments to named payees
+- `payees`: 1,000 of 24,122 payments to named payees
 
 ## Licences
 
@@ -930,6 +934,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
 | [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
+| [Public Accounts of Canada, acquisition of land, buildings and works](https://open.canada.ca/data/en/dataset/8776785b-445c-42bb-bb53-c29a1bff44dd) | Open Government Licence – Canada |
 | [Public Accounts of Canada, professional and special services](https://open.canada.ca/data/en/dataset/ac597ff8-ee13-48c3-b315-42e528090af2) | Open Government Licence – Canada |
 | [Public Accounts of Canada, transfer payments](https://open.canada.ca/data/en/dataset/69bdc3eb-e919-4854-bc52-a435a3e19092) | Open Government Licence – Canada |
 | [GC InfoBase, results indicators](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Open Government Licence – Canada |
@@ -1492,7 +1497,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/toronto/
 - Data (JSON): https://public-money-tracker.onrender.com/data/toronto.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/toronto.schema.json
-- Loaded from the publishers: 2026-12-24T10:50:31Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2025-12-31. Each section gives its own date.
 
 **City of Toronto spending per person rose 10% after inflation between 2023 and 2025, to $4,864.**
@@ -1674,7 +1679,7 @@ Period: 2026. The 15 largest of 30.
 | Toronto Paramedic Services | $451,281,675 | 2.5% |
 | Seniors Services & Long-Term Care | $451,130,810 | 2.5% |
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31. “Planned at start” is the plan approved at the start of the year. Negative entries, such as accounting offsets, are netted within each organization.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026. “Planned at start” is the plan approved at the start of the year. Negative entries, such as accounting offsets, are netted within each organization.
 
 City of Toronto spending in total, counted each way. These are the same subject, never to be added:
 
@@ -1721,7 +1726,7 @@ Period: 2026.
 | Contribution From Reserves/Reserve Funds | $1,823,093,701 |
 | Federal Subsidies | $1,261,811,470 |
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31. The file does not show property tax on its own line. Charges between divisions are left out here.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026. The file does not show property tax on its own line. Charges between divisions are left out here.
 
 City of Toronto spending in total, counted each way. These are the same subject, never to be added:
 
@@ -1771,9 +1776,9 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 17 periods.
 | 2025 | $5,542 | $1,603 |
 | 2026 | $5,451 | $1,580 |
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
 
-Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026, data as of 2026-12-31. The first year of each ten-year plan. No complete plan is published for 2014.
+Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026. The first year of each ten-year plan. No complete plan is published for 2014.
 
 Do not add the operating and capital budgets: Part of the operating budget is money set aside for capital projects, so adding the two would count it twice.
 
@@ -2853,10 +2858,10 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Data (JSON): https://public-money-tracker.onrender.com/data/contracts.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/contracts.schema.json
-- Loaded from the publishers: 2026-12-24T11:06:14Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-11-30. Each section gives its own date.
 
-**97 of 349,217 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.**
+**97 of 349,097 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.**
 
 Counted as: the full value of contracts when signed. Total: $150 billion (2021-22 to 2025-26).
 
@@ -2876,18 +2881,18 @@ Counted as: the full value of contracts when signed. Total: $150 billion (2021-2
 
 |  | Value | Period | Before | Counted as | Source |
 | --- | --- | --- | --- | --- | --- |
-| Federal contracts signed | $18,303,289,033 | 2025-26 | $50,313,340,881 (2024-25) | the full value of contracts when signed | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
+| Federal contracts signed | $18,282,014,361 | 2025-26 | $50,303,084,268 (2024-25) | the full value of contracts when signed | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Federal value awarded without competition | 27.8% | 2025-26 | 7.8% (2024-25) | the full value of contracts when signed. Total: $18.3 billion (2025-26) | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Growth of federal contracts after award | 32.6% | Signed 2017-18 to 2025-26 | — | the full value of contracts when signed. Total: $193 billion (value at award) | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Federal contracts to former public servants on a pension | 1,042 | 2021-22 to 2025-26 | — | the full value of contracts when signed | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) |
 | Toronto contracts awarded | $2,670,715,776 | 2025 | $2,092,811,391 (2024) | contract ceilings at award | [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/) |
-| Federal grants and contributions agreed | $51,946,038,987 | 2025-26 | $66,824,626,678 (2024-25) | the full value of agreements when signed | [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) |
+| Federal grants and contributions agreed | $51,874,011,773 | 2025-26 | $66,654,193,727 (2024-25) | the full value of agreements when signed | [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) |
 
 ## Federal contracts by size
 
 Commitments at their full value when signed. Never add them to spending.
 
-97 of 349,217 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.
+97 of 349,097 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.
 
 Counted as: the full value of contracts when signed. Total: $150 billion (2021-22 to 2025-26).
 
@@ -2895,11 +2900,11 @@ Period: 2021-22 to 2025-26.
 
 | Size | Contracts | Value | Share of contracts | Share of value | Awarded without competition | Awarded after an advance notice |
 | --- | --- | --- | --- | --- | --- | --- |
-| Under $25,000 | 168,681 | $2,756,582,452 | 48.3% | 1.8% | $1,072,999,258 | $4,825,917 |
-| $25,000 to $100,000 | 116,504 | $5,764,539,783 | 33.4% | 3.8% | $1,579,363,823 | $47,034,677 |
-| $100,000 to $1 million | 53,614 | $15,848,271,009 | 15.3% | 10.6% | $2,619,194,265 | $346,917,662 |
-| $1 million to $10 million | 9,250 | $24,350,712,510 | 2.6% | 16.2% | $3,737,726,200 | $1,023,258,012 |
-| $10 million to $100 million | 1,071 | $24,701,502,727 | 0.3% | 16.5% | $4,722,921,415 | $449,027,004 |
+| Under $25,000 | 168,646 | $2,755,970,662 | 48.3% | 1.8% | $1,072,884,731 | $4,825,917 |
+| $25,000 to $100,000 | 116,465 | $5,762,392,744 | 33.4% | 3.8% | $1,579,138,725 | $47,000,371 |
+| $100,000 to $1 million | 53,579 | $15,835,384,797 | 15.3% | 10.6% | $2,616,295,818 | $346,917,662 |
+| $1 million to $10 million | 9,242 | $24,328,813,080 | 2.6% | 16.2% | $3,731,596,200 | $1,023,258,012 |
+| $10 million to $100 million | 1,068 | $24,653,881,562 | 0.3% | 16.4% | $4,711,766,879 | $449,027,004 |
 | $100 million or more | 97 | $76,600,496,716 | 0.0% | 51.1% | $15,445,334,625 | $2,422,542,022 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Entries with no positive value are left out. A deal held jointly by two suppliers can be listed once under each, and then counts twice. Purchases of $10,000 or less are not in the chart: 1,938,794 of them, worth $1.4 billion, in 2025.
@@ -2916,17 +2921,17 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
 | Period | Federal |
 | --- | --- |
-| 2015-16 | $23,279,985,928 |
-| 2016-17 | $20,901,333,950 |
-| 2017-18 | $31,128,004,362 |
-| 2018-19 | $18,335,686,886 |
-| 2019-20 | $29,118,570,469 |
-| 2020-21 | $28,567,236,311 |
-| 2021-22 | $27,538,449,564 |
-| 2022-23 | $21,913,241,973 |
-| 2023-24 | $31,913,546,130 |
-| 2024-25 | $50,313,340,881 |
-| 2025-26 | $18,303,289,033 |
+| 2015-16 | $23,225,393,766 |
+| 2016-17 | $20,866,691,097 |
+| 2017-18 | $31,101,253,762 |
+| 2018-19 | $18,329,030,333 |
+| 2019-20 | $29,111,254,507 |
+| 2020-21 | $28,560,074,594 |
+| 2021-22 | $27,517,124,580 |
+| 2022-23 | $21,889,623,702 |
+| 2023-24 | $31,904,855,034 |
+| 2024-25 | $50,303,084,268 |
+| 2025-26 | $18,282,014,361 |
 
 Dollars of each year, not adjusted for inflation. Newest 11 of 14 periods.
 
@@ -3001,8 +3006,8 @@ Counted as: the full value of contracts when signed; contract ceilings at award.
 | 2019-20 | 23.3% |
 | 2020-21 | 30.4% |
 | 2021-22 | 32.8% |
-| 2022-23 | 23.1% |
-| 2023-24 | 19.0% |
+| 2022-23 | 23.2% |
+| 2023-24 | 18.9% |
 | 2024-25 | 7.8% |
 | 2025-26 | 27.8% |
 
@@ -3032,15 +3037,15 @@ Counted as: the full value of contracts when signed.
 
 | Period | Competitive contracts | Contracts after an advance notice | Contracts without competition | Not stated |
 | --- | --- | --- | --- | --- |
-| 2017-18 | 49,959 | 549 | 17,675 | 800 |
-| 2018-19 | 51,406 | 688 | 18,606 | 46 |
-| 2019-20 | 48,034 | 545 | 19,996 | 2 |
-| 2020-21 | 43,598 | 431 | 19,452 | 20 |
-| 2021-22 | 46,150 | 432 | 20,163 | 15 |
-| 2022-23 | 49,261 | 430 | 22,407 | 0 |
-| 2023-24 | 49,187 | 573 | 23,042 | 0 |
-| 2024-25 | 44,676 | 560 | 22,958 | 0 |
-| 2025-26 | 48,287 | 583 | 23,310 | 0 |
+| 2017-18 | 49,936 | 549 | 17,665 | 800 |
+| 2018-19 | 51,388 | 687 | 18,605 | 46 |
+| 2019-20 | 48,008 | 545 | 19,992 | 2 |
+| 2020-21 | 43,578 | 431 | 19,448 | 20 |
+| 2021-22 | 46,137 | 432 | 20,159 | 15 |
+| 2022-23 | 49,243 | 430 | 22,401 | 0 |
+| 2023-24 | 49,173 | 573 | 23,038 | 0 |
+| 2024-25 | 44,656 | 559 | 22,953 | 0 |
+| 2025-26 | 48,256 | 583 | 23,306 | 0 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
 
@@ -3054,15 +3059,15 @@ Counted as: the full value of contracts when signed. Total: $18.3 billion (2025-
 
 | Period | Competitive contracts | Contracts after an advance notice | Contracts without competition | Not stated |
 | --- | --- | --- | --- | --- |
-| 2017-18 | $27,962,027,260 | $263,885,554 | $2,826,999,761 | $75,091,787 |
-| 2018-19 | $14,609,071,158 | $1,229,362,255 | $2,494,315,043 | $2,938,431 |
-| 2019-20 | $17,804,362,908 | $4,526,209,163 | $6,787,564,957 | $433,441 |
-| 2020-21 | $19,552,952,008 | $315,328,145 | $8,696,006,640 | $2,949,518 |
-| 2021-22 | $17,938,173,309 | $569,477,262 | $9,030,256,714 | $542,279 |
-| 2022-23 | $16,551,943,074 | $291,568,479 | $5,069,730,421 | $0 |
-| 2023-24 | $25,247,194,348 | $613,233,600 | $6,053,118,182 | $0 |
-| 2024-25 | $43,752,220,296 | $2,628,471,560 | $3,932,649,024 | $0 |
-| 2025-26 | $13,028,593,816 | $190,835,182 | $5,083,860,034 | $0 |
+| 2017-18 | $27,949,228,321 | $263,885,554 | $2,813,048,101 | $75,091,787 |
+| 2018-19 | $14,602,712,113 | $1,229,234,842 | $2,494,144,947 | $2,938,431 |
+| 2019-20 | $17,797,760,855 | $4,526,209,163 | $6,786,851,048 | $433,441 |
+| 2020-21 | $19,550,760,952 | $315,328,145 | $8,691,035,979 | $2,949,518 |
+| 2021-22 | $17,929,437,724 | $569,477,262 | $9,017,667,316 | $542,279 |
+| 2022-23 | $16,529,112,265 | $291,568,479 | $5,068,942,958 | $0 |
+| 2023-24 | $25,244,152,390 | $613,233,600 | $6,047,469,044 | $0 |
+| 2024-25 | $43,742,826,288 | $2,628,437,255 | $3,931,820,726 | $0 |
+| 2025-26 | $13,007,987,454 | $190,835,182 | $5,083,191,724 | $0 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
 
@@ -3076,10 +3081,10 @@ Period: 2021-22 to 2025-26.
 
 | Name | Number |
 | --- | --- |
-| Number not stated (set apart, not compared) | 138,877 |
+| Number not stated (set apart, not compared) | 138,782 |
 | One bid | 61,116 |
 | Two bids | 11,195 |
-| Three bids | 13,605 |
+| Three bids | 13,604 |
 | Four or more bids | 12,768 |
 
 Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Competitive contracts only. Departments often leave the number blank or enter zero, so the true share with one bid is not known. Buying from a pre-qualified supplier list can also be recorded as one bid.
@@ -3164,7 +3169,7 @@ Source: [CanadaBuys, contract history](https://open.canada.ca/data/en/dataset/4f
 
 ## Federal contracts that grew the most
 
-2,982 federal contracts at least doubled after award; the largest increase was from $920 million to $3.5 billion.
+2,986 federal contracts at least doubled after award; the largest increase was from $920 million to $3.5 billion.
 
 Counted as: the full value of contracts when signed.
 
@@ -3313,17 +3318,17 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
 | Period | Federal |
 | --- | --- |
-| 2015-16 (incomplete) | $17,142,611,030 |
-| 2016-17 (incomplete) | $30,432,894,107 |
-| 2017-18 (incomplete) | $45,147,465,859 |
-| 2018-19 | $71,587,509,927 |
-| 2019-20 | $63,677,241,127 |
-| 2020-21 | $85,443,759,483 |
-| 2021-22 | $56,339,138,182 |
-| 2022-23 | $51,678,636,916 |
-| 2023-24 | $102,672,526,210 |
-| 2024-25 | $66,824,626,678 |
-| 2025-26 | $51,946,038,987 |
+| 2015-16 (incomplete) | $15,702,948,995 |
+| 2016-17 (incomplete) | $29,102,564,518 |
+| 2017-18 (incomplete) | $44,524,601,156 |
+| 2018-19 | $69,978,583,315 |
+| 2019-20 | $62,640,824,738 |
+| 2020-21 | $84,355,838,936 |
+| 2021-22 | $55,555,646,566 |
+| 2022-23 | $51,393,723,896 |
+| 2023-24 | $101,681,111,298 |
+| 2024-25 | $66,654,193,727 |
+| 2025-26 | $51,874,011,773 |
 
 Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
@@ -3341,7 +3346,7 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 | 2024 | $95,151,557 |
 | 2025 | $100,995,801 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 Source: [City of Toronto, community grants](https://open.toronto.ca/dataset/community-grants-allocations/), covers 2010 to 2025, data as of 2025-12-31. In 2019 the amounts for two school food charities look swapped at the source.
 
@@ -3361,7 +3366,7 @@ Period: 2018-19 to 2025-26.
 | --- | --- | --- |
 | NEXTSTAR ENERGY INC. | $15,056,000,000 | 2 agreements |
 | PowerCo Canada Inc. | $13,853,475,083 | 2 agreements |
-| Government of Quebec | $9,760,415,520 | 20 agreements |
+| Government of Quebec | $9,610,715,520 | 19 agreements |
 | Government of Ontario - Ministry of Health and Long-Term Care | $8,577,441,049 | 8 agreements |
 | First Nations Health Authority | $8,208,001,673 | 9 agreements |
 | MINISTRE DES FINANCES DU QUÉBEC | $7,590,920,780 | 33 agreements |
@@ -3369,13 +3374,13 @@ Period: 2018-19 to 2025-26.
 | Canada Foundation for Innovation | $5,625,004,987 | 3 agreements |
 | Government of British Columbia - Ministry of Health | $4,077,065,351 | 13 agreements |
 | Government of Alberta | $3,686,751,422 | 18 agreements |
-| City of Toronto | $2,891,191,384 | 86 agreements |
+| City of Toronto | $2,873,297,295 | 85 agreements |
 | Government of Alberta - Ministry of Health | $2,728,066,444 | 10 agreements |
 | CREE NATION GOVERNMENT | $2,571,472,515 | 56 agreements |
-| PROVINCE OF ONTARIO | $2,387,404,448 | 122 agreements |
+| PROVINCE OF ONTARIO | $2,381,788,283 | 121 agreements |
 | MINISTRY OF CHILDREN, COMMUNITY AND SOCIAL SERVICES | $2,342,974,552 | 1 agreement |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies paid only if the plants produce. Yearly batch totals for unnamed people are left out. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies paid only if the plants produce. Yearly batch totals for unnamed people are left out. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Federal grants by department
 
@@ -3389,23 +3394,23 @@ Period: 2018-19 to 2025-26.
 
 | Name | Amount | Note |
 | --- | --- | --- |
-| Indigenous Services Canada | $133,365,324,137 | 4,501 agreements |
-| Innovation, Science and Economic Development Canada | $58,467,784,806 | 31,312 agreements |
+| Indigenous Services Canada | $133,217,572,496 | 4,499 agreements |
+| Innovation, Science and Economic Development Canada | $57,198,690,701 | 31,273 agreements |
 | Department of Housing, Infrastructure and Communities | $46,974,080,095 | 2,080 agreements |
 | Crown-Indigenous Relations and Northern Affairs Canada | $43,244,970,673 | 2,709 agreements |
-| Global Affairs Canada | $32,374,847,254 | 10,577 agreements |
+| Global Affairs Canada | $31,479,287,988 | 10,366 agreements |
 | Veterans Affairs Canada | $30,797,714,586 | 1,995 agreements |
 | Health Canada | $30,056,519,812 | 1,417 agreements |
-| Immigration, Refugees and Citizenship Canada | $20,506,601,384 | 2,204 agreements |
-| Employment and Social Development Canada | $20,407,348,770 | 293,187 agreements |
+| Immigration, Refugees and Citizenship Canada | $20,470,706,869 | 2,200 agreements |
+| Employment and Social Development Canada | $18,706,736,425 | 293,016 agreements |
 | Canadian Heritage | $15,652,835,830 | 87,279 agreements |
-| Natural Resources Canada | $13,664,574,814 | 7,174 agreements |
+| Natural Resources Canada | $13,645,758,565 | 7,167 agreements |
 | Social Sciences and Humanities Research Council of Canada | $11,732,381,394 | 48,688 agreements |
-| Transport Canada | $11,113,294,976 | 44,058 agreements |
-| Public Safety Canada | $8,945,086,841 | 2,382 agreements |
+| Transport Canada | $10,254,769,471 | 43,979 agreements |
+| Public Safety Canada | $8,958,819,996 | 2,382 agreements |
 | Canadian Institutes of Health Research | $8,890,048,093 | 27,343 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Federal grants by program
 
@@ -3421,21 +3426,21 @@ Period: 2018-19 to 2025-26.
 | --- | --- | --- |
 | Electric Vehicle Battery Manufacturers | $27,709,475,083 | 2 agreements |
 | Treaties and Aboriginal Government | $26,407,771,559 | 633 agreements |
-| International Development Assistance Program | $20,383,153,114 | 1,633 agreements |
+| International Development Assistance Program | $19,844,410,904 | 1,578 agreements |
 | Investing in Canada Infrastructure Program | $16,806,978,793 | 12 agreements |
 | Shared Health Priorities Initiative | $15,668,112,549 | 28 agreements |
-| Reaching Home | $11,844,025,228 | 669 agreements |
+| Reaching Home | $11,781,062,702 | 650 agreements |
 | Tripartite Health Governance | $8,205,622,618 | 1 agreement |
 | Child and Family Services | $7,732,529,222 | 180 agreements |
 | Canadian Health Systems and Programs | $6,615,340,804 | 220 agreements |
-| Settlement | $6,062,690,904 | 1,429 agreements |
+| Settlement | $6,026,796,389 | 1,425 agreements |
 | Canada-Québec Accord Grant | $5,702,661,000 | 8 agreements |
 | Canada Foundation For Innovation | $5,624,954,987 | 2 agreements |
 | Insight research | $5,483,885,137 | 13,161 agreements |
 | Community Infrastructure | $4,694,636,970 | 289 agreements |
 | Investigator-Initiated Research | $4,582,197,788 | 5,677 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Program names as published. One program can appear under several names. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Program names as published. One program can appear under several names. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Federal grants by type of recipient
 
@@ -3449,24 +3454,24 @@ Period: 2018-19 to 2025-26.
 
 | Name | Amount | Note |
 | --- | --- | --- |
-| Indigenous recipients | $129,147,593,766 | 21,444 agreements |
-| Government | $99,099,115,172 | 22,500 agreements |
-| Not-for-profit organizations and charities | $86,077,230,252 | 197,604 agreements |
-| For-profit organizations | $69,469,639,239 | 205,374 agreements |
-| Not stated | $69,376,864,659 | 156,111 agreements |
-| Other | $55,280,627,502 | 12,555 agreements |
-| Individual or sole proprietorships | $23,016,714,990 | 152,692 agreements |
-| Academia | $16,525,460,262 | 17,206 agreements |
-| International (non-government) | $2,176,231,667 | 1,920 agreements |
+| Indigenous recipients | $128,819,936,310 | 21,254 agreements |
+| Government | $98,086,826,357 | 22,397 agreements |
+| Not-for-profit organizations and charities | $83,167,489,618 | 197,010 agreements |
+| Not stated | $68,939,893,578 | 155,957 agreements |
+| For-profit organizations | $68,328,663,262 | 204,942 agreements |
+| Other | $55,269,729,786 | 12,549 agreements |
+| Individual or sole proprietorships | $23,030,010,660 | 152,676 agreements |
+| Academia | $16,318,531,556 | 17,098 agreements |
+| International (non-government) | $2,172,853,123 | 1,916 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. “Not stated” means the department left the type blank. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. “Not stated” means the department left the type blank. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 ## Also in the data file
 
 - `organizations`: 152 organizations, with how their contracts were awarded
-- `contract_growth`: 300 of 2,982 contracts that at least doubled after award
-- `contracts`: 2,000 of 1,147,715 largest contracts
-- `grants`: 1,500 of 1,056,596 largest grants
+- `contract_growth`: 300 of 2,986 contracts that at least doubled after award
+- `contracts`: 2,000 of 1,146,941 largest contracts
+- `grants`: 1,500 of 1,054,334 largest grants
 - `small_contracts`: 74 federal purchases of $10,000 or less, by department
 
 ## Licences
@@ -3501,8 +3506,8 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/infrastructure/
 - Data (JSON): https://public-money-tracker.onrender.com/data/infrastructure.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/infrastructure.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
-- Data through: 2026-12-24. Each section gives its own date.
+- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Data through: 2026-12-25. Each section gives its own date.
 
 **Costliest project on each list: Federal, Ontario Line (Investing in Canada Infrastructure Program Funding) ($7 billion); Ontario, Trillium Health Partners - Broader Redevelopment Project-Mississauga Hospital Site ($14.1 billion).**
 
@@ -3564,7 +3569,7 @@ Period: Newest list.
 | Calgary Green Line Light Rail Transit Project | $1,455,691,222 | Green Infrastructure Stream |
 | Expo and Millennium Upgrade Program | $1,429,220,000 | — |
 
-Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-24. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
+Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-25. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
 
 ### Ontario
 
@@ -3610,7 +3615,7 @@ Counted as: published project cost.
 | Federal | 20,807 | 18,349 | 1,442 | 1,016 | 0 | 20,807 | $207,556,359,572 | 834 |
 | Ontario | 6,283 | 4,307 | 1,007 | 923 | 46 | 3,991 | $81,643,145,722 | 835 |
 
-Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-24. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
+Source: [Housing, Infrastructure and Communities Canada, project list](https://open.canada.ca/data/en/dataset/beee0771-dab9-4be8-9b80-f8e8b3fdfd9d), data as of 2026-12-25. The cost is the part eligible for federal money, which can be less than the whole project's; the federal contribution is a share of it. No status is published: ours is read from which construction dates are filled in. No locations are published beyond the municipality. A project paid for by two programs has a row for each.
 
 Source: [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects), data as of 2026-09-14. Ontario's own share of each project's cost is not published.
 
@@ -3653,7 +3658,7 @@ Period: 2026–2035 capital plan.
 | Scarborough-Agincourt (22) | $30,677,000 |
 | Scarborough-Guildwood (24) | $17,653,340 |
 
-Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026, data as of 2026-12-31. Most large projects, such as transit vehicles, water mains and road repair, are labelled “City Wide” even when the work is in particular places.
+Source: [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/), covers 2010 to 2013, 2015 to 2026. Most large projects, such as transit vehicles, water mains and road repair, are labelled “City Wide” even when the work is in particular places.
 
 ## Also in the data file
 
@@ -3687,7 +3692,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/flags/
 - Data (JSON): https://public-money-tracker.onrender.com/data/flags.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/flags.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-12-18. Each section gives its own date.
 
 **614 organizations and programs match at least one of 12 fixed rules. Each is worth a closer look; none is proof of waste.**
@@ -3744,7 +3749,7 @@ Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/datase
 
 Source: [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor), covers 2020-21 to 2025-26, data as of 2026-03-31.
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026.
 
 Source: [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/), covers 2016 to 2023, data as of 2023-12-31.
 
@@ -3779,7 +3784,7 @@ Source: [GC InfoBase, spending by program](https://open.canada.ca/data/en/datase
 
 Source: [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor), covers 2020-21 to 2025-26, data as of 2026-03-31.
 
-Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026, data as of 2026-12-31.
+Source: [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/), covers 2010 to 2026.
 
 Source: [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/), covers 2016 to 2023, data as of 2023-12-31.
 
@@ -3804,11 +3809,11 @@ The first 10 of 36, in order of most years, then most dollars. Worth a closer lo
 | Office of the Superintendent of Financial Institutions | Federal | 11 | 2014-15, 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 32.9% | $898,384,157 |
 | Department of Industry | Federal | 10 | 2013-14, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 50.9% | $15,774,865,597 |
 | Department of Transport | Federal | 10 | 2011-12, 2012-13, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 37.2% | $7,929,334,714 |
-| Canadian Grain Commission | Federal | 10 | 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 120.3% | $1,265,146,870 |
 | VIA Rail Canada Inc. | Federal | 9 | 2017-18, 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 68.6% | $4,890,003,384 |
 | Department of Citizenship and Immigration | Federal | 8 | 2014-15, 2015-16, 2016-17, 2017-18, 2018-19, 2019-20, 2020-21, 2021-22 (2 of them in the pandemic years) | up to 43.3% | $9,380,423,364 |
 | Department of Crown-Indigenous Relations and Northern Affairs | Federal | 7 | 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 38.3% | $29,891,203,013 |
 | Department of Housing, Infrastructure and Communities | Federal | 7 | 2011-12, 2012-13, 2016-17, 2017-18, 2020-21, 2022-23, 2023-24 (1 of them in the pandemic years) | up to 40.0% | $15,728,287,116 |
+| Canadian Grain Commission | Federal | 7 | 2018-19, 2019-20, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | up to 98.4% | $856,605,372 |
 
 Source: [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f), covers 2011-12 to 2025-26, data as of 2026-03-31.
 
@@ -3834,7 +3839,7 @@ The first 10 of 25, in order of most dollars. Worth a closer look; not proof of 
 | Department of Fisheries and Oceans | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 12491.1% | $2,230,915,058 |
 | Canadian Space Agency | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | up to 5879.7% | $1,543,931,928 |
 | Public Health Agency of Canada | Federal | 7 | 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 14826.2% | $1,155,964,183 |
-| Department of Citizenship and Immigration | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 3209.5% | $945,190,903 |
+| Department of Citizenship and Immigration | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 3209.5% | $956,225,900 |
 | Department of Employment and Social Development | Federal | 7 | 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 5971.4% | $933,471,070 |
 | Canada Border Services Agency | Federal | 9 | 2018-19, 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26, 2026-27 (2 of them in the pandemic years) | up to 12953.7% | $629,072,744 |
 | Department of Health | Federal | 6 | 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (2 of them in the pandemic years) | up to 6569.3% | $331,362,719 |
@@ -3898,7 +3903,7 @@ The first 10 of 19, in order of most dollars. Worth a closer look; not proof of 
 | Organization | Government | Years raised | Which years | Share of competitive contract value | Awarded on one bid |
 | --- | --- | --- | --- | --- | --- |
 | Department of Fisheries and Oceans | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 90.2% | $11,710,646,105 |
-| Department of National Defence | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.2% | $1,932,880,260 |
+| Department of National Defence | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.2% | $1,932,916,894 |
 | Department of Health | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 85.9% | $1,018,537,525 |
 | Public Health Agency of Canada | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 90.3% | $689,351,380 |
 | Department of Employment and Social Development | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 83.4% | $562,776,972 |
@@ -3926,7 +3931,7 @@ Every one that matches, in order of most dollars. Worth a closer look; not proof
 
 | Organization | Government | Years raised | Which years | Held by three vendors | Contracts with the three vendors |
 | --- | --- | --- | --- | --- | --- |
-| Department of Veterans Affairs | Federal | 3 | 2021-22, 2022-23, 2024-25 (1 of them in the pandemic years) | 90.0% | $1,563,830,354 |
+| Department of Veterans Affairs | Federal | 3 | 2021-22, 2022-23, 2024-25 (1 of them in the pandemic years) | 90.1% | $1,563,830,354 |
 | Treasury Board Secretariat | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 75.1% | $1,043,254,686 |
 | Solid Waste Management Services | Toronto | 4 | 2021, 2022, 2024, 2025 (1 of them in the pandemic years) | 77.9% | $396,405,134 |
 | Invest in Canada Hub | Federal | 4 | 2021-22, 2022-23, 2023-24, 2024-25 (1 of them in the pandemic years) | 85.9% | $183,182,658 |
@@ -3954,7 +3959,7 @@ The first 10 of 14, in order of most dollars. Worth a closer look; not proof of 
 | --- | --- | --- | --- | --- | --- |
 | Shared Services Canada | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 28.6% | $3,011,233,285 |
 | Department of Employment and Social Development | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 52.9% | $1,747,258,391 |
-| Department of Citizenship and Immigration | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 44.0% | $672,264,112 |
+| Department of Citizenship and Immigration | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 44.3% | $672,264,112 |
 | Department of Industry | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 27.0% | $308,375,482 |
 | Canada Revenue Agency | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 32.8% | $279,008,348 |
 | Office of the Chief Electoral Officer | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 56.2% | $267,543,727 |
@@ -4088,7 +4093,7 @@ An even spread would be 8.3% a month.
 | Month | Share of the year |
 | --- | --- |
 | April | 8.3% |
-| May | 7.6% |
+| May | 7.7% |
 | June | 7.8% |
 | July | 7.6% |
 | August | 7.3% |
@@ -4180,7 +4185,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/politicians/
 - Data (JSON): https://public-money-tracker.onrender.com/data/politicians.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/politicians.schema.json
-- Loaded from the publishers: 2026-12-24T06:13:40Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-12-16. Each section gives its own date.
 
 **Half of MPs had total office expenses above $523,192 in 2025-26; the middle 80% ranged from $429,929 to $611,690.**
@@ -4392,7 +4397,7 @@ Source: [Pay rates checked by hand](https://www.ourcommons.ca/boie/en/by-laws-an
 - `people`: 592 sitting members, with pay and expenses, in order of name
 - `dissent`: 117 of 533 votes with the most members against their own party
 - `votes`: 1,334 of 27,046 recorded votes
-- `scorecards`: 4,040 voting records by member
+- `scorecards`: 4,029 voting records by member
 - `bills`: 1,500 of 5,372 bills
 - `ontario_pay_rules`: 25 positions whose pay Ontario law sets
 - `council_expenses`: 642 Toronto council expenses by member and year
@@ -4583,10 +4588,10 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ridings/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ridings.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ridings.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-12-15. Each section gives its own date.
 
-**48% of the 82,120 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
+**48% of the 82,089 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
 
 ## Before you use these figures
 
@@ -4601,26 +4606,26 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 
 ## How many grants can be tied to a riding
 
-48% of the 82,120 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.
+48% of the 82,089 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.
 
 Counted as: the full value of agreements when signed.
 
 | Year | Tied to a riding and its member | No riding stated | Riding or date not matched |
 | --- | --- | --- | --- |
-| 2015-16 | 65 | 7,100 | 0 |
-| 2016-17 | 295 | 23,002 | 13 |
-| 2017-18 | 726 | 40,809 | 11 |
-| 2018-19 | 5,447 | 74,733 | 184 |
-| 2019-20 | 11,534 | 79,234 | 153 |
-| 2020-21 | 20,309 | 90,348 | 60 |
-| 2021-22 | 16,438 | 93,099 | 197 |
-| 2022-23 | 54,495 | 47,912 | 596 |
-| 2023-24 | 32,703 | 74,587 | 431 |
-| 2024-25 | 31,771 | 70,386 | 669 |
-| 2025-26 | 39,387 | 39,756 | 2,977 |
+| 2015-16 | 54 | 7,043 | 0 |
+| 2016-17 | 289 | 22,848 | 12 |
+| 2017-18 | 713 | 40,639 | 11 |
+| 2018-19 | 5,393 | 74,556 | 182 |
+| 2019-20 | 11,370 | 79,020 | 151 |
+| 2020-21 | 20,152 | 90,153 | 60 |
+| 2021-22 | 16,351 | 92,955 | 195 |
+| 2022-23 | 54,393 | 47,856 | 595 |
+| 2023-24 | 32,671 | 74,490 | 429 |
+| 2024-25 | 31,739 | 70,336 | 663 |
+| 2025-26 | 39,370 | 39,744 | 2,975 |
 | 2026-27 | 39,264 | 27,200 | 1,436 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
 
 Source: [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo). Who held each riding, by date.
 
@@ -4656,8 +4661,8 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/about/
 - Data (JSON): https://public-money-tracker.onrender.com/data/about.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/about.schema.json
-- Loaded from the publishers: 2026-12-24T11:06:14Z
-- Data through: 2026-12-18. Each section gives its own date.
+- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Data through: 2026-12-24. Each section gives its own date.
 
 ## Before you use these figures
 
@@ -4687,9 +4692,9 @@ Other measures, never added to spending.
 | Counted as | Newest amount | Period | What that means |
 | --- | --- | --- | --- |
 | contracts above $10,000 awarded by the central buying department, as listed on CanadaBuys | $8,597,841,194 | 2025-26 | Awards by Public Services and Procurement Canada, mostly for other departments, each counted once in the year of award at its whole value with later changes. This is another list than the departments' own disclosure, and the two are never added together. |
-| the full value of contracts when signed | $18,303,289,033 | 2025-26 | The whole value agreed, with later changes, in the year of signing. It can be paid out over decades, so it is not a year's spending. |
-| the full value of agreements when signed | $51,946,038,987 | 2025-26 | The whole value agreed, in the year the agreement starts. It can be paid out over years, so it is not a year's spending. |
-| cash paid in the year | $316,907,102,696 | 2025-26 | Payments to named payees in the year, however the cost is booked in the accounts. |
+| the full value of contracts when signed | $18,282,014,361 | 2025-26 | The whole value agreed, with later changes, in the year of signing. It can be paid out over decades, so it is not a year's spending. |
+| the full value of agreements when signed | $51,874,011,773 | 2025-26 | The whole value agreed, in the year the agreement starts. It can be paid out over years, so it is not a year's spending. |
+| cash paid in the year | $320,704,893,630 | 2025-26 | Payments to named payees in the year, however the cost is booked in the accounts. |
 | purchases of $10,000 or less | $1,389,653,961 | 2025 | Yearly totals per department. No suppliers are named, and the contracts above $10,000 are not in it. |
 
 ### Ontario
@@ -4742,11 +4747,19 @@ Its spending, each way of counting it. These are never added.
 | --- | --- | --- | --- | --- | --- | --- |
 | [CanadaBuys, award notices](https://open.canada.ca/data/en/dataset/a1acb126-9ce8-40a9-b889-5da2b1dd20cb) | Federal | contracts above $10,000 awarded by the central buying department, as listed on CanadaBuys | 2012 to 2025 | 2025-12-31 | Open Government Licence – Canada | Not used in any figure: the contract history lists the same awards, with their later changes. |
 | [CanadaBuys, contract history](https://open.canada.ca/data/en/dataset/4fe645a1-ffcd-40c1-9385-2c771be956a4) | Federal | contracts above $10,000 awarded by the central buying department, as listed on CanadaBuys | 2009 to 2025 | 2025-12-31 | Open Government Licence – Canada | Shares are of contracts that state how they were awarded; at most, those that do not were 2.4% by number (2022-23) and 14.5% by value (2025-26). Contracts of $10,000 or less are left out. So are 13,641 that give no award date. Standing offers and supply arrangements, which set terms for later purchases, are in the figures when they carry a value, because older entries do not say which they are. Many of these contracts are also in the departments' own disclosure: approximate matching by number, date, value and vendor finds between 44% and 57% of them there, depending on how strict the match is. The rest may be missing from it or written differently. |
+| [Conflict of Interest and Ethics Commissioner, public registry](https://www.ethicscanada.ca/en/public-registry) | Federal | — | 2012-13 to 2026-27 | 2026-12-18 | Conflict of Interest and Ethics Commissioner, Important Notices | Gifts and sponsored travel are published without a dollar value. Declarations about private assets, debts and family are not shown on this site. Declaring a gift, a trip or a recusal is what the rules ask for, not a sign of wrongdoing. |
+| [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html) | Federal | the government's audited accounts, as the federal finance ministry sets them side by side | 1966-67 to 2025-26 | 2026-03-31 | Canada.ca Terms and Conditions | The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts. |
+| [Department of Finance Canada, Report on Federal Tax Expenditures](https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures.html) | Federal | estimated cost of a tax measure | 2015-16 to 2024-25 | 2024-12-31 | Open Government Licence – Canada | The three newest years of each report are projections. Measures whose cost is not known or is kept confidential have no figure. The finance ministry warns against adding measures up. |
+| [Department of Finance Canada, major federal transfers](https://www.canada.ca/en/department-finance/programs/federal-transfers/major-federal-transfers.html) | Federal | major federal transfers, finance ministry's table | 2018 to 2025 | 2025-12-31 | Canada.ca Terms and Conditions | The years still to come are preliminary. One-time additions to the Canada Health Transfer from 2019-20 to 2022-23 are left out, so those years are below what was paid. |
+| [Elections Canada, contributions to political entities](https://www.elections.ca/content.aspx?section=fin&dir=oda&document=index&lang=e) | Federal | political contributions received | 1993-94 to 2026-27 | 2026-12-20 | Elections Canada, Important Notices | Each return is taken as Elections Canada reviewed it, or as filed until then, and the newest year of the parties from their quarterly returns. Contributions too small to be listed by name are one total. Donors' names are not shown on this site. Rules changed in 2004 and 2007: businesses and unions could give before, and cannot now. A contribution does not show why it was given, or that anything was done in return. |
+| [GC InfoBase, amounts voted by Parliament](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Federal | what Parliament was asked to approve | 1994-95 to 2012-13 | 2013-03-31 | Open Government Licence – Canada | Only money that needs a vote. Spending set by law, more than half of the total, is not in it. |
 | [GC InfoBase, authorities and expenditures](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Federal | department spending approved by Parliament | 2011-12 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | — |
 | [GC InfoBase, expenditures by standard object](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Federal | department spending approved by Parliament | 2011-12 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | The same dollars as the department figures, sorted by type of expense. |
 | [GC InfoBase, full-time equivalents by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Federal | — | 2011-12 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Two people who each work half the time are one full-time equivalent, so this is not a head count. National Defence includes the military. |
 | [GC InfoBase, spending by program](https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f) | Federal | department spending by program | 2013-14 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | — |
-| [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) | Federal | the full value of agreements when signed | 2005-06 to 2026-27 | 2026-12-15 | Open Government Licence – Canada | Publication before about 2018 is incomplete. 5,198 agreements worth $1 billion repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much. |
+| [Government of Canada, Annual Expenditures on Travel, Hospitality and Conferences](https://open.canada.ca/data/en/dataset/4ae27978-0931-49ab-9c17-0b119c0ba92f) | Federal | travel, hospitality and conference costs reported by each organization | 2010-11 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Not every organization reports here, and the number that does has grown, so there is no government total and no trend. |
+| [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013) | Federal | the full value of agreements when signed | 2005-06 to 2026-27 | 2026-12-15 | Open Government Licence – Canada | Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much. |
+| [Government of Canada, Position Reclassification](https://open.canada.ca/data/en/dataset/f132b8a6-abad-43d6-b6ad-2301e778b1b6) | Federal | — | 1992-93, 1998-99, 2000-01 to 2026-27 | — | Open Government Licence – Canada | Few organizations reported before 2012. No cost is published. |
 | [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) | Federal | the full value of contracts when signed | 2004-05 to 2026-27 | 2026-12-10 | Open Government Licence – Canada | How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. |
 | [Government of Canada, contracts of $10,000 and under](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) | Federal | purchases of $10,000 or less | 2016 to 2025 | 2025-12-31 | Open Government Licence – Canada | Calendar years. Purchases on acquisition cards are included. |
 | [Government of Canada, proactive disclosure of hospitality](https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54) | Federal | expenses as disclosed | 2003-04 to 2026-27 | 2026-12-08 | Open Government Licence – Canada | The number of organizations reporting has grown over the years. Roles are our best reading of job titles. |
@@ -4759,11 +4772,23 @@ Its spending, each way of counting it. These are never added.
 | [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | Library of Parliament, Notices | Which minister answers for which department is our reading, kept in a list in this project's code. |
 | [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo) | Federal | — | — | — | Library of Parliament, Notices | Which minister answers for which department is our reading, kept in a list in this project's code. |
 | [Parliament of Canada, LEGISinfo](https://www.parl.ca/legisinfo/en/bills) | Federal | — | 2015-16 to 2026-27 | 2026-12-16 | Parliament of Canada, Important Notices | — |
+| [Public Accounts of Canada, Crown corporations](https://open.canada.ca/data/en/dataset/d594608a-2882-40b9-ae8f-79d1a07ea029) | Federal | the books of government businesses | 2005-06 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Corporations that depend on Parliament are also inside the government's own accounts. |
+| [Public Accounts of Canada, Employment Insurance Operating Account](https://open.canada.ca/data/en/dataset/a0b27ff0-0f23-489e-840a-90464ba92e3a) | Federal | the Employment Insurance account | 2006-07 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | The account was closed and started again in 2009-10. |
+| [Public Accounts of Canada, acquisition of land, buildings and works](https://open.canada.ca/data/en/dataset/8776785b-445c-42bb-bb53-c29a1bff44dd) | Federal | cash paid in the year | 2002-03 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Contracts under $250,000 are one line per department, and work for other departments is a line without a payee. Years before 2009-10 are short of the total. |
+| [Public Accounts of Canada, acquisition of machinery and equipment](https://open.canada.ca/data/en/dataset/2667652d-0484-4e93-b67e-9aa129cf152d) | Federal | department spending approved by Parliament | 2004-05 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | No supplier is named. |
+| [Public Accounts of Canada, aging of taxes receivable](https://open.canada.ca/data/en/dataset/fd9ede21-859d-41d8-8c4a-d3f24d98ef55) | Federal | taxes owed at the end of the year | 2008-09 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | The allowance is what the government does not expect to collect. |
+| [Public Accounts of Canada, claims against the Crown, court awards and ex gratia payments](https://open.canada.ca/data/en/dataset/d7ea1810-69d6-4934-a5ad-1cfdce27d45b) | Federal | claims, court awards and goodwill payments | 2005-06 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | The people who were paid are not named here. A few amounts are withheld by the publisher. |
+| [Public Accounts of Canada, debts, obligations and claims written off or forgiven](https://open.canada.ca/data/en/dataset/257d9576-1d54-43bd-aee8-294c955c956d) | Federal | debts written off, forgiven or waived | 2008-09 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | A write-off ends the effort to collect, not always the debt. |
 | [Public Accounts of Canada, expenditures by standard object](https://open.canada.ca/data/en/dataset/9c4bcc95-bd73-4476-b86f-03553d489a45) | Federal | department spending approved by Parliament | 2002-03 to 2010-11 | 2011-03-31 | Open Government Licence – Canada | Used for 2002-03 to 2010-11 only. From 2011-12 the same dollars come from GC InfoBase. |
+| [Public Accounts of Canada, losses of public money or property](https://open.canada.ca/data/en/dataset/024ec008-653b-4632-ade8-3d6c0c27729a) | Federal | losses reported in the year | 2005-06 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Losses of earlier years are listed again until they are settled; they are left out here. For tax cases before the courts, the amount is the revenue agency's estimate. |
+| [Public Accounts of Canada, major transfer payments by province](https://open.canada.ca/data/en/dataset/fcf3e4d7-054c-4165-ac34-b8809b2ae0cd) | Federal | cash paid in the year | 2004 to 2025 | 2025-12-31 | Open Government Licence – Canada | Published in whole millions of dollars. Before 2009-10 the transfers for health and for social programs are one amount. Only cash is counted, not the tax room Ottawa gave up in 1977. |
 | [Public Accounts of Canada, professional and special services](https://open.canada.ca/data/en/dataset/ac597ff8-ee13-48c3-b315-42e528090af2) | Federal | cash paid in the year | 2002-03 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Payments under $100,000 are one line per department. Before 2009-10 those small payments are not listed at all. |
+| [Public Accounts of Canada, public debt charges](https://open.canada.ca/data/en/dataset/38be36d2-7c40-40c8-a782-783f4c56c4ce) | Federal | the government's audited accounts, as the federal finance ministry sets them side by side | 2015-16 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | — |
 | [Public Accounts of Canada, transfer payments](https://open.canada.ca/data/en/dataset/69bdc3eb-e919-4854-bc52-a435a3e19092) | Federal | cash paid in the year | 2002-03 to 2025-26 | 2026-03-31 | Open Government Licence – Canada | Payments under $100,000 are one line per program. Before 2009-10 those small payments are not listed at all. |
 | [Senate of Canada, proactive disclosure](https://sencanada.ca/en/proactive/summary/) | Federal | expenses as disclosed | 2019-20 to 2026-27 | 2026-09-30 | Senate of Canada, Intellectual Property | Travel, hospitality and office costs. Senators' staff pay is not included. |
+| [Statistics Canada, table 10-10-0002 (central government debt)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000201) | Federal | federal debt at the end of the month | 2009-10 to 2026-27 | 2026-09-30 | Statistics Canada Open Licence | Unaudited. |
 | [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301) | Federal | all federal costs, monthly accounts | 2009-10 to 2026-27 | 2026-09-30 | Statistics Canada Open Licence | Monthly figures are unaudited and differ from the audited year-end accounts, which add adjustments made after March. |
+| [Treasury Board Secretariat, Main Estimates by type of spending and by purpose](https://open.canada.ca/data/en/dataset/e4f16feb-dc6f-438f-9d76-330f9e2251f5) | Federal | what Parliament was asked to approve | 2022-23 to 2026-27 | — | Open Government Licence – Canada | Supplementary Estimates, asked for later in the year, come on top. The table by type for 2025-26 lacks VIA Rail and the Windsor-Detroit Bridge Authority. |
 | [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | Ontario | health spending by the province, health institute's method | 1975 to 2024 | 2024-12-31 | CIHI Terms of Use | The newest years are the institute's forecasts. |
 | [Financial Accountability Office of Ontario, Expenditure Monitor](https://fao-on.org/en/reports/?series=expenditure-monitor) | Ontario | the Financial Accountability Office's early count | 2020-21 to 2025-26 | 2026-03-31 | © King's Printer for Ontario, no terms given | — |
 | [Legislative Assembly of Ontario, bills](https://www.ola.org/en/legislative-business/bills/all) | Ontario | — | 1995-96 to 2026-27 | 2026-12-10 | Legislative Assembly of Ontario, terms of use | The type of bill is worked out from its sponsor. |
@@ -4773,17 +4798,34 @@ Its spending, each way of counting it. These are never added.
 | [Legislative Assembly of Ontario, pages of past and present members](https://www.ola.org/en/members/parliament-44) | Ontario | — | — | — | Legislative Assembly of Ontario, terms of use | — |
 | [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Ontario | — | 1996-97, 1998-99 to 2026-27 | 2026-12-10 | Legislative Assembly of Ontario, terms of use | Voice votes leave no record, and absent members are not listed. Parties come from the members' pages. |
 | [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1) | Ontario | — | 1996-97, 1998-99 to 2026-27 | 2026-12-10 | Legislative Assembly of Ontario, terms of use | Voice votes leave no record, and absent members are not listed. Parties come from the members' pages. |
+| [Office of the Integrity Commissioner of Ontario, lobbyists registry](https://lobbyist.oico.on.ca/Pages/Public/PublicSearch/Default.aspx) | Ontario | — | 2025-26 to 2026-27 | 2026-12-24 | © Office of the Integrity Commissioner of Ontario, no terms given | Subjects and targets are known for 37 of 4,165 registrations; the others were not read in full yet. Ended registrations are not included. Ontario does not publish meetings or their dates. A registration says whom someone means to contact, and about what. It does not show that they met, or what came of it. |
+| [Office of the Integrity Commissioner of Ontario, lobbyists registry](https://lobbyist.oico.on.ca/Pages/Public/PublicSearch/Default.aspx) | Ontario | — | 2025-26 to 2026-27 | — | © Office of the Integrity Commissioner of Ontario, no terms given | Subjects and targets are known for 37 of 4,165 registrations; the others were not read in full yet. Ended registrations are not included. Ontario does not publish meetings or their dates. A registration says whom someone means to contact, and about what. It does not show that they met, or what came of it. |
+| [Office of the Integrity Commissioner of Ontario, lobbyists registry](https://lobbyist.oico.on.ca/Pages/Public/PublicSearch/Default.aspx) | Ontario | — | 2025-26 to 2026-27 | — | © Office of the Integrity Commissioner of Ontario, no terms given | Subjects and targets are known for 37 of 4,165 registrations; the others were not read in full yet. Ended registrations are not included. Ontario does not publish meetings or their dates. A registration says whom someone means to contact, and about what. It does not show that they met, or what came of it. |
 | [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects) | Ontario | published project cost | — | — | Open Government Licence – Ontario | Ontario's own share of each project's cost is not published. |
-| [Ontario, Expenditure Estimates](https://www.ontario.ca/page/expenditure-estimates) | Ontario | spending put to the legislature | 2016-17 to 2026-27 | 2027-03-31 | King's Printer for Ontario, copyright information | Amounts asked for in the Estimates of each year. Supplementary Estimates, asked for during a year, are not in it. |
+| [Ontario Expenditure Estimates, standard accounts and Supplementary Estimates](https://www.ontario.ca/page/expenditure-estimates) | Ontario | spending put to the legislature | 2015-16 to 2026-27 | — | Ontario.ca Terms of Use | Only money the legislature votes. Amounts set by law, such as interest, are not in it. Supplementary Estimates come on top of the Estimates. |
+| [Ontario Ministry of Education, school board financial reports](https://data.ontario.ca/dataset/school-board-financial-reports-estimates-revised-estimates-and-financial-statements) | Ontario | the school boards' own accounts | 2020-21 to 2025-26 | 2025-08-31 | Open Government Licence – Ontario | School years, September to August, as the boards submitted them. Budgets are those at the start of the year, before later grants and pay settlements. |
+| [Ontario Quarterly Finances, revenue](https://www.ontario.ca/page/ontario-quarterly-finances) | Ontario | the finance ministry's forecast for the year | 2016-17 to 2026-27 | — | Ontario.ca Terms of Use | A plan and a forecast for the year. What was received is in the audited accounts. |
+| [Ontario, Expenditure Estimates](https://www.ontario.ca/page/expenditure-estimates) | Ontario | spending put to the legislature | 2016-17 to 2026-27 | — | King's Printer for Ontario, copyright information | Amounts asked for in the Estimates of each year. Supplementary Estimates, asked for during a year, are not in it. |
 | [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Ontario | pay on the disclosure list | 1996 to 2025 | 2025-12-31 | Public Sector Salary Disclosure Act | Lists people paid $100,000 or more. That line has not moved since 1996, so inflation alone adds names each year. |
-| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | Ontario | the finance ministry's forecast for the year | 2016-17 to 2026-27 | 2027-03-31 | King's Printer for Ontario, copyright information | The newest edition of each year. A plan is restated when ministries or accounting rules change during the year. |
+| [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | Ontario | the finance ministry's forecast for the year | 2016-17 to 2026-27 | — | King's Printer for Ontario, copyright information | The newest edition of each year. A plan is restated when ministries or accounting rules change during the year. |
+| [Ontario, land ambulance response times](https://data.ontario.ca/dataset/land-ambulance-response-time-standard-response-times) | Ontario | — | 2015 to 2021 | 2021-12-31 | Open Government Licence – Ontario | Each service sets its own targets, so services cannot be compared. Results for 2023 are not filled in yet. |
+| [Ontario, social assistance caseloads](https://data.ontario.ca/dataset/social-assistance-caseloads) | Ontario | — | 1968-69 to 2026-27 | 2026-09-30 | Open Government Licence – Ontario | A case is a single person or a family. |
+| [Ontario.ca, travel, meal and hospitality expenses](https://www.ontario.ca/page/travel-meal-and-hospitality-expenses) | Ontario | expenses as disclosed | 2009-10 to 2026-27 | 2026-10-15 | Ontario.ca Terms of Use | Ministers, parliamentary assistants, their staff and senior public servants. Provincial agencies publish theirs on their own sites. Separate from members' expenses at the legislature. |
+| [Public Accounts of Ontario, Annual Report](https://data.ontario.ca/dataset/public-accounts-annual-report) | Ontario | the Province's consolidated audited accounts | 2014-15 to 2025-26 | 2026-03-31 | Ontario.ca Terms of Use | Sectors were renamed and regrouped over the years. Each year is taken from the newest report that has it. |
 | [Public Accounts of Ontario, Detailed Schedule of Payments](https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments) | Ontario | cash paid in the year | 2014-15 to 2025-26 | 2026-03-31 | Ontario.ca Terms of Use | Payees below a yearly threshold are not named. |
 | [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules) | Ontario | ministry spending in the audited accounts | 2014-15 to 2025-26 | 2026-03-31 | Ontario.ca Terms of Use | Ministries are renamed and merged often, so follow one across years with care. |
-| [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) | Toronto | the approved operating budget | 2010 to 2026 | 2026-12-31 | Open Government Licence – Toronto | — |
+| [Statistics Canada, table 10-10-0012 (liquor authorities)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001201) | Ontario | the books of government businesses | 2004-05 to 2024-25 | 2025-03-31 | Statistics Canada Open Licence | The published taxes go to both governments. |
+| [Statistics Canada, table 10-10-0018 (health and social service institutions)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001801) | Ontario | income and costs of hospitals and other health institutions | 2007 to 2025 | 2025-12-31 | Statistics Canada Open Licence | The newest years are preliminary. Never add it to the ministries' spending, which pays for most of it. |
+| [Statistics Canada, table 10-10-0019 (universities, colleges and school boards)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001901) | Ontario | government income and costs, Statistics Canada method | 2007-08 to 2025-26 | 2026-03-31 | Statistics Canada Open Licence | All of them in Ontario together. Most of the income of school boards, and part of that of universities and colleges, is provincial spending. |
+| [Statistics Canada, table 10-10-0165 (cannabis authorities)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010016501) | Ontario | the books of government businesses | 2021-22 to 2024-25 | 2025-03-31 | Statistics Canada Open Licence | The published taxes go to both governments. |
+| [Statistics Canada, table 37-10-0026 (revenue of universities)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710002601) | Ontario | the universities' own income | 2000-01 to 2024-25 | 2025-03-31 | Statistics Canada Open Licence | All universities in Ontario together, for every kind of fund. |
+| [Statistics Canada, table 37-10-0064 (school board expenditures)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710006401) | Ontario | the school boards' own accounts | 1973-74 to 2023-24 | 2024-03-31 | Statistics Canada Open Licence | Calendar years until 2011, then fiscal years. From 2004 Ontario's figures are higher because its boards report in another way. |
+| [City of Toronto, approved operating budget](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) | Toronto | the approved operating budget | 2010 to 2026 | — | Open Government Licence – Toronto | — |
 | [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/) | Toronto | contract ceilings at award | 2011 to 2026 | 2026-12-17 | Open Government Licence – Toronto | — |
 | [City of Toronto, community grants](https://open.toronto.ca/dataset/community-grants-allocations/) | Toronto | the full value of agreements when signed | 2010 to 2025 | 2025-01-01 | Open Government Licence – Toronto | In 2019 the amounts for two school food charities look swapped at the source. |
 | [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/) | Toronto | cash paid in the year | 2012 to 2025 | 2025-12-31 | Open Government Licence – Toronto | The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here. |
 | [City of Toronto, council business travel](https://open.toronto.ca/dataset/council-business-travel-expenses/) | Toronto | expenses as disclosed | 2016 to 2022 | 2022-12-31 | Open Government Licence – Toronto | — |
+| [City of Toronto, council meeting attendance](https://open.toronto.ca/dataset/members-of-toronto-city-council-meeting-attendance/) | Toronto | — | 2009 to 2026 | 2026-12-18 | Open Government Licence – Toronto | Absence has many ordinary reasons, such as illness or another meeting at the same time. Attendance before 2009 is not published. |
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Toronto | — | 2009 to 2026 | 2026-12-10 | Open Government Licence – Toronto | 75% of votes have no date, most of them older ones. |
 | [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/) | Toronto | — | 2009 to 2026 | 2026-12-10 | Open Government Licence – Toronto | 75% of votes have no date, most of them older ones. |
 | [City of Toronto, councillor office expenses](https://open.toronto.ca/dataset/councillors-constituency-services-office-expense-reporting/) | Toronto | expenses as disclosed | 2008 to 2016 | 2016-03-31 | Open Government Licence – Toronto | The 2013 file does not name councillors. |
@@ -4792,14 +4834,32 @@ Its spending, each way of counting it. These are never added.
 | [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/) | Toronto | contract ceilings at award | 2013 to 2026 | 2026-12-18 | Open Government Licence – Toronto | Published separately from competitive awards, with the City's stated reason. |
 | [City of Toronto, purchasing-card transactions](https://open.toronto.ca/dataset/pcard-expenditures/) | Toronto | card purchases | 2011 to 2026 | 2026-07-31 | Open Government Licence – Toronto | Purchases by city staff. Cardholders are not named. |
 | [City of Toronto, revenues and expenses in its yearly return](https://open.toronto.ca/dataset/revenues-and-expenses/) | Toronto | all revenue in the City's yearly accounts | 2024 to 2025 | 2025-12-31 | Open Government Licence – Toronto | The City's own copy of its return to the Province, used here only to check the Province's: the totals agree. |
-| [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Toronto | the approved capital plan | 2010 to 2013, 2015 to 2026 | 2026-12-31 | Open Government Licence – Toronto | 87% of the newest plan is labelled “City Wide”. |
+| [City of Toronto, ten-year capital plan by ward](https://open.toronto.ca/dataset/budget-capital-budget-plan-by-ward-10-yr-approved/) | Toronto | the approved capital plan | 2010 to 2013, 2015 to 2026 | — | Open Government Licence – Toronto | 87% of the newest plan is labelled “City Wide”. |
+| [Financial Information Return, Toronto: companies the City owns](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | the books of government businesses | 2009 to 2020, 2023 to 2025 | 2025-12-31 | Open Government Licence – Ontario | No company is listed for 2021 and 2022. |
+| [Financial Information Return, Toronto: long-term debt](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | what the City holds and owes at year end | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | Net of the money put aside to repay it. |
+| [Financial Information Return, Toronto: property tax by class](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | actual city spending, with depreciation | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | What was billed, before write-offs. The school boards' part goes to the Province's school system, not to the City. |
+| [Financial Information Return, Toronto: reserves](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | what the City holds and owes at year end | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | Much of it may only be used for a set purpose, such as development charges. |
+| [Financial Information Return, Toronto: staff](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | — | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | Funded positions, full-time and part-time, not full-time equivalents. |
 | [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | actual city spending, without depreciation | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | The newest return may still be revised. |
+| [Ontario municipal affairs ministry, Financial Information Return (transit lines)](https://efis.fma.csc.gov.on.ca/fir/) | Toronto | transit in the City's yearly return | 2009 to 2025 | 2025-12-31 | Open Government Licence – Ontario | What transit earns from advertising and rent is not in the fares. The newest return may still be revised. Transit for people with disabilities is on a line of its own in some years and inside the total in others. |
 | [Toronto Police Service, budget by command](https://open.toronto.ca/dataset/toronto-police-budget-by-command/) | Toronto | the police budget by command | 2016 to 2023 | 2023-12-31 | Open Government Licence – Toronto | — |
+| [Toronto Police Service, personnel by command](https://open.toronto.ca/dataset/police-annual-statistical-report-personnel-by-command/) | Toronto | — | 2014 to 2025 | 2025-12-31 | Open Government Licence – Toronto | Commands were reorganized over the years. The total is lower than in the table by rank, which also has volunteers and part-time staff. |
+| [Toronto Police Service, personnel by rank](https://open.toronto.ca/dataset/police-annual-statistical-report-personnel-by-rank/) | Toronto | — | 2014 to 2025 | 2025-12-31 | Open Government Licence – Toronto | — |
 | [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | — | all governments together, transfers counted once | 2008 to 2025 | 2025-12-31 | Statistics Canada Open Licence | Leaves out the Canada and Quebec Pension Plans and government businesses such as power companies. |
+| [Statistics Canada, table 10-10-0022 (Canada Pension Plan)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002201) | — | the Canada Pension Plan's own books | 2008 to 2026 | 2026-03-31 | Statistics Canada Open Licence | — |
+| [Statistics Canada, table 10-10-0023 (government business enterprises)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002301) | — | the books of government businesses | 2007-08 to 2025-26 | 2026-03-31 | Statistics Canada Open Licence | All federal businesses together, and all of Ontario's. |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | — | spending by purpose, Statistics Canada method | 2008-09 to 2025-26 | 2026-03-31 | Statistics Canada Open Licence | Transport is inside “Economy and jobs” because Ontario's share is not published separately. |
+| [Statistics Canada, table 10-10-0147 (consolidated governments)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010014701) | — | government income and costs, Statistics Canada method | 2007-08, 2008, 2008-09, 2009, 2009-10, 2010, 2010-11, 2011, 2011-12, 2012, 2012-13, 2013, 2013-14, 2014, 2014-15, 2015, 2015-16, 2016, 2016-17, 2017, 2017-18, 2018, 2018-19, 2019, 2019-20, 2020, 2020-21, 2021, 2021-22, 2022, 2022-23, 2023, 2023-24, 2024, 2024-25, 2025, 2025-26, 2026 | 2026-03-31 | Statistics Canada Open Licence | Fiscal years ending nearest to December 31. Leaves out the Canada and Quebec Pension Plans and government businesses. |
+| [Statistics Canada, table 10-10-0172 (government operations and balance sheet, yearly)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010017201) | — | government income and costs, Statistics Canada method | 1990 to 2025 | 2025-12-31 | Statistics Canada Open Licence | Calendar years. The figure for all governments together counts transfers between them once and includes the Canada and Quebec Pension Plans, so the levels do not add up to it. |
+| [Statistics Canada, table 14-10-0202 (employment by industry, yearly)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410020201) | — | — | 2001 to 2025 | 2025-12-31 | Statistics Canada Open Licence | People at work in government offices, police and courts. Schools, hospitals and transit are other industries and are not in it. |
+| [Statistics Canada, table 17-10-0005 (population by age)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000501) | — | — | 1971 to 2026 | 2026-07-01 | Statistics Canada Open Licence | The newest years are revised as more is known. |
 | [Statistics Canada, table 17-10-0009 (population)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000901) | — | — | 1946 to 2026 | 2026-10-01 | Statistics Canada Open Licence | — |
 | [Statistics Canada, table 17-10-0155 (municipal population)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710015501) | — | — | 2001 to 2025 | 2025-07-01 | Statistics Canada Open Licence | Covers the City of Toronto only, not the metropolitan area. |
 | [Statistics Canada, table 18-10-0004 (consumer prices)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401) | — | — | 1914 to 2026 | 2026-11-01 | Statistics Canada Open Licence | The Toronto index covers the metropolitan area. |
+| [Statistics Canada, tables 13-10-0101 and 13-10-0102 (nursing and residential care homes)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310010101) | — | income and costs of nursing and residential care homes | 2014 to 2024 | 2024-12-31 | Statistics Canada Open Licence | Takes in homes for people with disabilities, mental illness or addictions. The table of publicly run homes is published a year later than the other. |
+| [Statistics Canada, tables 23-10-0251 and 23-10-0307 (transit trips)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2310030701) | — | — | 2017 to 2026 | 2026-10-01 | Statistics Canada Open Licence | Metrolinx is GO Transit and the airport train. The figures for single agencies start in 2023. |
+| [Statistics Canada, tables 23-10-0251, 23-10-0307 and 23-10-0078 (transit revenue)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2310025101) | — | fares and other income of transit agencies | 2003 to 2025 | 2025-12-31 | Statistics Canada Open Licence | The TTC's revenue is not published here. The table for the years before 2017 covers other companies, so the two are not one line. |
+| apis.interest_rates | — | — | 1996 to 2026 | 2026-11-01 | — | — |
 
 ## Licences
 
@@ -4823,6 +4883,10 @@ What each publisher asks of anyone who repeats its figures, in short. Read its o
 | [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor) | The office's reports carry this copyright notice. We found no terms of use on its site. | — | Yes | 2026-12-24 |
 | [CIHI Terms of Use](https://www.cihi.ca/en/about-cihi/terms-of-use) | Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute credited as the source. Any other use needs its written permission. | — | Yes | 2026-12-24 |
 | [City of Toronto, copyright information](https://www.toronto.ca/home/copyright-information/) | The website may not be copied or published without the copyright owner's written permission, except as copyright law allows. | — | Yes | 2026-12-24 |
+| [Elections Canada, Important Notices](https://www.elections.ca/content.aspx?section=pri&document=index&lang=e) | Non-commercial reproduction is free if accurate, with the title and author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs permission. Open Canada lists the same files under the Open Government Licence – Canada. | — | Yes | 2026-12-24 |
+| [Conflict of Interest and Ethics Commissioner, Important Notices](https://www.ethicscanada.ca/en/important-notices) | Non-commercial copying is free if accurate, with the Commissioner's Office named as the source, and not shown as official or endorsed. Commercial redistribution needs written permission. | — | Yes | 2026-12-24 |
+| [© Office of the Integrity Commissioner of Ontario, no terms given](https://www.oico.on.ca/en/policies) | The office's sites carry this copyright notice. We found no terms of use on them. | — | Yes | 2026-12-24 |
+| [Canada.ca Terms and Conditions](https://www.canada.ca/en/transparency/terms.html) | Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs written permission. | — | Yes | 2026-12-25 |
 
 ## Not available yet
 
@@ -4847,3 +4911,27 @@ Sources wanted but not had in full. Gaps on the site often trace back to one of 
 | House of Commons members' expenses before July 2020 | Federal | partial | The site's quarterly data files start in July 2020. Older periods are offered only as PDF and web pages. |
 | openparliament.ca API | Federal | blocked | The API's robots.txt now bars every bot from the whole host. Official Parliament sources are used instead. |
 | Toronto open data: procurement pipeline | Toronto | partial | The dataset has no files. Its description is the same as that of the capital project pipeline, which is saved (46 projects). |
+| Lobbying registry of Canada (lobbycanada.gc.ca): registrations and monthly communication reports | Federal | blocked | The Commissioner publishes both as weekly files under its own open data licence, and Open Canada lists them. robots.txt allows the files, but the site's firewall answers our requests with HTTP 403, for the files and the open-data page alike. Contacts between lobbyists and federal officials are therefore missing. |
+| Elections Ontario: political contributions since 2014 | Ontario | blocked | Elections Ontario offers the data as bulk files, but the terms of use of its sites forbid copying data with scripts and republishing it without written consent. The source is switched off and none of its data is kept. |
+| Toronto Lobbyist Registry | Toronto | blocked | The City publishes the registry daily as open data (one file of about 9 MB), where the portal's robots.txt forbids fetching (/dataset/*/resource/*/download/*). |
+| Toronto election campaign contributions | Toronto | blocked | The open-data portal has the 2018 election only, where its robots.txt forbids fetching. The City's search of campaign finances, for other elections, is on a server that refuses every scripted request (secure.toronto.ca, HTTP 403). |
+| Ontario lobbyists registry | Ontario | partial | No file is offered, so the public search is read page by page. The list of active registrations is complete and equals the number the registry reports (4,165). Reading each one in full takes about 16 hours the first time, so the subjects and targets are still missing for nearly all. The office publishes no meetings. |
+| Ontario MPPs' public disclosure statements (pds.oico.on.ca) | Ontario | not built | Statements since 2005, with gifts over $200 but no dollar amounts, are shown one member and year at a time through a form. There is no list or file. |
+| Travel and hospitality expenses of Ontario's provincial agencies | Ontario | not built | Ontario.ca covers ministers, their staff and senior public servants, and those are saved. Agencies publish their executives' and appointees' expenses on their own sites, each in its own way. |
+| Federal ethics registry: attachments, profiles and investigation reports | Federal | partial | Every declaration, order and penalty the registry lists is saved with its full text. The documents attached to sponsored trips, the 9,700 personal profiles and the investigation reports (PDF) are not. The yearly list of sponsored travel that the Speaker tables is on ourcommons.ca and was not looked for. |
+| Toronto Integrity Commissioner and Lobbyist Registrar: reports on members and lobbyists | Toronto | not built | Reports go to City Council through its meeting system, which refuses scripts. Conflicts of interest that members declared since 2007 are on the open data portal and are saved (council_declared_interests); there is no register of gifts. |
+| Federal campaign spending and party finances beyond contributions | Federal | not built | Elections Canada's bulk files cover contributions only. Expenses, transfers and third-party advertisers are in a search form and in PDFs. |
+| Ontario Public Drug Programs: cost, recipients, pharmacy services (data.ontario.ca) | Ontario | blocked | The catalogue lists the files, but they are on www.health.gov.on.ca, a name that no longer exists on the internet (checked with two public name servers). |
+| Ontario hospital finances and statistics by hospital (OHFS), rated beds | Ontario | blocked | The data catalogue lists both as "under review", not available. The Health Data Branch portal needs an account, and its terms forbid showing its data on another website. What the ministry pays each hospital is in the Public Accounts and is loaded; deficits, beds, patient-days and agency staff are not. |
+| Ontario emergency department and surgery wait times | Ontario | blocked | Ontario Health shows them in a web tool with no download, and its terms ask for written permission before anything is reproduced. The catalogue says the underlying data will not be released. |
+| Metrolinx (metrolinx.com): annual reports, financial statements, business plans, quarterly reports on projects | Ontario | blocked | robots.txt allows everything, but the site's terms (24 November 2025) forbid downloading or extracting anything without written consent. None of it is kept. So the budget, cost and opening date of each large project (Eglinton Crosstown, Ontario Line, Finch West, Hurontario, GO expansion) are missing beyond what Ontario Builds lists. |
+| Toronto Transit Commission (ttc.ca): annual reports, CEO reports, yearly operating statistics | Toronto | blocked | robots.txt allows everything, but the site's terms forbid downloading any substantial part and any use on another website without written permission. None of it is kept. The City's own site has the TTC's budget notes (2022 to 2026) and 2025 financial statements, which are saved instead. |
+| Toronto open data: TTC ridership analysis since 1985 | Toronto | blocked | The file is where the portal's robots.txt forbids fetching (/dataset/*/resource/*/download/*). It would add trips by kind of fare, and years before 2014. |
+| Federal transfers for local infrastructure and transit: Community-Building Fund by municipality, Public Transit Fund by city | Federal | blocked | The fund's data file is under /alt-format/, which robots.txt of housing-infrastructure.canada.ca forbids. The department's web pages list both funds and are allowed, but the host closes our spider's connection, as infrastructure.gc.ca does. |
+| Infrastructure Ontario market updates (projects coming to market, with cost ranges) | Ontario | not built | The address of robots.txt leads to a staff sign-in page, so what the site allows is not known, and its "Terms of Use" link leads to a contact page. Nothing was fetched by a spider. |
+| VIA Rail and Marine Atlantic: annual and quarterly reports | Federal | not built | VIA's terms forbid copying its site. Marine Atlantic's allow informational use but not posting copies on a network. What each gets from Ottawa is already loaded from GC InfoBase. |
+| Statistics Canada, table 36-10-0608 (infrastructure investment and stock) | Federal | not built | Allowed, but the only bulk file is 631 MB zipped, nearly all of it industries and provinces not needed here. |
+| Federal Main Estimates by purpose and by type of spending, 2019-20 to 2021-22 | Federal | partial | Open Canada links these files on canada.ca, which answers "not found" (HTTP 404) for all six. 2022-23 to 2026-27 are saved. Amounts by vote are loaded for every year since 1994-95 from GC InfoBase. |
+| Directory of Federal Real Property | Federal | blocked | The Treasury Board Secretariat's site refuses every scripted request (HTTP 403), robots.txt included. What departments pay for land and buildings is loaded from the Public Accounts instead. |
+| Results of Ontario's companies and agencies (lottery, liquor, power) | Ontario | partial | Their audited statements are PDFs, one per agency, and the Province stopped printing them with its accounts in 2018-19. Loaded instead: the Province's yearly forecast of income from each, and Statistics Canada's figures for liquor and cannabis. |
+| Government buildings and equipment: Statistics Canada table 36-10-0608 | Federal | not built | The only download is one file of 631 MB for the whole economy. |

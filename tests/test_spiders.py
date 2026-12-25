@@ -1,5 +1,6 @@
 """Spider callbacks, given saved pages instead of the network."""
 
+import json
 import logging
 from pathlib import Path
 
@@ -218,7 +219,7 @@ def legisinfo(*sessions):
 
 
 def test_parliament_takes_the_sessions_from_the_menu():
-    spider = ParliamentSpider(ballots="0")
+    spider = ParliamentSpider(ballots="0", bill_details="0")
     spider.config = {**spider.config, "first_session": "9-1"}
     items = list(spider.parse_sessions(legisinfo("45-10", "45-2", "9-1", "8-3")))
     assert [item["session"] for item in items if item["subdir"] == "bills"] == ["9-1", "45-2", "45-10"]
@@ -239,9 +240,35 @@ def test_parliament_ballots_follow_the_setting():
         found = spider.parse_sessions(legisinfo("44-1", "45-1"))
         return [request.cb_kwargs["session"] for request in found if isinstance(request, scrapy.Request)]
 
-    assert vote_lists_read(ParliamentSpider()) == ["44-1", "45-1"]  # on in sources.yaml
-    assert vote_lists_read(ParliamentSpider(ballots="0")) == []
-    assert vote_lists_read(ParliamentSpider(only="45-1")) == ["45-1"]
+    assert vote_lists_read(ParliamentSpider(only="votes")) == ["44-1", "45-1"]  # on in sources.yaml
+    assert vote_lists_read(ParliamentSpider(only="votes", ballots="0")) == []
+    assert vote_lists_read(ParliamentSpider(only="45-1", bill_details="0")) == ["45-1"]
+
+
+def test_parliament_takes_each_bill_of_a_list():
+    spider = ParliamentSpider(only="bills")
+    requests = [r for r in spider.parse_sessions(legisinfo("44-1", "45-1")) if isinstance(r, scrapy.Request)]
+    assert [r.cb_kwargs for r in requests] == [
+        {"session": "44-1", "finished": True},
+        {"session": "45-1", "finished": False},
+    ]
+    bills = [
+        {
+            "NumberCode": "C-2",
+            "PassedHouseFirstReadingDateTime": "2025-06-03T10:00:00",
+            "PassedHouseSecondReadingDateTime": "2025-09-01T10:00:00",
+            "LatestBillEventDateTime": "2026-01-01T00:00:00",  # not a stage
+        },
+        {"NumberCode": "S-1", "PassedHouseFirstReadingDateTime": None},
+    ]
+    response = TextResponse("https://example.org", body=json.dumps(bills).encode())
+    passed, new = spider.parse_bills(response, **requests[1].cb_kwargs)
+    assert passed["url"] == "https://www.parl.ca/legisinfo/en/bill/45-1/c-2/json"
+    assert (passed["subdir"], passed["filename"]) == ("bill_details/45-1", "bill-45-1-C-2.json")
+    # Fetched again once it passes another stage; in a finished session, never.
+    assert passed["last_modified"] == "2025-09-01T10:00:00" and not passed["immutable"]
+    assert new["last_modified"] is None
+    assert all(item["immutable"] for item in spider.parse_bills(response, "44-1", True))
 
 
 # --- Settings -----------------------------------------------------------------------
@@ -249,7 +276,7 @@ def test_parliament_ballots_follow_the_setting():
 
 def test_a_normal_pull_leaves_nothing_out():
     # pipeline.py passes no arguments, so these must be on in sources.yaml.
-    assert ParliamentSpider().ballots
+    assert ParliamentSpider().ballots and ParliamentSpider().bill_details
     assert CommonsExpensesSpider().details
     assert SenateExpensesSpider().details
     assert SenateExpensesSpider().since == 0

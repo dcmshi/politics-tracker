@@ -63,6 +63,9 @@
 		cursor: pointer;
 		padding: var(--s3) var(--s4);
 	}
+	summary:hover strong {
+		text-decoration: underline;
+	}
 	summary span {
 		color: var(--ink-2);
 		font-size: var(--text-sm);

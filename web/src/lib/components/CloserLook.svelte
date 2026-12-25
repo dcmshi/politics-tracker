@@ -13,6 +13,7 @@
 	import EmptyState from './EmptyState.svelte';
 	import InitiativeDetail from './InitiativeDetail.svelte';
 	import LevelFilter from './LevelFilter.svelte';
+	import MoreFilters from './MoreFilters.svelte';
 	import Segmented from './Segmented.svelte';
 	import Select from './Select.svelte';
 
@@ -30,6 +31,8 @@
 	const order = $derived((['amount', 'years'] as const).find((o) => o === query.get('order')) ?? info?.order ?? 'amount');
 	const outside = $derived(query.get('years') === 'outside');
 	const marked = $derived(data.marked_years);
+	/** Filters set, besides the signal itself. */
+	const set = $derived(['gov', 'sector', 'order', 'years'].filter((name) => query.get(name)).length);
 
 	const raising = $derived(all.filter((i) => i.signals.some((s) => s.signal === info?.id)));
 	const sectors = $derived((Object.keys(SECTOR_LABEL) as SectorKey[]).filter((s) => raising.some((i) => i.sector === s)));
@@ -112,30 +115,32 @@
 				bind:value={() => info.id, (id) => query.set({ signal: id, order: null })}
 				options={signals.map((s) => ({ value: s.id, label: `${s.label} (${s.initiatives})` }))}
 			/>
-			<LevelFilter bind:value={() => level, (v) => query.set({ gov: v === 'all' ? null : v })} levels={levelsIn(raising)} />
-			{#if sectors.length > 1}
-				<Select
-					label="Sector"
-					bind:value={() => sector, (v) => query.set({ sector: v === 'all' ? null : v })}
-					options={[{ value: 'all', label: 'All sectors' }, ...sectors.map((s) => ({ value: s as string, label: SECTOR_LABEL[s] }))]}
+			<MoreFilters active={set}>
+				<LevelFilter bind:value={() => level, (v) => query.set({ gov: v === 'all' ? null : v })} levels={levelsIn(raising)} />
+				{#if sectors.length > 1}
+					<Select
+						label="Sector"
+						bind:value={() => sector, (v) => query.set({ sector: v === 'all' ? null : v })}
+						options={[{ value: 'all', label: 'All sectors' }, ...sectors.map((s) => ({ value: s as string, label: SECTOR_LABEL[s] }))]}
+					/>
+				{/if}
+				<Segmented
+					legend="Order"
+					bind:value={() => order, (v) => query.set({ order: v === info.order ? null : v })}
+					options={[
+						{ value: 'years', label: 'Most years first' },
+						{ value: 'amount', label: info.amount_label ? 'Most dollars first' : 'Largest share first' }
+					]}
 				/>
-			{/if}
-			<Segmented
-				legend="Order"
-				bind:value={() => order, (v) => query.set({ order: v === info.order ? null : v })}
-				options={[
-					{ value: 'years', label: 'Most years first' },
-					{ value: 'amount', label: info.amount_label ? 'Most dollars first' : 'Largest share first' }
-				]}
-			/>
-			<Segmented
-				legend="Years counted"
-				bind:value={() => (outside ? 'outside' : 'all'), (v) => query.set({ years: v === 'outside' ? v : null })}
-				options={[
-					{ value: 'all', label: 'All years' },
-					{ value: 'outside', label: `Without ${marked.label}` }
-				]}
-			/>
+				<Segmented
+					legend="Years counted"
+					bind:value={() => (outside ? 'outside' : 'all'), (v) => query.set({ years: v === 'outside' ? v : null })}
+					options={[
+						{ value: 'all', label: 'All years' },
+						{ value: 'outside', label: `Without ${marked.label}` }
+					]}
+				/>
+			</MoreFilters>
 		{/snippet}
 		<p><strong>Ordinary reason:</strong> {info.ordinary_reason}</p>
 		<p class="count" aria-live="polite">

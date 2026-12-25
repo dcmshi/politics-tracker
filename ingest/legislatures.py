@@ -9,6 +9,7 @@ import zipfile
 from collections import defaultdict
 from contextlib import contextmanager
 from datetime import date, datetime
+from functools import cached_property
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,6 +17,7 @@ import lxml.html
 import polars as pl
 
 from ingest.common import ROOT, first_match, full_match, raw_files, replace_source, sql_path
+from ingest.parsed import parsed_dicts, parsed_rows
 
 # --- Helpers ------------------------------------------------------------------
 
@@ -143,10 +145,21 @@ def _member_rows(path):
     return rows
 
 
+MEMBER_COLUMNS = {
+    "slug": str,
+    "person_name": str,
+    "parliament": int,
+    "riding": str,
+    "party": str,
+    "start_date": date,
+    "end_date": date,
+    "source_file": str,
+}
+
 # Dashes and apostrophes are typed differently on every page.
 PLAIN_MARKS = str.maketrans("–—’", "--'")
 # Names misspelled in a whole session's divisions.
-MISPRINTS = {"Balkisoon": "Balkissoon", "Cuzzeto": "Cuzzetto"}
+MISPRINTS = {"Balkisoon": "Balkissoon", "Cuzzeto": "Cuzzetto", "Elliot": "Elliott", "DiCocco": "Di Cocco"}
 
 
 class _Members:
@@ -157,9 +170,7 @@ class _Members:
     """
 
     def __init__(self):
-        self.rows = [
-            row for path in raw_files("reports", "ola_members", "*.html") for row in _member_rows(path)
-        ]
+        self.rows = parsed_dicts(raw_files("reports", "ola_members", "*.html"), _member_rows, MEMBER_COLUMNS)
         self.by_slug = defaultdict(list)
         self.by_name = defaultdict(list)
         for row in self.rows:
@@ -180,6 +191,11 @@ class _Members:
         rows = filter(None, (self.latest(member, day) for member in self.by_slug.values()))
         return [r for r in rows if r["end_date"] is None or day <= r["end_date"]]
 
+    @cached_property
+    def _by_day(self):
+        """{day: [(name in plain marks, row) of every MPP in office]}, for the days asked for."""
+        return {}
+
     def identify(self, printed, day):
         """The member row for a name as printed in a division, or None.
 
@@ -189,15 +205,31 @@ class _Members:
         """
         last, printed_riding = full_match(r"(.+?)(?: \((.+)\))?", printed.translate(PLAIN_MARKS)).groups()
         last = MISPRINTS.get(last, last)
+        last = last[0].upper() + last[1:]
+        if day not in self._by_day:
+            self._by_day[day] = [
+                (row["person_name"].translate(PLAIN_MARKS), row) for row in self.sitting(day)
+            ]
         found = []
-        for row in self.sitting(day):
-            name = row["person_name"].translate(PLAIN_MARKS)
+        for name, row in self._by_day[day]:
             # Kusendova was later printed as Kusendova-Bashta.
             if name.endswith(f" {last}") or f" {last}-" in name:
                 found.append(row)
         if printed_riding:
             found = [r for r in found if r["riding"].translate(PLAIN_MARKS) == printed_riding]
         return found[0] if len(found) == 1 else None
+
+    def identify_all(self, printed, day):
+        """[(name, member row or None)] for one printed cell, which can hold two names run together."""
+        member = self.identify(printed, day)
+        words = printed.split(" ")
+        if member is None:
+            for place in range(1, len(words)):
+                pair = [" ".join(words[:place]), " ".join(words[place:])]
+                found = [self.identify(name, day) for name in pair]
+                if all(found):
+                    return list(zip(pair, found, strict=True))
+        return [(printed, member)]
 
 
 def load_ola_members(con):
@@ -225,6 +257,31 @@ def _bill_type(number, sponsor_office):
     if number.startswith("Pr"):
         return "Private Bill"
     return "Government Bill" if sponsor_office else "Private Member's Public Bill"
+
+
+BILL_COLUMNS = {
+    **dict.fromkeys(
+        (
+            "bill_id",
+            "session",
+            "number",
+            "title",
+            "bill_type",
+            "sponsor",
+            "co_sponsors",
+            "sponsor_office",
+            "status",
+        ),
+        str,
+    ),
+    "introduced_date": date,
+    "latest_date": date,
+    "source_file": str,
+}
+
+
+def _bill_rows(path):
+    return [_bill_record(path)]
 
 
 def _bill_record(path):
@@ -287,7 +344,9 @@ def load_ola_bills(con):
     if not files:
         print("note    legislatures.ola_bills: no bill pages found, skipped")
         return
-    _save_raw(con, "ola_bills", [_bill_record(path) for path in files])
+    con.execute(
+        f"CREATE OR REPLACE TABLE raw.ola_bills AS SELECT * FROM {parsed_rows(files, _bill_rows, BILL_COLUMNS)}"
+    )
     replace_source(
         con,
         "core.bills",
@@ -450,7 +509,8 @@ def _plain_rows(page):
             continue  # already part of a row
         else:
             cells = [[_text(element)]]
-        cells = [[text for text in cell if text] for cell in cells]
+        # A rule of underscores separates items, and once fills an empty place among the names.
+        cells = [[text for text in cell if text.strip("_")] for cell in cells]
         if any(cells):
             yield cells
 
@@ -511,14 +571,29 @@ def _plain_divisions(page):
         # The first cell is the English one; an empty one means the row is French only.
         lines = lines + cells[0]
     for division in found:
+        # One page prints half the names twice and the other half not at all. MPPs who share a last
+        # name are printed with their ridings, so a name that repeats is never a second person.
+        division["names"] = {side: list(dict.fromkeys(names)) for side, names in division["names"].items()}
         printed = {"yes": division["yeas"], "no": division["nays"]}
         if any(abs(len(names) - printed[key]) > NAMES_TOLERANCE for key, names in division["names"].items()):
             division["names"] = {}
     return found
 
 
-def _divisions(path, members):
-    """Recorded votes of one sitting day, as (vote, ballots) pairs."""
+DIVISION_COLUMNS = {
+    "session": str,
+    "lines": pl.List(pl.String),
+    "yeas": int,
+    "nays": int,
+    "names": pl.List(pl.Struct({"ballot": pl.String, "printed": pl.String})),
+    "day": date,
+    "number": int,
+    "source_file": str,
+}
+
+
+def _printed_divisions(path):
+    """Recorded votes of one sitting day as printed: names are not yet matched with members."""
     day = date.fromisoformat(path.name[:10])
     page = _html(path)
     session = _page_session(page)
@@ -528,7 +603,24 @@ def _divisions(path, members):
     )
     found = _marked_divisions(page, documents) if documents else _plain_divisions(page)
     for number, division in enumerate(found, 1):
-        vote_id = f"{session}/{day}/{number}"
+        names = [
+            {"ballot": ballot, "printed": name} for ballot, side in division["names"].items() for name in side
+        ]
+        yield {
+            **division,
+            "names": names,
+            "session": session,
+            "day": day,
+            "number": number,
+            "source_file": _relative(path),
+        }
+
+
+def _votes(divisions, members):
+    """(vote, ballots) of each printed division."""
+    for division in divisions:
+        session, day = division["session"], division["day"]
+        vote_id = f"{session}/{day}/{division['number']}"
         printed_result = [match[1] for line in division["lines"] if (match := RESULT.search(line))]
         subject = _subject(division["lines"])
         bill = re.search(r"\bBill (Pr\d+|\d+)\b", subject or "")
@@ -546,20 +638,20 @@ def _divisions(path, members):
             else "Lost",
             "yeas": division["yeas"],
             "nays": division["nays"],
-            "source_file": _relative(path),
+            "source_file": division["source_file"],
         }
         ballots = []
-        for ballot, names in division["names"].items():
-            for printed in names:
-                member = members.identify(printed, day) or {}
+        for entry in division["names"]:
+            for name, member in members.identify_all(entry["printed"], day):
+                known = member or {}
                 ballots.append(
                     {
                         "vote_id": vote_id,
-                        "person_name": member.get("person_name", printed),
-                        "party": member.get("party"),
-                        "district": member.get("riding"),
-                        "ballot": ballot,
-                        "source_file": _relative(path),
+                        "person_name": known.get("person_name", name),
+                        "party": known.get("party"),
+                        "district": known.get("riding"),
+                        "ballot": entry["ballot"],
+                        "source_file": division["source_file"],
                     }
                 )
         yield vote, ballots
@@ -581,7 +673,7 @@ def load_ola_votes(con):
         print("note    legislatures.ola_votes: no sitting-day pages found, skipped")
         return
     members = _Members()
-    pairs = [pair for path in files for pair in _divisions(path, members)]
+    pairs = list(_votes(parsed_dicts(files, _printed_divisions, DIVISION_COLUMNS), members))
     with _as_parquet([vote for vote, _ in pairs]) as table:
         replace_source(
             con,
@@ -847,6 +939,60 @@ DETAIL_MONEY = {
 }
 
 
+SENATE_DETAIL_COLUMNS = {
+    **dict.fromkeys(
+        (
+            "quarter",
+            "kind",
+            "person_group",
+            "person_id",
+            "person_name",
+            "affiliation_or_title",
+            "province",
+        ),
+        str,
+    ),
+    **{name: float if name in DETAIL_MONEY else str for name in DETAIL_COLUMNS.values()},
+    "date_precision": str,
+    "source_file": str,
+}
+
+
+def _senate_detail_rows(path):
+    """The lines of one person's travel, hospitality or contracts in a quarter."""
+    quarter, kind, group, person_id = full_match(DETAIL_FILE, path.name).groups()
+    page = _html(path)
+    profile = page.xpath('//div[contains(@class, "proactive-profile")]')[0]
+    subtitles = [_text(p) for p in profile.xpath('.//p[contains(@class, "subtitle")]')]
+    header, *body = _table_rows(page.xpath("//table")[0])
+    precision = next(
+        (DATE_PRECISION[column] for column in header if column in DATE_PRECISION),
+        None if kind == "Contract" else "day",
+    )
+    traveller = None
+    for cells in body:
+        if len(cells) != len(header):  # "Sub-total", "Grand Total"
+            continue
+        row = dict.fromkeys(DETAIL_COLUMNS.values())
+        for column, value in zip(header, cells, strict=True):
+            name = DETAIL_COLUMNS[column]
+            row[name] = _money(value) if name in DETAIL_MONEY else value or None
+        # The traveller is printed on the first of their trips only.
+        traveller = row["traveller"] = row["traveller"] or traveller
+        yield {
+            "quarter": quarter,
+            "kind": kind.lower(),
+            "person_group": group,
+            "person_id": person_id,
+            "person_name": _first_last(_text(profile.xpath(".//h2")[0])),
+            "affiliation_or_title": subtitles[0] if subtitles else None,
+            "province": subtitles[1] if len(subtitles) > 1 else None,
+            **row,
+            "date_precision": precision,
+            "source_file": _relative(path),
+        }
+
+
 def load_senate_expense_details(con):
     """Line items behind the Senate summary (April 2019 onward), in raw only.
 
@@ -854,45 +1000,14 @@ def load_senate_expense_details(con):
     lines give contract values, not amounts paid in the quarter. date_precision
     says whether start_date is a day, the week starting then, or a month.
     """
-    rows = []
-    for path in raw_files("senate_expenses", "details", "*.html"):
-        quarter, kind, group, person_id = full_match(DETAIL_FILE, path.name).groups()
-        page = _html(path)
-        profile = page.xpath('//div[contains(@class, "proactive-profile")]')[0]
-        subtitles = [_text(p) for p in profile.xpath('.//p[contains(@class, "subtitle")]')]
-        header, *body = _table_rows(page.xpath("//table")[0])
-        precision = next(
-            (DATE_PRECISION[column] for column in header if column in DATE_PRECISION),
-            None if kind == "Contract" else "day",
-        )
-        traveller = None
-        for cells in body:
-            if len(cells) != len(header):  # "Sub-total", "Grand Total"
-                continue
-            row = dict.fromkeys(DETAIL_COLUMNS.values())
-            for column, value in zip(header, cells, strict=True):
-                name = DETAIL_COLUMNS[column]
-                row[name] = _money(value) if name in DETAIL_MONEY else value or None
-            # The traveller is printed on the first of their trips only.
-            traveller = row["traveller"] = row["traveller"] or traveller
-            rows.append(
-                {
-                    "quarter": quarter,
-                    "kind": kind.lower(),
-                    "person_group": group,
-                    "person_id": person_id,
-                    "person_name": _first_last(_text(profile.xpath(".//h2")[0])),
-                    "affiliation_or_title": subtitles[0] if subtitles else None,
-                    "province": subtitles[1] if len(subtitles) > 1 else None,
-                    **row,
-                    "date_precision": precision,
-                    "source_file": _relative(path),
-                }
-            )
-    if not rows:
+    files = raw_files("senate_expenses", "details", "*.html")
+    if not files:
         print("note    legislatures.senate_expense_details: no detail pages found, skipped")
         return
-    _save_raw(con, "senate_expense_details", rows)
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.senate_expense_details AS
+        SELECT * FROM {parsed_rows(files, _senate_detail_rows, SENATE_DETAIL_COLUMNS)}
+    """)
 
 
 def load_senate_contracts(con):

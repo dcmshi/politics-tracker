@@ -5,6 +5,7 @@
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
+	import Select from '#lib/components/Select.svelte';
 	import { LEVELS, LEVEL_KEYS } from '#lib/data/levels.ts';
 	import { sectorsOf } from '#lib/data/sectors.ts';
 	import type { Level, SectorKey } from '#lib/data/types.ts';
@@ -50,21 +51,9 @@
 				data={one?.series}
 			>
 				{#snippet controls()}
-					<label>
-						Sector
-						<select class="btn" bind:value={() => one?.sector ?? '', (v) => (sector = v)}>
-							{#each comparisons as c (c.sector)}<option value={c.sector}>{c.label}</option>{/each}
-						</select>
-					</label>
+					<Select label="Sector" bind:value={() => one?.sector ?? '', (v) => (sector = v)} options={comparisons.map((c) => ({ value: c.sector, label: c.label }))} />
 				{/snippet}
 			</TimeSeriesChart>
 		</Section>
 	{/snippet}
 </PageShell>
-
-<style>
-	label {
-		font-size: var(--text-xs);
-		font-weight: 550;
-	}
-</style>

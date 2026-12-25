@@ -22,6 +22,11 @@ DOWNLOAD_SLOTS = {
     "www.cihi.ca": {"delay": 10, "concurrency": 1},
     "publications.gc.ca": {"delay": 20, "concurrency": 1},
     "www150.statcan.gc.ca": {"delay": 2, "concurrency": 1},
+    # These ask for nothing; the delays are ours, for small public offices.
+    "www.elections.ca": {"delay": 10, "concurrency": 1},
+    "finances.elections.on.ca": {"delay": 10, "concurrency": 1},
+    "www.ethicscanada.ca": {"delay": 8, "concurrency": 1},
+    "lobbyist.oico.on.ca": {"delay": 6, "concurrency": 1},
 }
 
 # Source files are large. Anything of 200 MB or more is streamed to disk by
@@ -34,6 +39,7 @@ DOWNLOAD_MAXSIZE = 1024 * 1024 * 1024
 ITEM_PIPELINES = {
     "tracker_scrapers.pipelines.RawFilesPipeline": 100,
     "tracker_scrapers.pipelines.StreamFilesPipeline": 200,
+    "tracker_scrapers.pipelines.PageFilesPipeline": 300,
     "tracker_scrapers.pipelines.PullReportPipeline": 900,
 }
 FILES_STORE = "data/raw"

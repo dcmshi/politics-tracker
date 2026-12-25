@@ -26,7 +26,8 @@
 <style>
 	section {
 		margin-top: var(--s5);
-		scroll-margin-top: var(--s3);
+		/* Clear of the bar of section links. */
+		scroll-margin-top: 4rem;
 		display: flex;
 		flex-direction: column;
 		gap: var(--s4);

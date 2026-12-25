@@ -19,6 +19,7 @@
 	const ready = $derived(panels.flatMap((p) => (p.data ? [{ label: p.label, data: p.data }] : [])));
 	const points = $derived(ready.flatMap((p) => p.data.nominal.flatMap((s) => s.points)));
 	const dates = $derived(points.map((p) => p[0]).sort());
+	let at = $state<string | null>(null);
 	const y = $derived(linear(0, Math.max(0, ...points.map((p) => p[1] ?? 0))));
 	const rows = $derived(
 		ready.flatMap((p) => p.data.nominal.flatMap((s) => s.points.map(([date, value]) => ({ measure: p.label, series: s.label, date, period: fmt.period(date, p.data.grain), value }))))
@@ -37,7 +38,10 @@
 			<h4>{p.label}</h4>
 			{#if i > 0 && p.data.headline}<p>{p.data.headline}.</p>{/if}
 			<LinePanel
-				named
+				bind:at
+				named={p.data.nominal.length > 1}
+				marks={3}
+				exact={(v) => fmt.byUnit(v, p.data.unit, true)}
 				height={150}
 				from={dates[0]}
 				to={dates[dates.length - 1]}

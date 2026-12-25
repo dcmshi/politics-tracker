@@ -90,7 +90,7 @@ That runs these steps in order. Each can be run alone, and several can be named 
 
 | Command | What it does | First run | Re-run |
 |---|---|---|---|
-| `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 15 hours, half of it for MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
+| `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 33 hours, nearly all of it for Ontario's lobbyists registry and MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
 | `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 2 minutes | seconds |
 | `uv run python pipeline.py analyze` | Reads the saved PDFs: their text on this machine, and figures and findings with a model on OpenRouter once a budget is set ([below](#reading-the-pdfs)) | 8 minutes for the text | seconds |
 | `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb`, then takes the space left by replaced rows out of the file | 3–5 minutes | seconds |
@@ -109,7 +109,7 @@ npm run dev
 
 ## Downloading the data (crawlers)
 
-Spiders live in `tracker_scrapers/spiders/`. What each one pulls is listed in [`sources.yaml`](sources.yaml); add a dataset there rather than in code.
+Spiders live in `tracker_scrapers/spiders/`. What each one pulls is listed in [`sources.yaml`](sources.yaml); add a dataset there rather than in code. Which official APIs exist, and why each is used or not, is in [`apis.yaml`](apis.yaml).
 
 ```
 uv run scrapy list                                        # all spiders
@@ -120,20 +120,21 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 
 | Spider | Source |
 |---|---|
-| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Public Accounts tables (payments by recipient and supplier since 2002-03), travel and hospitality expenses, CanadaBuys (listed here, fetched by the browser step) |
-| `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, municipal returns, Sunshine List 1996–2020 |
+| `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Main Estimates, Public Accounts tables (payments by recipient and supplier since 2002-03, Crown corporations, debts written off, losses, taxes owed), travel and hospitality expenses, CanadaBuys (listed here, fetched by the browser step) |
+| `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, highway programs, ambulance response times, municipal returns, Sunshine List 1996–2020 |
 | `ontario_sunshine` | ontario.ca: Sunshine List 2021 onward |
 | `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending, development charges |
-| `statcan` | Statistics Canada tables: monthly federal finances, spending by function, CPI, population |
-| `parliament` | Bills (LEGISinfo), House of Commons votes and how each MP voted |
+| `statcan` | Statistics Canada tables: monthly federal finances and debt, government accounts at every level, universities and school boards, hospitals and care homes, liquor and cannabis, spending by function, CPI, population (also by age), transit trips and fares |
+| `parliament` | Bills (LEGISinfo) with their sponsors, House of Commons votes and how each MP voted |
+| `bank_of_canada` | Interest rates by month: the policy rate, treasury bills, long federal bonds |
 | `commons_expenses` | MPs' quarterly expense summaries and line items |
 | `senate_expenses` | Senators' expense disclosures and line items |
 | `pbo` | Parliamentary Budget Officer publications |
-| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario Estimates and quarterly finances; Ontario bills, votes and members since 1995 |
-| `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, CIHI, municipal returns, Elections Canada's contributions |
+| `reports` | Fiscal Monitor issues, Public Accounts, auditor and budget documents; Ontario Estimates and quarterly finances; Ontario bills, votes and members since 1995; TTC budget notes and airport screening reports |
+| `page_links` | Sites that publish files as page links: FAO Expenditure Monitor, Finance Canada's Fiscal Reference Tables, CIHI, municipal returns, Elections Canada's contributions |
 | `ethics_registry` | Federal ethics commissioner: gifts, sponsored travel, recusals, orders and penalties |
 | `ontario_expenses` | Travel, meal and hospitality claims of Ontario ministers, their staff and senior public servants |
-| `ontario_lobbyists` | Ontario's lobbyists registry, read through its search form. The first full reading takes about eight hours and can be stopped and continued |
+| `ontario_lobbyists` | Ontario's lobbyists registry, read through its search form. The first full reading takes about 16 hours of running time and can be stopped and continued; later ones about an hour |
 | `elections_ontario` | Contributions in Ontario. Switched off until Elections Ontario consents (`permission` in `sources.yaml`) |
 
 **A normal pull keeps everything current.** `pipeline.py pull` passes no arguments, so what a spider fetches is decided in `sources.yaml`:
@@ -141,6 +142,7 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 | Setting | Effect |
 |---|---|
 | `ballots: true` (parliament) | how each member voted, one file per vote |
+| `bill_details: true` (parliament) | the sponsor of each bill, one file per bill |
 | `details: true` (commons_expenses, senate_expenses) | line items for each member |
 | `since: 2024` (senate_expenses) | leave out earlier years; not set, so everything published is fetched |
 | `immutable: true`, `period: <regex>` (a site under `reports`) | files are final once published, or once a newer period is listed |
@@ -166,30 +168,36 @@ Sources we could not fetch, and open questions about data we did fetch, are in [
 Some 3,400 saved PDFs (audits, budgets, variance reports) hold findings and figures that no data file has. The `analysis` package reads them, and Ontario's bills, in two stages:
 
 1. **Text**, on this machine and free. Nearly every page has a text layer.
-2. **Records**, with a language model through [OpenRouter](https://openrouter.ai), which costs money: a summary, and figures or findings, each with its page and a quote. A record is kept only if its quote is on the page and holds the number. Pages without text are first read from their image.
+2. **Records**, with a language model through [OpenRouter](https://openrouter.ai), which costs money: every important figure and finding, each with its page and a quote, and a summary of the document and of each section. A record is kept only if its quote is on the page and holds the number. Pages without text are first read from their image.
 
-**Nothing is sent or spent until you set a budget.** To start:
+**Nothing is sent or spent until you set a budget.** Take these steps in order; `run` refuses until `eval` has been done once (or with `--skip-eval`):
 
 ```
 uv run python -m analysis --dry-run                             # files, pages, tokens and cost
 cp .env.example .env                                            # then put your key in .env
-uv run python -m analysis eval --budget 1                       # candidate models on the same pages
-uv run python -m analysis --only toronto_variance_reports --limit 5 --budget 0.25
+uv run python -m analysis eval --dry-run                        # what comparing the candidate models costs
+uv run python -m analysis eval --budget 5                       # compare them on the same pages
+# choose the models under "jobs" in analysis/config.yaml
+uv run python -m analysis ocr --budget 2                        # read the scanned pages with two models, and compare
+uv run python -m analysis --only toronto_variance_reports --limit 5 --budget 2
 ```
 
 | Option | Effect |
 |---|---|
 | `--only a,b` | families from `analysis/documents.yaml`, or file names (`ar2024.pdf`) |
 | `--limit 5` | at most five documents per family, newest first |
-| `--budget 0.25` | the most this run may spend, in US dollars |
+| `--budget 2` | the most this run may spend, in US dollars |
+| `--model escalate=<model>` | another model for one job in this run; `<model>@high` sets its effort |
 | `--retry-failed` | ask again for the parts whose answers failed the checks |
 | `--force` | do finished documents again, at full cost |
 
-- **Cost control**: before each request the most it can cost is set aside, and the run stops when that does not fit. `total_usd` in `analysis/config.yaml` caps all runs together; `data/extracted/spend.jsonl` lists every charge. Set a limit on the key itself as well, on OpenRouter's site.
-- **Models, prices and limits** are in [`analysis/config.yaml`](analysis/config.yaml). `uv run python -m analysis prices` compares the prices with OpenRouter's current list.
-- **Prompts and formats** are in `analysis/prompts/` and `analysis/schemas/`. The formats are drafts.
+- **Cost control**: before each request the most it can cost is set aside, and the run stops when that does not fit. `total_usd` in `analysis/config.yaml` caps all runs together (US$25, less than the whole default set is expected to cost); `data/extracted/spend.jsonl` lists every charge. Set a limit on the key itself as well, on OpenRouter's site.
+- **Models, prices and limits** are in [`analysis/config.yaml`](analysis/config.yaml). `uv run python -m analysis prices` compares the prices with OpenRouter's current list, and warns of a ceiling that no provider meets or that only a promotion meets. A model on promotion has both prices there, and the estimate shows both. Providers that keep prompts are allowed (`data_collection`), as the documents are public. The models to compare are listed there too, under `eval`.
+- **Prompts and formats** are in `analysis/prompts/` and `analysis/schemas/`. The formats are v2: what the owner confirmed on 2026-12-24, with fields added since (`DESIGN.md`). Changing either makes its documents be read, and paid for, again.
+- **Scanned pages** are read by two models from different makers, and numbers on which they differ are marked `in_doubt`. Twelve real scans with their numbers typed in are in [`analysis/scans.yaml`](analysis/scans.yaml), to test the models on.
+- A page that several files of a family hold, such as a chapter and the whole annual report, is read once.
 - **Re-runs** skip a document until its file, prompt, format or models change. What was paid for before a stop is kept.
-- Results are in `data/extracted/documents/`; those that failed the checks are in `data/extracted/review/` and are not loaded. `ingest` puts the rest in `core.document_reads`, `core.document_findings` and `core.document_figures`.
+- Results are in `data/extracted/documents/`; those that failed the checks are in `data/extracted/review/` and are not loaded. `ingest` puts the rest in `core.document_reads`, `core.document_sections`, `core.document_findings`, `core.document_figures` and `core.document_projects`.
 
 ## Loading the database (ingestion)
 
@@ -203,6 +211,7 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 
 - Loaders are in the modules of `ingest/`, by level or publisher; each reads one source and writes to the standard tables defined in [`ingest/schema.sql`](ingest/schema.sql).
 - Schema `core` holds the standard tables; schema `raw` keeps wider as-published tables for detail.
+- What was read from thousands of small pages and files (votes, bills, expense line items) is kept in `data/cache/parsed/`, so a loader that runs again opens only the files that are new or changed ([`ingest/parsed.py`](ingest/parsed.py)). The folder can be deleted: the next run makes it again.
 - Amounts are Canadian dollars. Every row keeps the loader (`source`) and file it came from.
 - Sectors are assigned from [`ingest/seeds/sector_map.csv`](ingest/seeds/sector_map.csv); edit that file and re-run to change the mapping. `uv run python -m ingest.sectors` lists the largest unmapped organizations.
 
@@ -213,6 +222,9 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.grants` | one grant or contribution agreement |
 | `core.payments` | a payment to a named payee without contract detail |
 | `core.staffing` | full-time equivalents of a program in a year, actual or planned |
+| `core.finances` | a line of a financial statement or fiscal table that is not department spending: revenue, debt and interest of a whole government, tax breaks, Crown corporations, property tax, reserves, school boards. Each row has its `basis`; never added to `core.spending`, across sources, or to rows with `is_total` |
+| `core.counts` | published counts that are not money: positions, people, social assistance cases |
+| `core.attendance` | whether a council member was at a session of a meeting |
 | `core.public_salaries` | one person on a public-sector salary disclosure for a year |
 | `core.expenses` | an expense claimed by or for a named person or office |
 | `core.donations` | one contribution to a party, riding association, candidate or contestant, without the donor's name |
@@ -221,8 +233,8 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.ethics_disclosures` | one gift, trip, recusal, order or penalty in an ethics registry |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
 | `core.infrastructure_projects` | one infrastructure project |
-| `core.reference_series` | consumer price index and population, for real per-capita figures |
-| `core.document_reads`, `core.document_findings`, `core.document_figures` | a document read by a language model; one finding of an auditor; one amount. Check the original before relying on any |
+| `core.reference_series` | consumer price index and population, for real per-capita figures; transit trips by month |
+| `core.document_reads`, `core.document_sections`, `core.document_findings`, `core.document_figures`, `core.document_projects` | a document read by a language model; one section, with its summary; one finding of an auditor, with its seriousness and sector; one amount; one capital project. Check the original before relying on any |
 
 Query it directly with the DuckDB CLI or Python:
 
@@ -291,6 +303,7 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 | `AGENTS.md` | layout, commands, rules and recipes for coding agents |
 | `render.yaml` | how the site is hosted on Render |
 | `sources.yaml` | every dataset the spiders pull |
+| `apis.yaml` | every official API looked at, with its limits and terms, and whether it is used |
 | `tracker_scrapers/` | Scrapy project |
 | `analysis/` | reads saved documents: settings, prompts, output formats |
 | `ingest/` | loaders, schema, sector mapping |

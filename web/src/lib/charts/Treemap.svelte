@@ -1,5 +1,7 @@
+<!-- Organizations and their programs in one year: ranked bars to compare them, or boxes to see how they fill the whole. -->
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
+	import Segmented from '#lib/components/Segmented.svelte';
 	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
 	import type { TreemapData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
@@ -8,6 +10,7 @@
 	import Chart from './Chart.svelte';
 	import ChartFrame from './ChartFrame.svelte';
 	import Legend from './Legend.svelte';
+	import Bars from './marks/Bars.svelte';
 	import { altText, tipRow, tipTitle, tooltip } from './options.ts';
 
 	interface Props {
@@ -17,6 +20,13 @@
 		height?: number;
 	}
 	let { title, description, data, height = 420 }: Props = $props();
+
+	/** Lengths are compared more exactly than areas, and most boxes are too small to name: open on bars. */
+	let view = $state<'bars' | 'boxes'>('bars');
+	const SHOWN = 12;
+
+	/** The page describes the boxes. */
+	const reads = $derived(view === 'boxes' ? description : 'Largest first. The second line gives each one\u2019s part of the whole and its largest program.');
 
 	const word = $derived(data?.measure === 'budget' ? 'Approved budget' : 'Spending');
 	/** Sectors in the picture, for the colour key. */
@@ -37,6 +47,13 @@
 		])
 	);
 	type Row = (typeof rows)[number];
+
+	/** e.g. "31% of the total · largest program: Canada Health Transfer, $54.7B". */
+	const about = (n: TreemapData['nodes'][number]) => {
+		const first = n.children.filter((c) => !/^other programs$/i.test(c.label)).sort((a, b) => b.value - a.value)[0];
+		const share = total ? `${fmt.percent(n.value / total, n.value / total < 0.01 ? 1 : 0)} of the total` : '';
+		return first && first.label !== n.label ? `${share} \u00b7 largest program: ${first.label}, ${fmt.cadCompact(first.value)}` : share;
+	};
 
 	const option = $derived((t: ChartTheme, narrow: boolean) => {
 		// Boxes too small for readable text go unlabelled; the tooltip and table name them.
@@ -102,11 +119,25 @@
 
 <ChartFrame
 	{title}
-	description="{description}{data ? ` ${word}, ${data.fiscal_year}.` : ''}"
+	description="{reads}{data ? ` ${word}, ${data.fiscal_year}.` : ''}"
 	block={data}
 	empty={!rows.length}
 	table={{ columns, rows }}
 >
-	<Legend items={sectors} />
-	<Chart {option} {height} label={altText('Treemap', title, data, description)} />
+	{#snippet controls()}
+		<Segmented
+			legend="View"
+			bind:value={view}
+			options={[
+				{ value: 'bars', label: 'Largest first' },
+				{ value: 'boxes', label: 'Boxes, with programs' }
+			]}
+		/>
+	{/snippet}
+	{#if view === 'bars'}
+		<Bars limit={SHOWN} bars={(data?.nodes ?? []).map((n) => ({ label: n.label, note: about(n), value: n.value, text: fmt.cadCompact(n.value) }))} />
+	{:else}
+		<Legend items={sectors} />
+		<Chart {option} {height} label={altText('Treemap', title, data, description)} />
+	{/if}
 </ChartFrame>
