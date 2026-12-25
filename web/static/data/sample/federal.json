@@ -4312,6 +4312,2109 @@
 	"payees": null,
 	"provincial_health": null,
 	"public_salaries": null,
+	"whole_accounts": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "spending",
+				"label": "Spending",
+				"points": [
+					[
+						"2011-04-01",
+						265501200000
+					],
+					[
+						"2012-04-01",
+						283176900000
+					],
+					[
+						"2013-04-01",
+						298439800000
+					],
+					[
+						"2014-04-01",
+						314242400000
+					],
+					[
+						"2015-04-01",
+						318358800000
+					],
+					[
+						"2016-04-01",
+						338911400000
+					],
+					[
+						"2017-04-01",
+						346913300000
+					],
+					[
+						"2018-04-01",
+						363515900000
+					],
+					[
+						"2019-04-01",
+						389045000000
+					],
+					[
+						"2020-04-01",
+						493563500000
+					],
+					[
+						"2021-04-01",
+						454818800000
+					],
+					[
+						"2022-04-01",
+						447751500000
+					],
+					[
+						"2023-04-01",
+						460581100000
+					],
+					[
+						"2024-04-01",
+						483054400000
+					],
+					[
+						"2025-04-01",
+						492078800000
+					]
+				]
+			},
+			{
+				"key": "revenue",
+				"label": "Revenue",
+				"points": [
+					[
+						"2011-04-01",
+						255237700000
+					],
+					[
+						"2012-04-01",
+						274402600000
+					],
+					[
+						"2013-04-01",
+						287512500000
+					],
+					[
+						"2014-04-01",
+						290593000000
+					],
+					[
+						"2015-04-01",
+						314994200000
+					],
+					[
+						"2016-04-01",
+						320088400000
+					],
+					[
+						"2017-04-01",
+						337030400000
+					],
+					[
+						"2018-04-01",
+						357381900000
+					],
+					[
+						"2019-04-01",
+						375430600000
+					],
+					[
+						"2020-04-01",
+						478307800000
+					],
+					[
+						"2021-04-01",
+						422954000000
+					],
+					[
+						"2022-04-01",
+						407088900000
+					],
+					[
+						"2023-04-01",
+						442685500000
+					],
+					[
+						"2024-04-01",
+						459555200000
+					],
+					[
+						"2025-04-01",
+						482517400000
+					]
+				]
+			}
+		],
+		"real_per_capita": [
+			{
+				"key": "spending",
+				"label": "Spending",
+				"points": [
+					[
+						"2011-04-01",
+						10378.21
+					],
+					[
+						"2012-04-01",
+						10702.43
+					],
+					[
+						"2013-04-01",
+						10905.61
+					],
+					[
+						"2014-04-01",
+						11102.64
+					],
+					[
+						"2015-04-01",
+						10875.45
+					],
+					[
+						"2016-04-01",
+						11193.99
+					],
+					[
+						"2017-04-01",
+						11078.69
+					],
+					[
+						"2018-04-01",
+						11224.3
+					],
+					[
+						"2019-04-01",
+						11614.6
+					],
+					[
+						"2020-04-01",
+						14246.76
+					],
+					[
+						"2021-04-01",
+						12693.46
+					],
+					[
+						"2022-04-01",
+						12082.24
+					],
+					[
+						"2023-04-01",
+						12016.7
+					],
+					[
+						"2024-04-01",
+						12185.51
+					],
+					[
+						"2025-04-01",
+						12001.92
+					]
+				]
+			},
+			{
+				"key": "revenue",
+				"label": "Revenue",
+				"points": [
+					[
+						"2011-04-01",
+						9977.02
+					],
+					[
+						"2012-04-01",
+						10370.81
+					],
+					[
+						"2013-04-01",
+						10506.3
+					],
+					[
+						"2014-04-01",
+						10267.08
+					],
+					[
+						"2015-04-01",
+						10760.51
+					],
+					[
+						"2016-04-01",
+						10572.28
+					],
+					[
+						"2017-04-01",
+						10763.08
+					],
+					[
+						"2018-04-01",
+						11034.9
+					],
+					[
+						"2019-04-01",
+						11208.16
+					],
+					[
+						"2020-04-01",
+						13806.41
+					],
+					[
+						"2021-04-01",
+						11804.16
+					],
+					[
+						"2022-04-01",
+						10984.99
+					],
+					[
+						"2023-04-01",
+						11549.79
+					],
+					[
+						"2024-04-01",
+						11592.72
+					],
+					[
+						"2025-04-01",
+						11768.72
+					]
+				]
+			}
+		],
+		"real_base_year": 2025,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"debt": {
+		"owed": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "net_debt",
+					"label": "Net debt",
+					"points": [
+						[
+							"2011-04-01",
+							542939300000
+						],
+						[
+							"2012-04-01",
+							560589900000
+						],
+						[
+							"2013-04-01",
+							593464500000
+						],
+						[
+							"2014-04-01",
+							612710900000
+						],
+						[
+							"2015-04-01",
+							659178400000
+						],
+						[
+							"2016-04-01",
+							676621600000
+						],
+						[
+							"2017-04-01",
+							717648300000
+						],
+						[
+							"2018-04-01",
+							722305600000
+						],
+						[
+							"2019-04-01",
+							755227900000
+						],
+						[
+							"2020-04-01",
+							958430700000
+						],
+						[
+							"2021-04-01",
+							900180800000
+						],
+						[
+							"2022-04-01",
+							861626100000
+						],
+						[
+							"2023-04-01",
+							937262200000
+						],
+						[
+							"2024-04-01",
+							984431000000
+						],
+						[
+							"2025-04-01",
+							991552900000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "net_debt",
+					"label": "Net debt",
+					"points": [
+						[
+							"2011-04-01",
+							21223.02
+						],
+						[
+							"2012-04-01",
+							21187.01
+						],
+						[
+							"2013-04-01",
+							21686.42
+						],
+						[
+							"2014-04-01",
+							21647.97
+						],
+						[
+							"2015-04-01",
+							22518.18
+						],
+						[
+							"2016-04-01",
+							22348.31
+						],
+						[
+							"2017-04-01",
+							22918.12
+						],
+						[
+							"2018-04-01",
+							22302.68
+						],
+						[
+							"2019-04-01",
+							22546.68
+						],
+						[
+							"2020-04-01",
+							27665.21
+						],
+						[
+							"2021-04-01",
+							25123
+						],
+						[
+							"2022-04-01",
+							23250.33
+						],
+						[
+							"2023-04-01",
+							24453.45
+						],
+						[
+							"2024-04-01",
+							24833.21
+						],
+						[
+							"2025-04-01",
+							24184.22
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"owed_to_gdp": {
+			"headline": null,
+			"grain": "year",
+			"unit": "percent",
+			"nominal": [
+				{
+					"key": "debt_to_gdp",
+					"label": "Sample share",
+					"points": [
+						[
+							"2011-04-01",
+							0.3
+						],
+						[
+							"2012-04-01",
+							0.31
+						],
+						[
+							"2013-04-01",
+							0.32
+						],
+						[
+							"2014-04-01",
+							0.33
+						],
+						[
+							"2015-04-01",
+							0.34
+						],
+						[
+							"2016-04-01",
+							0.35
+						],
+						[
+							"2017-04-01",
+							0.36
+						],
+						[
+							"2018-04-01",
+							0.37
+						],
+						[
+							"2019-04-01",
+							0.38
+						],
+						[
+							"2020-04-01",
+							0.39
+						],
+						[
+							"2021-04-01",
+							0.4
+						],
+						[
+							"2022-04-01",
+							0.41
+						],
+						[
+							"2023-04-01",
+							0.42
+						],
+						[
+							"2024-04-01",
+							0.43
+						],
+						[
+							"2025-04-01",
+							0.44
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"owed_to_revenue": null,
+		"interest": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "interest",
+					"label": "Interest",
+					"points": [
+						[
+							"2011-04-01",
+							21962700000
+						],
+						[
+							"2012-04-01",
+							23135000000
+						],
+						[
+							"2013-04-01",
+							23016200000
+						],
+						[
+							"2014-04-01",
+							24086000000
+						],
+						[
+							"2015-04-01",
+							25124700000
+						],
+						[
+							"2016-04-01",
+							27358700000
+						],
+						[
+							"2017-04-01",
+							27476000000
+						],
+						[
+							"2018-04-01",
+							28812100000
+						],
+						[
+							"2019-04-01",
+							30920100000
+						],
+						[
+							"2020-04-01",
+							39588400000
+						],
+						[
+							"2021-04-01",
+							36208800000
+						],
+						[
+							"2022-04-01",
+							35540900000
+						],
+						[
+							"2023-04-01",
+							36899300000
+						],
+						[
+							"2024-04-01",
+							37316700000
+						],
+						[
+							"2025-04-01",
+							40818600000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "interest",
+					"label": "Interest",
+					"points": [
+						[
+							"2011-04-01",
+							858.5
+						],
+						[
+							"2012-04-01",
+							874.37
+						],
+						[
+							"2013-04-01",
+							841.06
+						],
+						[
+							"2014-04-01",
+							850.99
+						],
+						[
+							"2015-04-01",
+							858.28
+						],
+						[
+							"2016-04-01",
+							903.64
+						],
+						[
+							"2017-04-01",
+							877.45
+						],
+						[
+							"2018-04-01",
+							889.63
+						],
+						[
+							"2019-04-01",
+							923.09
+						],
+						[
+							"2020-04-01",
+							1142.72
+						],
+						[
+							"2021-04-01",
+							1010.55
+						],
+						[
+							"2022-04-01",
+							959.04
+						],
+						[
+							"2023-04-01",
+							962.71
+						],
+						[
+							"2024-04-01",
+							941.35
+						],
+						[
+							"2025-04-01",
+							995.58
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"interest_to_revenue": {
+			"headline": null,
+			"grain": "year",
+			"unit": "percent",
+			"nominal": [
+				{
+					"key": "interest_to_revenue",
+					"label": "Sample share",
+					"points": [
+						[
+							"2011-04-01",
+							0.08
+						],
+						[
+							"2012-04-01",
+							0.0827
+						],
+						[
+							"2013-04-01",
+							0.0853
+						],
+						[
+							"2014-04-01",
+							0.088
+						],
+						[
+							"2015-04-01",
+							0.0907
+						],
+						[
+							"2016-04-01",
+							0.0933
+						],
+						[
+							"2017-04-01",
+							0.096
+						],
+						[
+							"2018-04-01",
+							0.0987
+						],
+						[
+							"2019-04-01",
+							0.1013
+						],
+						[
+							"2020-04-01",
+							0.104
+						],
+						[
+							"2021-04-01",
+							0.1067
+						],
+						[
+							"2022-04-01",
+							0.1093
+						],
+						[
+							"2023-04-01",
+							0.112
+						],
+						[
+							"2024-04-01",
+							0.1147
+						],
+						[
+							"2025-04-01",
+							0.1173
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"interest_by_kind": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"events": [],
+			"series": [
+				{
+					"key": "part_1",
+					"label": "Sample bonds",
+					"points": [
+						[
+							"2011-04-01",
+							16199185867
+						],
+						[
+							"2012-04-01",
+							16928149231
+						],
+						[
+							"2013-04-01",
+							17689915946
+						],
+						[
+							"2014-04-01",
+							18485962164
+						],
+						[
+							"2015-04-01",
+							19317830461
+						],
+						[
+							"2016-04-01",
+							20187132832
+						],
+						[
+							"2017-04-01",
+							21095553809
+						],
+						[
+							"2018-04-01",
+							22044853730
+						],
+						[
+							"2019-04-01",
+							23036872148
+						],
+						[
+							"2020-04-01",
+							24073531395
+						],
+						[
+							"2021-04-01",
+							25156840308
+						],
+						[
+							"2022-04-01",
+							26288898122
+						],
+						[
+							"2023-04-01",
+							27471898537
+						],
+						[
+							"2024-04-01",
+							28708133971
+						],
+						[
+							"2025-04-01",
+							30000000000
+						]
+					]
+				},
+				{
+					"key": "part_2",
+					"label": "Sample pensions",
+					"points": [
+						[
+							"2011-04-01",
+							8099592933
+						],
+						[
+							"2012-04-01",
+							8464074615
+						],
+						[
+							"2013-04-01",
+							8844957973
+						],
+						[
+							"2014-04-01",
+							9242981082
+						],
+						[
+							"2015-04-01",
+							9658915230
+						],
+						[
+							"2016-04-01",
+							10093566416
+						],
+						[
+							"2017-04-01",
+							10547776905
+						],
+						[
+							"2018-04-01",
+							11022426865
+						],
+						[
+							"2019-04-01",
+							11518436074
+						],
+						[
+							"2020-04-01",
+							12036765698
+						],
+						[
+							"2021-04-01",
+							12578420154
+						],
+						[
+							"2022-04-01",
+							13144449061
+						],
+						[
+							"2023-04-01",
+							13735949269
+						],
+						[
+							"2024-04-01",
+							14354066986
+						],
+						[
+							"2025-04-01",
+							15000000000
+						]
+					]
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"rates": {
+			"headline": null,
+			"grain": "year",
+			"unit": "percent",
+			"nominal": [
+				{
+					"key": "policy_rate",
+					"label": "Sample rate",
+					"points": [
+						[
+							"2011-04-01",
+							0.02
+						],
+						[
+							"2012-04-01",
+							0.0207
+						],
+						[
+							"2013-04-01",
+							0.0213
+						],
+						[
+							"2014-04-01",
+							0.022
+						],
+						[
+							"2015-04-01",
+							0.0227
+						],
+						[
+							"2016-04-01",
+							0.0233
+						],
+						[
+							"2017-04-01",
+							0.024
+						],
+						[
+							"2018-04-01",
+							0.0247
+						],
+						[
+							"2019-04-01",
+							0.0253
+						],
+						[
+							"2020-04-01",
+							0.026
+						],
+						[
+							"2021-04-01",
+							0.0267
+						],
+						[
+							"2022-04-01",
+							0.0273
+						],
+						[
+							"2023-04-01",
+							0.028
+						],
+						[
+							"2024-04-01",
+							0.0287
+						],
+						[
+							"2025-04-01",
+							0.0293
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		}
+	},
+	"revenue_by_kind": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "income_tax",
+				"label": "Sample income tax",
+				"points": [
+					[
+						"2011-04-01",
+						0.4
+					],
+					[
+						"2012-04-01",
+						0.4133
+					],
+					[
+						"2013-04-01",
+						0.4267
+					],
+					[
+						"2014-04-01",
+						0.44
+					],
+					[
+						"2015-04-01",
+						0.4533
+					],
+					[
+						"2016-04-01",
+						0.4667
+					],
+					[
+						"2017-04-01",
+						0.48
+					],
+					[
+						"2018-04-01",
+						0.4933
+					],
+					[
+						"2019-04-01",
+						0.5067
+					],
+					[
+						"2020-04-01",
+						0.52
+					],
+					[
+						"2021-04-01",
+						0.5333
+					],
+					[
+						"2022-04-01",
+						0.5467
+					],
+					[
+						"2023-04-01",
+						0.56
+					],
+					[
+						"2024-04-01",
+						0.5733
+					],
+					[
+						"2025-04-01",
+						0.5867
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"money_flow": {
+		"headline": null,
+		"fiscal_year": "2024-25",
+		"nodes": [
+			{
+				"id": "income_tax",
+				"label": "Sample income tax",
+				"level": null,
+				"sector": null
+			},
+			{
+				"id": "federal",
+				"label": "Federal government",
+				"level": "federal",
+				"sector": null
+			},
+			{
+				"id": "benefits",
+				"label": "Sample benefits",
+				"level": null,
+				"sector": null
+			},
+			{
+				"id": "gap",
+				"label": "Borrowing",
+				"level": null,
+				"sector": null
+			}
+		],
+		"links": [
+			{
+				"source": "income_tax",
+				"target": "federal",
+				"value": 460000000000
+			},
+			{
+				"source": "gap",
+				"target": "federal",
+				"value": 40000000000
+			},
+			{
+				"source": "federal",
+				"target": "benefits",
+				"value": 500000000000
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"businesses": null,
+	"uncollected": {
+		"taxes_owed": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"events": [],
+			"series": [
+				{
+					"key": "part_1",
+					"label": "Under 1 year",
+					"points": [
+						[
+							"2011-04-01",
+							80995929333
+						],
+						[
+							"2012-04-01",
+							84640746153
+						],
+						[
+							"2013-04-01",
+							88449579730
+						],
+						[
+							"2014-04-01",
+							92429810818
+						],
+						[
+							"2015-04-01",
+							96589152305
+						],
+						[
+							"2016-04-01",
+							100935664158
+						],
+						[
+							"2017-04-01",
+							105477769045
+						],
+						[
+							"2018-04-01",
+							110224268652
+						],
+						[
+							"2019-04-01",
+							115184360742
+						],
+						[
+							"2020-04-01",
+							120367656975
+						],
+						[
+							"2021-04-01",
+							125784201539
+						],
+						[
+							"2022-04-01",
+							131444490608
+						],
+						[
+							"2023-04-01",
+							137359492686
+						],
+						[
+							"2024-04-01",
+							143540669856
+						],
+						[
+							"2025-04-01",
+							150000000000
+						]
+					]
+				},
+				{
+					"key": "part_2",
+					"label": "1 to 5 years",
+					"points": [
+						[
+							"2011-04-01",
+							40497964666
+						],
+						[
+							"2012-04-01",
+							42320373076
+						],
+						[
+							"2013-04-01",
+							44224789865
+						],
+						[
+							"2014-04-01",
+							46214905409
+						],
+						[
+							"2015-04-01",
+							48294576152
+						],
+						[
+							"2016-04-01",
+							50467832079
+						],
+						[
+							"2017-04-01",
+							52738884523
+						],
+						[
+							"2018-04-01",
+							55112134326
+						],
+						[
+							"2019-04-01",
+							57592180371
+						],
+						[
+							"2020-04-01",
+							60183828488
+						],
+						[
+							"2021-04-01",
+							62892100769
+						],
+						[
+							"2022-04-01",
+							65722245304
+						],
+						[
+							"2023-04-01",
+							68679746343
+						],
+						[
+							"2024-04-01",
+							71770334928
+						],
+						[
+							"2025-04-01",
+							75000000000
+						]
+					]
+				},
+				{
+					"key": "part_3",
+					"label": "Over 5 years",
+					"points": [
+						[
+							"2011-04-01",
+							26998643111
+						],
+						[
+							"2012-04-01",
+							28213582051
+						],
+						[
+							"2013-04-01",
+							29483193243
+						],
+						[
+							"2014-04-01",
+							30809936939
+						],
+						[
+							"2015-04-01",
+							32196384102
+						],
+						[
+							"2016-04-01",
+							33645221386
+						],
+						[
+							"2017-04-01",
+							35159256348
+						],
+						[
+							"2018-04-01",
+							36741422884
+						],
+						[
+							"2019-04-01",
+							38394786914
+						],
+						[
+							"2020-04-01",
+							40122552325
+						],
+						[
+							"2021-04-01",
+							41928067180
+						],
+						[
+							"2022-04-01",
+							43814830203
+						],
+						[
+							"2023-04-01",
+							45786497562
+						],
+						[
+							"2024-04-01",
+							47846889952
+						],
+						[
+							"2025-04-01",
+							50000000000
+						]
+					]
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"written_off": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"events": [],
+			"series": [
+				{
+					"key": "part_1",
+					"label": "Written off",
+					"points": [
+						[
+							"2011-04-01",
+							2699864311
+						],
+						[
+							"2012-04-01",
+							2821358205
+						],
+						[
+							"2013-04-01",
+							2948319324
+						],
+						[
+							"2014-04-01",
+							3080993694
+						],
+						[
+							"2015-04-01",
+							3219638410
+						],
+						[
+							"2016-04-01",
+							3364522139
+						],
+						[
+							"2017-04-01",
+							3515925635
+						],
+						[
+							"2018-04-01",
+							3674142288
+						],
+						[
+							"2019-04-01",
+							3839478691
+						],
+						[
+							"2020-04-01",
+							4012255233
+						],
+						[
+							"2021-04-01",
+							4192806718
+						],
+						[
+							"2022-04-01",
+							4381483020
+						],
+						[
+							"2023-04-01",
+							4578649756
+						],
+						[
+							"2024-04-01",
+							4784688995
+						],
+						[
+							"2025-04-01",
+							5000000000
+						]
+					]
+				},
+				{
+					"key": "part_2",
+					"label": "Forgiven",
+					"points": [
+						[
+							"2011-04-01",
+							1349932156
+						],
+						[
+							"2012-04-01",
+							1410679103
+						],
+						[
+							"2013-04-01",
+							1474159662
+						],
+						[
+							"2014-04-01",
+							1540496847
+						],
+						[
+							"2015-04-01",
+							1609819205
+						],
+						[
+							"2016-04-01",
+							1682261069
+						],
+						[
+							"2017-04-01",
+							1757962817
+						],
+						[
+							"2018-04-01",
+							1837071144
+						],
+						[
+							"2019-04-01",
+							1919739346
+						],
+						[
+							"2020-04-01",
+							2006127616
+						],
+						[
+							"2021-04-01",
+							2096403359
+						],
+						[
+							"2022-04-01",
+							2190741510
+						],
+						[
+							"2023-04-01",
+							2289324878
+						],
+						[
+							"2024-04-01",
+							2392344498
+						],
+						[
+							"2025-04-01",
+							2500000000
+						]
+					]
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"written_off_by": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "2024-25",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample Department A",
+					"value": 4000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Department B",
+					"value": 2000000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"losses": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"events": [],
+			"series": [
+				{
+					"key": "part_1",
+					"label": "Public money",
+					"points": [
+						[
+							"2011-04-01",
+							215989145
+						],
+						[
+							"2012-04-01",
+							225708656
+						],
+						[
+							"2013-04-01",
+							235865546
+						],
+						[
+							"2014-04-01",
+							246479496
+						],
+						[
+							"2015-04-01",
+							257571073
+						],
+						[
+							"2016-04-01",
+							269161771
+						],
+						[
+							"2017-04-01",
+							281274051
+						],
+						[
+							"2018-04-01",
+							293931383
+						],
+						[
+							"2019-04-01",
+							307158295
+						],
+						[
+							"2020-04-01",
+							320980419
+						],
+						[
+							"2021-04-01",
+							335424537
+						],
+						[
+							"2022-04-01",
+							350518642
+						],
+						[
+							"2023-04-01",
+							366291980
+						],
+						[
+							"2024-04-01",
+							382775120
+						],
+						[
+							"2025-04-01",
+							400000000
+						]
+					]
+				},
+				{
+					"key": "part_2",
+					"label": "Property",
+					"points": [
+						[
+							"2011-04-01",
+							107994572
+						],
+						[
+							"2012-04-01",
+							112854328
+						],
+						[
+							"2013-04-01",
+							117932773
+						],
+						[
+							"2014-04-01",
+							123239748
+						],
+						[
+							"2015-04-01",
+							128785536
+						],
+						[
+							"2016-04-01",
+							134580886
+						],
+						[
+							"2017-04-01",
+							140637025
+						],
+						[
+							"2018-04-01",
+							146965692
+						],
+						[
+							"2019-04-01",
+							153579148
+						],
+						[
+							"2020-04-01",
+							160490209
+						],
+						[
+							"2021-04-01",
+							167712269
+						],
+						[
+							"2022-04-01",
+							175259321
+						],
+						[
+							"2023-04-01",
+							183145990
+						],
+						[
+							"2024-04-01",
+							191387560
+						],
+						[
+							"2025-04-01",
+							200000000
+						]
+					]
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"losses_by": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "2024-25",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample Department A",
+					"value": 300000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Department B",
+					"value": 150000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"stats": [
+			{
+				"key": "taxes_owed",
+				"label": "Sample taxes owed",
+				"value": 260000000000,
+				"unit": "cad",
+				"period_label": "On March 31, 2026",
+				"prior_value": 240000000000,
+				"prior_label": "2024-25",
+				"source": {
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				},
+				"wholes": []
+			}
+		],
+		"written_off_rows": 1,
+		"losses_rows": 1
+	},
+	"tax_measures": {
+		"largest": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "Tax year 2024",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample credit A",
+					"value": 40000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample credit B",
+					"value": 20000000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"over_time": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "sample_credit_a",
+					"label": "Sample credit A",
+					"points": [
+						[
+							"2011-04-01",
+							30000000000
+						],
+						[
+							"2012-04-01",
+							31000000000
+						],
+						[
+							"2013-04-01",
+							32000000000
+						],
+						[
+							"2014-04-01",
+							33000000000
+						],
+						[
+							"2015-04-01",
+							34000000000
+						],
+						[
+							"2016-04-01",
+							35000000000
+						],
+						[
+							"2017-04-01",
+							36000000000
+						],
+						[
+							"2018-04-01",
+							37000000000
+						],
+						[
+							"2019-04-01",
+							38000000000
+						],
+						[
+							"2020-04-01",
+							39000000000
+						],
+						[
+							"2021-04-01",
+							40000000000
+						],
+						[
+							"2022-04-01",
+							41000000000
+						],
+						[
+							"2023-04-01",
+							42000000000
+						],
+						[
+							"2024-04-01",
+							43000000000
+						],
+						[
+							"2025-04-01",
+							44000000000
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"rows": 1
+	},
+	"crown_corporations": {
+		"largest": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "2024-25",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample corporation A",
+					"value": 10000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample corporation B",
+					"value": 5000000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"results": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "sample_corporation_a",
+					"label": "Sample corporation A",
+					"points": [
+						[
+							"2011-04-01",
+							300000000
+						],
+						[
+							"2012-04-01",
+							310000000
+						],
+						[
+							"2013-04-01",
+							320000000
+						],
+						[
+							"2014-04-01",
+							330000000
+						],
+						[
+							"2015-04-01",
+							340000000
+						],
+						[
+							"2016-04-01",
+							350000000
+						],
+						[
+							"2017-04-01",
+							360000000
+						],
+						[
+							"2018-04-01",
+							370000000
+						],
+						[
+							"2019-04-01",
+							380000000
+						],
+						[
+							"2020-04-01",
+							390000000
+						],
+						[
+							"2021-04-01",
+							400000000
+						],
+						[
+							"2022-04-01",
+							410000000
+						],
+						[
+							"2023-04-01",
+							420000000
+						],
+						[
+							"2024-04-01",
+							430000000
+						],
+						[
+							"2025-04-01",
+							440000000
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"rows": 1
+	},
+	"plan_by_type": {
+		"headline": null,
+		"fiscal_year": "2024-25",
+		"scope": null,
+		"budget_label": "Planned at start",
+		"rows": [
+			{
+				"label": "Sample transfers",
+				"budget": 4000000000,
+				"actual": 4100000000
+			},
+			{
+				"label": "Sample salaries",
+				"budget": 2000000000,
+				"actual": 2050000000
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"school_boards": null,
+	"mid_year_requests": null,
+	"social_assistance": null,
+	"city_finances": null,
 	"differences": [
 		{
 			"about": "sector_share",

@@ -21,7 +21,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ingest import common
-from ingest.common import raw_files, replace_source, sql_path
+from ingest.common import raw_files, replace_source, sql_path, zipped_csv
 
 FEDERAL, ONTARIO = "donations.elections_canada", "donations.elections_ontario"
 
@@ -70,15 +70,17 @@ NOT_LOADED = {
 
 @contextmanager
 def _unzipped(path):
-    """The one CSV in a zip file, written out as UTF-8 beside the database for DuckDB to read."""
-    closed = path.name.startswith(CLOSED_FILES)
-    # The largest is 4 GB, so it is copied in pieces and removed as soon as it is loaded.
+    """The one CSV in a zip file, in UTF-8, beside the database for DuckDB to read."""
+    if not path.name.startswith(CLOSED_FILES):
+        with zipped_csv(path) as csv:
+            yield csv
+        return
     with TemporaryDirectory(dir=common.RAW_DIR.parent) as folder, zipfile.ZipFile(path) as archive:
         (member,) = [name for name in archive.namelist() if name.lower().endswith(".csv")]
         target = Path(folder, "contributions.csv")
         with archive.open(member) as source, open(target, "wb") as copy:
             while piece := source.read(16 * 1024 * 1024):
-                copy.write(piece.decode("cp1252", "replace").encode() if closed else piece)
+                copy.write(piece.decode("cp1252", "replace").encode())
         yield target
 
 

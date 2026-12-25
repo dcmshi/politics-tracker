@@ -20,7 +20,7 @@ from itertools import groupby
 from typing import Any
 
 from export.common import cad, dollars, percent, share, slug, windows, year_label
-from export.config import GOVERNMENTS, METHOD_FROM, MIN_ORIGINAL
+from export.config import GOVERNMENTS, METHOD_FROM, MIN_ORIGINAL, TRANSIT
 from export.config import SIGNAL_RULES as RULES
 
 CASES_SHOWN = 100  # per initiative and signal, largest first
@@ -102,6 +102,30 @@ def contract_runs(query, params, sources, needs="core.contracts"):
     )
 
 
+# The name a government's transit goes by in its budget, which is how the explorer knows it.
+TRANSIT_NAMES = {"toronto": "Toronto Transit Commission - Conventional"}
+
+
+def transit_runs(query, *names, prices=False):
+    """One run for each government whose own transit files its costs, fares and trips."""
+    source = "transport.municipal_transit"
+    return tuple(
+        Run(
+            query,
+            "raw.ontario_municipal_transit",
+            source,
+            {
+                "level": level,
+                "organization": TRANSIT_NAMES[level],
+                "municipality_id": municipality,
+                **({"price_place": GOVERNMENTS[level].price_place} if prices else {}),
+                **rules(*names),
+            },
+        )
+        for level, municipality in TRANSIT.items()
+    )
+
+
 FEDERAL_CONTRACTS = {"federal": "federal.contracts"}
 CONTRACTS = {**FEDERAL_CONTRACTS, "toronto": "toronto.awarded_contracts"}
 SIZE = rules("min_contract_value", "min_contracts")
@@ -142,7 +166,8 @@ SIGNALS = (
         measure="The part of the money approved by the end of the year that was not spent.",
         rule=f"Raised when an organization left at least {percent(RULES['lapsed_department'])} of "
         f"{dollars(RULES['min_authority'])} or more unspent.",
-        ordinary_reason="Projects slip for reasons such as weather or negotiations, and savings also show up this way.",
+        ordinary_reason="Projects slip for reasons such as weather or negotiations, and savings also show up this way. A revolving fund, "
+        "which keeps what it earns, can look underspent every year: its approved amount appears to include money built up earlier.",
         metric_label="Left unspent",
         metric_unit="percent",
         amount_label="Not spent",
@@ -315,6 +340,34 @@ SIGNALS = (
         ),
         metric_of="case",
     ),
+    Signal(
+        id="transit_cost_per_trip",
+        label="Transit trips cost far more than before",
+        measure="What each transit trip costs beyond what riders pay, after inflation, against "
+        f"{RULES['trip_cost_years']} years earlier. Depreciation and interest are left out.",
+        rule=f"Raised when that cost rose by at least {percent(RULES['trip_cost_rise'])} in {RULES['trip_cost_years']} years. "
+        "Tested: the TTC, the only transit service of the three governments that files its costs, fares and trips each year.",
+        ordinary_reason="Most costs, such as drivers and track, stay when fewer people ride, as after the pandemic, and holding fares "
+        "down is a policy choice.",
+        metric_label="Rise per trip after inflation",
+        metric_unit="percent",
+        amount_label="Cost not covered by fares",
+        runs=transit_runs("signal_transit_cost", "trip_cost_years", "trip_cost_rise", prices=True),
+        order="years",
+    ),
+    Signal(
+        id="low_fare_share",
+        label="Fares cover little of transit’s cost",
+        measure="The part of a transit service's running cost that fares do not cover. Depreciation and interest are left out.",
+        rule=f"Raised when fares covered less than {percent(RULES['fare_share'])} of the running cost of the year. Tested: the TTC, the only "
+        "transit service of the three governments that files its costs and fares each year.",
+        ordinary_reason="How much riders pay is a policy choice, and service that keeps running when fewer people ride lowers the share.",
+        metric_label="Not covered by fares",
+        metric_unit="percent",
+        amount_label="Cost not covered by fares",
+        runs=transit_runs("signal_fare_share", "fare_share"),
+        order="years",
+    ),
 )
 
 
@@ -335,7 +388,15 @@ def initiatives(db):
     """
     if not db.has("core.organization_names"):
         return None
-    db.setup("spending_by_year", "suspect_awards", "vendor_key", "contracts", "explore", "organization_of")
+    db.setup(
+        "spending_by_year",
+        "suspect_awards",
+        "vendor_key",
+        "contracts",
+        "explore",
+        "organization_of",
+        "approved_money",
+    )
     names = {
         (level, row["organization_id"]): row["name"]
         for level in GOVERNMENTS

@@ -32,6 +32,8 @@ def shown(value, unit="text"):
     sign = "-" if value < 0 else ""
     if unit == "cad":
         return f"{sign}${abs(value):,.0f}"
+    if unit == "cad_each":
+        return f"{sign}${abs(value):,.2f}"
     if unit == "percent":
         return f"{value:.1%}"
     if unit == "yes_no":
@@ -125,7 +127,9 @@ def period_table(block, series, unit, caption):
         text = period(day, grain)
         if block.get("partial_after") and day >= block["partial_after"]:
             return f"{text} ({block['partial_label'].lower()})"
-        if block.get("incomplete_before") and day < block["incomplete_before"]:
+        about = block.get("incomplete_series")
+        concerned = about is None or any(line["key"] == about for line in series)
+        if concerned and block.get("incomplete_before") and day < block["incomplete_before"]:
             return f"{text} (incomplete)"
         return text
 
@@ -171,7 +175,9 @@ def over_time(block):
 def bars(block):
     rows = [*([block["apart"]] if block["apart"] else []), *block["rows"]]
     noted = any(row["note"] for row in rows)
-    amount = {"cad": "Amount", "percent": "Share", "count": "Number"}[block["unit"]]
+    amount = {"cad": "Amount", "cad_each": "Amount for one", "percent": "Share", "count": "Number"}[
+        block["unit"]
+    ]
     return [
         f"Period: {block['period_label']}.",
         table(

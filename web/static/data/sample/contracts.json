@@ -2379,7 +2379,8 @@
 				"value": 140231300,
 				"original_value": 57742600,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2391,7 +2392,8 @@
 				"value": 134725600,
 				"original_value": 54185500,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2403,7 +2405,8 @@
 				"value": 106920800,
 				"original_value": 46808100,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2415,7 +2418,8 @@
 				"value": 102225100,
 				"original_value": 42831400,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2427,7 +2431,8 @@
 				"value": 79065800,
 				"original_value": 33933900,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2439,7 +2444,8 @@
 				"value": 73493500,
 				"original_value": 50002500,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2451,7 +2457,8 @@
 				"value": 61420900,
 				"original_value": 61420900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2463,7 +2470,8 @@
 				"value": 52495600,
 				"original_value": 52495600,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2475,7 +2483,8 @@
 				"value": 51850400,
 				"original_value": 51850400,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2487,7 +2496,8 @@
 				"value": 51823500,
 				"original_value": 51823500,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2499,7 +2509,8 @@
 				"value": 50643100,
 				"original_value": 50643100,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2511,7 +2522,8 @@
 				"value": 46064200,
 				"original_value": 46064200,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2523,7 +2535,8 @@
 				"value": 43920900,
 				"original_value": 43920900,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2535,7 +2548,8 @@
 				"value": 39808800,
 				"original_value": 25684500,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2547,7 +2561,8 @@
 				"value": 38971700,
 				"original_value": 25167300,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2559,7 +2574,8 @@
 				"value": 38694900,
 				"original_value": 22235200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2571,7 +2587,8 @@
 				"value": 35246300,
 				"original_value": 35246300,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2583,7 +2600,8 @@
 				"value": 33336700,
 				"original_value": 13739500,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2595,7 +2613,8 @@
 				"value": 32483500,
 				"original_value": 32483500,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2607,7 +2626,8 @@
 				"value": 29994800,
 				"original_value": 29994800,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2619,7 +2639,8 @@
 				"value": 29964200,
 				"original_value": 29964200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2631,7 +2652,8 @@
 				"value": 27136300,
 				"original_value": 17750100,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2643,7 +2665,8 @@
 				"value": 26071000,
 				"original_value": 26071000,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2655,7 +2678,8 @@
 				"value": 25110400,
 				"original_value": 25110400,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2667,7 +2691,8 @@
 				"value": 22914600,
 				"original_value": 10978700,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2679,7 +2704,8 @@
 				"value": 20662600,
 				"original_value": 13676900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2691,7 +2717,8 @@
 				"value": 20468100,
 				"original_value": 13422900,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2703,7 +2730,8 @@
 				"value": 20137400,
 				"original_value": 20137400,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2715,7 +2743,8 @@
 				"value": 18046000,
 				"original_value": 7676300,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2727,7 +2756,8 @@
 				"value": 17956500,
 				"original_value": 17956500,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2739,7 +2769,8 @@
 				"value": 16702300,
 				"original_value": 6883300,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2751,7 +2782,8 @@
 				"value": 16490400,
 				"original_value": 16490400,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2763,7 +2795,8 @@
 				"value": 15786100,
 				"original_value": 8011600,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2775,7 +2808,8 @@
 				"value": 14300200,
 				"original_value": 7394300,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2787,7 +2821,8 @@
 				"value": 13448700,
 				"original_value": 13448700,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2799,7 +2834,8 @@
 				"value": 12866400,
 				"original_value": 12866400,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2811,7 +2847,8 @@
 				"value": 12344100,
 				"original_value": 5092900,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2823,7 +2860,8 @@
 				"value": 12244500,
 				"original_value": 12244500,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2835,7 +2873,8 @@
 				"value": 11330600,
 				"original_value": 11330600,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2847,7 +2886,8 @@
 				"value": 9612900,
 				"original_value": 9612900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2859,7 +2899,8 @@
 				"value": 9021700,
 				"original_value": 3892900,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2871,7 +2912,8 @@
 				"value": 8484700,
 				"original_value": 8484700,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2883,7 +2925,8 @@
 				"value": 7122000,
 				"original_value": 7122000,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2895,7 +2938,8 @@
 				"value": 7058600,
 				"original_value": 2997600,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2907,7 +2951,8 @@
 				"value": 7053700,
 				"original_value": 7053700,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2919,7 +2964,8 @@
 				"value": 7005100,
 				"original_value": 7005100,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2931,7 +2977,8 @@
 				"value": 6796000,
 				"original_value": 6796000,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -2943,7 +2990,8 @@
 				"value": 6235300,
 				"original_value": 6235300,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -2955,7 +3003,8 @@
 				"value": 5938600,
 				"original_value": 4061900,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2967,7 +3016,8 @@
 				"value": 5220600,
 				"original_value": 5220600,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2979,7 +3029,8 @@
 				"value": 5041500,
 				"original_value": 5041500,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -2991,7 +3042,8 @@
 				"value": 5025500,
 				"original_value": 5025500,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3003,7 +3055,8 @@
 				"value": 4913900,
 				"original_value": 4913900,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3015,7 +3068,8 @@
 				"value": 4646700,
 				"original_value": 4646700,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3027,7 +3081,8 @@
 				"value": 4620100,
 				"original_value": 4620100,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3039,7 +3094,8 @@
 				"value": 4582100,
 				"original_value": 4582100,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3051,7 +3107,8 @@
 				"value": 4438400,
 				"original_value": 4438400,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3063,7 +3120,8 @@
 				"value": 4227800,
 				"original_value": 4227800,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3075,7 +3133,8 @@
 				"value": 3998800,
 				"original_value": 2937800,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3087,7 +3146,8 @@
 				"value": 3716400,
 				"original_value": 3716400,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3099,7 +3159,8 @@
 				"value": 3354900,
 				"original_value": 3354900,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3111,7 +3172,8 @@
 				"value": 3322400,
 				"original_value": 1626200,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3123,7 +3185,8 @@
 				"value": 2886000,
 				"original_value": 2886000,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3135,7 +3198,8 @@
 				"value": 2808700,
 				"original_value": 2808700,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3147,7 +3211,8 @@
 				"value": 2632300,
 				"original_value": 2632300,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3159,7 +3224,8 @@
 				"value": 2507200,
 				"original_value": 2507200,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3171,7 +3237,8 @@
 				"value": 2446500,
 				"original_value": 1240400,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3183,7 +3250,8 @@
 				"value": 2313800,
 				"original_value": 2313800,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3195,7 +3263,8 @@
 				"value": 2261700,
 				"original_value": 2261700,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3207,7 +3276,8 @@
 				"value": 2150400,
 				"original_value": 2150400,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3219,7 +3289,8 @@
 				"value": 2131900,
 				"original_value": 2131900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3231,7 +3302,8 @@
 				"value": 1956000,
 				"original_value": 1956000,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3243,7 +3315,8 @@
 				"value": 1876900,
 				"original_value": 1876900,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3255,7 +3328,8 @@
 				"value": 1871400,
 				"original_value": 1871400,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3267,7 +3341,8 @@
 				"value": 1731300,
 				"original_value": 1731300,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3279,7 +3354,8 @@
 				"value": 1696900,
 				"original_value": 1696900,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3291,7 +3367,8 @@
 				"value": 1638300,
 				"original_value": 1638300,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3303,7 +3380,8 @@
 				"value": 1610300,
 				"original_value": 1610300,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3315,7 +3393,8 @@
 				"value": 1449900,
 				"original_value": 631000,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3327,7 +3406,8 @@
 				"value": 1349500,
 				"original_value": 868200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3339,7 +3419,8 @@
 				"value": 1348900,
 				"original_value": 541200,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3351,7 +3432,8 @@
 				"value": 1336500,
 				"original_value": 884800,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3363,7 +3445,8 @@
 				"value": 1263800,
 				"original_value": 1263800,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3375,7 +3458,8 @@
 				"value": 1166100,
 				"original_value": 1166100,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3387,7 +3471,8 @@
 				"value": 1151800,
 				"original_value": 1151800,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3399,7 +3484,8 @@
 				"value": 1144100,
 				"original_value": 1144100,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3411,7 +3497,8 @@
 				"value": 996700,
 				"original_value": 996700,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3423,7 +3510,8 @@
 				"value": 976600,
 				"original_value": 976600,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3435,7 +3523,8 @@
 				"value": 974500,
 				"original_value": 974500,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3447,7 +3536,8 @@
 				"value": 967500,
 				"original_value": 967500,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3459,7 +3549,8 @@
 				"value": 940400,
 				"original_value": 940400,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3471,7 +3562,8 @@
 				"value": 940200,
 				"original_value": 940200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3483,7 +3575,8 @@
 				"value": 923900,
 				"original_value": 400900,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3495,7 +3588,8 @@
 				"value": 882300,
 				"original_value": 882300,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3507,7 +3601,8 @@
 				"value": 807700,
 				"original_value": 663200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3519,7 +3614,8 @@
 				"value": 762000,
 				"original_value": 762000,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3531,7 +3627,8 @@
 				"value": 756800,
 				"original_value": 756800,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3543,7 +3640,8 @@
 				"value": 751400,
 				"original_value": 751400,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3555,7 +3653,8 @@
 				"value": 715000,
 				"original_value": 386500,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3567,7 +3666,8 @@
 				"value": 712900,
 				"original_value": 712900,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3579,7 +3679,8 @@
 				"value": 695100,
 				"original_value": 695100,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3591,7 +3692,8 @@
 				"value": 691600,
 				"original_value": 691600,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3603,7 +3705,8 @@
 				"value": 680400,
 				"original_value": 680400,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3615,7 +3718,8 @@
 				"value": 670800,
 				"original_value": 670800,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3627,7 +3731,8 @@
 				"value": 649100,
 				"original_value": 400900,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3639,7 +3744,8 @@
 				"value": 633600,
 				"original_value": 633600,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3651,7 +3757,8 @@
 				"value": 566200,
 				"original_value": 566200,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3663,7 +3770,8 @@
 				"value": 529000,
 				"original_value": 262300,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3675,7 +3783,8 @@
 				"value": 518800,
 				"original_value": 518800,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3687,7 +3796,8 @@
 				"value": 462200,
 				"original_value": 462200,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3699,7 +3809,8 @@
 				"value": 431300,
 				"original_value": 431300,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3711,7 +3822,8 @@
 				"value": 422200,
 				"original_value": 422200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3723,7 +3835,8 @@
 				"value": 419600,
 				"original_value": 174700,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3735,7 +3848,8 @@
 				"value": 396000,
 				"original_value": 396000,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3747,7 +3861,8 @@
 				"value": 388700,
 				"original_value": 388700,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3759,7 +3874,8 @@
 				"value": 386300,
 				"original_value": 221600,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3771,7 +3887,8 @@
 				"value": 350000,
 				"original_value": 350000,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3783,7 +3900,8 @@
 				"value": 336000,
 				"original_value": 244800,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3795,7 +3913,8 @@
 				"value": 305200,
 				"original_value": 154500,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3807,7 +3926,8 @@
 				"value": 258800,
 				"original_value": 258800,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3819,7 +3939,8 @@
 				"value": 254200,
 				"original_value": 119900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3831,7 +3952,8 @@
 				"value": 243500,
 				"original_value": 243500,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3843,7 +3965,8 @@
 				"value": 238500,
 				"original_value": 238500,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3855,7 +3978,8 @@
 				"value": 224500,
 				"original_value": 224500,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3867,7 +3991,8 @@
 				"value": 218300,
 				"original_value": 148900,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3879,7 +4004,8 @@
 				"value": 200800,
 				"original_value": 200800,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3891,7 +4017,8 @@
 				"value": 195400,
 				"original_value": 195400,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3903,7 +4030,8 @@
 				"value": 190600,
 				"original_value": 190600,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3915,7 +4043,8 @@
 				"value": 179000,
 				"original_value": 179000,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3927,7 +4056,8 @@
 				"value": 153200,
 				"original_value": 153200,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3939,7 +4069,8 @@
 				"value": 151500,
 				"original_value": 151500,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3951,7 +4082,8 @@
 				"value": 149000,
 				"original_value": 149000,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -3963,7 +4095,8 @@
 				"value": 148200,
 				"original_value": 148200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3975,7 +4108,8 @@
 				"value": 145900,
 				"original_value": 145900,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -3987,7 +4121,8 @@
 				"value": 139800,
 				"original_value": 139800,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -3999,7 +4134,8 @@
 				"value": 132500,
 				"original_value": 74200,
 				"procurement_method": "competitive",
-				"number_of_bids": 4
+				"number_of_bids": 4,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4011,7 +4147,8 @@
 				"value": 130700,
 				"original_value": 130700,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4023,7 +4160,8 @@
 				"value": 117400,
 				"original_value": 74500,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4035,7 +4173,8 @@
 				"value": 115100,
 				"original_value": 115100,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4047,7 +4186,8 @@
 				"value": 113900,
 				"original_value": 113900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4059,7 +4199,8 @@
 				"value": 107100,
 				"original_value": 62600,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4071,7 +4212,8 @@
 				"value": 89900,
 				"original_value": 89900,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4083,7 +4225,8 @@
 				"value": 84600,
 				"original_value": 84600,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4095,7 +4238,8 @@
 				"value": 79600,
 				"original_value": 79600,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4107,7 +4251,8 @@
 				"value": 74000,
 				"original_value": 43100,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4119,7 +4264,8 @@
 				"value": 68700,
 				"original_value": 68700,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4131,7 +4277,8 @@
 				"value": 59000,
 				"original_value": 59000,
 				"procurement_method": "competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4143,7 +4290,8 @@
 				"value": 54100,
 				"original_value": 54100,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4155,7 +4303,8 @@
 				"value": 52700,
 				"original_value": 29000,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4167,7 +4316,8 @@
 				"value": 49800,
 				"original_value": 49800,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4179,7 +4329,8 @@
 				"value": 48000,
 				"original_value": 48000,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4191,7 +4342,8 @@
 				"value": 45200,
 				"original_value": 45200,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4203,7 +4355,8 @@
 				"value": 43800,
 				"original_value": 43800,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4215,7 +4368,8 @@
 				"value": 42600,
 				"original_value": 42600,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4227,7 +4381,8 @@
 				"value": 41800,
 				"original_value": 41800,
 				"procurement_method": "competitive",
-				"number_of_bids": 5
+				"number_of_bids": 5,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4239,7 +4394,8 @@
 				"value": 41100,
 				"original_value": 41100,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4251,7 +4407,8 @@
 				"value": 40100,
 				"original_value": 40100,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4263,7 +4420,8 @@
 				"value": 36000,
 				"original_value": 36000,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4275,7 +4433,8 @@
 				"value": 35200,
 				"original_value": 35200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4287,7 +4446,8 @@
 				"value": 34000,
 				"original_value": 25800,
 				"procurement_method": "competitive",
-				"number_of_bids": 2
+				"number_of_bids": 2,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4299,7 +4459,8 @@
 				"value": 32200,
 				"original_value": 32200,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4311,7 +4472,8 @@
 				"value": 29200,
 				"original_value": 29200,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4323,7 +4485,8 @@
 				"value": 25000,
 				"original_value": 15300,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4335,7 +4498,8 @@
 				"value": 23700,
 				"original_value": 23700,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4347,7 +4511,8 @@
 				"value": 23300,
 				"original_value": 23300,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4359,7 +4524,8 @@
 				"value": 22600,
 				"original_value": 13200,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4371,7 +4537,8 @@
 				"value": 22300,
 				"original_value": 22300,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4383,7 +4550,8 @@
 				"value": 21800,
 				"original_value": 21800,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4395,7 +4563,8 @@
 				"value": 21400,
 				"original_value": 21400,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4407,7 +4576,8 @@
 				"value": 20900,
 				"original_value": 20900,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4419,7 +4589,8 @@
 				"value": 20600,
 				"original_value": 20600,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4431,7 +4602,8 @@
 				"value": 20100,
 				"original_value": 20100,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4443,7 +4615,8 @@
 				"value": 18800,
 				"original_value": 18800,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4455,7 +4628,8 @@
 				"value": 17900,
 				"original_value": 17900,
 				"procurement_method": "unknown",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4467,7 +4641,8 @@
 				"value": 16300,
 				"original_value": 16300,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4479,7 +4654,8 @@
 				"value": 15900,
 				"original_value": 15900,
 				"procurement_method": "competitive",
-				"number_of_bids": 3
+				"number_of_bids": 3,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4491,7 +4667,8 @@
 				"value": 14500,
 				"original_value": 14500,
 				"procurement_method": "non_competitive",
-				"number_of_bids": 1
+				"number_of_bids": 1,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4503,7 +4680,8 @@
 				"value": 14500,
 				"original_value": 14500,
 				"procurement_method": "competitive",
-				"number_of_bids": 6
+				"number_of_bids": 6,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4515,7 +4693,8 @@
 				"value": 14400,
 				"original_value": 14400,
 				"procurement_method": "advance_notice",
-				"number_of_bids": null
+				"number_of_bids": null,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "ontario",
@@ -4527,7 +4706,8 @@
 				"value": 14300,
 				"original_value": 14300,
 				"procurement_method": "competitive",
-				"number_of_bids": 7
+				"number_of_bids": 7,
+				"possible_duplicate_of": null
 			}
 		],
 		"total_rows": 1340000,
@@ -4555,7 +4735,8 @@
 				"recipient": "Sample Recipient 7",
 				"recipient_province": "BC",
 				"agreement_date": "2024-03-24",
-				"value": 30912400
+				"value": 30912400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4565,7 +4746,8 @@
 				"recipient": "Sample Recipient 20",
 				"recipient_province": "NS",
 				"agreement_date": "2026-06-03",
-				"value": 30257100
+				"value": 30257100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4575,7 +4757,8 @@
 				"recipient": "Sample Recipient 14",
 				"recipient_province": "ON",
 				"agreement_date": "2024-02-14",
-				"value": 27724100
+				"value": 27724100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4585,7 +4768,8 @@
 				"recipient": "Sample Recipient 2",
 				"recipient_province": "QC",
 				"agreement_date": "2025-10-13",
-				"value": 26699300
+				"value": 26699300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4595,7 +4779,8 @@
 				"recipient": "Sample Recipient 10",
 				"recipient_province": "ON",
 				"agreement_date": "2023-03-19",
-				"value": 24976100
+				"value": 24976100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4605,7 +4790,8 @@
 				"recipient": "Sample Recipient 4",
 				"recipient_province": "QC",
 				"agreement_date": "2025-03-17",
-				"value": 20765100
+				"value": 20765100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4615,7 +4801,8 @@
 				"recipient": "Sample Recipient 12",
 				"recipient_province": "NS",
 				"agreement_date": "2025-09-12",
-				"value": 20061800
+				"value": 20061800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4625,7 +4812,8 @@
 				"recipient": "Sample Recipient 17",
 				"recipient_province": "QC",
 				"agreement_date": "2024-08-10",
-				"value": 19391200
+				"value": 19391200,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4635,7 +4823,8 @@
 				"recipient": "Sample Recipient 30",
 				"recipient_province": "ON",
 				"agreement_date": "2023-05-04",
-				"value": 17588000
+				"value": 17588000,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4645,7 +4834,8 @@
 				"recipient": "Sample Recipient 3",
 				"recipient_province": "AB",
 				"agreement_date": "2025-10-18",
-				"value": 16112300
+				"value": 16112300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4655,7 +4845,8 @@
 				"recipient": "Sample Recipient 9",
 				"recipient_province": "BC",
 				"agreement_date": "2023-11-28",
-				"value": 13293100
+				"value": 13293100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4665,7 +4856,8 @@
 				"recipient": "Sample Recipient 13",
 				"recipient_province": "NS",
 				"agreement_date": "2024-12-16",
-				"value": 11498300
+				"value": 11498300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4675,7 +4867,8 @@
 				"recipient": "Sample Recipient 7",
 				"recipient_province": "AB",
 				"agreement_date": "2024-12-25",
-				"value": 10314600
+				"value": 10314600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4685,7 +4878,8 @@
 				"recipient": "Sample Recipient 27",
 				"recipient_province": "BC",
 				"agreement_date": "2025-12-15",
-				"value": 9950100
+				"value": 9950100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4695,7 +4889,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "AB",
 				"agreement_date": "2026-01-26",
-				"value": 9825100
+				"value": 9825100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4705,7 +4900,8 @@
 				"recipient": "Sample Recipient 6",
 				"recipient_province": "ON",
 				"agreement_date": "2023-10-09",
-				"value": 9371000
+				"value": 9371000,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4715,7 +4911,8 @@
 				"recipient": "Sample Recipient 27",
 				"recipient_province": "AB",
 				"agreement_date": "2026-02-06",
-				"value": 9309200
+				"value": 9309200,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4725,7 +4922,8 @@
 				"recipient": "Sample Recipient 8",
 				"recipient_province": "NS",
 				"agreement_date": "2026-10-28",
-				"value": 7055900
+				"value": 7055900,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4735,7 +4933,8 @@
 				"recipient": "Sample Recipient 12",
 				"recipient_province": "ON",
 				"agreement_date": "2023-01-18",
-				"value": 6877100
+				"value": 6877100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4745,7 +4944,8 @@
 				"recipient": "Sample Recipient 15",
 				"recipient_province": "QC",
 				"agreement_date": "2026-10-18",
-				"value": 6161500
+				"value": 6161500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4755,7 +4955,8 @@
 				"recipient": "Sample Recipient 1",
 				"recipient_province": "ON",
 				"agreement_date": "2024-08-26",
-				"value": 6086900
+				"value": 6086900,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4765,7 +4966,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "ON",
 				"agreement_date": "2023-05-24",
-				"value": 4900200
+				"value": 4900200,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4775,7 +4977,8 @@
 				"recipient": "Sample Recipient 30",
 				"recipient_province": "BC",
 				"agreement_date": "2024-07-20",
-				"value": 4388700
+				"value": 4388700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4785,7 +4988,8 @@
 				"recipient": "Sample Recipient 10",
 				"recipient_province": "NS",
 				"agreement_date": "2024-05-03",
-				"value": 4387000
+				"value": 4387000,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4795,7 +4999,8 @@
 				"recipient": "Sample Recipient 20",
 				"recipient_province": "QC",
 				"agreement_date": "2026-09-24",
-				"value": 3821700
+				"value": 3821700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4805,7 +5010,8 @@
 				"recipient": "Sample Recipient 1",
 				"recipient_province": "ON",
 				"agreement_date": "2024-01-02",
-				"value": 3783200
+				"value": 3783200,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4815,7 +5021,8 @@
 				"recipient": "Sample Recipient 4",
 				"recipient_province": "BC",
 				"agreement_date": "2023-07-02",
-				"value": 3152800
+				"value": 3152800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4825,7 +5032,8 @@
 				"recipient": "Sample Recipient 4",
 				"recipient_province": "ON",
 				"agreement_date": "2024-02-20",
-				"value": 2738600
+				"value": 2738600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4835,7 +5043,8 @@
 				"recipient": "Sample Recipient 12",
 				"recipient_province": "ON",
 				"agreement_date": "2024-11-12",
-				"value": 2676700
+				"value": 2676700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4845,7 +5054,8 @@
 				"recipient": "Sample Recipient 26",
 				"recipient_province": "BC",
 				"agreement_date": "2024-11-14",
-				"value": 2671600
+				"value": 2671600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4855,7 +5065,8 @@
 				"recipient": "Sample Recipient 14",
 				"recipient_province": "AB",
 				"agreement_date": "2026-01-27",
-				"value": 2632300
+				"value": 2632300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4865,7 +5076,8 @@
 				"recipient": "Sample Recipient 16",
 				"recipient_province": "ON",
 				"agreement_date": "2023-08-24",
-				"value": 2414800
+				"value": 2414800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4875,7 +5087,8 @@
 				"recipient": "Sample Recipient 19",
 				"recipient_province": "ON",
 				"agreement_date": "2026-12-14",
-				"value": 2402100
+				"value": 2402100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4885,7 +5098,8 @@
 				"recipient": "Sample Recipient 7",
 				"recipient_province": "ON",
 				"agreement_date": "2025-11-23",
-				"value": 2215400
+				"value": 2215400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4895,7 +5109,8 @@
 				"recipient": "Sample Recipient 26",
 				"recipient_province": "BC",
 				"agreement_date": "2024-02-16",
-				"value": 2040400
+				"value": 2040400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4905,7 +5120,8 @@
 				"recipient": "Sample Recipient 11",
 				"recipient_province": "ON",
 				"agreement_date": "2023-04-27",
-				"value": 1734400
+				"value": 1734400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4915,7 +5131,8 @@
 				"recipient": "Sample Recipient 15",
 				"recipient_province": "NS",
 				"agreement_date": "2023-06-23",
-				"value": 1676100
+				"value": 1676100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4925,7 +5142,8 @@
 				"recipient": "Sample Recipient 25",
 				"recipient_province": "QC",
 				"agreement_date": "2025-01-02",
-				"value": 1571400
+				"value": 1571400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4935,7 +5153,8 @@
 				"recipient": "Sample Recipient 25",
 				"recipient_province": "QC",
 				"agreement_date": "2025-03-06",
-				"value": 1473600
+				"value": 1473600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4945,7 +5164,8 @@
 				"recipient": "Sample Recipient 29",
 				"recipient_province": "NS",
 				"agreement_date": "2025-06-11",
-				"value": 1082700
+				"value": 1082700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4955,7 +5175,8 @@
 				"recipient": "Sample Recipient 18",
 				"recipient_province": "ON",
 				"agreement_date": "2025-01-08",
-				"value": 1026600
+				"value": 1026600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4965,7 +5186,8 @@
 				"recipient": "Sample Recipient 13",
 				"recipient_province": "ON",
 				"agreement_date": "2026-11-11",
-				"value": 966900
+				"value": 966900,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -4975,7 +5197,8 @@
 				"recipient": "Sample Recipient 16",
 				"recipient_province": "ON",
 				"agreement_date": "2023-03-25",
-				"value": 932400
+				"value": 932400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4985,7 +5208,8 @@
 				"recipient": "Sample Recipient 8",
 				"recipient_province": "BC",
 				"agreement_date": "2026-01-21",
-				"value": 499300
+				"value": 499300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -4995,7 +5219,8 @@
 				"recipient": "Sample Recipient 7",
 				"recipient_province": "QC",
 				"agreement_date": "2024-03-26",
-				"value": 474500
+				"value": 474500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5005,7 +5230,8 @@
 				"recipient": "Sample Recipient 10",
 				"recipient_province": "QC",
 				"agreement_date": "2025-07-18",
-				"value": 442500
+				"value": 442500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5015,7 +5241,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "ON",
 				"agreement_date": "2023-10-26",
-				"value": 390300
+				"value": 390300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5025,7 +5252,8 @@
 				"recipient": "Sample Recipient 23",
 				"recipient_province": "ON",
 				"agreement_date": "2026-12-20",
-				"value": 389100
+				"value": 389100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5035,7 +5263,8 @@
 				"recipient": "Sample Recipient 25",
 				"recipient_province": "NS",
 				"agreement_date": "2025-03-06",
-				"value": 385700
+				"value": 385700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5045,7 +5274,8 @@
 				"recipient": "Sample Recipient 20",
 				"recipient_province": "ON",
 				"agreement_date": "2024-09-25",
-				"value": 316900
+				"value": 316900,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5055,7 +5285,8 @@
 				"recipient": "Sample Recipient 3",
 				"recipient_province": "AB",
 				"agreement_date": "2023-11-28",
-				"value": 311200
+				"value": 311200,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5065,7 +5296,8 @@
 				"recipient": "Sample Recipient 22",
 				"recipient_province": "ON",
 				"agreement_date": "2024-08-16",
-				"value": 310500
+				"value": 310500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5075,7 +5307,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "NS",
 				"agreement_date": "2023-03-25",
-				"value": 305700
+				"value": 305700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5085,7 +5318,8 @@
 				"recipient": "Sample Recipient 14",
 				"recipient_province": "NS",
 				"agreement_date": "2026-07-21",
-				"value": 289600
+				"value": 289600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5095,7 +5329,8 @@
 				"recipient": "Sample Recipient 8",
 				"recipient_province": "ON",
 				"agreement_date": "2025-01-18",
-				"value": 258300
+				"value": 258300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5105,7 +5340,8 @@
 				"recipient": "Sample Recipient 17",
 				"recipient_province": "ON",
 				"agreement_date": "2025-02-08",
-				"value": 235300
+				"value": 235300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5115,7 +5351,8 @@
 				"recipient": "Sample Recipient 30",
 				"recipient_province": "ON",
 				"agreement_date": "2023-01-10",
-				"value": 233600
+				"value": 233600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5125,7 +5362,8 @@
 				"recipient": "Sample Recipient 28",
 				"recipient_province": "AB",
 				"agreement_date": "2023-10-09",
-				"value": 232800
+				"value": 232800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5135,7 +5373,8 @@
 				"recipient": "Sample Recipient 12",
 				"recipient_province": "ON",
 				"agreement_date": "2026-11-03",
-				"value": 194300
+				"value": 194300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5145,7 +5384,8 @@
 				"recipient": "Sample Recipient 8",
 				"recipient_province": "AB",
 				"agreement_date": "2024-10-04",
-				"value": 165800
+				"value": 165800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5155,7 +5395,8 @@
 				"recipient": "Sample Recipient 4",
 				"recipient_province": "QC",
 				"agreement_date": "2023-10-05",
-				"value": 146500
+				"value": 146500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5165,7 +5406,8 @@
 				"recipient": "Sample Recipient 28",
 				"recipient_province": "BC",
 				"agreement_date": "2025-03-09",
-				"value": 127900
+				"value": 127900,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5175,7 +5417,8 @@
 				"recipient": "Sample Recipient 27",
 				"recipient_province": "QC",
 				"agreement_date": "2023-05-13",
-				"value": 122100
+				"value": 122100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5185,7 +5428,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "ON",
 				"agreement_date": "2023-11-14",
-				"value": 119700
+				"value": 119700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5195,7 +5439,8 @@
 				"recipient": "Sample Recipient 12",
 				"recipient_province": "ON",
 				"agreement_date": "2026-07-27",
-				"value": 114500
+				"value": 114500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5205,7 +5450,8 @@
 				"recipient": "Sample Recipient 22",
 				"recipient_province": "ON",
 				"agreement_date": "2026-01-10",
-				"value": 106900
+				"value": 106900,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5215,7 +5461,8 @@
 				"recipient": "Sample Recipient 25",
 				"recipient_province": "ON",
 				"agreement_date": "2024-09-17",
-				"value": 91700
+				"value": 91700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5225,7 +5472,8 @@
 				"recipient": "Sample Recipient 13",
 				"recipient_province": "ON",
 				"agreement_date": "2024-10-21",
-				"value": 89700
+				"value": 89700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5235,7 +5483,8 @@
 				"recipient": "Sample Recipient 9",
 				"recipient_province": "ON",
 				"agreement_date": "2023-06-05",
-				"value": 88500
+				"value": 88500,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5245,7 +5494,8 @@
 				"recipient": "Sample Recipient 9",
 				"recipient_province": "QC",
 				"agreement_date": "2026-06-18",
-				"value": 85600
+				"value": 85600,
+				"possible_duplicate_of": "SAMPLE-G-01"
 			},
 			{
 				"level": "federal",
@@ -5255,7 +5505,8 @@
 				"recipient": "Sample Recipient 26",
 				"recipient_province": "BC",
 				"agreement_date": "2025-10-05",
-				"value": 76200
+				"value": 76200,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5265,7 +5516,8 @@
 				"recipient": "Sample Recipient 22",
 				"recipient_province": "AB",
 				"agreement_date": "2024-05-06",
-				"value": 68400
+				"value": 68400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5275,7 +5527,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "BC",
 				"agreement_date": "2024-03-05",
-				"value": 66300
+				"value": 66300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5285,7 +5538,8 @@
 				"recipient": "Sample Recipient 30",
 				"recipient_province": "ON",
 				"agreement_date": "2025-03-21",
-				"value": 56700
+				"value": 56700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5295,7 +5549,8 @@
 				"recipient": "Sample Recipient 7",
 				"recipient_province": "ON",
 				"agreement_date": "2025-10-02",
-				"value": 50300
+				"value": 50300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5305,7 +5560,8 @@
 				"recipient": "Sample Recipient 26",
 				"recipient_province": "ON",
 				"agreement_date": "2024-12-20",
-				"value": 46300
+				"value": 46300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5315,7 +5571,8 @@
 				"recipient": "Sample Recipient 29",
 				"recipient_province": "ON",
 				"agreement_date": "2025-12-22",
-				"value": 40400
+				"value": 40400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5325,7 +5582,8 @@
 				"recipient": "Sample Recipient 28",
 				"recipient_province": "ON",
 				"agreement_date": "2024-04-04",
-				"value": 32700
+				"value": 32700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5335,7 +5593,8 @@
 				"recipient": "Sample Recipient 18",
 				"recipient_province": "AB",
 				"agreement_date": "2024-03-22",
-				"value": 29800
+				"value": 29800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5345,7 +5604,8 @@
 				"recipient": "Sample Recipient 12",
 				"recipient_province": "ON",
 				"agreement_date": "2026-01-06",
-				"value": 28300
+				"value": 28300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5355,7 +5615,8 @@
 				"recipient": "Sample Recipient 23",
 				"recipient_province": "ON",
 				"agreement_date": "2024-03-19",
-				"value": 26700
+				"value": 26700,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5365,7 +5626,8 @@
 				"recipient": "Sample Recipient 1",
 				"recipient_province": "QC",
 				"agreement_date": "2025-10-09",
-				"value": 26300
+				"value": 26300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5375,7 +5637,8 @@
 				"recipient": "Sample Recipient 8",
 				"recipient_province": "BC",
 				"agreement_date": "2023-03-15",
-				"value": 24300
+				"value": 24300,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5385,7 +5648,8 @@
 				"recipient": "Sample Recipient 24",
 				"recipient_province": "BC",
 				"agreement_date": "2024-01-07",
-				"value": 22400
+				"value": 22400,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5395,7 +5659,8 @@
 				"recipient": "Sample Recipient 10",
 				"recipient_province": "QC",
 				"agreement_date": "2026-06-03",
-				"value": 18800
+				"value": 18800,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5405,7 +5670,8 @@
 				"recipient": "Sample Recipient 3",
 				"recipient_province": "NS",
 				"agreement_date": "2024-05-06",
-				"value": 14900
+				"value": 14900,
+				"possible_duplicate_of": "SAMPLE-G-02"
 			},
 			{
 				"level": "federal",
@@ -5415,7 +5681,8 @@
 				"recipient": "Sample Recipient 11",
 				"recipient_province": "NS",
 				"agreement_date": "2025-11-06",
-				"value": 13100
+				"value": 13100,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "toronto",
@@ -5425,7 +5692,8 @@
 				"recipient": "Sample Recipient 2",
 				"recipient_province": "ON",
 				"agreement_date": "2023-05-25",
-				"value": 13000
+				"value": 13000,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5435,7 +5703,8 @@
 				"recipient": "Sample Recipient 26",
 				"recipient_province": "NS",
 				"agreement_date": "2025-09-21",
-				"value": 11600
+				"value": 11600,
+				"possible_duplicate_of": null
 			},
 			{
 				"level": "federal",
@@ -5445,7 +5714,8 @@
 				"recipient": "Sample Recipient 14",
 				"recipient_province": "NS",
 				"agreement_date": "2024-09-04",
-				"value": 10400
+				"value": 10400,
+				"possible_duplicate_of": null
 			}
 		],
 		"total_rows": 1380000,
@@ -5462,6 +5732,9 @@
 				}
 			}
 		]
+	},
+	"record_lists": {
+		"possible_duplicates": 1
 	},
 	"answer": null,
 	"answer_counted": null

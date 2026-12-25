@@ -1,0 +1,33 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"rows": [
+		{
+			"name": "Sample Member 1",
+			"period_label": "January to March 2026",
+			"period_start": "2026-01-01",
+			"date": "2026-02-01",
+			"kind": "contract",
+			"purpose": "Sample office rental",
+			"supplier": "Sample Vendor 1 Inc.",
+			"amount": 9000
+		}
+	],
+	"total_rows": 1,
+	"sources": [
+		{
+			"name": "SAMPLE of House of Commons, Members’ expenditures",
+			"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+			"as_of": "2026-09-30",
+			"covers": "2011-12 to 2025-26",
+			"caveat": "Made-up figures for layout only.",
+			"basis": {
+				"label": "a made-up count of spending",
+				"definition": "A made-up way of counting, to show the layout."
+			}
+		}
+	]
+}

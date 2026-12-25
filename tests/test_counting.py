@@ -254,7 +254,9 @@ def test_repeated_grants_are_counted_and_said(export_with):
         "SELECT 'federal', 'federal.contracts', i, 'Dept', 'V', DATE '2024-04-01' + (i * 30)::INTEGER, 1e6, 'competitive' FROM range(24) t(i)",
     )["contracts"]
     for block in ("grants_by_year", "grants_by_organization", "top_recipients", "grants"):
-        assert "2 agreements worth $6 million repeat another" in contracts[block]["sources"][0]["caveat"]
+        assert (
+            "2 agreements of $1 million or more, worth $6 million" in contracts[block]["sources"][0]["caveat"]
+        )
 
 
 def test_records_dated_ahead_move_no_date(export_with):

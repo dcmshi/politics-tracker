@@ -2,17 +2,24 @@
 	import { resolve } from '$app/paths';
 	import AgreementGrid from '#lib/charts/AgreementGrid.svelte';
 	import ExpenseStrip from '#lib/charts/ExpenseStrip.svelte';
+	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
 	import ShareBarsChart from '#lib/charts/ShareBarsChart.svelte';
 	import StackedAreaChart from '#lib/charts/StackedAreaChart.svelte';
 	import TimeSeriesChart from '#lib/charts/TimeSeriesChart.svelte';
 	import Browse from '#lib/components/Browse.svelte';
 	import type { Column } from '#lib/components/DataTable.svelte';
+	import Declarations from '#lib/components/Declarations.svelte';
 	import LevelFilter from '#lib/components/LevelFilter.svelte';
+	import MemberDetail from '#lib/components/MemberDetail.svelte';
+	import OfficePurchases from '#lib/components/OfficePurchases.svelte';
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import { filterRows, levelsIn } from '#lib/data/levels.ts';
-	import { withQuery } from '#lib/data/query.svelte.ts';
+	import { loadFile } from '#lib/data/load.ts';
+	import { Query, withQuery } from '#lib/data/query.svelte.ts';
+	import { voteDay } from '#lib/data/vote-days.ts';
 	import type {
+		AttendanceRow,
 		BillRow,
 		CouncilExpenseRow,
 		CouncilTermRow,
@@ -23,14 +30,18 @@
 		PayRuleRow,
 		PersonRow,
 		ScorecardRow,
+		TableData,
 		VoteRow
 	} from '#lib/data/types.ts';
 	let { data } = $props();
 
+	const query = new Query();
+	const sample = $derived(data.result.status === 'sample');
+
 	let level = $state<Level | 'all'>('all');
 
 	const people: Column<PersonRow>[] = [
-		{ key: 'name', label: 'Name' },
+		{ key: 'name', label: 'Name (opens what they spent and declared)', custom: true },
 		{ key: 'level', label: 'Government', format: 'level' },
 		{
 			key: 'role',
@@ -48,8 +59,11 @@
 		{ key: 'contracts', label: 'Contracts', format: 'cad' },
 		{ key: 'office_other', label: 'Office and other', format: 'cad' }
 	];
-	const votes: Column<VoteRow>[] = [
-		{ key: 'vote_date', label: 'Date', format: 'date' },
+	type DatedVote = VoteRow & { day: string | null };
+	const dated = (table: TableData<VoteRow> | null, of: Level | 'all' = 'all'): TableData<DatedVote> | null =>
+		table && { ...table, rows: (filterRows(table.rows, of) ?? []).map((v) => ({ ...v, day: voteDay({ date: v.vote_date, date_to: v.vote_date_to }) })) };
+	const votes: Column<DatedVote>[] = [
+		{ key: 'day', label: 'Date', sortKey: 'vote_date' },
 		{ key: 'level', label: 'Government', format: 'level' },
 		{ key: 'body', label: 'Body' },
 		{ key: 'subject', label: 'Subject', wide: true },
@@ -88,6 +102,16 @@
 		{ key: 'unanimous', label: 'Unanimous', format: 'percent' },
 		{ key: 'lopsided', label: 'Under a quarter against', format: 'percent' },
 		{ key: 'divided', label: 'A quarter or more against', format: 'percent' }
+	];
+	const attendance: Column<AttendanceRow>[] = [
+		{ key: 'name', label: 'Name' },
+		{ key: 'term', label: 'Term' },
+		{ key: 'council_sessions', label: 'Council sessions', format: 'count' },
+		{ key: 'council_attended', label: 'Attended', format: 'count' },
+		{ key: 'council_share', label: 'Share of council sessions', format: 'percent' },
+		{ key: 'other_sessions', label: 'Committee sessions', format: 'count' },
+		{ key: 'other_attended', label: 'Committee sessions attended', format: 'count' },
+		{ key: 'other_share', label: 'Share of committee sessions', format: 'percent' }
 	];
 	const payRates: Column<PayRateRow>[] = [
 		{ key: 'role', label: 'Role', wide: true },
@@ -170,8 +194,15 @@
 					people={d.people?.rows ?? []}
 				/>
 			{/each}
+			<OfficePurchases data={d} {sample} />
 			<Browse title="Travel and hospitality of ministers and senior officials" data={d.officials_expenses} columns={officials} searchLabel="Search department" />
 			<Browse title="Toronto council expenses" data={d.council_expenses} columns={councilExpenses} searchLabel="Search name or year" />
+		</Section>
+		<Section title="One MP or senator">
+			<MemberDetail people={d.people?.rows ?? []} member={query.get('member')} choose={(member) => query.set({ member })} {sample} />
+		</Section>
+		<Section title="What they declare" intro="MPs and ministers have to make gifts, trips and possible conflicts of interest public. Doing so follows the rules; it is not a sign of wrongdoing.">
+			<Declarations data={d} {sample} />
 		</Section>
 		<Section title="How they vote">
 			<p>
@@ -196,6 +227,19 @@
 				name={(r) => ({ label: r.term, note: `${r.votes.toLocaleString('en-CA')} votes` })}
 				columns={councilTerms}
 			/>
+			{#if d.attendance}
+				<RankedBarChart
+					title="How often council members came to council"
+					description="The middle member’s share of the City Council sessions held while they were in office. Absence has many ordinary reasons, such as illness, leave or another meeting for the City at the same time."
+					data={d.attendance.by_term}
+				/>
+				<Browse
+					title="Attendance by member and term"
+					remote={{ count: d.attendance.rows, load: () => loadFile({ sample: data.result.status === 'sample' }, 'politicians/attendance') }}
+					columns={attendance}
+					searchLabel="Search name or term"
+				/>
+			{/if}
 		</Section>
 		<Section title="Pay">
 			<TimeSeriesChart
@@ -208,11 +252,13 @@
 		</Section>
 		<Section title="Records" intro="The filter applies to all four lists. Lists of people are in order of name, not of dollars.">
 			{#snippet filters()}<LevelFilter bind:value={level} levels={levelsIn(d.people?.rows)} />{/snippet}
-			<Browse title="Pay and expenses" data={d.people} rows={filterRows(d.people?.rows, level)} columns={people} searchLabel="Search name, riding or ward" />
+			<Browse title="Pay and expenses" data={d.people} rows={filterRows(d.people?.rows, level)} columns={people} searchLabel="Search name, riding or ward">
+				{#snippet cell(row)}{#if row.file}<a href="{query.href({ member: row.file })}#one-mp-or-senator">{row.name}</a>{:else}{row.name}{/if}{/snippet}
+			</Browse>
 			<Browse title="Voting records" data={d.scorecards} rows={filterRows(d.scorecards?.rows, level)} columns={scorecards} searchLabel="Search name or party">
 				{#snippet cell(row)}<a href={withQuery(resolve('/votes'), { gov: row.level, member: row.name })}>{row.name}</a>{/snippet}
 			</Browse>
-			<Browse title="Votes" data={d.votes} rows={filterRows(d.votes?.rows, level)} columns={votes} searchLabel="Search subject or bill" />
+			<Browse title="Votes" data={dated(d.votes)} rows={dated(d.votes, level)?.rows} columns={votes} searchLabel="Search subject or bill" />
 			<Browse title="Bills" data={d.bills} rows={filterRows(d.bills?.rows, level)} columns={billColumns} searchLabel="Search bill, title or sponsor" />
 		</Section>
 	{/snippet}

@@ -8,8 +8,11 @@ addresses are not loaded.
 
 import re
 
+import polars as pl
+
 from ingest.common import raw_files, replace_source
 from ingest.legislatures import _as_parquet, _html
+from ingest.parsed import parsed_dicts
 
 ONTARIO = "lobbying.ontario"
 
@@ -28,6 +31,14 @@ TARGET_CELLS = {
 # What is unknown about a registration that is on the list but has not been read in full.
 NOT_READ = dict.fromkeys(("start_date", "goal", "subjects", "targets", "details_file"))
 LIST_COLUMNS = ["lobbyist", "changed_date", "client", "organization", "lobbyist_type", "registration_id"]
+REGISTRATION_COLUMNS = {
+    "registration_id": str,
+    "start_date": str,
+    "goal": str,
+    "subjects": pl.List(pl.String),
+    "targets": pl.List(pl.Struct({"target_type": pl.String, "target": pl.String})),
+    "details_file": str,
+}
 
 
 def _clean(text):
@@ -82,6 +93,10 @@ def registration(path):
     }
 
 
+def registration_rows(path):
+    return [registration(path)]
+
+
 def load_ontario(con):
     """Registrations in Ontario's lobbyists registry, with subjects and targets where read so far."""
     pages = raw_files("ontario_lobbyists", "list", "*.html")
@@ -90,10 +105,15 @@ def load_ontario(con):
         return
     details = {
         row["registration_id"]: row
-        for row in map(registration, raw_files("ontario_lobbyists", "registrations", "*.html"))
+        for row in parsed_dicts(
+            raw_files("ontario_lobbyists", "registrations", "*.html"), registration_rows, REGISTRATION_COLUMNS
+        )
     }
     rows = [
-        {**row, **details.get(row["registration_id"], NOT_READ)} for path in pages for row in list_rows(path)
+        {**row, **details.get(row["registration_id"], NOT_READ)}
+        for row in parsed_dicts(
+            pages, list_rows, dict.fromkeys([*LIST_COLUMNS, "status", "source_file"], str)
+        )
     ]
     unknown = {row["lobbyist_type"] for row in rows} - LOBBYIST_TYPES.keys()
     if unknown:

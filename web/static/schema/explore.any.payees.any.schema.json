@@ -195,6 +195,10 @@
 					],
 					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
 				},
+				"incomplete_series": {
+					"type": "string",
+					"description": "Key of the one line whose records those are. Leave out when it is every line."
+				},
 				"partial_after": {
 					"anyOf": [
 						{
@@ -355,10 +359,11 @@
 			"type": "string",
 			"enum": [
 				"cad",
+				"cad_each",
 				"percent",
 				"count"
 			],
-			"description": "cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
 		},
 		"Series": {
 			"type": "object",
@@ -511,6 +516,10 @@
 						"null"
 					],
 					"description": "The part of `amount` paid to payees too small to be named. Null when the source has no such line."
+				},
+				"withheld": {
+					"type": "number",
+					"description": "The part paid to payees whose names the source withholds or leaves out. Absent when there is none."
 				},
 				"payee_count": {
 					"type": "number",

@@ -39,6 +39,11 @@
 	let { parts, columns, y, format, ends, cuts = [], label, height = 320 }: Props = $props();
 
 	const width = $derived(100 / Math.max(columns.length, 1));
+	/** Cuts so near each other that their names would overlap even on a wide screen: only the years are printed. */
+	const crowded = $derived.by(() => {
+		const places = cuts.map((cut) => columns.findIndex((c) => c.key >= cut.key) * width).filter((at) => at > 0).sort((a, b) => a - b);
+		return places.some((at, i) => i > 0 && at - places[i - 1] < 25);
+	});
 	const total = $derived((c: StackColumn) => c.values.reduce((a, v) => a + v, 0));
 	/** Names beside the newest column, for parts tall enough to hold a line of text. */
 	const names = $derived.by(() => {
@@ -54,7 +59,7 @@
 </script>
 
 <div class="box">
-	<div class={['wrap', { cut: cuts.length }]} role="group" aria-label={label} {@attach roving}>
+	<div class={['wrap', { cut: cuts.length, crowded }]} role="group" aria-label={label} {@attach roving}>
 		<div class="plot" style:height="{height}px">
 			{#each y.ticks as t (t)}<div class={['grid', { zero: t === 0 }]} style:bottom="{y.at(t)}%"><span>{format(t)}</span></div>{/each}
 			<div class="columns">
@@ -69,7 +74,7 @@
 			</div>
 			{#each cuts as cut, i (i)}
 				{const at = $derived(columns.findIndex((c) => c.key >= cut.key) * width)}
-				{#if at > 0}<div class={['line', { flip: at > 60 }]} style:left="{at}%"><span class={{ long: cuts.length > 1 }}>{cut.label}</span>{#if cuts.length > 1}<span class="short">{cut.key.slice(0, 4)}</span>{/if}</div>{/if}
+				{#if at > 0}<div class={['line', { flip: at > 60, up: crowded && i % 2 }]} style:left="{at}%"><span class={{ long: cuts.length > 1 }}>{cut.label}</span>{#if cuts.length > 1}<span class="short">{cut.key.slice(0, 4)}</span>{/if}</div>{/if}
 			{/each}
 			<div class="names" aria-hidden="true">{#each names as n (n.key)}<span style:bottom="{n.at}%">{n.text}</span>{/each}</div>
 		</div>
@@ -96,6 +101,9 @@
 	}
 	.cut .plot {
 		margin-top: 1.6rem;
+	}
+	.crowded .plot {
+		margin-top: 2.6rem;
 	}
 	.grid {
 		position: absolute;
@@ -153,6 +161,9 @@
 		white-space: nowrap;
 		font-weight: 600;
 	}
+	.line.up {
+		top: -1.4rem;
+	}
 	.line.flip span {
 		left: auto;
 		right: -0.2rem;
@@ -190,10 +201,10 @@
 			--names: 15rem;
 		}
 		.names,
-		.long {
+		.wrap:not(.crowded) .long {
 			display: block;
 		}
-		.short {
+		.wrap:not(.crowded) .short {
 			display: none;
 		}
 		.ticks .end {

@@ -102,7 +102,7 @@ def _load_toronto(con):
                  WHEN line = '9160' THEN 'Shared properties' WHEN line = '9199' THEN 'Total'
                  ELSE trim(regexp_replace(label, ' new construction.*$', '')) END AS item,
             CASE col WHEN '04' THEN 'City' ELSE 'School boards' END AS detail, 'flow' AS kind, 'actual' AS measure,
-            line = '9199' AS is_total, sum(amount) AS amount, 'city_accounts' AS basis
+            line = '9199' AS is_total, sum(amount) AS amount, 'property_tax' AS basis
         FROM city WHERE schedule = '26A' AND col IN ('04', '06') AND amount <> 0
             AND (line < '1000' OR line IN ('9160', '9170', '9190', '9192', '9199'))
         GROUP BY ALL

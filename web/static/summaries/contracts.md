@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Data (JSON): https://public-money-tracker.onrender.com/data/contracts.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/contracts.schema.json
-- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-11-30. Each section gives its own date.
 
 **97 of 349,097 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.**
@@ -56,7 +56,7 @@ Period: 2021-22 to 2025-26.
 | $10 million to $100 million | 1,068 | $24,653,881,562 | 0.3% | 16.4% | $4,711,766,879 | $449,027,004 |
 | $100 million or more | 97 | $76,600,496,716 | 0.0% | 51.1% | $15,445,334,625 | $2,422,542,022 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Entries with no positive value are left out. A deal held jointly by two suppliers can be listed once under each, and then counts twice. Purchases of $10,000 or less are not in the chart: 1,938,794 of them, worth $1.4 billion, in 2025.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Entries with no positive value are left out. A deal held jointly by two suppliers can be listed once under each, and then counts twice. Purchases of $10,000 or less are not in the chart: 1,938,794 of them, worth $1.4 billion, in 2025. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ## Contracts signed each year
 
@@ -98,17 +98,17 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 14 periods.
 | 2024 | $2,092,811,391 |
 | 2025 | $2,670,715,776 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. 35 contracts, worth $1 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason.
+Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason. 54 contracts, worth $14.2 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors.
 
 ## Contracts awarded without competition: by number of contracts
 
 There can be good reasons to skip an open call, such as an emergency or a patent.
 
-By number of contracts, the federal share awarded without competition was 32% in 2025-26, with another 0.8% awarded after an advance notice; since 2017-18 it has ranged from 26% to 34%.
+By number, the federal share awarded without competition was 32% in 2025-26, with another 0.8% awarded after an advance notice.
 
 Counted as: the full value of contracts when signed; contract ceilings at award.
 
@@ -136,15 +136,15 @@ Counted as: the full value of contracts when signed; contract ceilings at award.
 | 2024 | 24.0% |
 | 2025 | 27.1% |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Shares compare the City's two published lists of contracts. The City and the federal government publish contracts above different amounts, so compare each line with itself over time.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Shares compare the City's two published lists of contracts. The City and the federal government publish contracts above different amounts, so compare each line with itself over time. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason.
+Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason. 54 contracts, worth $14.2 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors.
 
 ## Contracts awarded without competition: by value
 
-By value, the federal share awarded without competition was 28% in 2025-26, with another 1% awarded after an advance notice; since 2017-18 it has ranged from 8% to 33%.
+By value, the federal share awarded without competition was 28% in 2025-26, with another 1% awarded after an advance notice.
 
 Counted as: the full value of contracts when signed; contract ceilings at award.
 
@@ -172,11 +172,11 @@ Counted as: the full value of contracts when signed; contract ceilings at award.
 | 2024 | 10.6% |
 | 2025 | 8.0% |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Shares compare the City's two published lists of contracts. The City and the federal government publish contracts above different amounts, so compare each line with itself over time.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Shares compare the City's two published lists of contracts. The City and the federal government publish contracts above different amounts, so compare each line with itself over time. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason.
+Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason. 54 contracts, worth $14.2 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors.
 
 ## Federal contracts by award method
 
@@ -196,7 +196,7 @@ Counted as: the full value of contracts when signed.
 | 2024-25 | 44,656 | 559 | 22,953 | 0 |
 | 2025-26 | 48,256 | 583 | 23,306 | 0 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ## Federal contract value by award method
 
@@ -218,7 +218,7 @@ Counted as: the full value of contracts when signed. Total: $18.3 billion (2025-
 | 2024-25 | $43,742,826,288 | $2,628,437,255 | $3,931,820,726 | $0 |
 | 2025-26 | $13,007,987,454 | $190,835,182 | $5,083,191,724 | $0 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. In a contract after an advance notice, the supplier is named beforehand and others may object. The publisher lists these apart from both competitive and non-competitive contracts, and so do we. A few very large contracts can move a year's share a lot. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ## Bids received on competitive federal contracts
 
@@ -236,13 +236,13 @@ Period: 2021-22 to 2025-26.
 | Three bids | 13,604 |
 | Four or more bids | 12,768 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Competitive contracts only. Departments often leave the number blank or enter zero, so the true share with one bid is not known. Buying from a pre-qualified supplier list can also be recorded as one bid.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Competitive contracts only. Departments often leave the number blank or enter zero, so the true share with one bid is not known. Buying from a pre-qualified supplier list can also be recorded as one bid. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ## Central buying department’s contracts awarded without competition: by number of contracts
 
 A list of its own, from CanadaBuys, holding many of the same contracts as the departments' disclosure. Never add the two.
 
-By number, the central buying department's share awarded without competition was 40% in 2025-26, with another 1% awarded after an advance notice; since 2009-10 it has ranged from 19% to 40%.
+By number, the central buying department's share awarded without competition was 40% in 2025-26, the highest since 2009-10, with another 1% awarded after an advance notice.
 
 Counted as: contracts above $10,000 awarded by the central buying department, as listed on CanadaBuys.
 
@@ -268,7 +268,7 @@ Source: [CanadaBuys, contract history](https://open.canada.ca/data/en/dataset/4f
 
 A list of its own, from CanadaBuys, holding many of the same contracts as the departments' disclosure. Never add the two.
 
-By value, the central buying department's share awarded without competition was 28% in 2025-26, with another 2% awarded after an advance notice; since 2009-10 it has ranged from 10% to 41%.
+By value, the central buying department's share awarded without competition was 28% in 2025-26, with another 2% awarded after an advance notice.
 
 Counted as: contracts above $10,000 awarded by the central buying department, as listed on CanadaBuys.
 
@@ -345,7 +345,7 @@ Counted as: the full value of contracts when signed.
 | SWITCH HEALTH HOLDINGS INC. | Public Health Agency of Canada, signed 2021 | $100,000,000 | $602,111,216 |
 | IBM CANADA LTD. | Public Services and Procurement Canada, signed 2022 | $106,582,990 | $585,621,546 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Federal contracts signed since April 2017 worth $100,000 or more at award that at least doubled and rose by $1,000,000 or more. Many were signed as a small first phase with the rest planned from the start. One agreement held by two suppliers can appear twice.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Federal contracts signed since April 2017 worth $100,000 or more at award that at least doubled and rose by $1,000,000 or more. Many were signed as a small first phase with the rest planned from the start. One agreement held by two suppliers can appear twice. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 Some contracts are missing a value at award: Growth after award is worked out only where both figures were published.
 
@@ -361,6 +361,7 @@ Period: 2021-22 to 2025-26.
 
 | Name | Amount | Note |
 | --- | --- | --- |
+| Vendor not stated (set apart, not compared) | $17,430,601 | 97 contracts |
 | SkyAlyne Canada Limited Partnership | $11,219,370,646 | 1 contract |
 | IRVING SHIPBUILDING INC | $10,754,283,304 | 2 contracts |
 | VANCOUVER SHIPYARDS CO LTD | $7,570,838,888 | 15 contracts |
@@ -377,7 +378,7 @@ Period: 2021-22 to 2025-26.
 | Leonardo UK Ltd | $1,203,225,287 | 7 contracts |
 | L3Harris MAS Inc. | $1,180,656,563 | 4 contracts |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Spelling variants of a name are combined; subsidiaries are not. Defence shipbuilding and aircraft contracts dominate the list.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Spelling variants of a name are combined; subsidiaries are not. Defence shipbuilding and aircraft contracts dominate the list. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ## Largest Toronto vendors
 
@@ -391,6 +392,7 @@ Period: 2021 to 2025.
 
 | Name | Amount | Note |
 | --- | --- | --- |
+| Vendor not stated (set apart, not compared) | $11,809,588 | 65 contracts |
 | GFL ENVIRONMENTAL INC | $340,843,553 | 7 contracts |
 | 2489960 ONTARIO INC | $253,065,770 | 22 contracts |
 | POMERLEAU INC. | $222,001,982 | 3 contracts |
@@ -407,9 +409,9 @@ Period: 2021 to 2025.
 | SANSCON CONSTRUCTION LIMITED | $115,645,846 | 23 contracts |
 | RV ANDERSON ASSOCIATES LTD | $100,296,964 | 7 contracts |
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason.
+Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-11-30. Published separately from competitive awards, with the City's stated reason. 54 contracts, worth $14.2 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors.
 
 Three Toronto amounts are left out: They look like typing errors, probably a missing decimal point: Furfari Paving Co. Ltd, 2016, $600,634,255; Pave-Tar Construction Ltd, 2019, $270,287,697; Rabcon Contractors Ltd, 2019, $293,099,000. They are not in any total or list on this site.
 
@@ -453,7 +455,7 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 14 periods.
 | 2024 | $19 |
 | 2025 | $19 |
 
-Source: [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/), covers 2012 to 2025, data as of 2025-12-31. The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
+Source: [City of Toronto, consulting services expenditures](https://open.toronto.ca/dataset/consulting-services-expenditures/), covers 2012 to 2025, data as of 2025-12-31. The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here. 1 line, worth $1,950, without a payee's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of payees. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
 
 ## Grants agreed each year
 
@@ -469,12 +471,12 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 | --- | --- |
 | 2015-16 (incomplete) | $15,702,948,995 |
 | 2016-17 (incomplete) | $29,102,564,518 |
-| 2017-18 (incomplete) | $44,524,601,156 |
+| 2017-18 (incomplete) | $44,525,248,548 |
 | 2018-19 | $69,978,583,315 |
 | 2019-20 | $62,640,824,738 |
-| 2020-21 | $84,355,838,936 |
-| 2021-22 | $55,555,646,566 |
-| 2022-23 | $51,393,723,896 |
+| 2020-21 | $84,370,841,591 |
+| 2021-22 | $55,555,746,566 |
+| 2022-23 | $51,397,514,943 |
 | 2023-24 | $101,681,111,298 |
 | 2024-25 | $66,654,193,727 |
 | 2025-26 | $51,874,011,773 |
@@ -483,10 +485,10 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 
 | Period | Toronto |
 | --- | --- |
-| 2015 (incomplete) | $55,486,470 |
-| 2016 (incomplete) | $57,889,902 |
-| 2017 (incomplete) | $59,539,791 |
-| 2018 (incomplete) | $66,316,533 |
+| 2015 | $55,486,470 |
+| 2016 | $57,889,902 |
+| 2017 | $59,539,791 |
+| 2018 | $66,316,533 |
 | 2019 | $67,891,112 |
 | 2020 | $82,640,500 |
 | 2021 | $81,107,923 |
@@ -495,9 +497,9 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 | 2024 | $95,151,557 |
 | 2025 | $100,995,801 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 344 grants, worth $336 million, without a recipient's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of recipients. Counted, but possibly listed twice: 260 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,083 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
-Source: [City of Toronto, community grants](https://open.toronto.ca/dataset/community-grants-allocations/), covers 2010 to 2025, data as of 2025-12-31. In 2019 the amounts for two school food charities look swapped at the source.
+Source: [City of Toronto, community grants](https://open.toronto.ca/dataset/community-grants-allocations/), covers 2010 to 2025, data as of 2025-12-31. In 2019 the amounts for two school food charities look swapped at the source. 28 grants, worth $87,826, without a recipient's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of recipients.
 
 Grants before 2018 are incomplete: The jump in federal grants around 2018 is mostly better reporting, not new spending.
 
@@ -513,6 +515,7 @@ Period: 2018-19 to 2025-26.
 
 | Name | Amount | Note |
 | --- | --- | --- |
+| Recipient not stated (set apart, not compared) | $192,785,057 | 235 agreements |
 | NEXTSTAR ENERGY INC. | $15,056,000,000 | 2 agreements |
 | PowerCo Canada Inc. | $13,853,475,083 | 2 agreements |
 | Government of Quebec | $9,610,715,520 | 19 agreements |
@@ -529,7 +532,7 @@ Period: 2018-19 to 2025-26.
 | PROVINCE OF ONTARIO | $2,381,788,283 | 121 agreements |
 | MINISTRY OF CHILDREN, COMMUNITY AND SOCIAL SERVICES | $2,342,974,552 | 1 agreement |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies paid only if the plants produce. Yearly batch totals for unnamed people are left out. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Names as published: a province can appear as several ministries. Battery plant amounts are production subsidies paid only if the plants produce. Yearly batch totals for unnamed people are left out. Counted, but possibly listed twice: 260 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,083 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 ## Federal grants by department
 
@@ -551,7 +554,7 @@ Period: 2018-19 to 2025-26.
 | Veterans Affairs Canada | $30,797,714,586 | 1,995 agreements |
 | Health Canada | $30,056,519,812 | 1,417 agreements |
 | Immigration, Refugees and Citizenship Canada | $20,470,706,869 | 2,200 agreements |
-| Employment and Social Development Canada | $18,706,736,425 | 293,016 agreements |
+| Employment and Social Development Canada | $18,725,630,127 | 293,020 agreements |
 | Canadian Heritage | $15,652,835,830 | 87,279 agreements |
 | Natural Resources Canada | $13,645,758,565 | 7,167 agreements |
 | Social Sciences and Humanities Research Council of Canada | $11,732,381,394 | 48,688 agreements |
@@ -559,7 +562,7 @@ Period: 2018-19 to 2025-26.
 | Public Safety Canada | $8,958,819,996 | 2,382 agreements |
 | Canadian Institutes of Health Research | $8,890,048,093 | 27,343 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. 344 grants, worth $336 million, without a recipient's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of recipients. Counted, but possibly listed twice: 260 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,083 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 ## Federal grants by program
 
@@ -589,7 +592,7 @@ Period: 2018-19 to 2025-26.
 | Community Infrastructure | $4,694,636,970 | 289 agreements |
 | Investigator-Initiated Research | $4,582,197,788 | 5,677 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Program names as published. One program can appear under several names. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Program names as published. One program can appear under several names. Counted, but possibly listed twice: 260 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,083 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 ## Federal grants by type of recipient
 
@@ -605,7 +608,7 @@ Period: 2018-19 to 2025-26.
 | --- | --- | --- |
 | Indigenous recipients | $128,819,936,310 | 21,254 agreements |
 | Government | $98,086,826,357 | 22,397 agreements |
-| Not-for-profit organizations and charities | $83,167,489,618 | 197,010 agreements |
+| Not-for-profit organizations and charities | $83,186,383,320 | 197,014 agreements |
 | Not stated | $68,939,893,578 | 155,957 agreements |
 | For-profit organizations | $68,328,663,262 | 204,942 agreements |
 | Other | $55,269,729,786 | 12,549 agreements |
@@ -613,14 +616,14 @@ Period: 2018-19 to 2025-26.
 | Academia | $16,318,531,556 | 17,098 agreements |
 | International (non-government) | $2,172,853,123 | 1,916 agreements |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. “Not stated” means the department left the type blank. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. “Not stated” means the department left the type blank. Counted, but possibly listed twice: 260 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,083 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 ## Also in the data file
 
 - `organizations`: 152 organizations, with how their contracts were awarded
 - `contract_growth`: 300 of 2,986 contracts that at least doubled after award
 - `contracts`: 2,000 of 1,146,941 largest contracts
-- `grants`: 1,500 of 1,054,334 largest grants
+- `grants`: 1,500 of 1,054,339 largest grants
 - `small_contracts`: 74 federal purchases of $10,000 or less, by department
 
 ## Licences

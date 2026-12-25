@@ -51,6 +51,16 @@
 				description="Federal, provincial, territorial and local governments as if they were one, so money passed between them is counted once. Do not compare it with the other charts on this page."
 				data={d.all_governments}
 			/>
+			<TimeSeriesChart
+				title="Revenue and costs of every government together"
+				description="The same governments as one, from another table of Statistics Canada. Where costs are above revenue, governments together ran a deficit."
+				data={d.all_governments_accounts}
+			/>
+			<TimeSeriesChart
+				title="What every government owes together"
+				description="All debts less financial assets, at the end of each fiscal year."
+				data={d.all_governments_debt}
+			/>
 		</Section>
 		<Section title="Ontario’s money, in and out">
 			<SankeyChart

@@ -89,7 +89,7 @@ The full text and reasons are in CONTRIBUTING: [figures](CONTRIBUTING.md#rules-f
 1. Read the publisher's `robots.txt` and licence. If either is unclear, open a "New data source" issue and stop.
 2. Add the dataset to `sources.yaml` under the spider that reads its publisher. Write a spider in `tracker_scrapers/spiders/` only if none does, with a test in `tests/test_spiders.py`.
 3. Check with `-a dry_run=1`, then fetch only that dataset with `-a only=<name>`.
-4. Write a loader in the module of `ingest/` for its level or publisher and add it to that module's `LOADERS`. Fill a table of `ingest/schema.sql`; use schema `raw` when none fits or its rows repeat another source. If it reads hundreds of files or more, read them through `parsed_rows` in `ingest/parsed.py`, which opens a file again only if it or the parser changed.
+4. Write a loader in the module of `ingest/` for its level or publisher and add it to that module's `LOADERS`. Fill a table of `ingest/schema.sql`; use schema `raw` when none fits or its rows repeat another source. Pass every column of vendors, recipients or payees through `stated_name()` in `ingest/names.py`, so that "REDACTED" is no supplier. If it reads hundreds of files or more, read them through `parsed_rows` in `ingest/parsed.py`, which opens a file again only if it or the parser changed.
 5. Test the loader on a small made-up file in `tests/fixtures/` or written by the test.
 6. Describe it in `SOURCES` in `export/sources.py`, with a `basis` from `BASES`, or a new one if it counts money a new way, and a licence from `LICENCES`, or a new one with the publisher's terms. A source in schema `raw` also goes in `RAW_SOURCES` in `export/config.py`.
 7. Show it: see the next recipe.

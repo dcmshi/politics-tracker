@@ -1,0 +1,1273 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/HealthData",
+	"definitions": {
+		"HealthData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"answer": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"answer_counted": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Counted"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How the figures in `answer` are counted. Null when it states no dollars."
+				},
+				"stats": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Stat"
+					}
+				},
+				"spending": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The lead chart: Ontario's health ministries. Series key 'health'."
+				},
+				"transfer": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The Canada Health Transfer to Ontario. Series keys: 'paid', 'expected' (years still to come)."
+				},
+				"transfer_share": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The transfer against health spending. Series key 'transfer'."
+				},
+				"agreements": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CHealthAgreementRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Newest year first."
+				},
+				"program_spending": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Largest programs of the newest full year. Entries below zero are left out and named in a note."
+				},
+				"programs_vs_plan": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/BudgetActualData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"programs": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CHealthProgramRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Every program, entries below zero too."
+				},
+				"largest_hospitals": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"hospitals": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/HospitalTable"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Largest first."
+				},
+				"institutions": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The books of hospitals and other health institutions together. Series keys: 'income', 'costs', 'pay'. Never add to spending."
+				},
+				"care_private": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Nursing and residential care homes. Series keys: 'income', 'costs'. The two blocks cover the same dates."
+				},
+				"care_public": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"city_services": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Cost of the City of Toronto's health services. One series per service."
+				},
+				"city_funding": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/CityHealthData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"ambulances": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Share of calls reached within the City's own time, most serious first."
+				},
+				"older_people": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Series keys: 'over_65', 'over_80'."
+				},
+				"differences": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Difference"
+					}
+				},
+				"notes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DataNote"
+					}
+				}
+			},
+			"required": [
+				"meta",
+				"answer",
+				"answer_counted",
+				"stats",
+				"spending",
+				"transfer",
+				"transfer_share",
+				"agreements",
+				"program_spending",
+				"programs_vs_plan",
+				"programs",
+				"largest_hospitals",
+				"hospitals",
+				"institutions",
+				"care_private",
+				"care_public",
+				"city_services",
+				"city_funding",
+				"ambulances",
+				"older_people",
+				"differences",
+				"notes"
+			],
+			"additionalProperties": false
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"Counted": {
+			"type": "object",
+			"properties": {
+				"bases": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Basis"
+					}
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					}
+				}
+			},
+			"required": [
+				"bases",
+				"wholes"
+			],
+			"additionalProperties": false,
+			"description": "How the figures in a sentence are counted."
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"Whole": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set where a block shows several governments."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "The amount that shares are part of, or that a per-person figure is worked out from."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"Stat": {
+			"type": "object",
+			"properties": {
+				"key": {
+					"type": "string"
+				},
+				"label": {
+					"type": "string"
+				},
+				"value": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"unit": {
+					"$ref": "#/definitions/Unit"
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2024-25\" or \"12 months to Sep 2026\"."
+				},
+				"prior_value": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Same measure one period earlier, for the change line. Null hides the line."
+				},
+				"prior_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "e.g. \"2023-24\". Null with prior_value."
+				},
+				"source": {
+					"$ref": "#/definitions/SourceRef"
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "What a share is part of, or a per-person figure is worked out from. [] for a plain total."
+				}
+			},
+			"required": [
+				"key",
+				"label",
+				"value",
+				"unit",
+				"period_label",
+				"prior_value",
+				"prior_label",
+				"source",
+				"wholes"
+			],
+			"additionalProperties": false,
+			"description": "A headline number."
+		},
+		"Unit": {
+			"type": "string",
+			"enum": [
+				"cad",
+				"cad_each",
+				"percent",
+				"count"
+			],
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+		},
+		"SourceRef": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Publisher and dataset, e.g. \"Statistics Canada, table 10-10-0133\"."
+				},
+				"url": {
+					"type": "string",
+					"description": "Public page a reader can open to check the figure."
+				},
+				"as_of": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Date of the newest data in the block, or of the download if that is all we know."
+				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Years the source covers, read from the data, e.g. \"2016 to 2022\". Null for a single year or list."
+				},
+				"caveat": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "One or two plain sentences on limits or method. Null if there are none."
+				},
+				"basis": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Basis"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How it counts money. Null when the block shows no dollars from it."
+				}
+			},
+			"required": [
+				"name",
+				"url",
+				"as_of",
+				"covers",
+				"caveat",
+				"basis"
+			],
+			"additionalProperties": false,
+			"description": "Shown under every chart."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"TimeSeriesData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"grain": {
+					"$ref": "#/definitions/Grain"
+				},
+				"unit": {
+					"$ref": "#/definitions/Unit"
+				},
+				"nominal": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Series"
+					},
+					"description": "Values as published."
+				},
+				"real_per_capita": {
+					"anyOf": [
+						{
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/Series"
+							}
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The same series (same keys) adjusted for inflation and divided by population, in dollars per person. When present, the chart offers a switch and opens on this view. Null when it does not apply."
+				},
+				"real_base_year": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Year whose dollars `real_per_capita` is in, e.g. 2025. Null with it."
+				},
+				"events": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/EventMarker"
+					},
+					"description": "Usually []. Who governed when is drawn by the site itself, from governments.json."
+				},
+				"incomplete_before": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
+				},
+				"incomplete_series": {
+					"type": "string",
+					"description": "Key of the one line whose records those are. Leave out when it is every line."
+				},
+				"partial_after": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Periods starting on or after this date are not finished: shaded and labelled. Null when all are."
+				},
+				"partial_label": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "What those periods are, e.g. \"Not finished\" or \"Forecast\". Null with partial_after."
+				}
+			},
+			"required": [
+				"events",
+				"grain",
+				"headline",
+				"incomplete_before",
+				"nominal",
+				"partial_after",
+				"partial_label",
+				"real_base_year",
+				"real_per_capita",
+				"sources",
+				"unit"
+			],
+			"additionalProperties": false,
+			"description": "Lines over time. At most 8 series."
+		},
+		"Grain": {
+			"type": "string",
+			"enum": [
+				"month",
+				"quarter",
+				"year"
+			]
+		},
+		"Series": {
+			"type": "object",
+			"properties": {
+				"key": {
+					"type": "string",
+					"description": "Stable id. Use a SectorKey or a Level when the series is one of those: the site gives each its own fixed colour. Otherwise any snake_case id."
+				},
+				"label": {
+					"type": "string",
+					"description": "Reader-facing name, e.g. \"Health\"."
+				},
+				"points": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Point"
+					},
+					"description": "Ascending by date. Leave no gaps: write [date, null] for a missing period."
+				}
+			},
+			"required": [
+				"key",
+				"label",
+				"points"
+			],
+			"additionalProperties": false
+		},
+		"Point": {
+			"type": "array",
+			"minItems": 2,
+			"items": [
+				{
+					"$ref": "#/definitions/IsoDate"
+				},
+				{
+					"type": [
+						"number",
+						"null"
+					]
+				}
+			],
+			"maxItems": 2,
+			"description": "[first day of the period, value]. For the federal and Ontario fiscal year 2024-25 the date is '2024-04-01'; for a Toronto budget year it is '2024-01-01'."
+		},
+		"EventMarker": {
+			"type": "object",
+			"properties": {
+				"date": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"label": {
+					"type": "string",
+					"description": "Short, e.g. \"Count widened\"."
+				},
+				"text": {
+					"type": "string",
+					"description": "What changed, in a sentence. Printed below the chart."
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"break",
+						"other"
+					],
+					"description": "break: the way of counting changed on this date. The line stops before it and a new one starts, and no change is worked out across it."
+				},
+				"series_key": {
+					"type": "string",
+					"description": "Breaks only: the one line it cuts. Leave out when it cuts every line."
+				}
+			},
+			"required": [
+				"date",
+				"label",
+				"text",
+				"kind"
+			],
+			"additionalProperties": false
+		},
+		"TableData<HealthAgreementRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/HealthAgreementRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"HealthAgreementRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"program": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"organization": {
+					"type": "string"
+				},
+				"amount": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"program",
+				"organization",
+				"amount"
+			],
+			"additionalProperties": false
+		},
+		"RankedBarData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"unit": {
+					"$ref": "#/definitions/Unit"
+				},
+				"apart": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarRow"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/RankedBarRow"
+					}
+				}
+			},
+			"required": [
+				"apart",
+				"headline",
+				"period_label",
+				"rows",
+				"sources",
+				"unit"
+			],
+			"additionalProperties": false,
+			"description": "Rows descend by value, or follow a natural order when the labels have one (one bid, two bids, ...). About 25 at most. Never a ranking of named people."
+		},
+		"RankedBarRow": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"value": {
+					"type": "number",
+					"description": ">= 0."
+				},
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set to colour the bar by government; null for the default colour."
+				},
+				"note": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Short extra fact shown after the label, e.g. \"42 contracts\"."
+				}
+			},
+			"required": [
+				"label",
+				"value",
+				"level",
+				"note"
+			],
+			"additionalProperties": false
+		},
+		"BudgetActualData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"fiscal_year": {
+					"type": "string",
+					"description": "As published, e.g. \"2024-25\"."
+				},
+				"scope": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Set when the rows are one part of the government, e.g. \"Police\". Null for all of it."
+				},
+				"budget_label": {
+					"type": "string",
+					"description": "What `budget` is, e.g. \"Approved by year-end\" or \"Planned at start\"."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/BudgetActualRow"
+					}
+				}
+			},
+			"required": [
+				"budget_label",
+				"fiscal_year",
+				"headline",
+				"rows",
+				"scope",
+				"sources"
+			],
+			"additionalProperties": false,
+			"description": "One fiscal year. Rows descend by budget; about 15 at most."
+		},
+		"BudgetActualRow": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Ministry, department or program name."
+				},
+				"budget": {
+					"type": "number"
+				},
+				"actual": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"label",
+				"budget",
+				"actual"
+			],
+			"additionalProperties": false
+		},
+		"TableData<HealthProgramRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/HealthProgramRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"HealthProgramRow": {
+			"type": "object",
+			"properties": {
+				"program": {
+					"type": "string"
+				},
+				"organization": {
+					"type": "string"
+				},
+				"budget": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"actual": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Below zero for a bookkeeping entry."
+				},
+				"variance": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "(actual - budget) / budget. Null without a budget above zero."
+				}
+			},
+			"required": [
+				"program",
+				"organization",
+				"budget",
+				"actual",
+				"variance"
+			],
+			"additionalProperties": false
+		},
+		"HospitalTable": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/HospitalRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"years": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				}
+			},
+			"required": [
+				"headline",
+				"rows",
+				"sources",
+				"total_rows",
+				"years"
+			],
+			"additionalProperties": false
+		},
+		"HospitalRow": {
+			"type": "object",
+			"properties": {
+				"hospital": {
+					"type": "string"
+				},
+				"amounts": {
+					"type": "array",
+					"items": {
+						"type": [
+							"number",
+							"null"
+						]
+					},
+					"description": "One for each of the table's `years`. Null where the corporation was not listed."
+				},
+				"change": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "From the first of the years to the newest. Null for one that merged, opened or was renamed."
+				},
+				"real_change_per_person": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "The same for each Ontarian and after inflation."
+				},
+				"renamed": {
+					"type": "boolean",
+					"description": "Not listed under this name in both the first and the newest year."
+				}
+			},
+			"required": [
+				"hospital",
+				"amounts",
+				"change",
+				"real_change_per_person",
+				"renamed"
+			],
+			"additionalProperties": false
+		},
+		"CityHealthData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"fiscal_year": {
+					"type": "string"
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CityHealthRow"
+					},
+					"description": "Largest cost first."
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"headline",
+				"rows",
+				"sources"
+			],
+			"additionalProperties": false
+		},
+		"CityHealthRow": {
+			"type": "object",
+			"properties": {
+				"service": {
+					"type": "string"
+				},
+				"cost": {
+					"type": "number"
+				},
+				"from_province": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"from_ottawa": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"fees": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"city": {
+					"type": "number",
+					"description": "What grants and fees leave of the cost: property tax and other City money. 0 when they exceed it."
+				}
+			},
+			"required": [
+				"service",
+				"cost",
+				"from_province",
+				"from_ottawa",
+				"fees",
+				"city"
+			],
+			"additionalProperties": false
+		},
+		"Difference": {
+			"type": "object",
+			"properties": {
+				"about": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Field name of the block it belongs beside, as in DataNote. Null where the file holds only one."
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"subject": {
+					"type": "string",
+					"description": "e.g. \"Federal spending on health\"."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CountedRow"
+					},
+					"description": "Two or more. The one used here comes first."
+				}
+			},
+			"required": [
+				"about",
+				"level",
+				"subject",
+				"rows"
+			],
+			"additionalProperties": false,
+			"description": "One subject under each way of counting it, printed where a reader may have met another figure."
+		},
+		"CountedRow": {
+			"type": "object",
+			"properties": {
+				"basis": {
+					"$ref": "#/definitions/Basis"
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				},
+				"share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Of all spending counted the same way, a fraction. Null when the row is all of it."
+				},
+				"here": {
+					"type": "boolean",
+					"description": "The way used by the block it is printed beside."
+				}
+			},
+			"required": [
+				"basis",
+				"period_label",
+				"amount",
+				"share",
+				"here"
+			],
+			"additionalProperties": false
+		},
+		"DataNote": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string"
+				},
+				"text": {
+					"type": "string"
+				},
+				"about": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Field name of the block it is about, e.g. \"spending_timeline\": the site prints it beside that chart. Null for a caution about the whole page, which goes in the folded \"Read this first\" line."
+				}
+			},
+			"required": [
+				"title",
+				"text",
+				"about"
+			],
+			"additionalProperties": false,
+			"description": "A short plain-language caution."
+		}
+	}
+}

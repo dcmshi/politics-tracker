@@ -1,0 +1,2298 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"stats": [
+		{
+			"key": "ttc_net_cost_per_trip",
+			"label": "Sample cost per trip",
+			"value": 3.21,
+			"unit": "cad_each",
+			"period_label": "2025",
+			"prior_value": 3.05,
+			"prior_label": "2024",
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
+		},
+		{
+			"key": "ttc_trips",
+			"label": "Sample trips",
+			"value": 412000000,
+			"unit": "count",
+			"period_label": "2025",
+			"prior_value": 405000000,
+			"prior_label": "2024",
+			"source": {
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
+		}
+	],
+	"ttc_who_pays": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad_each",
+		"events": [],
+		"series": [
+			{
+				"key": "fares",
+				"label": "Paid by riders",
+				"points": [
+					[
+						"2014-01-01",
+						2.03
+					],
+					[
+						"2015-01-01",
+						2.01
+					],
+					[
+						"2016-01-01",
+						2.09
+					],
+					[
+						"2017-01-01",
+						2.16
+					],
+					[
+						"2018-01-01",
+						2.24
+					],
+					[
+						"2019-01-01",
+						2.25
+					],
+					[
+						"2020-01-01",
+						2.29
+					],
+					[
+						"2021-01-01",
+						2.34
+					],
+					[
+						"2022-01-01",
+						2.36
+					],
+					[
+						"2023-01-01",
+						2.43
+					],
+					[
+						"2024-01-01",
+						2.42
+					],
+					[
+						"2025-01-01",
+						2.57
+					]
+				]
+			},
+			{
+				"key": "rest",
+				"label": "Not covered by fares",
+				"points": [
+					[
+						"2014-01-01",
+						1.01
+					],
+					[
+						"2015-01-01",
+						1.19
+					],
+					[
+						"2016-01-01",
+						1.4
+					],
+					[
+						"2017-01-01",
+						1.56
+					],
+					[
+						"2018-01-01",
+						1.69
+					],
+					[
+						"2019-01-01",
+						1.92
+					],
+					[
+						"2020-01-01",
+						2.12
+					],
+					[
+						"2021-01-01",
+						2.29
+					],
+					[
+						"2022-01-01",
+						2.39
+					],
+					[
+						"2023-01-01",
+						2.69
+					],
+					[
+						"2024-01-01",
+						2.77
+					],
+					[
+						"2025-01-01",
+						2.95
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_cost_index": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "published",
+				"label": "As published",
+				"points": [
+					[
+						"2014-01-01",
+						0.793
+					],
+					[
+						"2015-01-01",
+						0.864
+					],
+					[
+						"2016-01-01",
+						0.903
+					],
+					[
+						"2017-01-01",
+						0.991
+					],
+					[
+						"2018-01-01",
+						1.034
+					],
+					[
+						"2019-01-01",
+						1.079
+					],
+					[
+						"2020-01-01",
+						1.138
+					],
+					[
+						"2021-01-01",
+						1.164
+					],
+					[
+						"2022-01-01",
+						1.273
+					],
+					[
+						"2023-01-01",
+						1.275
+					],
+					[
+						"2024-01-01",
+						1.356
+					],
+					[
+						"2025-01-01",
+						1.376
+					]
+				]
+			},
+			{
+				"key": "constant",
+				"label": "After inflation",
+				"points": [
+					[
+						"2014-01-01",
+						0.949
+					],
+					[
+						"2015-01-01",
+						0.947
+					],
+					[
+						"2016-01-01",
+						0.998
+					],
+					[
+						"2017-01-01",
+						1.022
+					],
+					[
+						"2018-01-01",
+						1.064
+					],
+					[
+						"2019-01-01",
+						1.042
+					],
+					[
+						"2020-01-01",
+						1.107
+					],
+					[
+						"2021-01-01",
+						1.088
+					],
+					[
+						"2022-01-01",
+						1.1
+					],
+					[
+						"2023-01-01",
+						1.139
+					],
+					[
+						"2024-01-01",
+						1.145
+					],
+					[
+						"2025-01-01",
+						1.223
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_trips_index": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "trips",
+				"label": "Trips",
+				"points": [
+					[
+						"2014-01-01",
+						1.004
+					],
+					[
+						"2015-01-01",
+						0.965
+					],
+					[
+						"2016-01-01",
+						0.952
+					],
+					[
+						"2017-01-01",
+						0.938
+					],
+					[
+						"2018-01-01",
+						0.926
+					],
+					[
+						"2019-01-01",
+						0.926
+					],
+					[
+						"2020-01-01",
+						0.905
+					],
+					[
+						"2021-01-01",
+						0.861
+					],
+					[
+						"2022-01-01",
+						0.847
+					],
+					[
+						"2023-01-01",
+						0.83
+					],
+					[
+						"2024-01-01",
+						0.838
+					],
+					[
+						"2025-01-01",
+						0.786
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_net_cost": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad_each",
+		"nominal": [
+			{
+				"key": "nominal",
+				"label": "As published",
+				"points": [
+					[
+						"2014-01-01",
+						0.99
+					],
+					[
+						"2015-01-01",
+						1.16
+					],
+					[
+						"2016-01-01",
+						1.38
+					],
+					[
+						"2017-01-01",
+						1.5
+					],
+					[
+						"2018-01-01",
+						1.69
+					],
+					[
+						"2019-01-01",
+						1.88
+					],
+					[
+						"2020-01-01",
+						2.15
+					],
+					[
+						"2021-01-01",
+						2.3
+					],
+					[
+						"2022-01-01",
+						2.45
+					],
+					[
+						"2023-01-01",
+						2.61
+					],
+					[
+						"2024-01-01",
+						2.89
+					],
+					[
+						"2025-01-01",
+						3.03
+					]
+				]
+			},
+			{
+				"key": "constant",
+				"label": "In 2025 dollars",
+				"points": [
+					[
+						"2014-01-01",
+						1.3
+					],
+					[
+						"2015-01-01",
+						1.45
+					],
+					[
+						"2016-01-01",
+						1.65
+					],
+					[
+						"2017-01-01",
+						1.76
+					],
+					[
+						"2018-01-01",
+						1.89
+					],
+					[
+						"2019-01-01",
+						2.04
+					],
+					[
+						"2020-01-01",
+						2.25
+					],
+					[
+						"2021-01-01",
+						2.43
+					],
+					[
+						"2022-01-01",
+						2.61
+					],
+					[
+						"2023-01-01",
+						2.76
+					],
+					[
+						"2024-01-01",
+						2.87
+					],
+					[
+						"2025-01-01",
+						3.07
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_running_funding": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad_each",
+		"nominal": [
+			{
+				"key": "toronto",
+				"label": "City and other income",
+				"points": [
+					[
+						"2014-01-01",
+						293.01
+					],
+					[
+						"2015-01-01",
+						306.9
+					],
+					[
+						"2016-01-01",
+						324.41
+					],
+					[
+						"2017-01-01",
+						334.7
+					],
+					[
+						"2018-01-01",
+						342.3
+					],
+					[
+						"2019-01-01",
+						336.05
+					],
+					[
+						"2020-01-01",
+						362.53
+					],
+					[
+						"2021-01-01",
+						366.41
+					],
+					[
+						"2022-01-01",
+						366.09
+					],
+					[
+						"2023-01-01",
+						371.9
+					],
+					[
+						"2024-01-01",
+						394.29
+					],
+					[
+						"2025-01-01",
+						407.02
+					]
+				]
+			},
+			{
+				"key": "ontario",
+				"label": "Ontario",
+				"points": [
+					[
+						"2014-01-01",
+						29.96
+					],
+					[
+						"2015-01-01",
+						30.67
+					],
+					[
+						"2016-01-01",
+						32.39
+					],
+					[
+						"2017-01-01",
+						33.15
+					],
+					[
+						"2018-01-01",
+						32.88
+					],
+					[
+						"2019-01-01",
+						33.76
+					],
+					[
+						"2020-01-01",
+						34.82
+					],
+					[
+						"2021-01-01",
+						36.13
+					],
+					[
+						"2022-01-01",
+						38.39
+					],
+					[
+						"2023-01-01",
+						37.94
+					],
+					[
+						"2024-01-01",
+						39.74
+					],
+					[
+						"2025-01-01",
+						40.23
+					]
+				]
+			},
+			{
+				"key": "federal",
+				"label": "Federal",
+				"points": [
+					[
+						"2014-01-01",
+						0.99
+					],
+					[
+						"2015-01-01",
+						1.07
+					],
+					[
+						"2016-01-01",
+						1.21
+					],
+					[
+						"2017-01-01",
+						1.25
+					],
+					[
+						"2018-01-01",
+						1.33
+					],
+					[
+						"2019-01-01",
+						1.41
+					],
+					[
+						"2020-01-01",
+						1.57
+					],
+					[
+						"2021-01-01",
+						1.65
+					],
+					[
+						"2022-01-01",
+						1.74
+					],
+					[
+						"2023-01-01",
+						1.86
+					],
+					[
+						"2024-01-01",
+						1.92
+					],
+					[
+						"2025-01-01",
+						1.96
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_building_funding": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad_each",
+		"nominal": [
+			{
+				"key": "ontario",
+				"label": "Ontario",
+				"points": [
+					[
+						"2014-01-01",
+						40.63
+					],
+					[
+						"2015-01-01",
+						41.85
+					],
+					[
+						"2016-01-01",
+						41.63
+					],
+					[
+						"2017-01-01",
+						41.91
+					],
+					[
+						"2018-01-01",
+						42.77
+					],
+					[
+						"2019-01-01",
+						44.96
+					],
+					[
+						"2020-01-01",
+						46.09
+					],
+					[
+						"2021-01-01",
+						47.48
+					],
+					[
+						"2022-01-01",
+						47.52
+					],
+					[
+						"2023-01-01",
+						48.06
+					],
+					[
+						"2024-01-01",
+						48.93
+					],
+					[
+						"2025-01-01",
+						49.09
+					]
+				]
+			},
+			{
+				"key": "federal",
+				"label": "Federal",
+				"points": [
+					[
+						"2014-01-01",
+						102.95
+					],
+					[
+						"2015-01-01",
+						103.93
+					],
+					[
+						"2016-01-01",
+						105.48
+					],
+					[
+						"2017-01-01",
+						103.02
+					],
+					[
+						"2018-01-01",
+						106.73
+					],
+					[
+						"2019-01-01",
+						112.29
+					],
+					[
+						"2020-01-01",
+						113.41
+					],
+					[
+						"2021-01-01",
+						110.84
+					],
+					[
+						"2022-01-01",
+						116.89
+					],
+					[
+						"2023-01-01",
+						119.51
+					],
+					[
+						"2024-01-01",
+						120.14
+					],
+					[
+						"2025-01-01",
+						122.65
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"transit_compared": {
+		"headline": null,
+		"unit": "cad_each",
+		"period_label": "2025",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample town A",
+				"value": 9,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample town B",
+				"value": 5,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample town C",
+				"value": 3,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_budget": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "budget",
+				"label": "Approved operating budget",
+				"points": [
+					[
+						"2011-01-01",
+						1436500000
+					],
+					[
+						"2012-01-01",
+						1444200000
+					],
+					[
+						"2013-01-01",
+						1550200000
+					],
+					[
+						"2014-01-01",
+						1636700000
+					],
+					[
+						"2015-01-01",
+						1634700000
+					],
+					[
+						"2016-01-01",
+						1717700000
+					],
+					[
+						"2017-01-01",
+						1817400000
+					],
+					[
+						"2018-01-01",
+						1876700000
+					],
+					[
+						"2019-01-01",
+						1947700000
+					],
+					[
+						"2020-01-01",
+						2476600000
+					],
+					[
+						"2021-01-01",
+						2309100000
+					],
+					[
+						"2022-01-01",
+						2337000000
+					],
+					[
+						"2023-01-01",
+						2414800000
+					],
+					[
+						"2024-01-01",
+						2520900000
+					],
+					[
+						"2025-01-01",
+						2664300000
+					]
+				]
+			}
+		],
+		"real_per_capita": [
+			{
+				"key": "budget",
+				"label": "Approved operating budget",
+				"points": [
+					[
+						"2011-01-01",
+						742.65
+					],
+					[
+						"2012-01-01",
+						721.89
+					],
+					[
+						"2013-01-01",
+						749.21
+					],
+					[
+						"2014-01-01",
+						764.81
+					],
+					[
+						"2015-01-01",
+						738.57
+					],
+					[
+						"2016-01-01",
+						750.36
+					],
+					[
+						"2017-01-01",
+						767.61
+					],
+					[
+						"2018-01-01",
+						766.4
+					],
+					[
+						"2019-01-01",
+						769.04
+					],
+					[
+						"2020-01-01",
+						945.48
+					],
+					[
+						"2021-01-01",
+						852.33
+					],
+					[
+						"2022-01-01",
+						834.05
+					],
+					[
+						"2023-01-01",
+						833.26
+					],
+					[
+						"2024-01-01",
+						841.06
+					],
+					[
+						"2025-01-01",
+						859.45
+					]
+				]
+			}
+		],
+		"real_base_year": 2025,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_budget_changes": {
+		"rows": [
+			{
+				"year": "2025",
+				"budget": 2600000000,
+				"budget_change": 0.04,
+				"prices_change": 0.02,
+				"trips_change": null,
+				"cost_change": 0.03
+			},
+			{
+				"year": "2024",
+				"budget": 2600000000,
+				"budget_change": 0.04,
+				"prices_change": 0.02,
+				"trips_change": null,
+				"cost_change": 0.03
+			}
+		],
+		"total_rows": 2,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_capital": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"events": [],
+		"series": [
+			{
+				"key": "reason_1",
+				"label": "Sample repairs",
+				"points": [
+					[
+						"2014-01-01",
+						587183000
+					],
+					[
+						"2015-01-01",
+						611196000
+					],
+					[
+						"2016-01-01",
+						644022000
+					],
+					[
+						"2017-01-01",
+						636191000
+					],
+					[
+						"2018-01-01",
+						685696000
+					],
+					[
+						"2019-01-01",
+						680584000
+					],
+					[
+						"2020-01-01",
+						712828000
+					],
+					[
+						"2021-01-01",
+						722601000
+					],
+					[
+						"2022-01-01",
+						766722000
+					],
+					[
+						"2023-01-01",
+						776599000
+					],
+					[
+						"2024-01-01",
+						762936000
+					],
+					[
+						"2025-01-01",
+						784340000
+					]
+				]
+			},
+			{
+				"key": "reason_2",
+				"label": "Sample growth",
+				"points": [
+					[
+						"2014-01-01",
+						98292000
+					],
+					[
+						"2015-01-01",
+						110999000
+					],
+					[
+						"2016-01-01",
+						119151000
+					],
+					[
+						"2017-01-01",
+						128469000
+					],
+					[
+						"2018-01-01",
+						139313000
+					],
+					[
+						"2019-01-01",
+						145946000
+					],
+					[
+						"2020-01-01",
+						157009000
+					],
+					[
+						"2021-01-01",
+						160587000
+					],
+					[
+						"2022-01-01",
+						168365000
+					],
+					[
+						"2023-01-01",
+						179197000
+					],
+					[
+						"2024-01-01",
+						186612000
+					],
+					[
+						"2025-01-01",
+						202473000
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_projects": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2026 to 2035",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample trains",
+				"value": 2000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample tracks",
+				"value": 1000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample buses",
+				"value": 666666667,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_pay": {
+		"headline": null,
+		"grain": "year",
+		"unit": "count",
+		"nominal": [
+			{
+				"key": "listed",
+				"label": "Paid $100,000 or more",
+				"points": [
+					[
+						"2014-01-01",
+						2030
+					],
+					[
+						"2015-01-01",
+						2620
+					],
+					[
+						"2016-01-01",
+						3303
+					],
+					[
+						"2017-01-01",
+						3925
+					],
+					[
+						"2018-01-01",
+						4680
+					],
+					[
+						"2019-01-01",
+						5182
+					],
+					[
+						"2020-01-01",
+						5711
+					],
+					[
+						"2021-01-01",
+						6551
+					],
+					[
+						"2022-01-01",
+						7136
+					],
+					[
+						"2023-01-01",
+						7852
+					],
+					[
+						"2024-01-01",
+						8496
+					],
+					[
+						"2025-01-01",
+						9056
+					]
+				]
+			},
+			{
+				"key": "indexed",
+				"label": "After inflation",
+				"points": [
+					[
+						"2014-01-01",
+						102
+					],
+					[
+						"2015-01-01",
+						104
+					],
+					[
+						"2016-01-01",
+						105
+					],
+					[
+						"2017-01-01",
+						113
+					],
+					[
+						"2018-01-01",
+						118
+					],
+					[
+						"2019-01-01",
+						121
+					],
+					[
+						"2020-01-01",
+						122
+					],
+					[
+						"2021-01-01",
+						129
+					],
+					[
+						"2022-01-01",
+						129
+					],
+					[
+						"2023-01-01",
+						137
+					],
+					[
+						"2024-01-01",
+						137
+					],
+					[
+						"2025-01-01",
+						142
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"signals": [
+		{
+			"headline": null,
+			"id": "over_plan",
+			"label": "Sample: over plan",
+			"measure": "A made-up measure.",
+			"rule": "Raised when a made-up threshold is passed.",
+			"ordinary_reason": "A made-up reason.",
+			"metric_label": "Sample measure",
+			"metric_unit": "percent",
+			"metric_over": "highest",
+			"amount_label": "Sample dollars above plan",
+			"other_reading": null,
+			"order": "years",
+			"initiatives": 1,
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		}
+	],
+	"initiatives": [
+		{
+			"id": "toronto/sample-a/sample-program-1",
+			"level": "toronto",
+			"organization_id": "sample-a",
+			"organization": "Sample Division A",
+			"program": "Sample program 1",
+			"program_id": "sample-program-1",
+			"sector": "health",
+			"signals": [
+				{
+					"signal": "over_plan",
+					"metric": 0.4,
+					"amount": 270819000,
+					"other": null,
+					"years": [
+						{
+							"fiscal_year": "2024",
+							"metric": 0.4,
+							"amount": 270819000,
+							"base_amount": 812457000,
+							"count": null,
+							"base_count": null
+						}
+					],
+					"cases": [],
+					"cases_total": 0
+				}
+			]
+		}
+	],
+	"marked_years": {
+		"label": "the sample years",
+		"years": [
+			"2020-21",
+			"2021"
+		]
+	},
+	"ttc_contracts": {
+		"rows": [
+			{
+				"contract_date": "2025-05-01",
+				"organization": "Sample Division",
+				"vendor": "Sample Vendor 1 Inc.",
+				"description": "Sample track work",
+				"value": 2000000,
+				"procurement_method": "competitive"
+			}
+		],
+		"total_rows": 1,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ttc_audits": {
+		"rows": [
+			{
+				"title": "Sample audit report",
+				"published": "2025-03-01",
+				"url": "https://example.com/report",
+				"is_read": false
+			}
+		],
+		"total_rows": 1,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"go_subsidy": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad_each",
+		"nominal": [
+			{
+				"key": "subsidy",
+				"label": "Sample subsidy",
+				"points": [
+					[
+						"2014-04-01",
+						19.28
+					],
+					[
+						"2015-04-01",
+						18.76
+					],
+					[
+						"2016-04-01",
+						17.98
+					],
+					[
+						"2017-04-01",
+						17.4
+					],
+					[
+						"2018-04-01",
+						17.64
+					],
+					[
+						"2019-04-01",
+						16.91
+					],
+					[
+						"2020-04-01",
+						16.34
+					],
+					[
+						"2021-04-01",
+						16.09
+					],
+					[
+						"2022-04-01",
+						16.06
+					],
+					[
+						"2023-04-01",
+						15.31
+					],
+					[
+						"2024-04-01",
+						15.61
+					],
+					[
+						"2025-04-01",
+						14.84
+					]
+				]
+			},
+			{
+				"key": "fares",
+				"label": "Sample fares",
+				"points": [
+					[
+						"2014-04-01",
+						7.04
+					],
+					[
+						"2015-04-01",
+						6.91
+					],
+					[
+						"2016-04-01",
+						7.06
+					],
+					[
+						"2017-04-01",
+						7.25
+					],
+					[
+						"2018-04-01",
+						7.46
+					],
+					[
+						"2019-04-01",
+						7.38
+					],
+					[
+						"2020-04-01",
+						7.66
+					],
+					[
+						"2021-04-01",
+						7.45
+					],
+					[
+						"2022-04-01",
+						7.91
+					],
+					[
+						"2023-04-01",
+						7.63
+					],
+					[
+						"2024-04-01",
+						7.68
+					],
+					[
+						"2025-04-01",
+						8.19
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"trips_monthly": {
+		"headline": null,
+		"grain": "month",
+		"unit": "count",
+		"nominal": [
+			{
+				"key": "ttc",
+				"label": "Sample city transit",
+				"points": [
+					[
+						"2024-01-01",
+						37450000
+					],
+					[
+						"2024-02-01",
+						30628000
+					],
+					[
+						"2024-03-01",
+						31189000
+					],
+					[
+						"2024-04-01",
+						30244000
+					],
+					[
+						"2024-05-01",
+						30290000
+					],
+					[
+						"2024-06-01",
+						32476000
+					],
+					[
+						"2024-07-01",
+						30658000
+					],
+					[
+						"2024-08-01",
+						36306000
+					],
+					[
+						"2024-09-01",
+						32785000
+					],
+					[
+						"2024-10-01",
+						36934000
+					],
+					[
+						"2024-11-01",
+						36267000
+					],
+					[
+						"2024-12-01",
+						37060000
+					],
+					[
+						"2025-01-01",
+						31733000
+					],
+					[
+						"2025-02-01",
+						36130000
+					],
+					[
+						"2025-03-01",
+						29859000
+					],
+					[
+						"2025-04-01",
+						33394000
+					],
+					[
+						"2025-05-01",
+						37135000
+					],
+					[
+						"2025-06-01",
+						31533000
+					],
+					[
+						"2025-07-01",
+						33211000
+					],
+					[
+						"2025-08-01",
+						37949000
+					],
+					[
+						"2025-09-01",
+						38369000
+					],
+					[
+						"2025-10-01",
+						30462000
+					],
+					[
+						"2025-11-01",
+						30778000
+					],
+					[
+						"2025-12-01",
+						37447000
+					]
+				]
+			},
+			{
+				"key": "metrolinx",
+				"label": "Sample regional trains",
+				"points": [
+					[
+						"2024-01-01",
+						5399000
+					],
+					[
+						"2024-02-01",
+						6088000
+					],
+					[
+						"2024-03-01",
+						5488000
+					],
+					[
+						"2024-04-01",
+						5568000
+					],
+					[
+						"2024-05-01",
+						5858000
+					],
+					[
+						"2024-06-01",
+						5941000
+					],
+					[
+						"2024-07-01",
+						5708000
+					],
+					[
+						"2024-08-01",
+						6302000
+					],
+					[
+						"2024-09-01",
+						5668000
+					],
+					[
+						"2024-10-01",
+						6348000
+					],
+					[
+						"2024-11-01",
+						6085000
+					],
+					[
+						"2024-12-01",
+						5795000
+					],
+					[
+						"2025-01-01",
+						6571000
+					],
+					[
+						"2025-02-01",
+						6054000
+					],
+					[
+						"2025-03-01",
+						5195000
+					],
+					[
+						"2025-04-01",
+						5343000
+					],
+					[
+						"2025-05-01",
+						6352000
+					],
+					[
+						"2025-06-01",
+						5407000
+					],
+					[
+						"2025-07-01",
+						6351000
+					],
+					[
+						"2025-08-01",
+						5281000
+					],
+					[
+						"2025-09-01",
+						5680000
+					],
+					[
+						"2025-10-01",
+						6498000
+					],
+					[
+						"2025-11-01",
+						6416000
+					],
+					[
+						"2025-12-01",
+						5802000
+					]
+				]
+			},
+			{
+				"key": "canada",
+				"label": "All sample transit",
+				"points": [
+					[
+						"2024-01-01",
+						134157000
+					],
+					[
+						"2024-02-01",
+						155558000
+					],
+					[
+						"2024-03-01",
+						146890000
+					],
+					[
+						"2024-04-01",
+						145350000
+					],
+					[
+						"2024-05-01",
+						148324000
+					],
+					[
+						"2024-06-01",
+						133751000
+					],
+					[
+						"2024-07-01",
+						144350000
+					],
+					[
+						"2024-08-01",
+						146815000
+					],
+					[
+						"2024-09-01",
+						133167000
+					],
+					[
+						"2024-10-01",
+						151716000
+					],
+					[
+						"2024-11-01",
+						138040000
+					],
+					[
+						"2024-12-01",
+						164314000
+					],
+					[
+						"2025-01-01",
+						148437000
+					],
+					[
+						"2025-02-01",
+						133245000
+					],
+					[
+						"2025-03-01",
+						135654000
+					],
+					[
+						"2025-04-01",
+						154579000
+					],
+					[
+						"2025-05-01",
+						162159000
+					],
+					[
+						"2025-06-01",
+						130350000
+					],
+					[
+						"2025-07-01",
+						154957000
+					],
+					[
+						"2025-08-01",
+						154267000
+					],
+					[
+						"2025-09-01",
+						142729000
+					],
+					[
+						"2025-10-01",
+						159957000
+					],
+					[
+						"2025-11-01",
+						138659000
+					],
+					[
+						"2025-12-01",
+						128313000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"transit_projects": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "Newest list",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample line 1",
+				"value": 9000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample line 2",
+				"value": 4500000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample station",
+				"value": 3000000000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"organizations": [
+		{
+			"headline": null,
+			"level": "federal",
+			"unit": "cad",
+			"period_label": "2025",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample Department A",
+					"value": 5000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Department B",
+					"value": 2500000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Department C",
+					"value": 1666666667,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of GC InfoBase",
+					"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		{
+			"headline": null,
+			"level": "ontario",
+			"unit": "cad",
+			"period_label": "2025",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample Ministry A",
+					"value": 5000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Ministry B",
+					"value": 2500000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Ministry C",
+					"value": 1666666667,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		{
+			"headline": null,
+			"level": "toronto",
+			"unit": "cad",
+			"period_label": "2025",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample Division A",
+					"value": 5000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Division B",
+					"value": 2500000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample Division C",
+					"value": 1666666667,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		}
+	],
+	"late_projects": {
+		"headline": null,
+		"unit": "percent",
+		"period_label": "Sample projects",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample roads",
+				"value": 0.09,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample transit",
+				"value": 0.045,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample paths",
+				"value": 0.03,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"late_project_list": {
+		"rows": [
+			{
+				"title": "Sample bridge",
+				"category": "Sample roads",
+				"recipient": "Sample town",
+				"province": "ON",
+				"planned_end": "2020-06-30",
+				"actual_end": "2022-06-30",
+				"months_late": 24,
+				"total_cost": 4000000
+			}
+		],
+		"total_rows": 1,
+		"sources": [
+			{
+				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"highways": {
+		"headline": null,
+		"unit": "count",
+		"period_label": "Sample program",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Up to $10 million",
+				"value": 300,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "$10 million to $25 million",
+				"value": 150,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Over $25 million",
+				"value": 100,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Ontario Builds and Infrastructure Canada project lists",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"gas_tax": {
+		"rows": [
+			{
+				"municipality": "Sample town A",
+				"year": "2025",
+				"amount": 200000000,
+				"share": 0.5,
+				"prior_amount": 190000000
+			}
+		],
+		"total_rows": 1,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"differences": [
+		{
+			"about": "ttc_budget",
+			"level": "toronto",
+			"subject": "Sample toronto spending",
+			"rows": [
+				{
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 2600000000,
+					"share": null,
+					"here": true
+				},
+				{
+					"basis": {
+						"label": "a made-up count of costs",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 2730000000,
+					"share": null,
+					"here": false
+				}
+			]
+		}
+	],
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout.",
+			"about": null
+		}
+	],
+	"answer": null,
+	"answer_counted": null
+}

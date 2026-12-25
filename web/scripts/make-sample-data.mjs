@@ -160,6 +160,66 @@ function sampleSalaries() {
 	};
 }
 
+/** The sections of whole governments' finances: null where a government has none. */
+const sampleFinances = (level) =>
+	apart(() => {
+		const source = levelSrc[level];
+		const only = (...levels) => (make) => (levels.includes(level) ? make() : null);
+		const line = (unit, key, label, value) => nominalOnly(unit, [{ key, label, points: YEARS.map((y, i) => [yearDate(level, y), unit === 'percent' ? Number((value * (1 + i / 30)).toFixed(4)) : round(value * (1 + i / 30))]) }], source);
+		const parts = (labels, size) => ({ grain: 'year', unit: 'cad', events: [], series: labels.map((label, i) => ({ key: `part_${i + 1}`, label, points: YEARS.map((y) => [yearDate(level, y), round((size / (i + 1)) * growth(y))]) })), sources: [source] });
+		const plan = (labels) => ({ fiscal_year: '2024-25', scope: null, budget_label: 'Planned at start', rows: labels.map((label, i) => ({ label, budget: 4e9 / (i + 1), actual: 4.1e9 / (i + 1) })), sources: [source] });
+		const real = (key, label, size) => both([yearly(level, key, label, size)], source);
+		return {
+			whole_accounts: only('federal', 'ontario')(() => both([yearly(level, 'spending', 'Spending', TOTAL[level]), yearly(level, 'revenue', 'Revenue', TOTAL[level] * 0.95)], source)),
+			debt: only('federal', 'ontario')(() => ({
+				owed: real('net_debt', 'Net debt', TOTAL[level] * 2),
+				owed_to_gdp: level === 'federal' ? line('percent', 'debt_to_gdp', 'Sample share', 0.3) : null,
+				owed_to_revenue: level === 'ontario' ? line('percent', 'debt_to_revenue', 'Sample share', 2) : null,
+				interest: real('interest', 'Interest', TOTAL[level] * 0.08),
+				interest_to_revenue: line('percent', 'interest_to_revenue', 'Sample share', 0.08),
+				interest_by_kind: level === 'federal' ? parts(['Sample bonds', 'Sample pensions'], 3e10) : null,
+				rates: level === 'federal' ? line('percent', 'policy_rate', 'Sample rate', 0.02) : null
+			})),
+			revenue_by_kind: only('federal', 'ontario')(() => line('percent', 'income_tax', 'Sample income tax', 0.4)),
+			money_flow: only('federal')(() => ({
+				fiscal_year: '2024-25',
+				nodes: [['income_tax', 'Sample income tax', null], ['federal', 'Federal government', 'federal'], ['benefits', 'Sample benefits', null], ['gap', 'Borrowing', null]].map(([id, label, at]) => ({ id, label, level: at, sector: null })),
+				links: [flow('income_tax', 'federal', 4.6e11), flow('gap', 'federal', 4e10), flow('federal', 'benefits', 5e11)],
+				sources: [source]
+			})),
+			businesses: only('ontario')(() => ({ ...line('cad', 'sample_lottery', 'Sample lottery', 2e9), partial_after: '2025-04-01', partial_label: 'Forecast' })),
+			uncollected: only('federal')(() => ({
+				taxes_owed: parts(['Under 1 year', '1 to 5 years', 'Over 5 years'], 1.5e11),
+				written_off: parts(['Written off', 'Forgiven'], 5e9),
+				written_off_by: bars('cad', '2024-25', ['Sample Department A', 'Sample Department B'], 4e9, source),
+				losses: parts(['Public money', 'Property'], 4e8),
+				losses_by: bars('cad', '2024-25', ['Sample Department A', 'Sample Department B'], 3e8, source),
+				stats: [stat('taxes_owed', 'Sample taxes owed', 2.6e11, 'cad', 'On March 31, 2026', 2.4e11, '2024-25', source)],
+				written_off_rows: 1,
+				losses_rows: 1
+			})),
+			tax_measures: only('federal')(() => ({ largest: bars('cad', 'Tax year 2024', ['Sample credit A', 'Sample credit B'], 4e10, source), over_time: line('cad', 'sample_credit_a', 'Sample credit A', 3e10), rows: 1 })),
+			crown_corporations: only('federal')(() => ({ largest: bars('cad', '2024-25', ['Sample corporation A', 'Sample corporation B'], 1e10, source), results: line('cad', 'sample_corporation_a', 'Sample corporation A', 3e8), rows: 1 })),
+			plan_by_type: only('federal')(() => plan(['Sample transfers', 'Sample salaries'])),
+			school_boards: only('ontario')(() => ({ total: line('cad', 'spent', 'Spent', 3e10), largest: plan(['Sample board A', 'Sample board B']), rows: 1 })),
+			mid_year_requests: only('ontario')(() => ({
+				by_year: bars('cad', '2022-23 to 2023-24', ['2022-23', '2023-24'], 6e9, source),
+				rows: table([{ fiscal_year: '2023-24', organization: 'Sample Ministry A', kind: 'Transfer payments', program: 'Sample grants', amount: 3e9 }], [source])
+			})),
+			social_assistance: only('ontario')(() => line('count', 'cases', 'Sample cases', 600000)),
+			city_finances: only('toronto')(() => ({
+				tax_levy: real('city_levy', 'For the City', 6e9),
+				tax_by_class: bars('cad', '2025', ['Sample homes', 'Sample offices'], 3.6e9, source),
+				debt: real('net_debt', 'Net long-term debt', 9.8e9),
+				debt_by_purpose: bars('cad', 'December 31, 2025', ['Sample transit', 'Sample roads'], 3e9, source),
+				reserves: parts(['Set aside by law', 'Reserve funds'], 5e9),
+				companies: line('cad', 'sample_hydro', 'Sample hydro company', 1.5e8),
+				staff: line('count', 'transit', 'Sample transit', 16000),
+				police: line('count', 'uniformed_officers', 'Uniformed officers', 5400)
+			}))
+		};
+	});
+
 // --- overview ---------------------------------------------------------------
 const flowNodes = [
 	{ id: 'federal', label: 'Federal', level: 'federal', sector: null },
@@ -223,6 +283,8 @@ write('overview', {
 		sources: [SRC.infobase, SRC.ontario]
 	},
 	all_governments: bars('cad', '2025-26', ['Sample health', 'Sample pensions', 'Sample schools'], 400e9, SRC.function),
+	all_governments_accounts: apart(() => both([yearly('federal', 'spending', 'Costs', 1.28e12), yearly('federal', 'revenue', 'Revenue', 1.22e12)], SRC.function)),
+	all_governments_debt: apart(() => both([yearly('federal', 'net_debt', 'Net debt of all governments', 1.6e12)], SRC.function)),
 	differences: [difference('per_hundred', 'federal', TOTAL.federal)],
 	notes
 });
@@ -316,6 +378,7 @@ for (const level of LEVELS) {
 					),
 		provincial_health: level === 'ontario' ? { ...both([yearly(level, 'health', 'Health', 90e9)], [levelSrc[level]]), partial_after: '2024-04-01', partial_label: 'Forecast' } : null,
 		public_salaries: level === 'ontario' ? sampleSalaries() : null,
+		...sampleFinances(level),
 		differences: [difference('sector_share', level, TOTAL[level])],
 		notes
 	});
@@ -365,7 +428,8 @@ const contracts = Array.from({ length: 180 }, (_, i) => {
 		value: rand() < 0.3 ? round(original * between(1.1, 2.6), 100) : original,
 		original_value: original,
 		procurement_method: method,
-		number_of_bids: method === 'competitive' ? Math.ceil(rand() * 7) : method === 'non_competitive' ? 1 : null
+		number_of_bids: method === 'competitive' ? Math.ceil(rand() * 7) : method === 'non_competitive' ? 1 : null,
+		possible_duplicate_of: null
 	};
 }).sort((a, b) => b.value - a.value);
 const grants = Array.from({ length: 90 }, (_, i) => {
@@ -378,7 +442,8 @@ const grants = Array.from({ length: 90 }, (_, i) => {
 		recipient: `Sample Recipient ${Math.ceil(rand() * 30)}`,
 		recipient_province: level === 'toronto' ? 'ON' : pick(['ON', 'QC', 'BC', 'AB', 'NS']),
 		agreement_date: day(2023, 2026),
-		value: round(10 ** between(4, 7.5), 100)
+		value: round(10 ** between(4, 7.5), 100),
+		possible_duplicate_of: i < 2 ? `SAMPLE-G-${pad(2 - i)}` : null
 	};
 }).sort((a, b) => b.value - a.value);
 const sumBy = (rows, key) => {
@@ -449,8 +514,10 @@ write('contracts', {
 	top_vendors: { unit: 'cad', period_label: 'Jan 2023 to Dec 2026', apart: null, rows: ranked(contracts, 'vendor', 'contract'), sources: [SRC.contracts] },
 	top_recipients: { unit: 'cad', period_label: 'Jan 2023 to Dec 2026', apart: null, rows: ranked(grants, 'recipient', 'grant'), sources: [SRC.grants] },
 	contracts: table(contracts, [SRC.contracts], 1340000),
-	grants: table(grants, [SRC.grants], 1380000)
+	grants: table(grants, [SRC.grants], 1380000),
+	record_lists: { possible_duplicates: 1 }
 });
+writeSample('contracts/possible_duplicates', { meta, ...table([{ kind: 'grants', level: 'federal', organization: 'Sample Department A', name: 'Sample Recipient 1', date: '2025-05-01', agreed: 2e6, records: 2, repeated: 2e6, references: 'SAMPLE-G-001; SAMPLE-G-002' }], [SRC.grants]) });
 
 // --- politicians ------------------------------------------------------------
 const people = Array.from({ length: 60 }, (_, i) => {
@@ -465,6 +532,7 @@ const people = Array.from({ length: 60 }, (_, i) => {
 	for (const k in e) if (e[k] !== null) e[k] = Number(e[k].toFixed(2));
 	return {
 		level,
+		file: i === 0 ? 'mp-sample-member-1' : null,
 		name: `Sample Member ${i + 1}`,
 		role: level === 'federal' ? 'mp' : level === 'ontario' ? 'mpp' : i === 45 ? 'mayor' : 'councillor',
 		party: level === 'toronto' ? null : `Sample Party ${pick(['A', 'B', 'C'])}`,
@@ -576,6 +644,17 @@ write('politicians', {
 		Array.from({ length: 12 }, (_, i) => ({ name: `Sample Member ${46 + i}`, district: `Ward ${i + 1}`, year: 2020, period_label: '2020', category: i % 2 ? 'travel' : 'office', amount: round(between(100, 9000)) })),
 		[SRC.toronto]
 	),
+	attendance: { by_term: bars('percent', 'Council terms, newest first', ['2022-2026', '2018-2022'], 0.92, SRC.toronto), rows: 1 },
+	...apart(() => ({
+		purchases: bars('cad', '2025-26', ['Sample travel', 'Sample office space', 'Sample printing'], 20e6, SRC.commons),
+		purchases_over_time: { ...nominalOnly('cad', [cat('sample_travel', 'Sample travel', 5e6), cat('sample_space', 'Sample office space', 4e6)], SRC.commons), grain: 'quarter' },
+		senate_purchases: bars('cad', '2025-26', ['Sample travel', 'Sample meals'], 3e6, SRC.commons),
+		declarations_by_kind: nominalOnly('count', [['gift', 'Gifts', 150], ['sponsored_travel', 'Trips paid by someone else', 30]].map(([key, label, size]) => ({ key, label, points: YEARS.slice(5).map((y) => [`${y}-01-01`, round(size * between(0.6, 1.4))]) })), SRC.commons),
+		penalties_by_office: bars('count', 'Sample years', ['Sample boards', 'Sample staff'], 12, SRC.commons),
+		ontario_claims: { grain: 'year', unit: 'cad', events: [], series: [['ministers', 'Ministers', 5e5], ['staff', 'Their staff', 1e6]].map(([key, label, size]) => ({ key, label, points: YEARS.map((y) => [`${y}-04-01`, round(size * between(0.7, 1.2), 1000)]) })), sources: [SRC.ontario] }
+	})),
+	record_lists: { largest_purchases: 1, senate_contracts: 1, trips: 1, ontario_ministries: 1, ontario_ministers: 1 },
+	differences: [],
 	officials_expenses: table([{ fiscal_year: '2025-26', organization: 'Sample Department A', role: 'minister', travel: 52000, hospitality: 3100, claims: 14 }], [SRC.commons]),
 	notes
 });
@@ -697,7 +776,7 @@ for (const level of LEVELS) {
 		meta,
 		level,
 		kinds: [{ kind: 'sample', description: 'A made-up money measure' }],
-		items: [{ id: 'sample-1', session: '1-1', number: 'S-1', title: 'Sample Supply Act', kind: 'sample', fiscal_year, fiscal_year_basis: 'stated', status: 'Passed', introduced_date: null, latest_date: '2025-05-01', votes: [0, 1] }],
+		items: [{ id: 'sample-1', session: '1-1', number: 'S-1', title: 'Sample Supply Act', kind: 'sample', fiscal_year, fiscal_year_basis: 'stated', status: 'Passed', sponsor: 'Sample Member 1', introduced_date: null, latest_date: '2025-05-01', votes: [0, 1] }],
 		votes: [true, false].map((decides, i) => ({
 			id: `sample-vote-${i + 1}`,
 			item_id: 'sample-1',
@@ -899,6 +978,138 @@ write('infrastructure', {
 	notes
 });
 
+// --- lists of whole governments' finances --------------------------------------
+writeSample('federal/written_off', { meta, ...table([{ fiscal_year: '2024-25', organization: 'Sample Department A', action: 'Written off', law: 'Sample Act', amount: 4e9 }], [SRC.infobase]) });
+writeSample('federal/losses', { meta, ...table([{ fiscal_year: '2024-25', organization: 'Sample Department A', kind: 'Public money', amount: 3e8, recovered: 1e8, expected: 1.5e8, not_expected: 5e7 }], [SRC.infobase]) });
+writeSample('federal/tax_measures', { meta, ...table([{ measure: 'Sample credit A', group: 'Tax measure', estimate_year: 2024, estimate: 4e10, projection_year: 2027, projection: 4.5e10 }], [SRC.infobase]) });
+writeSample('federal/crown_corporations', { meta, ...table([{ fiscal_year: '2024-25', organization: 'Sample corporation A', is_self_supporting: true, from_others: 9e9, from_government: 1e9, expenses: 1e10, net_income: 0, dividends: null }], [SRC.infobase]) });
+writeSample('ontario/school_boards', { meta, ...table([{ fiscal_year: '2024-25', board: 'Sample board A', budget: 4e9, spent: 4.1e9, difference: 1e8, gap_share: 0.025, administration: 1e8, surplus: 0 }], [SRC.ontario]) });
+writeSample('politicians/attendance', { meta, ...table([{ term: '2022-2026', name: 'Sample Councillor 1', council_sessions: 170, council_attended: 160, council_share: 0.9412, other_sessions: 90, other_attended: 81, other_share: 0.9 }], [SRC.toronto]) });
+
+// --- what members bought and declared, and money in politics ----------------------
+const purchase = { period_label: 'January to March 2026', period_start: '2026-01-01', date: '2026-02-01', kind: 'contract', purpose: 'Sample office rental', supplier: 'Sample Vendor 1 Inc.', amount: 9000 };
+writeSample('politicians/largest_purchases', { meta, ...table([{ name: 'Sample Member 1', ...purchase }], [SRC.commons]) });
+writeSample('politicians/senate_contracts', { meta, ...table([{ office: 'Sample Senate office', supplier: 'Sample Vendor 1 Inc.', subject: 'Sample services', contract_period: 'April 1, 2025 to March 31, 2026', original_value: 1e5, current_value: 1.2e5, last_listed: 'January to March 2026' }], [SRC.commons]) });
+writeSample('politicians/trips', { meta, ...table([{ name: 'Sample Member 1', sponsor: 'Sample Society', place: 'Sample City', start_date: '2025-05-01', end_date: '2025-05-05', disclosed_date: '2025-06-01' }], [SRC.commons]) });
+writeSample('politicians/ontario_ministries', { meta, ...table([{ fiscal_year: '2025-26', organization: 'Sample Ministry A', role: 'staff', travel: 9000, hospitality: null, other: null, total: 9000 }], [SRC.ontario]) });
+writeSample('politicians/ontario_ministers', { meta, ...table([{ fiscal_year: '2025-26', name: 'Sample Minister', role: 'minister', ministry: 'Sample Ministry A', travel: 9000, hospitality: 100, total: 9100 }], [SRC.ontario]) });
+writeSample('politicians/members/mp-sample-member-1', {
+	meta,
+	name: 'Sample Member 1',
+	role: 'mp',
+	purchases: table([{ fiscal_year: '2025-26', purchase: 'Sample office space', amount: 50000, lines: 40, middle: 48000, is_incomplete: false }], [SRC.commons]),
+	largest: table([purchase], [SRC.commons]),
+	declarations: table([{ disclosed_date: '2025-06-01', kind: 'gift', given_by: 'Sample Society', place: null, start_date: '2025-05-01', end_date: '2025-05-01', remark: null, penalty: null }], [SRC.commons])
+});
+writeSample('politics_money/ridings', { meta, ...table([{ year: 2025, riding: 'Sample Riding 1', party: 'Sample Party A', recipient: 'riding_association', amount: 90000, contributions: 150 }], [SRC.commons]) });
+apart(() => {
+	const given = { ...SRC.commons, name: 'SAMPLE of Elections Canada, contributions', basis: basis('contributions') };
+	const lines = (list) => list.map(([key, label, size]) => ({ key, label, points: YEARS.map((y) => [`${y}-01-01`, round(size * between(0.7, 1.3), 1000)]) }));
+	write('politics_money', {
+		meta,
+		stats: [stat('parties', 'Sample contributions to parties', 60e6, 'cad', '2025', 50e6, '2024', given)],
+		party_ranking: bars('cad', '2025', ['Sample Party A', 'Sample Party B', 'Sample Party C'], 30e6, given),
+		parties_over_time: nominalOnly('cad', lines([['party_0', 'Sample Party A', 30e6], ['party_1', 'Sample Party B', 15e6], ['others', 'All other parties', 5e6]]), given),
+		recipient_types: nominalOnly('cad', lines([['party', 'Parties', 50e6], ['riding_association', 'Riding associations', 15e6]]), given),
+		donors_to_parties: { grain: 'year', unit: 'cad', events: [], series: lines([['individual', 'People', 40e6], ['business', 'Businesses', 10e6]]), sources: [given] },
+		donors_to_candidates: { grain: 'year', unit: 'cad', events: [], series: lines([['individual', 'People', 10e6], ['business', 'Businesses', 4e6]]), sources: [given] },
+		gift_sizes: { period_label: '2025', rows: ['A', 'B'].map((x) => ({ party: `Sample Party ${x}`, up_to_200: 9e6, up_to_500: 6e6, up_to_1000: 3e6, above_1000: 8e6 })), sources: [given] },
+		top_ridings: bars('cad', '2025', ['Sample Riding 1', 'Sample Riding 2'], 5e5, given),
+		record_lists: { ridings: 1 },
+		public_support: nominalOnly('cad', lines([['election_costs', 'Election costs paid back', 40e6], ['allowance', 'Allowance to parties', 20e6]]), SRC.infobase),
+		tax_credit: nominalOnly('cad', lines([['credit', 'Sample tax credit', 35e6]]), SRC.infobase),
+		ontario_support: nominalOnly('cad', lines([['party_0', 'Sample Party A', 5e6], ['party_1', 'Sample Party B', 4e6]]), SRC.ontario),
+		lobbying: bars('count', 'Sample day', ['Sample consultants', 'Sample staff'], 3000, SRC.ontario),
+		missing: [{ source: 'Sample missing register', level: 'Ontario', status: 'blocked', reason: 'Made-up reason.', checked: '2026-12-23' }],
+		notes
+	});
+});
+
+// --- transportation and health ------------------------------------------------
+apart(() => {
+	/** A yearly line from 2014, moved a little up or down at random. */
+	const line = (key, label, start, end, to = 1, day = '01-01') => ({
+		key,
+		label,
+		points: YEARS.slice(3).map((y, i, all) => [`${y}-${day}`, Number(round((start + ((end - start) * i) / (all.length - 1)) * between(0.97, 1.03), to).toFixed(4))])
+	});
+	const lines = (unit, list, source, extra = {}) => ({ ...nominalOnly(unit, list, source), ...extra });
+	const parts = (unit, series, source) => ({ grain: 'year', unit, events: [], series, sources: [source] });
+	const own = initiatives.find((i) => i.level === 'toronto' && i.signals[0].signal === SAMPLE_SIGNAL);
+	const signal = {
+		id: SAMPLE_SIGNAL,
+		label: 'Sample: over plan',
+		measure: 'A made-up measure.',
+		rule: 'Raised when a made-up threshold is passed.',
+		ordinary_reason: 'A made-up reason.',
+		metric_label: 'Sample measure',
+		metric_unit: 'percent',
+		metric_over: 'highest',
+		amount_label: 'Sample dollars above plan',
+		other_reading: null,
+		order: 'years',
+		initiatives: 1,
+		sources: [SRC.toronto]
+	};
+	write('transportation', {
+		meta,
+		stats: [stat('ttc_net_cost_per_trip', 'Sample cost per trip', 3.21, 'cad_each', '2025', 3.05, '2024', SRC.toronto), stat('ttc_trips', 'Sample trips', 412e6, 'count', '2025', 405e6, '2024', SRC.toronto)],
+		ttc_who_pays: parts('cad_each', [line('fares', 'Paid by riders', 2, 2.5, 0.01), line('rest', 'Not covered by fares', 1, 3, 0.01)], SRC.toronto),
+		ttc_cost_index: lines('percent', [line('published', 'As published', 0.8, 1.4, 0.001), line('constant', 'After inflation', 0.95, 1.2, 0.001)], SRC.toronto),
+		ttc_trips_index: lines('percent', [line('trips', 'Trips', 1, 0.8, 0.001)], SRC.toronto),
+		ttc_net_cost: lines('cad_each', [line('nominal', 'As published', 1, 3, 0.01), line('constant', 'In 2025 dollars', 1.3, 3, 0.01)], SRC.toronto),
+		ttc_running_funding: lines('cad_each', [line('toronto', 'City and other income', 300, 400, 0.01), line('ontario', 'Ontario', 30, 40, 0.01), line('federal', 'Federal', 1, 2, 0.01)], SRC.toronto),
+		ttc_building_funding: lines('cad_each', [line('ontario', 'Ontario', 40, 50, 0.01), line('federal', 'Federal', 100, 120, 0.01)], SRC.toronto),
+		transit_compared: bars('cad_each', '2025', ['Sample town A', 'Sample town B', 'Sample town C'], 9, SRC.toronto),
+		ttc_budget: both([yearly('toronto', 'budget', 'Approved operating budget', 2.6e9)], SRC.toronto),
+		ttc_budget_changes: table([2025, 2024].map((y) => ({ year: String(y), budget: 2.6e9, budget_change: 0.04, prices_change: 0.02, trips_change: null, cost_change: 0.03 })), [SRC.toronto]),
+		ttc_capital: parts('cad', [line('reason_1', 'Sample repairs', 6e8, 8e8, 1000), line('reason_2', 'Sample growth', 1e8, 2e8, 1000)], SRC.toronto),
+		ttc_projects: bars('cad', '2026 to 2035', ['Sample trains', 'Sample tracks', 'Sample buses'], 2e9, SRC.toronto),
+		ttc_pay: lines('count', [line('listed', 'Paid $100,000 or more', 2000, 9000), line('indexed', 'After inflation', 100, 140)], SRC.ontario),
+		signals: [signal],
+		initiatives: [own],
+		marked_years: { label: 'the sample years', years: ['2020-21', '2021'] },
+		ttc_contracts: table([{ contract_date: '2025-05-01', organization: 'Sample Division', vendor: 'Sample Vendor 1 Inc.', description: 'Sample track work', value: 2e6, procurement_method: 'competitive' }], [SRC.toronto]),
+		ttc_audits: table([{ title: 'Sample audit report', published: '2025-03-01', url: 'https://example.com/report', is_read: false }], [SRC.toronto]),
+		go_subsidy: lines('cad_each', [line('subsidy', 'Sample subsidy', 19, 15, 0.01, '04-01'), line('fares', 'Sample fares', 7, 8, 0.01, '04-01')], SRC.ontario),
+		trips_monthly: {
+			...nominalOnly('count', [['ttc', 'Sample city transit', 35e6], ['metrolinx', 'Sample regional trains', 6e6], ['canada', 'All sample transit', 150e6]].map(([key, label, size]) => ({ key, label, points: months(2024, 2025).map((d) => [d, round(size * between(0.85, 1.1), 1000)]) })), SRC.fiscal),
+			grain: 'month'
+		},
+		transit_projects: bars('cad', 'Newest list', ['Sample line 1', 'Sample line 2', 'Sample station'], 9e9, SRC.infra),
+		organizations: LEVELS.map((level) => ({ level, ...bars('cad', '2025', ['A', 'B', 'C'].map((x) => `Sample ${BODY[level]} ${x}`), 5e9, levelSrc[level]) })),
+		late_projects: bars('percent', 'Sample projects', ['Sample roads', 'Sample transit', 'Sample paths'], 0.09, SRC.infra),
+		late_project_list: table([{ title: 'Sample bridge', category: 'Sample roads', recipient: 'Sample town', province: 'ON', planned_end: '2020-06-30', actual_end: '2022-06-30', months_late: 24, total_cost: 4e6 }], [SRC.infra]),
+		highways: bars('count', 'Sample program', ['Up to $10 million', '$10 million to $25 million', 'Over $25 million'], 300, SRC.infra),
+		gas_tax: table([{ municipality: 'Sample town A', year: '2025', amount: 2e8, share: 0.5, prior_amount: 1.9e8 }], [SRC.toronto]),
+		differences: [difference('ttc_budget', 'toronto', 2.6e9)],
+		notes
+	});
+	const hospital = (n, renamed) => ({ hospital: `Sample hospital ${n}`, amounts: [renamed ? null : 9e8 / n, 1e9 / n], change: renamed ? null : 0.11, real_change_per_person: renamed ? null : -0.02, renamed });
+	write('health', {
+		meta,
+		stats: [stat('spending', 'Sample health spending', 90e9, 'cad', '2025-26', 86e9, '2024-25', SRC.ontario)],
+		spending: both([yearly('ontario', 'health', 'Sample health ministries', 90e9)], SRC.ontario),
+		transfer: lines('cad', [line('paid', 'Paid to Ontario', 12e9, 21e9, 1e6, '04-01'), { key: 'expected', label: 'Expected', points: [['2026-04-01', 22e9], ['2027-04-01', 23e9]] }], SRC.infobase, { partial_after: '2026-04-01', partial_label: 'Expected' }),
+		transfer_share: lines('percent', [line('transfer', 'Sample share', 0.25, 0.23, 0.001, '04-01')], SRC.infobase),
+		agreements: table([{ fiscal_year: '2025-26', program: 'Sample home care agreement', organization: 'Sample Department', amount: 8e8 }], [SRC.infobase]),
+		program_spending: bars('cad', '2025-26', ['Sample hospitals', 'Sample doctors', 'Sample drugs'], 27e9, SRC.ontario),
+		programs_vs_plan: { fiscal_year: '2025-26', scope: 'Health programs', budget_label: 'Planned at start', rows: [{ label: 'Sample hospitals', budget: 27e9, actual: 27.4e9 }, { label: 'Sample drugs', budget: 6e9, actual: 5.8e9 }], sources: [SRC.ontario] },
+		programs: table([{ program: 'Sample hospitals', organization: 'Sample Ministry', budget: 27e9, actual: 27.4e9, variance: 0.0148 }], [SRC.ontario]),
+		largest_hospitals: bars('cad', '2025-26', ['Sample hospital 1', 'Sample hospital 2', 'Sample hospital 3'], 1e9, SRC.ontario),
+		hospitals: { headline: null, ...table([hospital(1, false), hospital(2, true)], [SRC.ontario]), years: ['2020-21', '2025-26'] },
+		institutions: lines('cad', [line('income', 'Income', 40e9, 63e9, 1e6, '04-01'), line('costs', 'Costs', 40e9, 64e9, 1e6, '04-01'), line('pay', 'Of which pay', 21e9, 32e9, 1e6, '04-01')], SRC.fiscal),
+		care_private: lines('cad', [line('income', 'Income', 5e9, 8e9, 1e6), line('costs', 'Costs', 4.8e9, 7.4e9, 1e6)], SRC.fiscal),
+		care_public: lines('cad', [line('income', 'Income', 3.5e9, 4.7e9, 1e6), line('costs', 'Costs', 3.7e9, 4.9e9, 1e6)], SRC.fiscal),
+		city_services: both(['care', 'ambulances'].map((name, i) => yearly('toronto', `service_${i + 1}`, `Sample ${name}`, 4e8 / (i + 1))), SRC.toronto),
+		city_funding: { fiscal_year: '2025', rows: [{ service: 'Sample care', cost: 4e8, from_province: 2.5e8, from_ottawa: null, fees: 6e7, city: 9e7 }], sources: [SRC.toronto] },
+		ambulances: bars('percent', '2022', ['Sample level 1', 'Sample level 2', 'Sample level 3'], 0.9, SRC.ontario),
+		older_people: lines('count', [line('over_65', 'Aged 65 or more', 2e6, 3.1e6), line('over_80', 'Aged 80 or more', 5e5, 8e5)], SRC.fiscal),
+		differences: [difference('spending', 'ontario', 90e9)],
+		notes
+	});
+});
+
 // --- about ------------------------------------------------------------------
 write('about', {
 	meta,
@@ -916,6 +1127,7 @@ write('about', {
 		name: s.name,
 		level,
 		core_table,
+		holds: core_table === 'spending' ? 'Spending' : 'Sample records',
 		granularity,
 		licence: 'Sample licence',
 		attribution: 'Made-up attribution.',

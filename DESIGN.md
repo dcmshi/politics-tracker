@@ -143,6 +143,7 @@ These sources name private people, and they invite conclusions the records do no
 - **No private donor is named or can be looked up.** The site is built around those who receive money or are lobbied, the organizations that lobby, and office-holders. Donors' names stay in schema raw, their addresses are not loaded, and nothing under `web/static/data` may hold either. Figures that rest on fewer than five contributions are hidden.
 - **Lobbyists are not named** on the site: clients and organizations are. Staff and appointees in the ethics registry are counted, not named; elected members and ministers may be named. Declarations about private assets, debts and family stay in raw.
 - **No cause is suggested.** A donation, a lobbying registration and a contract or grant are never put side by side as if one led to another. A link is "worth a closer look" at most, and says what the records show (who, when, how much) and what they do not (why, or whether anything followed). Timing alone is not shown as a finding.
+- **A name is shown only if it says it is an organization** (`export/private.py`), wherever a register or an expense report names who gave or was paid. A company whose name does not show what it is stays hidden too.
 - **Different things are not added.** Donations are private money, not spending. Lobbying has no dollar value. Gifts and trips are published without one. Each source has its own `basis`, or none.
 
 ## 4. Planned outputs
@@ -214,7 +215,7 @@ Surveyed on 2026-12-25. Every official API found, with its limits, terms and rob
 2. **For what no file holds.** The sponsor of a federal bill is only in the bill's own file at LEGISinfo, which also has the right dates: the lists shift them by the hours between Ottawa and UTC. Interest rates come from the Bank of Canada.
 3. **To get round a blocked page by an official way.** Toronto's council meeting system refuses scripts, but the City publishes its meeting dates and declared conflicts as open data.
 
-**Dating Toronto's council votes.** An agenda item such as 2016.EX16.25 names the 16th meeting of the body coded EX. If that body took the vote, the meeting schedule gives the date. If City Council voted on a committee's item, the vote is placed at the first council meeting that ends after the committee's. `raw.toronto_item_meetings` keeps the two apart in `basis`, because the second is an inference: an item can be put off. Checked against the votes that do carry a date, the first was right for all 4,109 and the second for 962 of 988; most of the 26 misses are from 2020. A meeting can last several days, so the table gives a first and a last day.
+**Dating Toronto's council votes.** An agenda item such as 2016.EX16.25 names the 16th meeting of the body coded EX. If that body took the vote, the meeting schedule gives the date. If City Council voted on a committee's item, the vote is placed at the first council meeting that ends after the committee's. `raw.toronto_item_meetings` keeps the two apart in `basis`, because the second is an inference: an item can be put off. `core.votes` keeps them apart too: `vote_date` for the first, `likely_date` for the second, which the site always calls likely. Checked against the votes that do carry a date, the first was right for all 4,109 and the second for 962 of 988; most of the 26 misses are from 2020. A meeting can last several days, so the table gives a first and a last day.
 
 **Interest rates are context.** They say what new federal borrowing costs, not what the debt already issued costs, so they are never multiplied by a debt to estimate interest.
 
@@ -398,6 +399,9 @@ What the owner has decided, so that the code and the site can be read against it
 | Who was paid | Every year from 2002-03, ten payees per program and year; 9 MB of lazily loaded files accepted |
 | CanadaBuys overlap | Printed as a range from strict to loose matching, worked out at each export |
 | "Worth a closer look" summary | Names the top items of each signal, each under its rule and ordinary reason |
+| Possible duplicates (2026-12-25) | Detected, marked and listed, never removed. The rule: same organization, name, day and amount of $1 million or more under another reference (`export/queries/setup_possible_duplicates.sql`, threshold in `export/config.py`). A contract is compared by its value at award, because two reports of one contract often differ in the value now |
+| Canadian Grain Commission (2026-12-25) | Stays in the "approved money not spent" signal. The signal now says in which vote or fund each organization left money, and what a revolving fund is |
+| Names that name nobody (2026-12-25) | "REDACTED", "Name withheld", "NULL" and the like are "not stated" for vendors, recipients and payees alike, by one list (`ingest/names.py`) |
 
 ### The site
 

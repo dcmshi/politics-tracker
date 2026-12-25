@@ -8,6 +8,9 @@
 # Per dataset: id (portal id or slug), name (our folder name), and optionally
 #   formats: file types to take (default CSV, XLSX, XLS, ZIP)
 #   match:   regex a file's name or URL must match
+#   min_days: not to fetch a file again until this many days after the last time, even
+#            when the portal says it changed. For very large files that are put out
+#            again every day with a few new rows. Without it, any change is fetched
 #   robots_blocked: true if the files sit where robots.txt forbids fetching but
 #            the spider cannot find that out itself; they are listed in
 #            data/raw/_blocked/ and not requested
@@ -17,8 +20,9 @@
 canada_open_data:
   base: https://open.canada.ca/data
   datasets:
-    - {name: contracts, id: d8f85d91-7dec-4fd1-8055-483b77225d8b, formats: [CSV]}
-    - {name: grants, id: 432527ab-7aac-45b5-81d6-7597107a7013, formats: [CSV]}
+    # 0.7 GB and 2.5 GB, put out again every day.
+    - {name: contracts, id: d8f85d91-7dec-4fd1-8055-483b77225d8b, formats: [CSV], min_days: 7}
+    - {name: grants, id: 432527ab-7aac-45b5-81d6-7597107a7013, formats: [CSV], min_days: 7}
     - {name: gc_infobase, id: a35cf382-690c-4221-a971-cf0fd189a46f, formats: [CSV]}
     - {name: travel_expenses, id: 009f9a49-c2d9-4d29-a6d4-1a228da335ce, formats: [CSV]}
     - {name: hospitality_expenses, id: b9f51ef4-4605-4ef2-8231-62a2edda1b54, formats: [CSV]}
@@ -105,6 +109,8 @@ toronto_open_data:
     - {name: bids_awarded_contracts, id: tobids-awarded-contracts}
     - {name: bids_non_competitive_contracts, id: tobids-non-competitive-contracts}
     - {name: consulting_services, id: consulting-services-expenditures, browser: true}
+    # What developers gave or promised for extra height or density (section 37 of the Planning Act).
+    - {name: section_37, id: section-37}
     - {name: police_budget, id: toronto-police-budget}
     - {name: police_budget_by_command, id: toronto-police-budget-by-command}
     - {name: community_grants, id: community-grants-allocations, browser: true}

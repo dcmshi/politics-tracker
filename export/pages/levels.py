@@ -25,6 +25,7 @@ from export.common import (
 )
 from export.config import GOVERNMENTS, MIN_PLAN, MIN_TARGETS
 from export.counts import DEBT, difference, explain, headline_totals, provincial_health, sector_years, way_ref
+from export.pages import finance_sections as finances
 from export.pages import spending as sp
 from export.pages.salaries import public_salaries
 from export.sources import BASES, SOURCES
@@ -78,9 +79,14 @@ def level_page(db, level):
     }
     return {
         **page,
-        "differences": explain(db, page, dict.fromkeys(page, (level,)), by_purpose={"sector_share"})
+        "differences": explain(
+            db,
+            page,
+            {field: (level,) for field in page if field not in finances.NOT_ALL_SPENDING},
+            by_purpose={"sector_share"},
+        )
         + interest_apart(db, level, page["spending_by_type"]),
-        "notes": NOTES[level],
+        "notes": NOTES[level] + finances.NOTES.get(level, []),
     }
 
 
@@ -445,8 +451,10 @@ def program_table(db, picked):
         return None
     source, year, _ = picked
     rows = []
+    reasons = not_programs(db)
     for row in db.rows("program_year", {"source": source, "fiscal_year": year["fiscal_year"]}):
         budget, actual = row["budget"], row["actual"]
+        reason = reasons.get((row["level"], row["program"])) if (actual or 0) < 0 else None
         rows.append(
             {
                 "organization": row["organization"],
@@ -458,9 +466,20 @@ def program_table(db, picked):
                 "variance": share(actual - budget, budget)
                 if actual is not None and budget and budget >= MIN_PLAN
                 else None,
+                **({"note": f"{reason}. Below zero: money taken off, not spent."} if reason else {}),
             }
         )
     return table(rows[:2000], [budget_ref(db, picked)], len(rows))
+
+
+def not_programs(db):
+    """{(level, program): why it is no program}, for lines that go by one name in every organization."""
+    if not db.has("core.signal_exclusions"):
+        return {}
+    query = (
+        "SELECT level, program, reason FROM core.signal_exclusions WHERE organization IS NULL ORDER BY ALL"
+    )
+    return {(level, program): reason for level, program, reason in db.con.execute(query).fetchall()}
 
 
 def annual_accounts(db, level):
@@ -741,4 +760,5 @@ SECTIONS = {
     "top_suppliers": {"ontario": top_suppliers},
     "provincial_health": {"ontario": health_history},
     "public_salaries": {"ontario": public_salaries},
+    **finances.LEVEL_SECTIONS,
 }

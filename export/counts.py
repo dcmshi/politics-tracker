@@ -26,6 +26,9 @@ def counts(db):
             params = {"source": basis.source, "measure": basis.measure, "leaves_out": list(basis.leaves_out)}
             for row in db.rows("basis_amounts", params):
                 found[key, row["level"]][row["year_start"]][row["sector"]] = row["amount"] or 0
+    # One way is a published statement, not rows of core.spending.
+    for row in db.rows("basis_accounts") if db.has("core.finances") else []:
+        found[row["basis"], row["level"]][row["year_start"]][row["sector"]] = row["amount"] or 0
     return {key: dict(years) for key, years in found.items()}
 
 
@@ -107,7 +110,7 @@ def provincial_health(db):
 # --- Why two figures differ -------------------------------------------------------
 
 
-def _row(basis, start, amount, total=None, here=False):
+def counted_row(basis, start, amount, total=None, here=False):
     return {
         "basis": basis_block(BASES[basis]),
         "period_label": year_label(start),
@@ -134,13 +137,13 @@ def difference(db, level, about, here, start=None, sector=None, shown=None):
         years = by_sector(db, basis, level) if sector else totals(db, basis, level)
         year = start or max(years, default=None)
         if sector and shown and basis == here:
-            rows.append(_row(basis, year, *shown, here=True))
+            rows.append(counted_row(basis, year, *shown, here=True))
         elif year in years and sector:
             amount = years[year].get(sector)
             if amount:
-                rows.append(_row(basis, year, amount, sum(years[year].values()), basis == here))
+                rows.append(counted_row(basis, year, amount, sum(years[year].values()), basis == here))
         elif year in years:
-            rows.append(_row(basis, year, years[year], None, basis == here))
+            rows.append(counted_row(basis, year, years[year], None, basis == here))
     if len(rows) < 2 or not rows[0]["here"]:
         return None
     topic = {None: "in total", DEBT: "on interest"}.get(sector) or f"on {lower_first(sector)}"
@@ -206,7 +209,7 @@ def all_ways(db):
     groups = []
     for level in LEVELS:
         rows = [
-            _row(basis, max(years), years[max(years)])
+            counted_row(basis, max(years), years[max(years)])
             for basis in GOVERNMENTS[level].ways
             if (years := totals(db, basis, level))
         ]
@@ -246,12 +249,14 @@ def all_ways(db):
                 amounts[level, basis][row["year_start"]] += row["amount"] or 0
         for group in groups:
             group["other_measures"] = [
-                _row(basis, max(years), years[max(years)])
+                counted_row(basis, max(years), years[max(years)])
                 for (level, basis), years in sorted(amounts.items())
                 if level == group["level"]
             ]
     together = all_governments(db)
     if together:
         start, total = together[0]["year_start"], sum(row["amount"] for row in together)
-        groups.append({"level": None, "ways": [_row("all_governments", start, total)], "other_measures": []})
+        groups.append(
+            {"level": None, "ways": [counted_row("all_governments", start, total)], "other_measures": []}
+        )
     return [group for group in groups if group["ways"] or group["other_measures"]] or None

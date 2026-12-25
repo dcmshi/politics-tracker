@@ -149,7 +149,11 @@ CREATE TABLE IF NOT EXISTS core.votes (
     vote_id      VARCHAR NOT NULL,  -- unique within level
     body         VARCHAR,           -- House of Commons, City Council, committee name
     session      VARCHAR,           -- parliament-session or council term
-    vote_date    DATE,
+    vote_date    DATE,              -- as published, or else the first day of the meeting that voted
+    vote_date_end DATE,             -- its last day, where only a meeting of several days is known
+    likely_date  DATE,              -- first day of the meeting that probably voted: a guess, never used as the date
+    likely_date_end DATE,
+    date_found_by VARCHAR,          -- how a date the source leaves blank was found: meeting | next_council_meeting
     subject      VARCHAR,
     bill_number  VARCHAR,
     result       VARCHAR,

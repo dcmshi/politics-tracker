@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 
 from ingest.common import raw_files, replace_source, sql_path
+from ingest.names import stated_name
 
 PORTAL = "canada_open_data"
 
@@ -229,7 +230,7 @@ def load_contracts(con):
                 arg_min(commodity_type, age) AS commodity_type
             FROM reports GROUP BY contract_id
         )
-        SELECT 'federal' AS level, contract_id, r.organization, r.vendor_name AS vendor,
+        SELECT 'federal' AS level, contract_id, r.organization, {stated_name("r.vendor_name")} AS vendor,
             r.description_en AS description, a.contract_date, a.start_date,
             r.delivery_date AS end_date, r.contract_value AS value, a.original_value,
             r.contract_value - a.original_value AS amendment_value,
@@ -313,14 +314,18 @@ def _join_grant_reports(con):
     with the same ref_number are one agreement ("Ryerson University" became "Toronto Metropolitan
     University"). A few departments used one again for something else, so the rows must also share
     the recipient, the agreement number, or the start date together with the value or a part of
-    the number. The councils reuse references freely, even for one person's next award, so theirs
-    are left as they are. Works on the temp table grant_reports.
+    the number. Five references hold another agreement's amendment under the same number: a number
+    shared by names without a word in common counts only if the start date, value or program is
+    also the same. The councils reuse references freely, even for one person's next award, so
+    theirs are left as they are. Works on the temp table grant_reports.
     """
     con.execute(f"""
         CREATE OR REPLACE TEMP TABLE grant_links AS
         WITH reports AS (
             SELECT DISTINCT owner_org, ref_number, grant_id, agreement_key, agreement_number,
-                agreement_start_date, agreement_value,
+                agreement_start_date, agreement_value, prog_name_en,
+                list_filter(regexp_split_to_array(strip_accents(lower(recipient_legal_name)), '[^a-z0-9]+'),
+                    lambda word: length(word) >= 4) AS words,
                 -- Longer than recipient_key: many names begin with "Canadian" or "University".
                 left(regexp_replace(strip_accents(lower(recipient_legal_name)), '[^a-z0-9]', '', 'g'), 12) AS recipient,
                 nullif(regexp_extract(agreement_number, '[0-9]{{4,}}'), '') AS number_part
@@ -331,7 +336,10 @@ def _join_grant_reports(con):
         SELECT DISTINCT a.grant_id, b.grant_id AS other_id
         FROM reports a JOIN reports b USING (owner_org, ref_number)
         WHERE a.grant_id <> b.grant_id AND (
-            a.recipient = b.recipient OR a.agreement_key = b.agreement_key
+            a.recipient = b.recipient
+            OR (a.agreement_key = b.agreement_key AND (
+                list_has_any(a.words, b.words) OR a.agreement_start_date = b.agreement_start_date
+                OR a.agreement_value = b.agreement_value OR a.prog_name_en = b.prog_name_en))
             OR (a.agreement_start_date = b.agreement_start_date AND (
                 a.agreement_value = b.agreement_value OR a.agreement_number IS NULL OR b.agreement_number IS NULL
                 OR contains(a.agreement_number, b.number_part) OR contains(b.agreement_number, a.number_part))))
@@ -496,7 +504,7 @@ def load_grants(con):
             -- An Indigenous Services agreement covers many programs; the one with
             -- the largest single amount stands for it.
             coalesce(a.main_program, g.prog_name_en) AS program,
-            g.recipient_legal_name AS recipient,
+            {stated_name("g.recipient_legal_name")} AS recipient,
             CASE g.recipient_type
                 WHEN 'A' THEN 'Indigenous recipients'
                 WHEN 'F' THEN 'For-profit organizations'

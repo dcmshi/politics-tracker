@@ -211,8 +211,8 @@
 				none: undefined,
 				source: kind.source
 			};
-		const { amount, unnamed, payee_count, payees } = paidProgram;
-		const others = amount - (unnamed ?? 0) - payees.reduce((sum, [, paidOut]) => sum + paidOut, 0);
+		const { amount, unnamed, withheld = null, payee_count, payees } = paidProgram;
+		const others = amount - (unnamed ?? 0) - (withheld ?? 0) - payees.reduce((sum, [, paidOut]) => sum + paidOut, 0);
 		return {
 			title: 'Who was paid',
 			description: `${list.programs[paidTo].name}, ${of.fiscal_year}. The largest named payees, spelled as published.`,
@@ -220,6 +220,7 @@
 			nodes: [
 				...payees.map(([who, paidOut], i) => payment(`${i}`, files!.payees!.payees[who], paidOut, amount, shared(paidOut, amount))),
 				...(payee_count > payees.length ? [payment('others', count(payee_count - payees.length, 'other named payee', 'other named payees'), others, amount, shared(others, amount), true)] : []),
+				...(withheld === null ? [] : [payment('withheld', 'Payees whose names are withheld or left out', withheld, amount, shared(withheld, amount), true)]),
 				...(unnamed === null ? [] : [payment('unnamed', 'Payees too small to be named', unnamed, amount, shared(unnamed, amount), true)])
 			],
 			none: undefined,
@@ -349,7 +350,8 @@
 		{ key: 'date', label: 'Date', format: 'date', optional: true },
 		{ key: 'end_date', label: 'Until', format: 'date', optional: true },
 		{ key: 'detail', label: 'Kind', map: METHOD_LABEL, optional: true },
-		{ key: 'reference', label: 'Publisher’s reference', optional: true }
+		{ key: 'reference', label: 'Publisher’s reference', optional: true },
+		{ key: 'possible_duplicate_of', label: 'May be the same as', optional: true }
 	];
 	const found = (text: string) => index?.organizations?.find((o) => [o.name, ...o.former_names].some((n) => n.toLowerCase() === text.trim().toLowerCase()));
 	const id = $props.id();

@@ -1,0 +1,1549 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"stats": [
+		{
+			"key": "spending",
+			"label": "Sample health spending",
+			"value": 90000000000,
+			"unit": "cad",
+			"period_label": "2025-26",
+			"prior_value": 86000000000,
+			"prior_label": "2024-25",
+			"source": {
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
+		}
+	],
+	"spending": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "health",
+				"label": "Sample health ministries",
+				"points": [
+					[
+						"2011-04-01",
+						49164200000
+					],
+					[
+						"2012-04-01",
+						49439100000
+					],
+					[
+						"2013-04-01",
+						53075600000
+					],
+					[
+						"2014-04-01",
+						54773600000
+					],
+					[
+						"2015-04-01",
+						56410600000
+					],
+					[
+						"2016-04-01",
+						60796300000
+					],
+					[
+						"2017-04-01",
+						61890900000
+					],
+					[
+						"2018-04-01",
+						65403300000
+					],
+					[
+						"2019-04-01",
+						69540100000
+					],
+					[
+						"2020-04-01",
+						87378200000
+					],
+					[
+						"2021-04-01",
+						80058300000
+					],
+					[
+						"2022-04-01",
+						78290600000
+					],
+					[
+						"2023-04-01",
+						83584400000
+					],
+					[
+						"2024-04-01",
+						88647000000
+					],
+					[
+						"2025-04-01",
+						92454200000
+					]
+				]
+			}
+		],
+		"real_per_capita": [
+			{
+				"key": "health",
+				"label": "Sample health ministries",
+				"points": [
+					[
+						"2011-04-01",
+						4924.57
+					],
+					[
+						"2012-04-01",
+						4788.05
+					],
+					[
+						"2013-04-01",
+						4969.95
+					],
+					[
+						"2014-04-01",
+						4959.03
+					],
+					[
+						"2015-04-01",
+						4938.04
+					],
+					[
+						"2016-04-01",
+						5145.65
+					],
+					[
+						"2017-04-01",
+						5064.75
+					],
+					[
+						"2018-04-01",
+						5174.87
+					],
+					[
+						"2019-04-01",
+						5319.9
+					],
+					[
+						"2020-04-01",
+						6463.09
+					],
+					[
+						"2021-04-01",
+						5725.48
+					],
+					[
+						"2022-04-01",
+						5413.57
+					],
+					[
+						"2023-04-01",
+						5588.15
+					],
+					[
+						"2024-04-01",
+						5730.28
+					],
+					[
+						"2025-04-01",
+						5778.39
+					]
+				]
+			}
+		],
+		"real_base_year": 2025,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"transfer": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "paid",
+				"label": "Paid to Ontario",
+				"points": [
+					[
+						"2014-04-01",
+						11995000000
+					],
+					[
+						"2015-04-01",
+						13178000000
+					],
+					[
+						"2016-04-01",
+						13615000000
+					],
+					[
+						"2017-04-01",
+						14282000000
+					],
+					[
+						"2018-04-01",
+						15458000000
+					],
+					[
+						"2019-04-01",
+						16167000000
+					],
+					[
+						"2020-04-01",
+						17013000000
+					],
+					[
+						"2021-04-01",
+						17261000000
+					],
+					[
+						"2022-04-01",
+						17999000000
+					],
+					[
+						"2023-04-01",
+						19729000000
+					],
+					[
+						"2024-04-01",
+						20348000000
+					],
+					[
+						"2025-04-01",
+						20423000000
+					]
+				]
+			},
+			{
+				"key": "expected",
+				"label": "Expected",
+				"points": [
+					[
+						"2026-04-01",
+						22000000000
+					],
+					[
+						"2027-04-01",
+						23000000000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": "2026-04-01",
+		"partial_label": "Expected",
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"transfer_share": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "transfer",
+				"label": "Sample share",
+				"points": [
+					[
+						"2014-04-01",
+						0.253
+					],
+					[
+						"2015-04-01",
+						0.249
+					],
+					[
+						"2016-04-01",
+						0.253
+					],
+					[
+						"2017-04-01",
+						0.25
+					],
+					[
+						"2018-04-01",
+						0.236
+					],
+					[
+						"2019-04-01",
+						0.244
+					],
+					[
+						"2020-04-01",
+						0.245
+					],
+					[
+						"2021-04-01",
+						0.233
+					],
+					[
+						"2022-04-01",
+						0.238
+					],
+					[
+						"2023-04-01",
+						0.238
+					],
+					[
+						"2024-04-01",
+						0.237
+					],
+					[
+						"2025-04-01",
+						0.237
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"agreements": {
+		"rows": [
+			{
+				"fiscal_year": "2025-26",
+				"program": "Sample home care agreement",
+				"organization": "Sample Department",
+				"amount": 800000000
+			}
+		],
+		"total_rows": 1,
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"program_spending": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025-26",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample hospitals",
+				"value": 27000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample doctors",
+				"value": 13500000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample drugs",
+				"value": 9000000000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"programs_vs_plan": {
+		"headline": null,
+		"fiscal_year": "2025-26",
+		"scope": "Health programs",
+		"budget_label": "Planned at start",
+		"rows": [
+			{
+				"label": "Sample hospitals",
+				"budget": 27000000000,
+				"actual": 27400000000
+			},
+			{
+				"label": "Sample drugs",
+				"budget": 6000000000,
+				"actual": 5800000000
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"programs": {
+		"rows": [
+			{
+				"program": "Sample hospitals",
+				"organization": "Sample Ministry",
+				"budget": 27000000000,
+				"actual": 27400000000,
+				"variance": 0.0148
+			}
+		],
+		"total_rows": 1,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"largest_hospitals": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025-26",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample hospital 1",
+				"value": 1000000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample hospital 2",
+				"value": 500000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample hospital 3",
+				"value": 333333333,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"hospitals": {
+		"headline": null,
+		"rows": [
+			{
+				"hospital": "Sample hospital 1",
+				"amounts": [
+					900000000,
+					1000000000
+				],
+				"change": 0.11,
+				"real_change_per_person": -0.02,
+				"renamed": false
+			},
+			{
+				"hospital": "Sample hospital 2",
+				"amounts": [
+					null,
+					500000000
+				],
+				"change": null,
+				"real_change_per_person": null,
+				"renamed": true
+			}
+		],
+		"total_rows": 2,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		],
+		"years": [
+			"2020-21",
+			"2025-26"
+		]
+	},
+	"institutions": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "income",
+				"label": "Income",
+				"points": [
+					[
+						"2014-04-01",
+						39124000000
+					],
+					[
+						"2015-04-01",
+						41039000000
+					],
+					[
+						"2016-04-01",
+						44134000000
+					],
+					[
+						"2017-04-01",
+						47330000000
+					],
+					[
+						"2018-04-01",
+						48297000000
+					],
+					[
+						"2019-04-01",
+						49081000000
+					],
+					[
+						"2020-04-01",
+						51662000000
+					],
+					[
+						"2021-04-01",
+						54905000000
+					],
+					[
+						"2022-04-01",
+						57020000000
+					],
+					[
+						"2023-04-01",
+						58391000000
+					],
+					[
+						"2024-04-01",
+						61220000000
+					],
+					[
+						"2025-04-01",
+						62040000000
+					]
+				]
+			},
+			{
+				"key": "costs",
+				"label": "Costs",
+				"points": [
+					[
+						"2014-04-01",
+						41119000000
+					],
+					[
+						"2015-04-01",
+						42602000000
+					],
+					[
+						"2016-04-01",
+						43427000000
+					],
+					[
+						"2017-04-01",
+						45847000000
+					],
+					[
+						"2018-04-01",
+						47727000000
+					],
+					[
+						"2019-04-01",
+						49918000000
+					],
+					[
+						"2020-04-01",
+						51772000000
+					],
+					[
+						"2021-04-01",
+						54240000000
+					],
+					[
+						"2022-04-01",
+						58095000000
+					],
+					[
+						"2023-04-01",
+						60599000000
+					],
+					[
+						"2024-04-01",
+						62634000000
+					],
+					[
+						"2025-04-01",
+						62786000000
+					]
+				]
+			},
+			{
+				"key": "pay",
+				"label": "Of which pay",
+				"points": [
+					[
+						"2014-04-01",
+						21038000000
+					],
+					[
+						"2015-04-01",
+						21507000000
+					],
+					[
+						"2016-04-01",
+						23243000000
+					],
+					[
+						"2017-04-01",
+						24476000000
+					],
+					[
+						"2018-04-01",
+						24831000000
+					],
+					[
+						"2019-04-01",
+						26382000000
+					],
+					[
+						"2020-04-01",
+						27104000000
+					],
+					[
+						"2021-04-01",
+						27759000000
+					],
+					[
+						"2022-04-01",
+						28549000000
+					],
+					[
+						"2023-04-01",
+						29833000000
+					],
+					[
+						"2024-04-01",
+						30650000000
+					],
+					[
+						"2025-04-01",
+						32633000000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"care_private": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "income",
+				"label": "Income",
+				"points": [
+					[
+						"2014-01-01",
+						5149000000
+					],
+					[
+						"2015-01-01",
+						5140000000
+					],
+					[
+						"2016-01-01",
+						5562000000
+					],
+					[
+						"2017-01-01",
+						5812000000
+					],
+					[
+						"2018-01-01",
+						5984000000
+					],
+					[
+						"2019-01-01",
+						6343000000
+					],
+					[
+						"2020-01-01",
+						6710000000
+					],
+					[
+						"2021-01-01",
+						6908000000
+					],
+					[
+						"2022-01-01",
+						7034000000
+					],
+					[
+						"2023-01-01",
+						7454000000
+					],
+					[
+						"2024-01-01",
+						7749000000
+					],
+					[
+						"2025-01-01",
+						8143000000
+					]
+				]
+			},
+			{
+				"key": "costs",
+				"label": "Costs",
+				"points": [
+					[
+						"2014-01-01",
+						4888000000
+					],
+					[
+						"2015-01-01",
+						5176000000
+					],
+					[
+						"2016-01-01",
+						5354000000
+					],
+					[
+						"2017-01-01",
+						5585000000
+					],
+					[
+						"2018-01-01",
+						5695000000
+					],
+					[
+						"2019-01-01",
+						5946000000
+					],
+					[
+						"2020-01-01",
+						6115000000
+					],
+					[
+						"2021-01-01",
+						6509000000
+					],
+					[
+						"2022-01-01",
+						6693000000
+					],
+					[
+						"2023-01-01",
+						6851000000
+					],
+					[
+						"2024-01-01",
+						7101000000
+					],
+					[
+						"2025-01-01",
+						7512000000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"care_public": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "income",
+				"label": "Income",
+				"points": [
+					[
+						"2014-01-01",
+						3516000000
+					],
+					[
+						"2015-01-01",
+						3635000000
+					],
+					[
+						"2016-01-01",
+						3817000000
+					],
+					[
+						"2017-01-01",
+						3909000000
+					],
+					[
+						"2018-01-01",
+						3839000000
+					],
+					[
+						"2019-01-01",
+						3971000000
+					],
+					[
+						"2020-01-01",
+						4235000000
+					],
+					[
+						"2021-01-01",
+						4310000000
+					],
+					[
+						"2022-01-01",
+						4386000000
+					],
+					[
+						"2023-01-01",
+						4486000000
+					],
+					[
+						"2024-01-01",
+						4642000000
+					],
+					[
+						"2025-01-01",
+						4563000000
+					]
+				]
+			},
+			{
+				"key": "costs",
+				"label": "Costs",
+				"points": [
+					[
+						"2014-01-01",
+						3680000000
+					],
+					[
+						"2015-01-01",
+						3822000000
+					],
+					[
+						"2016-01-01",
+						3977000000
+					],
+					[
+						"2017-01-01",
+						4121000000
+					],
+					[
+						"2018-01-01",
+						4149000000
+					],
+					[
+						"2019-01-01",
+						4204000000
+					],
+					[
+						"2020-01-01",
+						4242000000
+					],
+					[
+						"2021-01-01",
+						4443000000
+					],
+					[
+						"2022-01-01",
+						4634000000
+					],
+					[
+						"2023-01-01",
+						4809000000
+					],
+					[
+						"2024-01-01",
+						4865000000
+					],
+					[
+						"2025-01-01",
+						4803000000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"city_services": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "service_1",
+				"label": "Sample care",
+				"points": [
+					[
+						"2011-01-01",
+						219400000
+					],
+					[
+						"2012-01-01",
+						231400000
+					],
+					[
+						"2013-01-01",
+						234300000
+					],
+					[
+						"2014-01-01",
+						253600000
+					],
+					[
+						"2015-01-01",
+						258800000
+					],
+					[
+						"2016-01-01",
+						263000000
+					],
+					[
+						"2017-01-01",
+						278400000
+					],
+					[
+						"2018-01-01",
+						298800000
+					],
+					[
+						"2019-01-01",
+						301400000
+					],
+					[
+						"2020-01-01",
+						396700000
+					],
+					[
+						"2021-01-01",
+						371600000
+					],
+					[
+						"2022-01-01",
+						357000000
+					],
+					[
+						"2023-01-01",
+						361400000
+					],
+					[
+						"2024-01-01",
+						391600000
+					],
+					[
+						"2025-01-01",
+						405800000
+					]
+				]
+			},
+			{
+				"key": "service_2",
+				"label": "Sample ambulances",
+				"points": [
+					[
+						"2011-01-01",
+						105900000
+					],
+					[
+						"2012-01-01",
+						110400000
+					],
+					[
+						"2013-01-01",
+						115100000
+					],
+					[
+						"2014-01-01",
+						122100000
+					],
+					[
+						"2015-01-01",
+						130600000
+					],
+					[
+						"2016-01-01",
+						137700000
+					],
+					[
+						"2017-01-01",
+						140000000
+					],
+					[
+						"2018-01-01",
+						142700000
+					],
+					[
+						"2019-01-01",
+						155400000
+					],
+					[
+						"2020-01-01",
+						193600000
+					],
+					[
+						"2021-01-01",
+						177400000
+					],
+					[
+						"2022-01-01",
+						175300000
+					],
+					[
+						"2023-01-01",
+						183700000
+					],
+					[
+						"2024-01-01",
+						195200000
+					],
+					[
+						"2025-01-01",
+						203100000
+					]
+				]
+			}
+		],
+		"real_per_capita": [
+			{
+				"key": "service_1",
+				"label": "Sample care",
+				"points": [
+					[
+						"2011-01-01",
+						113.43
+					],
+					[
+						"2012-01-01",
+						115.67
+					],
+					[
+						"2013-01-01",
+						113.24
+					],
+					[
+						"2014-01-01",
+						118.5
+					],
+					[
+						"2015-01-01",
+						116.93
+					],
+					[
+						"2016-01-01",
+						114.89
+					],
+					[
+						"2017-01-01",
+						117.59
+					],
+					[
+						"2018-01-01",
+						122.02
+					],
+					[
+						"2019-01-01",
+						119.01
+					],
+					[
+						"2020-01-01",
+						151.45
+					],
+					[
+						"2021-01-01",
+						137.16
+					],
+					[
+						"2022-01-01",
+						127.41
+					],
+					[
+						"2023-01-01",
+						124.71
+					],
+					[
+						"2024-01-01",
+						130.65
+					],
+					[
+						"2025-01-01",
+						130.9
+					]
+				]
+			},
+			{
+				"key": "service_2",
+				"label": "Sample ambulances",
+				"points": [
+					[
+						"2011-01-01",
+						54.75
+					],
+					[
+						"2012-01-01",
+						55.18
+					],
+					[
+						"2013-01-01",
+						55.63
+					],
+					[
+						"2014-01-01",
+						57.06
+					],
+					[
+						"2015-01-01",
+						59.01
+					],
+					[
+						"2016-01-01",
+						60.15
+					],
+					[
+						"2017-01-01",
+						59.13
+					],
+					[
+						"2018-01-01",
+						58.27
+					],
+					[
+						"2019-01-01",
+						61.36
+					],
+					[
+						"2020-01-01",
+						73.91
+					],
+					[
+						"2021-01-01",
+						65.48
+					],
+					[
+						"2022-01-01",
+						62.56
+					],
+					[
+						"2023-01-01",
+						63.39
+					],
+					[
+						"2024-01-01",
+						65.13
+					],
+					[
+						"2025-01-01",
+						65.52
+					]
+				]
+			}
+		],
+		"real_base_year": 2025,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"city_funding": {
+		"headline": null,
+		"fiscal_year": "2025",
+		"rows": [
+			{
+				"service": "Sample care",
+				"cost": 400000000,
+				"from_province": 250000000,
+				"from_ottawa": null,
+				"fees": 60000000,
+				"city": 90000000
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of City of Toronto open data",
+				"url": "https://open.toronto.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ambulances": {
+		"headline": null,
+		"unit": "percent",
+		"period_label": "2022",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample level 1",
+				"value": 0.9,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample level 2",
+				"value": 0.45,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample level 3",
+				"value": 0.3,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"older_people": {
+		"headline": null,
+		"grain": "year",
+		"unit": "count",
+		"nominal": [
+			{
+				"key": "over_65",
+				"label": "Aged 65 or more",
+				"points": [
+					[
+						"2014-01-01",
+						2053575
+					],
+					[
+						"2015-01-01",
+						2160334
+					],
+					[
+						"2016-01-01",
+						2181326
+					],
+					[
+						"2017-01-01",
+						2351752
+					],
+					[
+						"2018-01-01",
+						2356888
+					],
+					[
+						"2019-01-01",
+						2441552
+					],
+					[
+						"2020-01-01",
+						2524754
+					],
+					[
+						"2021-01-01",
+						2725114
+					],
+					[
+						"2022-01-01",
+						2754179
+					],
+					[
+						"2023-01-01",
+						2841165
+					],
+					[
+						"2024-01-01",
+						2924545
+					],
+					[
+						"2025-01-01",
+						3176914
+					]
+				]
+			},
+			{
+				"key": "over_80",
+				"label": "Aged 80 or more",
+				"points": [
+					[
+						"2014-01-01",
+						495666
+					],
+					[
+						"2015-01-01",
+						518785
+					],
+					[
+						"2016-01-01",
+						556026
+					],
+					[
+						"2017-01-01",
+						590885
+					],
+					[
+						"2018-01-01",
+						611965
+					],
+					[
+						"2019-01-01",
+						655270
+					],
+					[
+						"2020-01-01",
+						650499
+					],
+					[
+						"2021-01-01",
+						698116
+					],
+					[
+						"2022-01-01",
+						708414
+					],
+					[
+						"2023-01-01",
+						740948
+					],
+					[
+						"2024-01-01",
+						795115
+					],
+					[
+						"2025-01-01",
+						780273
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Statistics Canada, table 10-10-0133",
+				"url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only. The real monthly series is unaudited.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"differences": [
+		{
+			"about": "spending",
+			"level": "ontario",
+			"subject": "Sample ontario spending",
+			"rows": [
+				{
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 90000000000,
+					"share": null,
+					"here": true
+				},
+				{
+					"basis": {
+						"label": "a made-up count of costs",
+						"definition": "A made-up way of counting, to show the layout."
+					},
+					"period_label": "2025-26",
+					"amount": 94500000000,
+					"share": null,
+					"here": false
+				}
+			]
+		}
+	],
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout.",
+			"about": null
+		}
+	],
+	"answer": null,
+	"answer_counted": null
+}

@@ -1,9 +1,10 @@
 -- Organizations whose three largest vendors hold most of their contract value over the
--- newest complete years; one row per vendor and year. The metric is the three together.
+-- newest complete years; one row per vendor and year. The metric is the three together. Contracts that
+-- name no vendor are left out of the test: nobody can say whose they are.
 WITH scope AS (
     SELECT c.level, n.organization_key AS organization_id, c.year_start, c.value, c.vendor_key, c.vendor_name
     FROM contracts c JOIN organization_of n ON n.level = c.level AND n.published_name = c.organization
-    WHERE c.level = $level AND c.year_start BETWEEN $first AND $last
+    WHERE c.level = $level AND c.year_start BETWEEN $first AND $last AND c.vendor_key <> ''
 ), tested AS (
     SELECT organization_id FROM scope GROUP BY ALL
     HAVING sum(value) >= $min_contract_value AND count(*) >= $min_contracts

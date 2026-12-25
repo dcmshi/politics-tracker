@@ -12,6 +12,7 @@
 <script lang="ts">
 	import ShareBars from '#lib/charts/marks/ShareBars.svelte';
 	import type { MoneyItem, MoneyVote, VotesLevelData } from '#lib/data/types.ts';
+	import { voteDay, voteOrder } from '#lib/data/vote-days.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import Browse from './Browse.svelte';
 	import type { Column } from './DataTable.svelte';
@@ -20,13 +21,14 @@
 	/** `items` are places in file.items. */
 	let { file, items }: { file: VotesLevelData; items: number[] } = $props();
 	const SHOWN = 10;
+	type Dated = MoneyVote & { day: string | null; order: string | null };
 	let all = $state(false);
 
 	const kinds = $derived(new Map(file.kinds.map((k) => [k.kind, k.description])));
 	const list = $derived(
 		items.map((place) => {
 			const item = file.items[place];
-			const votes = item.votes.map((v) => file.votes[v]);
+			const votes = item.votes.map((v) => file.votes[v]).map((v) => ({ ...v, day: voteDay(v), order: voteOrder(v) }));
 			return { item, deciding: votes.filter((v) => v.decides), others: votes.filter((v) => !v.decides) };
 		})
 	);
@@ -37,9 +39,9 @@
 		return last ? `${last.result ?? 'Voted on'}${tally(last)}` : `${item.status ? `${item.status}. ` : ''}No recorded vote decided it`;
 	};
 	/** Stage names come from the publisher in different cases. */
-	const stage = (v: MoneyVote) => [fmt.capitalize(v.stage), ...(v.date ? [fmt.date(v.date)] : [])].join(', ');
-	const columns: Column<MoneyVote>[] = [
-		{ key: 'date', label: 'Date', format: 'date', optional: true },
+	const stage = (v: Dated) => [fmt.capitalize(v.stage), ...(v.day ? [v.day] : [])].join(', ');
+	const columns: Column<Dated>[] = [
+		{ key: 'day', label: 'Date', sortKey: 'order', optional: true },
 		{ key: 'subject', label: 'Vote', wide: true },
 		{ key: 'result', label: 'Result' },
 		{ key: 'yeas', label: 'Yes', format: 'count' },
@@ -58,6 +60,7 @@
 			<div class="open">
 				<p>
 					{kinds.get(item.kind)}. {#if item.fiscal_year}For {item.fiscal_year}{#if item.fiscal_year_basis && item.fiscal_year_basis !== 'stated'}{' '}(year taken from: {item.fiscal_year_basis}){/if}.{:else}The record does not state its year.{/if}
+					{#if item.sponsor}Brought in by {item.sponsor}.{/if}
 					{#if item.status}Last published status: {item.status}.{/if}
 				</p>
 				{#each deciding as v (v.id)}

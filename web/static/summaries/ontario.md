@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ontario/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ontario.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ontario.schema.json
-- Loaded from the publishers: 2026-12-24T10:50:31Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-06-30. Each section gives its own date.
 
 **Ontario spending per person rose 13% after inflation between 2015-16 and 2025-26, to $14,239.**
@@ -103,6 +103,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $228,689,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 Ontario spending on health, counted each way. These are the same subject, never to be added:
 
@@ -172,6 +173,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $228,689,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 ## Health spending over the long run
 
@@ -248,6 +250,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | the Financial Accountability Office's early count (used here) | 2025-26 | $236,339,385,651 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 ## Budget and actual spending
 
@@ -286,6 +289,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | the Financial Accountability Office's early count (used here) | 2025-26 | $236,339,385,651 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 ## Spending at the finest detail published
 
@@ -330,6 +334,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | the Financial Accountability Office's early count (used here) | 2025-26 | $236,339,385,651 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 ## The year under way, by ministry
 
@@ -400,6 +405,365 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 12 periods.
 | 2025-26 | $14,239 | $12,517 |
 
 Source: [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules), covers 2014-15 to 2025-26, data as of 2026-03-31. Ministries are renamed and merged often, so follow one across years with care. The files give no revenue for 2014-15 to 2015-16. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
+
+## Revenue and spending of the whole government
+
+From the audited accounts. Another count than the other totals on this page.
+
+Ontario took in $223 billion in 2025-26 and spent $236 billion, $13 billion more.
+
+Counted as: the government's audited accounts, as the federal finance ministry sets them side by side.
+
+Dollars of each year, not adjusted for inflation. Newest 11 of 36 periods.
+
+| Period | Spending | Revenue |
+| --- | --- | --- |
+| 2015-16 | $141,494,000,000 | $136,148,000,000 |
+| 2016-17 | $143,696,000,000 | $141,260,000,000 |
+| 2017-18 | $154,969,000,000 | $151,291,000,000 |
+| 2018-19 | $162,079,000,000 | $154,751,000,000 |
+| 2019-20 | $165,736,000,000 | $157,141,000,000 |
+| 2020-21 | $182,027,000,000 | $165,737,000,000 |
+| 2021-22 | $183,822,000,000 | $185,847,000,000 |
+| 2022-23 | $200,299,000,000 | $194,431,000,000 |
+| 2023-24 | $209,668,000,000 | $208,975,000,000 |
+| 2024-25 | $226,035,000,000 | $224,945,000,000 |
+| 2025-26 | $236,336,000,000 | $223,330,000,000 |
+
+Break at 1993-94 (new accounting): From 1993–94 Ontario's accounts follow the national standards for public sector accounting, so earlier years do not compare.
+
+Break at 2001-02, Spending (pensions recounted): From 2001–02 Ontario's spending and net debt reflect another way of counting the assets of shared pension plans.
+
+Break at 2005-06 (hospitals, schools added): From 2005–06 Ontario's accounts take in hospitals, school boards and colleges.
+
+Break at 2016-17 (investment income moved): From 2016–17 Ontario counts its investment income as revenue. Before, it was taken off the interest paid.
+
+Dollars per person, after inflation, in 2025 dollars. Newest 11 of 36 periods.
+
+| Period | Spending | Revenue |
+| --- | --- | --- |
+| 2015-16 | $13,337 | $12,833 |
+| 2016-17 | $13,123 | $12,900 |
+| 2017-18 | $13,713 | $13,388 |
+| 2018-19 | $13,790 | $13,167 |
+| 2019-20 | $13,604 | $12,899 |
+| 2020-21 | $14,701 | $13,385 |
+| 2021-22 | $14,052 | $14,207 |
+| 2022-23 | $14,073 | $13,661 |
+| 2023-24 | $13,842 | $13,796 |
+| 2024-25 | $14,222 | $14,154 |
+| 2025-26 | $14,502 | $13,704 |
+
+Source: [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html), covers 1966-67 to 2025-26, data as of 2026-03-31. The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
+
+Ontario spending in total, counted each way. These are the same subject, never to be added:
+
+| Counted as | Period | Amount | Share |
+| --- | --- | --- | --- |
+| the government's audited accounts, as the federal finance ministry sets them side by side (used here) | 2025-26 | $236,336,000,000 | — |
+| ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
+| spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
+| the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+
+## What each kind of revenue brings in
+
+Personal income tax made up 26% of Ontario's revenue in 2025-26, against 23% in 2015-16; sales tax made up 18%, against 17% in 2015-16.
+
+Counted as: the Province's consolidated audited accounts. Total: $223 billion (2025-26).
+
+Newest 11 of 12 periods.
+
+| Period | Personal income tax | Sales tax | Federal transfers | Other taxes | Corporate income tax | Hospitals’, schools’ and colleges’ own income | Fees and other revenue | Government businesses |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2015-16 | 22.9% | 17.2% | 17.0% | 18.9% | 8.4% | 5.5% | 6.5% | 3.6% |
+| 2016-17 | 22.0% | 17.7% | 17.6% | 17.2% | 9.8% | 5.7% | 5.9% | 4.0% |
+| 2017-18 | 21.9% | 17.2% | 16.5% | 16.8% | 10.4% | 5.5% | 7.7% | 4.1% |
+| 2018-19 | 23.0% | 18.1% | 16.3% | 16.7% | 10.8% | 6.0% | 5.5% | 3.6% |
+| 2019-20 | 24.2% | 18.3% | 16.3% | 17.0% | 9.9% | 5.9% | 4.6% | 3.8% |
+| 2020-21 | 24.5% | 16.1% | 20.6% | 15.9% | 10.8% | 4.7% | 4.4% | 3.0% |
+| 2021-22 | 25.2% | 16.3% | 16.5% | 15.8% | 13.6% | 5.2% | 4.0% | 3.5% |
+| 2022-23 | 22.7% | 18.6% | 16.1% | 14.6% | 14.3% | 5.9% | 4.6% | 3.1% |
+| 2023-24 | 24.3% | 19.1% | 16.4% | 13.4% | 11.1% | 6.2% | 5.9% | 3.5% |
+| 2024-25 | 24.8% | 17.5% | 16.3% | 12.2% | 12.3% | 6.5% | 7.0% | 3.3% |
+| 2025-26 | 25.5% | 17.6% | 17.5% | 12.7% | 12.7% | 5.3% | 5.2% | 3.5% |
+
+Break at 2021-22, Fees and other revenue (investment income moved): From 2021–22 these reports count investment income as revenue. Before, it was taken off the interest paid.
+
+Source: [Public Accounts of Ontario, Annual Report](https://data.ontario.ca/dataset/public-accounts-annual-report), covers 2014-15 to 2025-26, data as of 2026-03-31. Sectors were renamed and regrouped over the years. Each year is taken from the newest report that has it.
+
+## What Ontario’s own businesses bring in
+
+Forecasts, not results.
+
+Of the businesses Ontario owns, Ontario Lottery and Gaming Corporation was expected to bring in the most in 2025-26: $2.4 billion.
+
+Counted as: the finance ministry's forecast for the year.
+
+Dollars of each year, not adjusted for inflation.
+
+| Period | Ontario Lottery and Gaming Corporation | Liquor Control Board of Ontario | Ontario Power Generation and Hydro One | iGaming Ontario | Ontario Cannabis Store |
+| --- | --- | --- | --- | --- | --- |
+| 2016-17 | $2,118,000,000 | $2,045,000,000 | $1,049,000,000 | — | — |
+| 2017-18 | $2,334,000,000 | $2,137,000,000 | $617,000,000 | — | — |
+| 2018-19 | $2,245,000,000 | $2,234,000,000 | $794,000,000 | — | -$25,000,000 |
+| 2019-20 | $2,414,000,000 | $2,339,000,000 | $909,000,000 | — | $10,000,000 |
+| 2020-21 | $300,000,000 | $2,452,000,000 | $1,034,000,000 | — | $70,000,000 |
+| 2021-22 | $1,324,000,000 | $2,551,000,000 | $1,535,000,000 | — | $155,000,000 |
+| 2022-23 | $2,384,000,000 | $2,441,000,000 | $1,460,000,000 | — | $225,000,000 |
+| 2023-24 | $2,351,000,000 | $2,546,000,000 | $1,498,000,000 | $162,000,000 | $242,000,000 |
+| 2024-25 | $2,623,000,000 | $2,450,000,000 | $1,314,000,000 | $174,000,000 | $225,000,000 |
+| 2025-26 | $2,412,000,000 | $1,851,000,000 | $2,187,000,000 | $253,000,000 | $225,000,000 |
+| 2026-27 (forecast) | $2,219,000,000 | $1,896,000,000 | $1,818,000,000 | $294,000,000 | $236,000,000 |
+
+Source: [Ontario Quarterly Finances, revenue](https://www.ontario.ca/page/ontario-quarterly-finances), covers 2016-17 to 2026-27. A plan and a forecast for the year. What was received is in the audited accounts. Each year shows the last forecast made during it, usually in the third quarter; the audited result can differ. Electricity is one line because the province publishes one.
+
+## What the government owes
+
+Ontario's net debt per person fell 3% after inflation between 2015-16 and 2025-26, to $27,919.
+
+Counted as: the government's audited accounts, as the federal finance ministry sets them side by side.
+
+Dollars of each year, not adjusted for inflation. Newest 11 of 36 periods.
+
+| Period | Net debt |
+| --- | --- |
+| 2015-16 | $306,357,000,000 |
+| 2016-17 | $314,077,000,000 |
+| 2017-18 | $323,068,000,000 |
+| 2018-19 | $337,623,000,000 |
+| 2019-20 | $352,382,000,000 |
+| 2020-21 | $372,501,000,000 |
+| 2021-22 | $382,842,000,000 |
+| 2022-23 | $399,806,000,000 |
+| 2023-24 | $409,761,000,000 |
+| 2024-25 | $427,050,000,000 |
+| 2025-26 | $454,993,000,000 |
+
+Break at 1993-94 (new accounting): From 1993–94 Ontario's accounts follow the national standards for public sector accounting, so earlier years do not compare.
+
+Break at 2001-02 (pensions recounted): From 2001–02 Ontario's spending and net debt reflect another way of counting the assets of shared pension plans.
+
+Break at 2005-06 (hospitals, schools added): From 2005–06 Ontario's accounts take in hospitals, school boards and colleges.
+
+Dollars per person, after inflation, in 2025 dollars. Newest 11 of 36 periods.
+
+| Period | Net debt |
+| --- | --- |
+| 2015-16 | $28,877 |
+| 2016-17 | $28,683 |
+| 2017-18 | $28,589 |
+| 2018-19 | $28,726 |
+| 2019-20 | $28,925 |
+| 2020-21 | $30,084 |
+| 2021-22 | $29,266 |
+| 2022-23 | $28,091 |
+| 2023-24 | $27,051 |
+| 2024-25 | $26,870 |
+| 2025-26 | $27,919 |
+
+Source: [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html), covers 1966-67 to 2025-26, data as of 2026-03-31. The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts. Net debt is all that is owed less cash and other financial assets, on March 31. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
+
+## What is owed beside a year’s revenue
+
+Ontario's net debt equalled 204% of a year's revenue in 2025-26, against 222% in 2016-17. The highest since 2016-17 was 225%, in 2020-21.
+
+Counted as: the government's audited accounts, as the federal finance ministry sets them side by side.
+
+Newest 11 of 36 periods.
+
+| Period | Net debt, share of a year's revenue |
+| --- | --- |
+| 2015-16 | 225.0% |
+| 2016-17 | 222.3% |
+| 2017-18 | 213.5% |
+| 2018-19 | 218.2% |
+| 2019-20 | 224.3% |
+| 2020-21 | 224.8% |
+| 2021-22 | 206.0% |
+| 2022-23 | 205.6% |
+| 2023-24 | 196.1% |
+| 2024-25 | 189.8% |
+| 2025-26 | 203.7% |
+
+Break at 1993-94 (new accounting): From 1993–94 Ontario's accounts follow the national standards for public sector accounting, so earlier years do not compare.
+
+Break at 2001-02 (pensions recounted): From 2001–02 Ontario's spending and net debt reflect another way of counting the assets of shared pension plans.
+
+Break at 2005-06 (hospitals, schools added): From 2005–06 Ontario's accounts take in hospitals, school boards and colleges.
+
+Break at 2016-17 (investment income moved): From 2016–17 Ontario counts its investment income as revenue. Before, it was taken off the interest paid.
+
+Source: [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html), covers 1966-67 to 2025-26, data as of 2026-03-31. The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts.
+
+## Interest on the debt
+
+Ontario's interest on debt per person fell 15% after inflation between 2016-17 and 2025-26, to $948.
+
+Counted as: the government's audited accounts, as the federal finance ministry sets them side by side.
+
+Dollars of each year, not adjusted for inflation. Newest 11 of 36 periods.
+
+| Period | Interest |
+| --- | --- |
+| 2015-16 | $11,589,000,000 |
+| 2016-17 | $12,254,000,000 |
+| 2017-18 | $12,506,000,000 |
+| 2018-19 | $13,332,000,000 |
+| 2019-20 | $13,471,000,000 |
+| 2020-21 | $13,063,000,000 |
+| 2021-22 | $13,302,000,000 |
+| 2022-23 | $13,935,000,000 |
+| 2023-24 | $14,461,000,000 |
+| 2024-25 | $15,122,000,000 |
+| 2025-26 | $15,451,000,000 |
+
+Break at 1993-94 (new accounting): From 1993–94 Ontario's accounts follow the national standards for public sector accounting, so earlier years do not compare.
+
+Break at 2005-06 (hospitals, schools added): From 2005–06 Ontario's accounts take in hospitals, school boards and colleges.
+
+Break at 2016-17 (investment income moved): From 2016–17 Ontario counts its investment income as revenue. Before, it was taken off the interest paid.
+
+Dollars per person, after inflation, in 2025 dollars. Newest 11 of 36 periods.
+
+| Period | Interest |
+| --- | --- |
+| 2015-16 | $1,092 |
+| 2016-17 | $1,119 |
+| 2017-18 | $1,107 |
+| 2018-19 | $1,134 |
+| 2019-20 | $1,106 |
+| 2020-21 | $1,055 |
+| 2021-22 | $1,017 |
+| 2022-23 | $979 |
+| 2023-24 | $955 |
+| 2024-25 | $951 |
+| 2025-26 | $948 |
+
+Source: [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html), covers 1966-67 to 2025-26, data as of 2026-03-31. The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
+
+## Interest as a share of revenue
+
+Interest took 7% of Ontario's revenue in 2025-26, against 9% in 2016-17, the highest of those years.
+
+Counted as: the government's audited accounts, as the federal finance ministry sets them side by side. Total: $223 billion (revenue in 2025-26).
+
+Newest 11 of 36 periods.
+
+| Period | Interest, share of revenue |
+| --- | --- |
+| 2015-16 | 8.5% |
+| 2016-17 | 8.7% |
+| 2017-18 | 8.3% |
+| 2018-19 | 8.6% |
+| 2019-20 | 8.6% |
+| 2020-21 | 7.9% |
+| 2021-22 | 7.2% |
+| 2022-23 | 7.2% |
+| 2023-24 | 6.9% |
+| 2024-25 | 6.7% |
+| 2025-26 | 6.9% |
+
+Break at 1993-94 (new accounting): From 1993–94 Ontario's accounts follow the national standards for public sector accounting, so earlier years do not compare.
+
+Break at 2005-06 (hospitals, schools added): From 2005–06 Ontario's accounts take in hospitals, school boards and colleges.
+
+Break at 2016-17 (investment income moved): From 2016–17 Ontario counts its investment income as revenue. Before, it was taken off the interest paid.
+
+Source: [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html), covers 1966-67 to 2025-26, data as of 2026-03-31. The way of counting changed for federal years from 1983-84 on, and for Ontario in 1993-94 and 2005-06, so years on either side do not compare. Ontario's figures come from its own audited accounts.
+
+## What school boards planned and spent
+
+Ontario's 72 school boards spent $33.4 billion in 2024-25, 4% more than planned.
+
+Counted as: the school boards' own accounts.
+
+Dollars of each year, not adjusted for inflation.
+
+| Period | Spent | Planned at start |
+| --- | --- | --- |
+| 2019-20 | $26,166,392,422 | $26,797,656,002 |
+| 2020-21 | $27,808,602,782 | $27,837,267,761 |
+| 2021-22 | $28,820,120,444 | $28,181,703,517 |
+| 2022-23 | $29,909,445,999 | $28,832,413,959 |
+| 2023-24 | $34,658,799,330 | $29,965,556,727 |
+| 2024-25 | $33,422,106,010 | $32,045,379,956 |
+
+Source: [Ontario Ministry of Education, school board financial reports](https://data.ontario.ca/dataset/school-board-financial-reports-estimates-revised-estimates-and-financial-statements), covers 2019-20 to 2024-25, data as of 2025-08-31. School years, September to August, as the boards submitted them. Budgets are those at the start of the year, before later grants and pay settlements. The number of pupils is not loaded, so nothing here is per pupil.
+
+Why boards end above their plan: A board's plan is set before the school year starts. Grants announced later and pay settlements reached during the year come on top.
+
+## The largest school boards against their plans
+
+All 15 largest school boards came in above the plan for 2024-25.
+
+Counted as: the school boards' own accounts.
+
+Period: 2024-25. The largest by budget.
+
+| Organization | Planned at start | Spent |
+| --- | --- | --- |
+| Toronto DSB | $3,939,571,224 | $4,035,427,222 |
+| Peel DSB | $2,126,117,065 | $2,219,304,403 |
+| York Region DSB | $1,832,732,338 | $1,894,431,252 |
+| Toronto Catholic DSB | $1,375,031,272 | $1,444,323,838 |
+| Thames Valley DSB | $1,197,088,294 | $1,237,243,491 |
+| Ottawa-Carleton DSB | $1,192,703,351 | $1,260,145,442 |
+| Durham DSB | $1,079,954,744 | $1,135,911,904 |
+| Dufferin-Peel Catholic DSB | $1,043,430,596 | $1,100,685,496 |
+| Halton DSB | $920,379,636 | $947,880,036 |
+| Waterloo Region DSB | $899,546,616 | $941,031,960 |
+| Simcoe County DSB | $795,147,019 | $831,192,854 |
+| Hamilton-Wentworth DSB | $763,310,791 | $803,601,474 |
+| Ottawa Catholic DSB | $731,714,654 | $758,896,918 |
+| York Catholic DSB | $729,135,492 | $766,628,820 |
+| DSB of Niagara | $630,937,105 | $635,205,061 |
+
+Source: [Ontario Ministry of Education, school board financial reports](https://data.ontario.ca/dataset/school-board-financial-reports-estimates-revised-estimates-and-financial-statements), covers 2019-20 to 2024-25, data as of 2025-08-31. School years, September to August, as the boards submitted them. Budgets are those at the start of the year, before later grants and pay settlements. The number of pupils is not loaded, so nothing here is per pupil.
+
+## Money asked for during the year
+
+Ontario ministries asked for the most extra money during 2020-21: $21.5 billion.
+
+Counted as: spending put to the legislature.
+
+Period: 2015-16 to 2023-24.
+
+| Name | Amount | Note |
+| --- | --- | --- |
+| 2015-16 | $2,663,000,000 | most for Ministry of Energy: $2.7 billion |
+| 2016-17 | $1,614,784,500 | most for Ministry of Education: $516 million |
+| 2019-20 | $2,667,041,200 | most for Ministry of Energy, Northern Development and Mines: $1.6 billion |
+| 2020-21 | $21,526,917,200 | most for Treasury Board Secretariat: $7.4 billion |
+| 2021-22 | $6,322,005,100 | most for Ministry of Finance: $2.7 billion |
+| 2023-24 | $6,937,659,000 | most for Ministry of Education: $3.1 billion |
+
+Source: [Ontario Expenditure Estimates, standard accounts and Supplementary Estimates](https://www.ontario.ca/page/expenditure-estimates), covers 2015-16 to 2026-27. Only the years for which we hold such a request. A year that is not here may have had none, or its pages may be missing.
+
+A request is not overspending: Supplementary Estimates ask the legislature to approve more money before it is spent, for an emergency, a new agreement or a program that began after the budget.
+
+## Cases on social assistance
+
+A number of cases, not of dollars.
+
+707,666 families and single people were on social assistance in an average month of 2025-26, up 15% from 2015-16.
+
+Newest 11 of 57 periods.
+
+| Period | Cases in an average month |
+| --- | --- |
+| 2015-16 | 617,571 |
+| 2016-17 | 628,367 |
+| 2017-18 | 639,593 |
+| 2018-19 | 645,349 |
+| 2019-20 | 650,224 |
+| 2020-21 | 626,769 |
+| 2021-22 | 593,727 |
+| 2022-23 | 619,035 |
+| 2023-24 | 648,770 |
+| 2024-25 | 692,267 |
+| 2025-26 | 707,666 |
+
+Source: [Ontario, social assistance caseloads](https://data.ontario.ca/dataset/social-assistance-caseloads), covers 1968-69 to 2026-27, data as of 2026-03-31. A case is a single person or a family. Until 1997 the figures cover the programs that came before the two of today.
 
 ## Largest suppliers
 
@@ -509,7 +873,8 @@ Source: [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/p
 
 - `programs`: 568 programs, with budget and actual
 - `annual_accounts.rows`: 382 organizations by year in the accounts
-- `payees`: 1,000 of 14,007 payments to named payees
+- `payees`: 1,000 of 14,006 payments to named payees
+- `mid_year_requests.rows`: 92 amounts asked for during the year, by ministry and program
 - `public_salaries.pay_distribution`: 30 people on the salary list in each pay band, by year
 - `public_salaries.by_sector`: 330 salary list by sector and year
 - `public_salaries.employers`: 2,345 salary list by employer
@@ -528,14 +893,23 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Ontario, Quarterly Finances](https://www.ontario.ca/page/ontario-quarterly-finances) | King's Printer for Ontario, copyright information |
 | [Canadian Institute for Health Information, National Health Expenditure Trends](https://www.cihi.ca/en/national-health-expenditure-trends) | CIHI Terms of Use |
 | [Ontario, Public Sector Salary Disclosure](https://www.ontario.ca/page/public-sector-salary-disclosure) | Public Sector Salary Disclosure Act |
+| [Department of Finance Canada, Fiscal Reference Tables](https://www.canada.ca/en/department-finance/services/publications/fiscal-reference-tables/2026.html) | Canada.ca Terms and Conditions |
+| [Public Accounts of Ontario, Annual Report](https://data.ontario.ca/dataset/public-accounts-annual-report) | Ontario.ca Terms of Use |
+| [Ontario Quarterly Finances, revenue](https://www.ontario.ca/page/ontario-quarterly-finances) | Ontario.ca Terms of Use |
+| [Ontario Ministry of Education, school board financial reports](https://data.ontario.ca/dataset/school-board-financial-reports-estimates-revised-estimates-and-financial-statements) | Open Government Licence – Ontario |
+| [Ontario Expenditure Estimates, standard accounts and Supplementary Estimates](https://www.ontario.ca/page/expenditure-estimates) | Ontario.ca Terms of Use |
+| [Ontario, social assistance caseloads](https://data.ontario.ca/dataset/social-assistance-caseloads) | Open Government Licence – Ontario |
 
+- [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
 - [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/terms-conditions/open-licence): Any lawful use, commercial too, if the figures are repeated accurately. No suggestion of endorsement, and no linking with other databases to identify a person, business or organization.
 - [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
 - [King's Printer for Ontario, copyright information](https://www.ontario.ca/page/copyright-information): Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
 - [Public Sector Salary Disclosure Act](https://data.ontario.ca/dataset/public-sector-salary-disclosure-2020): The Ontario Data Catalogue gives this Act as the licence and says the data “is open”. It states no terms for reuse.
 - [© King's Printer for Ontario, no terms given](https://fao-on.org/en/reports/?series=expenditure-monitor): The office's reports carry this copyright notice. We found no terms of use on its site.
 - [CIHI Terms of Use](https://www.cihi.ca/en/about-cihi/terms-of-use): Free to use and reproduce for “education, non-commercial research, internal reference and private study”, with the institute credited as the source. Any other use needs its written permission.
+- [Canada.ca Terms and Conditions](https://www.canada.ca/en/transparency/terms.html): Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs written permission.
 
 Attribution the publishers ask for:
 
 - Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Contains information licensed under the Open Government Licence – Ontario.

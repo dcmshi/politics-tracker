@@ -290,6 +290,22 @@
 					],
 					"description": "Up to 2,000 rows, largest value first."
 				},
+				"record_lists": {
+					"type": "object",
+					"properties": {
+						"possible_duplicates": {
+							"type": [
+								"number",
+								"null"
+							]
+						}
+					},
+					"required": [
+						"possible_duplicates"
+					],
+					"additionalProperties": false,
+					"description": "Rows of the page's list files, contracts/<name>.json. Null when there is nothing to list."
+				},
 				"notes": {
 					"type": "array",
 					"items": {
@@ -326,6 +342,7 @@
 				"top_recipients",
 				"contracts",
 				"grants",
+				"record_lists",
 				"notes"
 			],
 			"additionalProperties": false
@@ -502,10 +519,11 @@
 			"type": "string",
 			"enum": [
 				"cad",
+				"cad_each",
 				"percent",
 				"count"
 			],
-			"description": "cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -728,6 +746,10 @@
 					],
 					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
 				},
+				"incomplete_series": {
+					"type": "string",
+					"description": "Key of the one line whose records those are. Leave out when it is every line."
+				},
 				"partial_after": {
 					"anyOf": [
 						{
@@ -880,6 +902,7 @@
 					"type": "string",
 					"enum": [
 						"cad",
+						"cad_each",
 						"count"
 					]
 				},
@@ -1459,6 +1482,13 @@
 						"number",
 						"null"
 					]
+				},
+				"possible_duplicate_of": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Id of a contract that may be the same one, listed twice: see PossibleDuplicateRow."
 				}
 			},
 			"required": [
@@ -1471,7 +1501,8 @@
 				"value",
 				"original_value",
 				"procurement_method",
-				"number_of_bids"
+				"number_of_bids",
+				"possible_duplicate_of"
 			],
 			"additionalProperties": false,
 			"description": "From core.contracts."
@@ -1573,6 +1604,13 @@
 						"number",
 						"null"
 					]
+				},
+				"possible_duplicate_of": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Id of a grant that may be the same one, listed twice: see PossibleDuplicateRow."
 				}
 			},
 			"required": [
@@ -1583,7 +1621,8 @@
 				"recipient",
 				"recipient_province",
 				"agreement_date",
-				"value"
+				"value",
+				"possible_duplicate_of"
 			],
 			"additionalProperties": false,
 			"description": "From core.grants."

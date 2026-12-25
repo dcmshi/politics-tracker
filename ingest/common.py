@@ -7,7 +7,11 @@ Loaders must be safe to run again: each run replaces that loader's rows.
 
 import os
 import re
+import struct
+import zipfile
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import duckdb
 
@@ -17,7 +21,11 @@ DEFAULT_DB = ROOT / "data" / "tracker.duckdb"
 SCHEMA_SQL = Path(__file__).with_name("schema.sql")
 # Columns whose texts are this long on average (bytes) are compressed with zstd. DuckDB's own limit,
 # 4096, leaves the CanadaBuys descriptions as they are: 115 MB of an 849 MB file.
-SETTINGS = "SET zstd_min_string_length = 250"
+# More threads than 8 are no faster, as the loaders wait for the disk, and take more memory. Work that
+# does not fit in the memory limit goes on in a file beside the database.
+SETTINGS = (
+    f"SET zstd_min_string_length = 250; SET threads = {min(8, os.cpu_count() or 8)}; SET memory_limit = '6GB'"
+)
 
 
 def connect(db_path=None):
@@ -147,6 +155,21 @@ def raw_files(spider, name, pattern="*"):
     return sorted(p for p in file_states(folder.glob(pattern)) if not p.name.endswith(".meta.json"))
 
 
+def made_by_another(con, table):
+    """Whether a table that another loader makes from the same files is there to be read.
+
+    Call it last. If the table is missing, as when only one of the two loaders is run, no inputs are
+    recorded, so the runner does not take this loader for current and runs it again next time.
+    """
+    schema, name = table.split(".")
+    found = con.execute(
+        "SELECT 1 FROM duckdb_tables() WHERE schema_name = ? AND table_name = ?", [schema, name]
+    ).fetchone()
+    if not found:
+        inputs_read.clear()
+    return found is not None
+
+
 def file_states(paths):
     """{path: (size, time of the last change)} for those of ``paths`` that are files.
 
@@ -192,6 +215,38 @@ def full_match(pattern, text):
 def sql_path(path):
     """A file path as a SQL string literal (forward slashes, quotes escaped)."""
     return "'" + Path(path).as_posix().replace("'", "''") + "'"
+
+
+@contextmanager
+def zipped_csv(path):
+    """The one CSV in a zip file, as a file beside the database that DuckDB can read.
+
+    It is not unpacked: zip and gzip compress alike and differ only in what stands around the data,
+    so the data is copied into a gzip file as it is. The largest, 215 MB, would unpack to 4 GB. A file
+    of up to some 200 MB is loaded faster if it is unpacked, as DuckDB then reads several parts at once.
+    """
+    with TemporaryDirectory(dir=RAW_DIR.parent) as folder:
+        with zipfile.ZipFile(path) as archive:
+            (entry,) = [item for item in archive.infolist() if item.filename.lower().endswith(".csv")]
+            with archive.open(entry) as check:  # an error if it is damaged, which DuckDB does not notice
+                while check.read(1024 * 1024):
+                    pass
+        if entry.compress_type not in (zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED):
+            raise ValueError(f"{Path(path).name} is compressed in another way than zip files usually are")
+        packed = entry.compress_type == zipfile.ZIP_DEFLATED
+        target = Path(folder, "data.csv.gz" if packed else "data.csv")
+        with open(path, "rb") as source, open(target, "wb") as copy:
+            source.seek(entry.header_offset + 26)  # where the entry gives the length of its name and notes
+            source.seek(sum(struct.unpack("<HH", source.read(4))), os.SEEK_CUR)
+            if packed:
+                copy.write(b"\x1f\x8b\x08" + bytes(6) + b"\xff")
+            left = entry.compress_size
+            while piece := source.read(min(left, 16 * 1024 * 1024)):
+                copy.write(piece)
+                left -= len(piece)
+            if packed:
+                copy.write(struct.pack("<II", entry.CRC, entry.file_size % 2**32))
+        yield target
 
 
 def replace_source(con, table, source, select_sql, params=None):

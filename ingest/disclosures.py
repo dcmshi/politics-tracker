@@ -8,6 +8,7 @@ from datetime import date, datetime
 
 from ingest.common import raw_files, replace_source
 from ingest.legislatures import _as_parquet, _html, _save_raw
+from ingest.parsed import parsed_dicts
 
 ETHICS, ONTARIO_EXPENSES = "disclosures.federal_ethics", "disclosures.ontario_expenses"
 
@@ -47,6 +48,15 @@ def _spaced(element):
 
 def _dates(text):
     return [datetime.strptime(found, "%B %d, %Y").date() for found in LONG_DATE.findall(text or "")]
+
+
+DECLARATION_COLUMNS = {
+    **dict.fromkeys(
+        ("declaration_id", "title", "label", "status", "person_name", "role", "rules", "fields"), str
+    ),
+    "disclosed_date": date,
+    "source_file": str,
+}
 
 
 def declarations(path):
@@ -119,13 +129,9 @@ def disclosure(row):
 
 def load_federal_ethics(con):
     """Gifts, sponsored travel, recusals, orders and penalties in the federal ethics registry."""
-    kinds = {path.parent.name for path in raw_files("ethics_registry", ".", "*/*.html")}
-    rows = [
-        row
-        for kind in sorted(kinds)
-        for path in raw_files("ethics_registry", kind, "*.html")
-        for row in declarations(path)
-    ]
+    rows = parsed_dicts(raw_files("ethics_registry", ".", "*/*.html"), declarations, DECLARATION_COLUMNS)
+    # By kind, then page: which of two copies of a declaration is kept depends on it.
+    rows.sort(key=lambda row: row["source_file"].split("/"))
     if not rows:
         print("note    disclosures.federal_ethics: no files, skipped")
         return

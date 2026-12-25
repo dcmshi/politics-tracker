@@ -27,13 +27,16 @@ export const NAV: { heading: string | null; links: NavLink[] }[] = [
 			{ href: resolve('/contracts'), label: 'Contracts and grants', ask: 'Who gets contracts and grants?', about: 'Suppliers, recipients, and what was awarded without competition.' },
 			{ href: resolve('/sectors'), label: 'Sectors', ask: 'How do the governments compare?', about: 'Health, education and ten other sectors, per resident.' },
 			{ href: resolve('/infrastructure'), label: 'Infrastructure', about: 'Projects each government funds, their cost, progress and place.' },
+			{ href: resolve('/transportation'), label: 'Transportation', ask: 'What does the TTC cost, and who pays?', about: 'TTC and GO costs, fares and trips, transit projects, roads and gas tax.' },
+			{ href: resolve('/health'), label: 'Health', ask: 'Where does health money go?', about: 'Ontario’s health spending, Ottawa’s transfer, hospitals, care homes and Toronto’s services.' },
 			{ href: resolve('/ridings'), label: 'Grants by riding', ask: 'What was granted in my riding?', about: 'Federal grants by where the recipient is based.' }
 		]
 	},
 	{
 		heading: 'Politicians and votes',
 		links: [
-			{ href: resolve('/politicians'), label: 'Politicians', about: 'Pay, expenses and voting records of members and senators.' },
+			{ href: resolve('/politicians'), label: 'Politicians', about: 'Pay, expenses, declared gifts and voting records of members and senators.' },
+			{ href: resolve('/money-in-politics'), label: 'Money in politics', ask: 'Who funds political parties?', about: 'Contributions to federal parties and candidates, and what the public pays towards them.' },
 			{ href: resolve('/votes'), label: 'Votes on public money', ask: 'How did my member vote on money?', about: 'Budgets, supply and tax bills, by party and by member.' }
 		]
 	},

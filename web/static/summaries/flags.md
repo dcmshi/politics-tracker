@@ -7,10 +7,10 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/flags/
 - Data (JSON): https://public-money-tracker.onrender.com/data/flags.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/flags.schema.json
-- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-12-18. Each section gives its own date.
 
-**614 organizations and programs match at least one of 12 fixed rules. Each is worth a closer look; none is proof of waste.**
+**615 organizations and programs match at least one of 14 fixed rules. Each is worth a closer look; none is proof of waste.**
 
 ## Before you use these figures
 
@@ -111,7 +111,7 @@ Counted as: department spending approved by Parliament.
 
 The part of the money approved by the end of the year that was not spent. Raised when an organization left at least 20% of $100 million or more unspent.
 
-Ordinary reason: Projects slip for reasons such as weather or negotiations, and savings also show up this way.
+Ordinary reason: Projects slip for reasons such as weather or negotiations, and savings also show up this way. A revolving fund, which keeps what it earns, can look underspent every year: its approved amount appears to include money built up earlier.
 
 Programs or organizations that match: 36.
 
@@ -174,7 +174,7 @@ The largest single records behind it:
 | ROGERS COMMUNICATIONS CANADA INC. | Data communications services | Shared Services Canada | 2021-22, 2023-24 | 243.8% | $901,795,504 |
 | VANCOUVER SHIPYARDS CO LTD | Ships and boats | Department of Fisheries and Oceans | 2024-25, 2025-26 | 494.7% | $890,174,220 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ### Awarded without competition
 
@@ -197,9 +197,9 @@ Every one that matches, in order of most dollars. Worth a closer look; not proof
 | Technology Services | Toronto | 5 | 2021, 2022, 2023, 2024, 2025 (1 of them in the pandemic years) | 51.0% | — | $133,749,053 |
 | Purchasing & Materials Management | Toronto | 5 | 2021, 2022, 2023, 2024, 2025 (1 of them in the pandemic years) | 64.2% | — | $56,389,276 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-12-18. Published separately from competitive awards, with the City's stated reason.
+Source: [City of Toronto, non-competitive contracts](https://open.toronto.ca/dataset/tobids-non-competitive-contracts/), covers 2013 to 2026, data as of 2026-12-18. Published separately from competitive awards, with the City's stated reason. 54 contracts, worth $14.2 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors.
 
 ### Competitions with one bid
 
@@ -228,7 +228,7 @@ The first 10 of 19, in order of most dollars. Worth a closer look; not proof of 
 | Department of the Environment | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 56.8% | $307,371,565 |
 | Canadian Space Agency | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 73.5% | $234,952,378 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ### Few vendors
 
@@ -252,9 +252,9 @@ Every one that matches, in order of most dollars. Worth a closer look; not proof
 | Invest in Canada Hub | Federal | 4 | 2021-22, 2022-23, 2023-24, 2024-25 (1 of them in the pandemic years) | 85.9% | $183,182,658 |
 | Fire Services | Toronto | 3 | 2021, 2022, 2023 (1 of them in the pandemic years) | 74.2% | $83,466,996 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-12-17.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-12-17. 35 contracts, worth $1 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ### Heavy consultant use
 
@@ -283,7 +283,7 @@ The first 10 of 14, in order of most dollars. Worth a closer look; not proof of 
 | Department of Housing, Infrastructure and Communities | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 53.4% | $65,149,495 |
 | Department of Public Safety and Emergency Preparedness | Federal | 5 | 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (1 of them in the pandemic years) | 28.9% | $39,741,610 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ### Year-end contracts
 
@@ -312,9 +312,9 @@ The first 10 of 11, in order of most years, then most dollars. Worth a closer lo
 | Offices of the Information and Privacy Commissioners of Canada | Federal | 1 | 2021-22 (only in the pandemic years) | 28.9% | $759,601 |
 | Department of Western Economic Diversification | Federal | 1 | 2023-24 | 20.0% | $577,522 |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-12-10. How a contract was awarded is not stated for 20% to 49% of the contracts signed in 2010-11 to 2016-17. 434 contracts, worth $376 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-12-17.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-12-17. 35 contracts, worth $1 million, without a vendor's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of vendors. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 ### Year-end card purchases
 
@@ -395,6 +395,46 @@ The largest single records behind it:
 
 Source: [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects). Ontario's own share of each project's cost is not published.
 
+### Transit trips cost far more than before
+
+1 organization raises this signal.
+
+Counted as: transit in the municipality's yearly return.
+
+What each transit trip costs beyond what riders pay, after inflation, against 10 years earlier. Depreciation and interest are left out. Raised when that cost rose by at least 50% in 10 years. Tested: the TTC, the only transit service of the three governments that files its costs, fares and trips each year.
+
+Ordinary reason: Most costs, such as drivers and track, stay when fewer people ride, as after the pandemic, and holding fares down is a policy choice.
+
+Programs or organizations that match: 1.
+
+Every one that matches. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Rise per trip after inflation | Cost not covered by fares |
+| --- | --- | --- | --- | --- | --- |
+| Toronto Transit Commission - Conventional | Toronto | 2 | 2024, 2025 | up to 176.8% | $3,274,925,216 |
+
+Source: [Ontario municipal affairs ministry, Financial Information Return (transit lines)](https://efis.fma.csc.gov.on.ca/fir/), covers 2009 to 2025, data as of 2025-12-31. What transit earns from advertising and rent is not in the fares. The newest return may still be revised. Transit for people with disabilities is on a line of its own in some years and inside the total in others.
+
+### Fares cover little of transit’s cost
+
+1 organization raises this signal: 1 in three or more years.
+
+Counted as: transit in the municipality's yearly return.
+
+The part of a transit service's running cost that fares do not cover. Depreciation and interest are left out. Raised when fares covered less than 50% of the running cost of the year. Tested: the TTC, the only transit service of the three governments that files its costs and fares each year.
+
+Ordinary reason: How much riders pay is a policy choice, and service that keeps running when fewer people ride lowers the share.
+
+Programs or organizations that match: 1.
+
+Every one that matches. Worth a closer look; not proof of waste.
+
+| Organization | Government | Years raised | Which years | Not covered by fares | Cost not covered by fares |
+| --- | --- | --- | --- | --- | --- |
+| Toronto Transit Commission - Conventional | Toronto | 6 | 2020, 2021, 2022, 2023, 2024, 2025 (2 of them in the pandemic years) | up to 78.6% | $9,354,340,570 |
+
+Source: [Ontario municipal affairs ministry, Financial Information Return (transit lines)](https://efis.fma.csc.gov.on.ca/fir/), covers 2009 to 2025, data as of 2025-12-31. What transit earns from advertising and rent is not in the fares. The newest return may still be revised. Transit for people with disabilities is on a line of its own in some years and inside the total in others.
+
 ## Records by month of the fiscal year
 
 March holds 9.7% of federal contracts; December holds 10.5% of Toronto contracts; December holds 8.8% of Toronto purchasing-card spending. An even month would hold 8.3%.
@@ -454,15 +494,15 @@ An even spread would be 8.3% a month.
 | November | 9.8% |
 | December | 8.8% |
 
-Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Complete years only: 2021-22 to 2025-26.
+Source: [Government of Canada, Proactive Publication of Contracts](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b), covers 2004-05 to 2026-27, data as of 2026-09-30. Complete years only: 2021-22 to 2025-26. Counted, but possibly listed twice: 179 contracts, worth $1.7 billion, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
-Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Complete years only: 2021 to 2025.
+Source: [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/), covers 2011 to 2026, data as of 2026-11-30. Complete years only: 2021 to 2025. Counted, but possibly listed twice: 2 contracts, worth $15.7 million, with the organization, vendor, day of signing and value at award ($1 million or more) of another under a different number. Some are separate orders signed on one day.
 
 Source: [City of Toronto, purchasing-card transactions](https://open.toronto.ca/dataset/pcard-expenditures/), covers 2011 to 2026, data as of 2026-07-31. Purchases by city staff. Cardholders are not named.
 
 ## Also in the data file
 
-- `initiatives`: 614 programs and organizations that match a rule
+- `initiatives`: 615 programs and organizations that match a rule
 - `month_profile`: 12 share of the year by month, by number and value
 
 ## Licences
@@ -481,6 +521,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [City of Toronto, awarded contracts](https://open.toronto.ca/dataset/tobids-awarded-contracts/) | Open Government Licence – Toronto |
 | [City of Toronto, purchasing-card transactions](https://open.toronto.ca/dataset/pcard-expenditures/) | Open Government Licence – Toronto |
 | [Ontario Builds: key infrastructure projects](https://data.ontario.ca/dataset/ontario-builds-key-infrastructure-projects) | Open Government Licence – Ontario |
+| [Ontario municipal affairs ministry, Financial Information Return (transit lines)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 
 - [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
 - [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)

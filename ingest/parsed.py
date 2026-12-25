@@ -36,6 +36,7 @@ def parsed_rows(files, parse, columns):
 
     ``parse(path)`` gives the dicts of one file. They may depend on nothing but the file and the
     code: join other sources to the result. ``columns`` is {name: Python or polars type}.
+    Pass a parser all its files at once: what it read of files not among them is forgotten.
     """
     paths = ", ".join(map(common.sql_path, _batches(files, parse, columns)))
     return f"(SELECT * EXCLUDE (_file, _row) FROM read_parquet([{paths}]) ORDER BY _file, _row)"

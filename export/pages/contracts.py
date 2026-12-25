@@ -11,6 +11,7 @@ from export.common import (
     bar,
     cad,
     compared_stat,
+    counted,
     iso,
     note,
     ranked,
@@ -40,6 +41,7 @@ from export.config import (
     SIZE_BANDS,
 )
 from export.counts import central_contracts, small_contracts
+from export.facts import possible_duplicates
 from export.pages.spending import real_caveat
 
 FEDERAL = "federal.contracts"
@@ -78,7 +80,38 @@ def contracts(db):
         **central_sections(db),
         "consulting": consulting(db),
         "small_contracts": small_contracts_table(db),
+        "record_lists": {"possible_duplicates": len(db.once(possible_duplicates)) or None},
         "notes": notes(db),
+    }
+
+
+def contract_lists(db):
+    """Lists the page fetches when a reader opens them."""
+    rows = db.once(possible_duplicates)
+    if not rows:
+        return {}
+    known = {"grants": FEDERAL_GRANTS, "contracts": FEDERAL}
+    sources = [source for kind, source in known.items() if any(row["kind"] == kind for row in rows)]
+    if any(row["level"] == "toronto" for row in rows):
+        sources.append(CITY)
+    return {
+        "possible_duplicates": table(
+            [
+                {
+                    "kind": row["kind"],
+                    "level": row["level"],
+                    "organization": row["organization"],
+                    "name": row["name"],
+                    "date": iso(row["day"]),
+                    "agreed": cad(row["agreed"]),
+                    "records": row["records"],
+                    "repeated": cad(row["repeated"] or 0),
+                    "references": "; ".join(row["references"]),
+                }
+                for row in rows
+            ],
+            [db.ref(source) for source in sources],
+        )
     }
 
 
@@ -168,7 +201,7 @@ def contract_sections(db):
             "value", "By value, the federal share awarded without competition"
         ),
         "non_competitive_share_by_count": shares_chart(
-            "contracts", "By number of contracts, the federal share awarded without competition"
+            "contracts", "By number, the federal share awarded without competition"
         ),
         "count_by_method": by_method(
             method.get("federal"), "contracts", "count", "federal contracts", federal_refs
@@ -426,18 +459,24 @@ def contract_stats(db, yearly, window):
     )
 
 
+def no_name(label, value, remark):
+    """The bar of what the publisher does not name anyone for, set apart from a ranking. None when it is nothing."""
+    return bar(label, cad(value), None, remark) if value > 0 else None
+
+
 def top_vendors(db, level, first, last):
     if level not in db.contract_years:
         return None
-    rows = db.rows("contracts_top_vendors", {"level": level, "first": first, "last": last})
+    scope = {"level": level, "first": first, "last": last}
+    unnamed = db.rows("contracts_not_stated", scope)[0]
     rows = [
         bar(
             row["vendor"],
             cad(row["value"]),
             level,
-            f"{row['contracts']:,} contract{'s' if row['contracts'] != 1 else ''}",
+            counted(row["contracts"], "contract"),
         )
-        for row in rows
+        for row in db.rows("contracts_top_vendors", scope)
         if row["value"] and row["value"] > 0
     ]
     caveat = (
@@ -446,7 +485,13 @@ def top_vendors(db, level, first, last):
         if level == "federal"
         else ""
     )
-    block = ranked(rows, "cad", years_label(first, last), refs(db, level, caveat))
+    block = ranked(
+        rows,
+        "cad",
+        years_label(first, last),
+        refs(db, level, caveat),
+        apart=no_name("Vendor not stated", unnamed["value"], counted(unnamed["contracts"], "contract")),
+    )
     text = f"{{name}} holds {{value}} in {GOVERNMENTS[level].mid_name} contracts signed {{period}}, the most of any vendor"
     return titled(block, say.top_bar(block, text))
 
@@ -502,7 +547,8 @@ def organizations(db, window, levels):
             for ref in refs(
                 db,
                 level,
-                f"Contracts signed {label}. Growth compares the value now with the value at award."
+                f"Contracts signed {label}. Growth compares the value now with the value at award. Vendors' shares are of the contracts "
+                "that name a vendor."
                 if level == "federal"
                 else f"Contracts signed {years_label(window['first_toronto'], window['last_toronto'])}. Divisions that were "
                 "renamed appear under each name. Changes after award are not published.",
@@ -567,6 +613,7 @@ def growth_chart(grown):
 
 
 def largest(db, all_refs):
+    db.setup("possible_duplicates")
     count = db.con.execute("SELECT count(*) FROM contracts").fetchone()[0]
     return table(
         [
@@ -581,6 +628,7 @@ def largest(db, all_refs):
                 "original_value": cad(row["original_value"]),
                 "procurement_method": row["procurement_method"],
                 "number_of_bids": row["number_of_bids"] or None,
+                "possible_duplicate_of": row["possible_duplicate_of"],
             }
             for row in db.rows("contracts_largest")
         ],
@@ -633,6 +681,7 @@ def grant_sections(db):
         return db.ref(federal, year_end(last), caveat)
 
     ranks = {}
+    unnamed = db.rows("grants_not_stated", period)[0] if period else {"grants": 0, "value": 0}
     for key, column, caveat in (
         ("grants_by_organization", "organization", None),
         (
@@ -660,7 +709,7 @@ def grant_sections(db):
                         row["label"],
                         cad(row["value"]),
                         None,
-                        f"{row['grants']:,} agreement{'s' if row['grants'] != 1 else ''}",
+                        counted(row["grants"], "agreement"),
                     )
                     for row in rows
                     if row["value"] > 0
@@ -668,6 +717,11 @@ def grant_sections(db):
                 "cad",
                 years_label(complete_from, last),
                 [federal_ref(caveat)],
+                apart=no_name(
+                    "Recipient not stated", unnamed["value"], counted(unnamed["grants"], "agreement")
+                )
+                if key == "top_recipients"
+                else None,
             )
             if rows
             else None
@@ -680,6 +734,7 @@ def grant_sections(db):
         yearly["federal"],
         lambda _: federal_ref(),
     )
+    db.setup("possible_duplicates")
     sources = ([federal_ref()] if last else []) + (
         [db.ref(city, year_end(max(yearly["toronto"])))] if yearly["toronto"] else []
     )
@@ -694,6 +749,7 @@ def grant_sections(db):
                 block, "federal", "Federal grants agreed in {period} were worth {value}"
             ),
             incomplete_before=complete_from if last else None,
+            incomplete_series="federal",  # the City's list has no such gap
         ),
         **ranks,
         "grants": table(
@@ -707,6 +763,7 @@ def grant_sections(db):
                     "recipient_province": row["recipient_province"],
                     "agreement_date": iso(row["agreement_date"]),
                     "value": cad(row["value"]),
+                    "possible_duplicate_of": row["possible_duplicate_of"],
                 }
                 for row in db.rows("grants_largest")
             ],
@@ -735,6 +792,12 @@ def notes(db):
             "Some contracts are missing a value at award",
             "Growth after award is worked out only where both figures were published.",
             "growth_chart",
+        ),
+        note(
+            "Some grants and contracts may be listed twice",
+            "Records that share their organization, name, day and amount under different references are marked. Nothing in the files "
+            "proves that they are one agreement, so all are counted. They are listed at the foot of the page.",
+            "grants",
         ),
         note(
             "Grants before 2018 are incomplete",

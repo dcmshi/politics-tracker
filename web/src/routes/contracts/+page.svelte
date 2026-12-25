@@ -11,8 +11,9 @@
 	import PageShell from '#lib/components/PageShell.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import { filterRows, levelsIn } from '#lib/data/levels.ts';
+	import { loadFile } from '#lib/data/load.ts';
 	import { METHOD_LABEL } from '#lib/data/methods.ts';
-	import type { ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level, SmallContractRow } from '#lib/data/types.ts';
+	import type { ContractOrgRow, ContractRow, GrantRow, GrowthRow, Level, PossibleDuplicateRow, SmallContractRow } from '#lib/data/types.ts';
 	let { data } = $props();
 
 	let level = $state<Level | 'all'>('all');
@@ -30,7 +31,8 @@
 			label: 'How awarded',
 			map: METHOD_LABEL
 		},
-		{ key: 'number_of_bids', label: 'Bids', format: 'count' }
+		{ key: 'number_of_bids', label: 'Bids', format: 'count' },
+		{ key: 'possible_duplicate_of', label: 'May be the same as', optional: true }
 	];
 	const organizationColumns: Column<ContractOrgRow>[] = [
 		{ key: 'organization', label: 'Organization', wide: true },
@@ -68,7 +70,19 @@
 		{ key: 'program', label: 'Program', wide: true },
 		{ key: 'recipient', label: 'Recipient' },
 		{ key: 'recipient_province', label: 'Province' },
-		{ key: 'value', label: 'Value', format: 'cad' }
+		{ key: 'value', label: 'Value', format: 'cad' },
+		{ key: 'possible_duplicate_of', label: 'May be the same as', optional: true }
+	];
+	const duplicateColumns: Column<PossibleDuplicateRow>[] = [
+		{ key: 'kind', label: 'Kind', map: { grants: 'Grant', contracts: 'Contract' } },
+		{ key: 'level', label: 'Government', format: 'level' },
+		{ key: 'organization', label: 'Organization', wide: true },
+		{ key: 'name', label: 'Recipient or vendor' },
+		{ key: 'date', label: 'Starts or signed', format: 'date' },
+		{ key: 'agreed', label: 'Amount they share', format: 'cad' },
+		{ key: 'records', label: 'Records', format: 'count' },
+		{ key: 'repeated', label: 'Counted beyond the largest', format: 'cad' },
+		{ key: 'references', label: 'Publisher’s references', wide: true }
 	];
 </script>
 
@@ -184,5 +198,18 @@
 			<Browse title="Federal purchases of $10,000 or less" data={d.small_contracts} columns={smallColumns} searchLabel="Search organization" />
 			<Browse title="Grants" data={d.grants} rows={filterRows(d.grants?.rows, level)} columns={grantColumns} searchLabel="Search recipient or program" />
 		</Section>
+		{#if d.record_lists.possible_duplicates}
+			<Section
+				title="Possibly listed twice"
+				intro="Grants and contracts that share their organization, name, day and amount under different references. They may be one agreement listed twice, or separate ones that happen to match: nothing in the files says which. All of them are counted in the figures on this page."
+			>
+				<Browse
+					title="Records that match another"
+					remote={{ count: d.record_lists.possible_duplicates, load: () => loadFile({ sample: data.result.status === 'sample' }, 'contracts/possible_duplicates') }}
+					columns={duplicateColumns}
+					searchLabel="Search organization, name or reference"
+				/>
+			</Section>
+		{/if}
 	{/snippet}
 </PageShell>

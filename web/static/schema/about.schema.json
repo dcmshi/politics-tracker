@@ -222,6 +222,10 @@
 					"type": "string",
 					"description": "Core table it fills, e.g. \"spending\"."
 				},
+				"holds": {
+					"type": "string",
+					"description": "What that table holds, in words."
+				},
 				"granularity": {
 					"type": "string"
 				},
@@ -300,6 +304,7 @@
 				"name",
 				"level",
 				"core_table",
+				"holds",
 				"granularity",
 				"licence",
 				"attribution",

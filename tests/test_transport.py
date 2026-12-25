@@ -284,7 +284,7 @@ def test_organizations_of_one_source_and_measure(con, query):
                      ('a', 'Health', 'actual', 50),
                      ('b', 'Transportation and infrastructure', 'actual', 7)) t(source, sector, measure, amount)
     """)
-    found = query("transport_organizations", source="a", measure="actual")
+    found = query("transport_organizations", source="a", measure="actual", leaves_out=["Amortization"])
     assert found == [{"year_start": date(2025, 4, 1), "organization": "Ferries", "amount": 7.0}]
 
 

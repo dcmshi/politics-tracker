@@ -530,5 +530,10 @@ def test_every_source_is_described(module):
 @pytest.mark.parametrize("query", sorted(path.name for path in QUERIES.glob("finances_*.sql")))
 def test_query_runs_on_an_empty_database(con, query):
     text = (QUERIES / query).read_text(encoding="utf-8")
-    params = {"source": "city_finances.debt", "statement": None} if "$source" in text else {}
+    # The one of these tables that no core table repeats.
+    con.execute(
+        "CREATE TABLE raw.fiscal_reference_tables (fiscal_year VARCHAR, table_number INTEGER, item VARCHAR, value DOUBLE)"
+    )
+    every = {"source": "city_finances.debt", "statement": None}
+    params = {name: value for name, value in every.items() if f"${name}" in text}
     assert con.execute(text, params).fetchall() == []

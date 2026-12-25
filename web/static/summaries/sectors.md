@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/sectors/
 - Data (JSON): https://public-money-tracker.onrender.com/data/sectors.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/sectors.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-03-31. Each section gives its own date.
 
 **Largest sector per person: Federal, social services and housing ($4,937); Ontario, health ($5,688); Toronto, social services and housing ($1,526).**
@@ -62,6 +62,7 @@ Federal spending in total, counted each way. These are the same subject, never t
 | all federal costs, monthly accounts | 2025-26 | $555,295,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
 Federal spending on social services and housing, counted each way. These are the same subject, never to be added:
 
@@ -84,6 +85,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $228,689,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 Ontario spending on health, counted each way. These are the same subject, never to be added:
 

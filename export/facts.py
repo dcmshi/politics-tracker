@@ -4,18 +4,69 @@ A caveat in export/sources.py names a placeholder; the function here works it ou
 sentence changes with the data. One that has nothing to report gives "".
 """
 
-from export.common import dollars, percent, year_label, year_ranges
-from export.config import CONTRACTS_FROM, DISCLOSED_ABOVE
+from collections.abc import Callable
+from functools import partial
+
+from export.common import counted, dollars, percent, period_words, year_label, year_ranges
+from export.config import CONTRACTS_FROM, DISCLOSED_ABOVE, DUPLICATE_MIN_VALUE
 from export.counts import central_contracts
+from export.headlines import money
 
 
-def duplicates(db):
-    row = db.rows("facts_grants")[0]
-    if not row["repeats"]:
+def possible_duplicates(db):
+    """Every group of records that may be one agreement listed twice, the most repeated money first."""
+    db.setup("possible_duplicates")
+    return db.rows("possible_duplicates")
+
+
+def repeated(db, kind, level):
+    """(records beyond the first of each group, what they add up to) for "grants" or "contracts"."""
+    groups = [row for row in db.once(possible_duplicates) if (row["kind"], row["level"]) == (kind, level)]
+    return sum(row["records"] - 1 for row in groups), sum(row["repeated"] for row in groups)
+
+
+def possible_duplicate_grants(db):
+    """Federal grants only: Toronto's have no reference that could differ."""
+    count, value = repeated(db, "grants", "federal")
+    smaller = db.rows("facts_grants")[0]
+    parts = []
+    if count:
+        parts.append(
+            f"{counted(count, 'agreement')} of {dollars(DUPLICATE_MIN_VALUE)} or more, worth {money(value)}, with the department, recipient, "
+            "start date and value of another under a different reference"
+        )
+    if smaller["repeats"]:
+        parts.append(
+            f"{counted(smaller['repeats'], 'smaller agreement')}, worth {money(smaller['value'])}, repeating another in every detail"
+        )
+    if not parts:
         return ""
     return (
-        f"{row['repeats']:,} agreements worth {dollars(row['value'])} repeat another in department, program, recipient, dates, "
-        "amount and description, under a different id. They are counted, so totals may be too high by up to that much."
+        f"Counted, but possibly listed twice: {'; and '.join(parts)}. Nothing in the file proves it. Totals may be too high by up to "
+        "that much."
+    )
+
+
+def possible_duplicate_contracts(db, level):
+    count, value = repeated(db, "contracts", level)
+    if not count:
+        return ""
+    return (
+        f"Counted, but possibly listed twice: {counted(count, 'contract')}, worth {money(value)}, with the organization, vendor, day of signing "
+        f"and value at award ({dollars(DUPLICATE_MIN_VALUE)} or more) of another under a different number. Some are separate orders "
+        "signed on one day."
+    )
+
+
+def not_stated(db, source, table, column, amount, words):
+    """How many of a source's records give no name. ``words`` is (what the records are, what the name is of)."""
+    row = db.rows("facts_not_stated", {"source": source}, table=table, column=column, amount=amount)[0]
+    if not row["records"]:
+        return ""
+    record, noun = words
+    return (
+        f"{counted(row['records'], record)}, worth {money(row['amount'])}, without a {noun}'s name: the publisher withholds it or left it "
+        f"out. They are in the totals, but in no ranking or share of {noun}s."
     )
 
 
@@ -30,8 +81,34 @@ def method_unknown(db):
 
 
 def undated(db):
-    share = db.rows("facts_council_votes")[0]["undated"]
-    return f"{percent(share)} of votes have no date, most of them older ones." if share else ""
+    """How many council votes are published without a date, and how their dates were found."""
+    empty = "(SELECT NULL AS vote_id, NULL AS agenda_item WHERE false)"
+    details, meetings = "raw.toronto_vote_details", "raw.toronto_item_meetings"
+    db.setup("dated_votes")
+    row = db.rows(
+        "facts_council_votes",
+        vote_details=details if details in db.tables else empty,
+        meetings=meetings
+        if meetings in db.tables
+        else "(SELECT NULL AS term, NULL AS body, NULL AS agenda_item, NULL AS basis, NULL::DATE AS first_day, "
+        "NULL::DATE AS last_day WHERE false)",
+    )[0]
+    if not row["undated"]:
+        return ""
+    text = f"{percent(row['undated'] / row['votes'])} of votes are published without a date, most of them older ones."
+    if row["by_meeting"]:
+        text += (
+            f" For {row['by_meeting']:,} of them the item's number names the meeting that voted, so its first day is given; a meeting can "
+            "last several days."
+        )
+    if row["likely"]:
+        text += f" For {row['likely']:,} more the next council meeting is given as the likely date"
+        text += (
+            f", which is right for {percent(row['guess_right'])} of the votes that do have one."
+            if row["guess_right"]
+            else "."
+        )
+    return text
 
 
 def city_wide(db):
@@ -110,11 +187,55 @@ def lobbying_ontario_read(db):
     )
 
 
-FACTS = {
+VENDORS = {"table": "core.contracts", "column": "vendor", "amount": "value", "words": ("contract", "vendor")}
+RECIPIENTS = {
+    "table": "core.grants",
+    "column": "recipient",
+    "amount": "value",
+    "words": ("grant", "recipient"),
+}
+PAYEES = {"table": "core.payments", "column": "payee", "amount": "amount", "words": ("line", "payee")}
+
+
+def purchases_gap(db):
+    """How much of MPs' published totals their lines add up to, and in which quarters they fall short."""
+    from export.pages.member_records import coverage, is_short  # which uses this module's caller
+
+    found = {kind: days for (role, kind), days in db.once(coverage).items() if role == "mp"}
+    total = sum(published for days in found.values() for _, published in days.values())
+    if not total:
+        return ""
+    share = sum(lines for days in found.values() for lines, _ in days.values()) / total
+    if share >= 0.9995:
+        return "They add up to those totals."
+    short = sorted({day for kind, days in found.items() for day in days if is_short(db, "mp", kind, day)})
+    where = (
+        f" Nearly all that is missing is in {', '.join(period_words(day, 'quarter') for day in short)}."
+        if short
+        else ""
+    )
+    return f"They add up to {share:.1%} of those totals.{where}"
+
+
+def senate_gap(db):
+    """How much of senators' published travel their itemized trips add up to."""
+    from export.pages.member_records import coverage
+
+    days = db.once(coverage).get(("senator", "travel"), {})
+    total = sum(published for _, published in days.values())
+    if not total:
+        return ""
+    share = sum(lines for lines, _ in days.values()) / total
+    return f"The trips listed add up to {percent(share)} of the travel in senators' quarterly totals; the rest is not itemized."
+
+
+FACTS: dict[str, Callable[..., str]] = {
     fact.__name__: fact
     for fact in (
+        purchases_gap,
+        senate_gap,
         lobbying_ontario_read,
-        duplicates,
+        possible_duplicate_grants,
         method_unknown,
         undated,
         city_wide,
@@ -122,4 +243,26 @@ FACTS = {
         central_undated,
         central_overlap,
     )
+}
+FACTS |= {
+    f"possible_duplicate_contracts_{level}": partial(possible_duplicate_contracts, level=level)
+    for level in ("federal", "toronto")
+}
+FACTS |= {
+    # "no_name_federal_contracts" and so on, from the source's key.
+    f"no_name_{source.replace('.', '_')}": partial(not_stated, source=source, **kind)
+    for kind, sources in (
+        (VENDORS, ("federal.contracts", "toronto.awarded_contracts", "toronto.non_competitive_contracts")),
+        (RECIPIENTS, ("federal.grants", "toronto.community_grants")),
+        (
+            PAYEES,
+            (
+                "public_accounts.transfer_payments",
+                "public_accounts.professional_services",
+                "ontario.payments",
+                "toronto.consulting",
+            ),
+        ),
+    )
+    for source in sources
 }

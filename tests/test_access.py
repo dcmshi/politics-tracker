@@ -19,7 +19,7 @@ STATIC = ROOT / "web" / "static"
 # Fields of a page that its summary prints in their own way, or that only the charts need.
 HANDLED = {
     "meta", "answer", "answer_counted", "stats", "notes", "differences", "level",
-    "programs_budget_label", "panel_headlines", "marked_years", "public_salaries", "annual_accounts",
+    "programs_budget_label", "panel_headlines", "marked_years", "public_salaries", "annual_accounts", "record_lists",
 }  # fmt: skip
 
 
@@ -71,6 +71,7 @@ def test_committed_summary_is_made_from_the_committed_data(name):
         if item["value"] is not None:
             shown = {
                 "cad": f"${abs(item['value']):,.0f}",
+                "cad_each": f"${abs(item['value']):,.2f}",
                 "percent": f"{item['value']:.1%}",
                 "count": f"{item['value']:,}",
             }

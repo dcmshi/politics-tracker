@@ -1,0 +1,1285 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"stats": [
+		{
+			"key": "parties",
+			"label": "Sample contributions to parties",
+			"value": 60000000,
+			"unit": "cad",
+			"period_label": "2025",
+			"prior_value": 50000000,
+			"prior_label": "2024",
+			"source": {
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			},
+			"wholes": []
+		}
+	],
+	"party_ranking": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample Party A",
+				"value": 30000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample Party B",
+				"value": 15000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample Party C",
+				"value": 10000000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"parties_over_time": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "party_0",
+				"label": "Sample Party A",
+				"points": [
+					[
+						"2011-01-01",
+						33781000
+					],
+					[
+						"2012-01-01",
+						25342000
+					],
+					[
+						"2013-01-01",
+						29751000
+					],
+					[
+						"2014-01-01",
+						32944000
+					],
+					[
+						"2015-01-01",
+						38271000
+					],
+					[
+						"2016-01-01",
+						32542000
+					],
+					[
+						"2017-01-01",
+						31735000
+					],
+					[
+						"2018-01-01",
+						32365000
+					],
+					[
+						"2019-01-01",
+						30028000
+					],
+					[
+						"2020-01-01",
+						32196000
+					],
+					[
+						"2021-01-01",
+						25877000
+					],
+					[
+						"2022-01-01",
+						38168000
+					],
+					[
+						"2023-01-01",
+						33743000
+					],
+					[
+						"2024-01-01",
+						31330000
+					],
+					[
+						"2025-01-01",
+						37203000
+					]
+				]
+			},
+			{
+				"key": "party_1",
+				"label": "Sample Party B",
+				"points": [
+					[
+						"2011-01-01",
+						16166000
+					],
+					[
+						"2012-01-01",
+						11766000
+					],
+					[
+						"2013-01-01",
+						16060000
+					],
+					[
+						"2014-01-01",
+						16797000
+					],
+					[
+						"2015-01-01",
+						16138000
+					],
+					[
+						"2016-01-01",
+						11239000
+					],
+					[
+						"2017-01-01",
+						18036000
+					],
+					[
+						"2018-01-01",
+						12228000
+					],
+					[
+						"2019-01-01",
+						12614000
+					],
+					[
+						"2020-01-01",
+						13621000
+					],
+					[
+						"2021-01-01",
+						16611000
+					],
+					[
+						"2022-01-01",
+						13957000
+					],
+					[
+						"2023-01-01",
+						19252000
+					],
+					[
+						"2024-01-01",
+						17400000
+					],
+					[
+						"2025-01-01",
+						15904000
+					]
+				]
+			},
+			{
+				"key": "others",
+				"label": "All other parties",
+				"points": [
+					[
+						"2011-01-01",
+						5472000
+					],
+					[
+						"2012-01-01",
+						4232000
+					],
+					[
+						"2013-01-01",
+						6467000
+					],
+					[
+						"2014-01-01",
+						4379000
+					],
+					[
+						"2015-01-01",
+						5404000
+					],
+					[
+						"2016-01-01",
+						4131000
+					],
+					[
+						"2017-01-01",
+						4939000
+					],
+					[
+						"2018-01-01",
+						3674000
+					],
+					[
+						"2019-01-01",
+						5123000
+					],
+					[
+						"2020-01-01",
+						5198000
+					],
+					[
+						"2021-01-01",
+						6107000
+					],
+					[
+						"2022-01-01",
+						3996000
+					],
+					[
+						"2023-01-01",
+						5966000
+					],
+					[
+						"2024-01-01",
+						4053000
+					],
+					[
+						"2025-01-01",
+						3609000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"recipient_types": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "party",
+				"label": "Parties",
+				"points": [
+					[
+						"2011-01-01",
+						43082000
+					],
+					[
+						"2012-01-01",
+						36167000
+					],
+					[
+						"2013-01-01",
+						59789000
+					],
+					[
+						"2014-01-01",
+						52002000
+					],
+					[
+						"2015-01-01",
+						41449000
+					],
+					[
+						"2016-01-01",
+						44020000
+					],
+					[
+						"2017-01-01",
+						46203000
+					],
+					[
+						"2018-01-01",
+						49318000
+					],
+					[
+						"2019-01-01",
+						59236000
+					],
+					[
+						"2020-01-01",
+						57631000
+					],
+					[
+						"2021-01-01",
+						43457000
+					],
+					[
+						"2022-01-01",
+						45466000
+					],
+					[
+						"2023-01-01",
+						46388000
+					],
+					[
+						"2024-01-01",
+						61861000
+					],
+					[
+						"2025-01-01",
+						41427000
+					]
+				]
+			},
+			{
+				"key": "riding_association",
+				"label": "Riding associations",
+				"points": [
+					[
+						"2011-01-01",
+						12811000
+					],
+					[
+						"2012-01-01",
+						12519000
+					],
+					[
+						"2013-01-01",
+						16934000
+					],
+					[
+						"2014-01-01",
+						10959000
+					],
+					[
+						"2015-01-01",
+						11754000
+					],
+					[
+						"2016-01-01",
+						12622000
+					],
+					[
+						"2017-01-01",
+						19051000
+					],
+					[
+						"2018-01-01",
+						17117000
+					],
+					[
+						"2019-01-01",
+						14959000
+					],
+					[
+						"2020-01-01",
+						13402000
+					],
+					[
+						"2021-01-01",
+						19071000
+					],
+					[
+						"2022-01-01",
+						16379000
+					],
+					[
+						"2023-01-01",
+						15473000
+					],
+					[
+						"2024-01-01",
+						14369000
+					],
+					[
+						"2025-01-01",
+						18952000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"donors_to_parties": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"events": [],
+		"series": [
+			{
+				"key": "individual",
+				"label": "People",
+				"points": [
+					[
+						"2011-01-01",
+						40106000
+					],
+					[
+						"2012-01-01",
+						35062000
+					],
+					[
+						"2013-01-01",
+						33915000
+					],
+					[
+						"2014-01-01",
+						43496000
+					],
+					[
+						"2015-01-01",
+						48726000
+					],
+					[
+						"2016-01-01",
+						51740000
+					],
+					[
+						"2017-01-01",
+						50148000
+					],
+					[
+						"2018-01-01",
+						43388000
+					],
+					[
+						"2019-01-01",
+						49332000
+					],
+					[
+						"2020-01-01",
+						30679000
+					],
+					[
+						"2021-01-01",
+						37159000
+					],
+					[
+						"2022-01-01",
+						47826000
+					],
+					[
+						"2023-01-01",
+						49073000
+					],
+					[
+						"2024-01-01",
+						47059000
+					],
+					[
+						"2025-01-01",
+						29112000
+					]
+				]
+			},
+			{
+				"key": "business",
+				"label": "Businesses",
+				"points": [
+					[
+						"2011-01-01",
+						12252000
+					],
+					[
+						"2012-01-01",
+						10762000
+					],
+					[
+						"2013-01-01",
+						8218000
+					],
+					[
+						"2014-01-01",
+						7403000
+					],
+					[
+						"2015-01-01",
+						10865000
+					],
+					[
+						"2016-01-01",
+						11755000
+					],
+					[
+						"2017-01-01",
+						9865000
+					],
+					[
+						"2018-01-01",
+						9233000
+					],
+					[
+						"2019-01-01",
+						11803000
+					],
+					[
+						"2020-01-01",
+						11281000
+					],
+					[
+						"2021-01-01",
+						7737000
+					],
+					[
+						"2022-01-01",
+						7729000
+					],
+					[
+						"2023-01-01",
+						8204000
+					],
+					[
+						"2024-01-01",
+						9360000
+					],
+					[
+						"2025-01-01",
+						12987000
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"donors_to_candidates": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"events": [],
+		"series": [
+			{
+				"key": "individual",
+				"label": "People",
+				"points": [
+					[
+						"2011-01-01",
+						9362000
+					],
+					[
+						"2012-01-01",
+						11654000
+					],
+					[
+						"2013-01-01",
+						10578000
+					],
+					[
+						"2014-01-01",
+						8731000
+					],
+					[
+						"2015-01-01",
+						8083000
+					],
+					[
+						"2016-01-01",
+						12631000
+					],
+					[
+						"2017-01-01",
+						8569000
+					],
+					[
+						"2018-01-01",
+						7644000
+					],
+					[
+						"2019-01-01",
+						7122000
+					],
+					[
+						"2020-01-01",
+						11709000
+					],
+					[
+						"2021-01-01",
+						11122000
+					],
+					[
+						"2022-01-01",
+						10650000
+					],
+					[
+						"2023-01-01",
+						12084000
+					],
+					[
+						"2024-01-01",
+						10586000
+					],
+					[
+						"2025-01-01",
+						8128000
+					]
+				]
+			},
+			{
+				"key": "business",
+				"label": "Businesses",
+				"points": [
+					[
+						"2011-01-01",
+						4626000
+					],
+					[
+						"2012-01-01",
+						4921000
+					],
+					[
+						"2013-01-01",
+						3815000
+					],
+					[
+						"2014-01-01",
+						3237000
+					],
+					[
+						"2015-01-01",
+						3208000
+					],
+					[
+						"2016-01-01",
+						4374000
+					],
+					[
+						"2017-01-01",
+						4561000
+					],
+					[
+						"2018-01-01",
+						4966000
+					],
+					[
+						"2019-01-01",
+						4206000
+					],
+					[
+						"2020-01-01",
+						3898000
+					],
+					[
+						"2021-01-01",
+						3867000
+					],
+					[
+						"2022-01-01",
+						3276000
+					],
+					[
+						"2023-01-01",
+						5182000
+					],
+					[
+						"2024-01-01",
+						4829000
+					],
+					[
+						"2025-01-01",
+						4713000
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"gift_sizes": {
+		"headline": null,
+		"period_label": "2025",
+		"rows": [
+			{
+				"party": "Sample Party A",
+				"up_to_200": 9000000,
+				"up_to_500": 6000000,
+				"up_to_1000": 3000000,
+				"above_1000": 8000000
+			},
+			{
+				"party": "Sample Party B",
+				"up_to_200": 9000000,
+				"up_to_500": 6000000,
+				"up_to_1000": 3000000,
+				"above_1000": 8000000
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"top_ridings": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample Riding 1",
+				"value": 500000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample Riding 2",
+				"value": 250000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Elections Canada, contributions",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of contributions",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"record_lists": {
+		"ridings": 1
+	},
+	"public_support": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "election_costs",
+				"label": "Election costs paid back",
+				"points": [
+					[
+						"2011-01-01",
+						30763000
+					],
+					[
+						"2012-01-01",
+						37976000
+					],
+					[
+						"2013-01-01",
+						51714000
+					],
+					[
+						"2014-01-01",
+						49014000
+					],
+					[
+						"2015-01-01",
+						33292000
+					],
+					[
+						"2016-01-01",
+						48199000
+					],
+					[
+						"2017-01-01",
+						50800000
+					],
+					[
+						"2018-01-01",
+						46618000
+					],
+					[
+						"2019-01-01",
+						48840000
+					],
+					[
+						"2020-01-01",
+						49269000
+					],
+					[
+						"2021-01-01",
+						33749000
+					],
+					[
+						"2022-01-01",
+						44464000
+					],
+					[
+						"2023-01-01",
+						48644000
+					],
+					[
+						"2024-01-01",
+						30550000
+					],
+					[
+						"2025-01-01",
+						32721000
+					]
+				]
+			},
+			{
+				"key": "allowance",
+				"label": "Allowance to parties",
+				"points": [
+					[
+						"2011-01-01",
+						18805000
+					],
+					[
+						"2012-01-01",
+						16455000
+					],
+					[
+						"2013-01-01",
+						15114000
+					],
+					[
+						"2014-01-01",
+						14600000
+					],
+					[
+						"2015-01-01",
+						14333000
+					],
+					[
+						"2016-01-01",
+						25143000
+					],
+					[
+						"2017-01-01",
+						22849000
+					],
+					[
+						"2018-01-01",
+						22644000
+					],
+					[
+						"2019-01-01",
+						24948000
+					],
+					[
+						"2020-01-01",
+						15728000
+					],
+					[
+						"2021-01-01",
+						17740000
+					],
+					[
+						"2022-01-01",
+						22407000
+					],
+					[
+						"2023-01-01",
+						14392000
+					],
+					[
+						"2024-01-01",
+						23856000
+					],
+					[
+						"2025-01-01",
+						17011000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"tax_credit": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "credit",
+				"label": "Sample tax credit",
+				"points": [
+					[
+						"2011-01-01",
+						36845000
+					],
+					[
+						"2012-01-01",
+						32752000
+					],
+					[
+						"2013-01-01",
+						44985000
+					],
+					[
+						"2014-01-01",
+						40941000
+					],
+					[
+						"2015-01-01",
+						26547000
+					],
+					[
+						"2016-01-01",
+						28149000
+					],
+					[
+						"2017-01-01",
+						29022000
+					],
+					[
+						"2018-01-01",
+						41121000
+					],
+					[
+						"2019-01-01",
+						37870000
+					],
+					[
+						"2020-01-01",
+						38290000
+					],
+					[
+						"2021-01-01",
+						42570000
+					],
+					[
+						"2022-01-01",
+						36184000
+					],
+					[
+						"2023-01-01",
+						40579000
+					],
+					[
+						"2024-01-01",
+						28477000
+					],
+					[
+						"2025-01-01",
+						26161000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of GC InfoBase",
+				"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ontario_support": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "party_0",
+				"label": "Sample Party A",
+				"points": [
+					[
+						"2011-01-01",
+						4279000
+					],
+					[
+						"2012-01-01",
+						3874000
+					],
+					[
+						"2013-01-01",
+						5618000
+					],
+					[
+						"2014-01-01",
+						5746000
+					],
+					[
+						"2015-01-01",
+						4699000
+					],
+					[
+						"2016-01-01",
+						5467000
+					],
+					[
+						"2017-01-01",
+						5208000
+					],
+					[
+						"2018-01-01",
+						6484000
+					],
+					[
+						"2019-01-01",
+						5005000
+					],
+					[
+						"2020-01-01",
+						4082000
+					],
+					[
+						"2021-01-01",
+						5748000
+					],
+					[
+						"2022-01-01",
+						5321000
+					],
+					[
+						"2023-01-01",
+						5806000
+					],
+					[
+						"2024-01-01",
+						5789000
+					],
+					[
+						"2025-01-01",
+						5312000
+					]
+				]
+			},
+			{
+				"key": "party_1",
+				"label": "Sample Party B",
+				"points": [
+					[
+						"2011-01-01",
+						4701000
+					],
+					[
+						"2012-01-01",
+						4145000
+					],
+					[
+						"2013-01-01",
+						3148000
+					],
+					[
+						"2014-01-01",
+						4673000
+					],
+					[
+						"2015-01-01",
+						5103000
+					],
+					[
+						"2016-01-01",
+						4820000
+					],
+					[
+						"2017-01-01",
+						4142000
+					],
+					[
+						"2018-01-01",
+						5189000
+					],
+					[
+						"2019-01-01",
+						3994000
+					],
+					[
+						"2020-01-01",
+						5180000
+					],
+					[
+						"2021-01-01",
+						4061000
+					],
+					[
+						"2022-01-01",
+						4530000
+					],
+					[
+						"2023-01-01",
+						4582000
+					],
+					[
+						"2024-01-01",
+						4274000
+					],
+					[
+						"2025-01-01",
+						3369000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"lobbying": {
+		"headline": null,
+		"unit": "count",
+		"period_label": "Sample day",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample consultants",
+				"value": 3000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample staff",
+				"value": 1500,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"missing": [
+		{
+			"source": "Sample missing register",
+			"level": "Ontario",
+			"status": "blocked",
+			"reason": "Made-up reason.",
+			"checked": "2026-12-23"
+		}
+	],
+	"notes": [
+		{
+			"title": "Sample note",
+			"text": "A made-up caution, to show the layout.",
+			"about": null
+		}
+	],
+	"answer": null,
+	"answer_counted": null
+}

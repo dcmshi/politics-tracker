@@ -43,7 +43,11 @@ const SERIES_TOKEN: Record<string, string> = {
 	advance_notice: 'pair-1',
 	unknown: 'quiet',
 	indexed: 'mark',
-	listed: 'pair-2'
+	listed: 'pair-2',
+	// How long a tax has been owed: the oldest wears the accent.
+	over_5_years: 'mark',
+	'1_to_5_years': 'pair-1',
+	under_1_year: 'pair-2'
 };
 /** For series named nowhere above, by position. */
 const FALLBACK = ['mark', 'pair-1', 'pair-2', 'quiet'];

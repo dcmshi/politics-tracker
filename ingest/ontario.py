@@ -10,6 +10,7 @@ from pathlib import Path
 import openpyxl
 
 from ingest.common import RAW_DIR, first_match, raw_files, replace_source, sql_path
+from ingest.names import stated_name, without_markup
 
 # --- Helpers ------------------------------------------------------------------
 
@@ -53,6 +54,10 @@ def money(text):
     """'$1,234.50', '(1,234)' or '1234.5' as a float; blank, a dash or N/A as None."""
     if text is None or isinstance(text, (int, float)):
         return text
+    try:
+        return float(text)  # as most are written; the rest of this is slow for millions of salaries
+    except ValueError:
+        pass
     # "$128,059,85" is a published typo for "$128,059.85".
     cleaned = re.sub(r",(\d\d)$", r".\1", text.strip())
     cleaned = re.sub(r"[$,\s\u00a0]", "", cleaned)
@@ -65,7 +70,7 @@ def money(text):
 
 def clean(text):
     """Trim and collapse whitespace (headers and names contain line breaks)."""
-    return re.sub(r"\s+", " ", str(text)).strip() if text is not None else ""
+    return " ".join(str(text).split()) if text is not None else ""
 
 
 # --- Sunshine List ------------------------------------------------------------
@@ -434,7 +439,7 @@ def payment_rows(path):
             continue
         record["amount"] = money(record["amount"])
         # Some names keep the printed table's dot leaders ("Board………….").
-        record["recipient"] = re.sub(r"\s*\u2026+\.?$", "", record["recipient"])
+        record["recipient"] = without_markup(re.sub(r"\s*\u2026+\.?$", "", record["recipient"]))
         yield [fiscal_year, *(record.get(field) for field in PAYMENT_FIELDS), path.name]
 
 
@@ -464,11 +469,11 @@ def load_payments(con):
         con,
         "core.payments",
         "ontario.payments",
-        """
+        f"""
         SELECT 'ontario' AS level, fiscal_year,
                make_date(left(fiscal_year, 4)::INT, 4, 1) AS period_start,
                make_date(left(fiscal_year, 4)::INT + 1, 3, 31) AS period_end,
-               organization, payment_detail AS program, recipient AS payee,
+               organization, payment_detail AS program, {stated_name("recipient")} AS payee,
                CASE
                    WHEN category ILIKE 'Transfer Payment%' THEN 'transfer'
                    WHEN category ILIKE 'Statutory%' AND payment_detail ILIKE 'Transfer Payment%' THEN 'transfer'

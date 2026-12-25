@@ -3813,6 +3813,833 @@
 	},
 	"provincial_health": null,
 	"public_salaries": null,
+	"whole_accounts": null,
+	"debt": null,
+	"revenue_by_kind": null,
+	"money_flow": null,
+	"businesses": null,
+	"uncollected": null,
+	"tax_measures": null,
+	"crown_corporations": null,
+	"plan_by_type": null,
+	"school_boards": null,
+	"mid_year_requests": null,
+	"social_assistance": null,
+	"city_finances": {
+		"tax_levy": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "city_levy",
+					"label": "For the City",
+					"points": [
+						[
+							"2011-01-01",
+							3299900000
+						],
+						[
+							"2012-01-01",
+							3324600000
+						],
+						[
+							"2013-01-01",
+							3448800000
+						],
+						[
+							"2014-01-01",
+							3713100000
+						],
+						[
+							"2015-01-01",
+							3927300000
+						],
+						[
+							"2016-01-01",
+							3920900000
+						],
+						[
+							"2017-01-01",
+							4320300000
+						],
+						[
+							"2018-01-01",
+							4430800000
+						],
+						[
+							"2019-01-01",
+							4642500000
+						],
+						[
+							"2020-01-01",
+							5912800000
+						],
+						[
+							"2021-01-01",
+							5538400000
+						],
+						[
+							"2022-01-01",
+							5187400000
+						],
+						[
+							"2023-01-01",
+							5405800000
+						],
+						[
+							"2024-01-01",
+							5642500000
+						],
+						[
+							"2025-01-01",
+							6080600000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "city_levy",
+					"label": "For the City",
+					"points": [
+						[
+							"2011-01-01",
+							1706
+						],
+						[
+							"2012-01-01",
+							1661.83
+						],
+						[
+							"2013-01-01",
+							1666.8
+						],
+						[
+							"2014-01-01",
+							1735.08
+						],
+						[
+							"2015-01-01",
+							1774.38
+						],
+						[
+							"2016-01-01",
+							1712.8
+						],
+						[
+							"2017-01-01",
+							1824.75
+						],
+						[
+							"2018-01-01",
+							1809.42
+						],
+						[
+							"2019-01-01",
+							1833.07
+						],
+						[
+							"2020-01-01",
+							2257.3
+						],
+						[
+							"2021-01-01",
+							2044.32
+						],
+						[
+							"2022-01-01",
+							1851.32
+						],
+						[
+							"2023-01-01",
+							1865.35
+						],
+						[
+							"2024-01-01",
+							1882.53
+						],
+						[
+							"2025-01-01",
+							1961.48
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"tax_by_class": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "2025",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample homes",
+					"value": 3600000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample offices",
+					"value": 1800000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"debt": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "net_debt",
+					"label": "Net long-term debt",
+					"points": [
+						[
+							"2011-01-01",
+							5279200000
+						],
+						[
+							"2012-01-01",
+							5530900000
+						],
+						[
+							"2013-01-01",
+							5618900000
+						],
+						[
+							"2014-01-01",
+							5910500000
+						],
+						[
+							"2015-01-01",
+							6423900000
+						],
+						[
+							"2016-01-01",
+							6718000000
+						],
+						[
+							"2017-01-01",
+							6985400000
+						],
+						[
+							"2018-01-01",
+							7147300000
+						],
+						[
+							"2019-01-01",
+							7422800000
+						],
+						[
+							"2020-01-01",
+							9574600000
+						],
+						[
+							"2021-01-01",
+							8884100000
+						],
+						[
+							"2022-01-01",
+							8798700000
+						],
+						[
+							"2023-01-01",
+							8971200000
+						],
+						[
+							"2024-01-01",
+							9649600000
+						],
+						[
+							"2025-01-01",
+							9638600000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "net_debt",
+					"label": "Net long-term debt",
+					"points": [
+						[
+							"2011-01-01",
+							2729.27
+						],
+						[
+							"2012-01-01",
+							2764.66
+						],
+						[
+							"2013-01-01",
+							2715.6
+						],
+						[
+							"2014-01-01",
+							2761.9
+						],
+						[
+							"2015-01-01",
+							2902.36
+						],
+						[
+							"2016-01-01",
+							2934.68
+						],
+						[
+							"2017-01-01",
+							2950.4
+						],
+						[
+							"2018-01-01",
+							2918.77
+						],
+						[
+							"2019-01-01",
+							2930.86
+						],
+						[
+							"2020-01-01",
+							3655.24
+						],
+						[
+							"2021-01-01",
+							3279.27
+						],
+						[
+							"2022-01-01",
+							3140.15
+						],
+						[
+							"2023-01-01",
+							3095.65
+						],
+						[
+							"2024-01-01",
+							3219.43
+						],
+						[
+							"2025-01-01",
+							3109.23
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"debt_by_purpose": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "December 31, 2025",
+			"apart": null,
+			"rows": [
+				{
+					"label": "Sample transit",
+					"value": 3000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "Sample roads",
+					"value": 1500000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"reserves": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"events": [],
+			"series": [
+				{
+					"key": "part_1",
+					"label": "Set aside by law",
+					"points": [
+						[
+							"2011-01-01",
+							2699864311
+						],
+						[
+							"2012-01-01",
+							2821358205
+						],
+						[
+							"2013-01-01",
+							2948319324
+						],
+						[
+							"2014-01-01",
+							3080993694
+						],
+						[
+							"2015-01-01",
+							3219638410
+						],
+						[
+							"2016-01-01",
+							3364522139
+						],
+						[
+							"2017-01-01",
+							3515925635
+						],
+						[
+							"2018-01-01",
+							3674142288
+						],
+						[
+							"2019-01-01",
+							3839478691
+						],
+						[
+							"2020-01-01",
+							4012255233
+						],
+						[
+							"2021-01-01",
+							4192806718
+						],
+						[
+							"2022-01-01",
+							4381483020
+						],
+						[
+							"2023-01-01",
+							4578649756
+						],
+						[
+							"2024-01-01",
+							4784688995
+						],
+						[
+							"2025-01-01",
+							5000000000
+						]
+					]
+				},
+				{
+					"key": "part_2",
+					"label": "Reserve funds",
+					"points": [
+						[
+							"2011-01-01",
+							1349932156
+						],
+						[
+							"2012-01-01",
+							1410679103
+						],
+						[
+							"2013-01-01",
+							1474159662
+						],
+						[
+							"2014-01-01",
+							1540496847
+						],
+						[
+							"2015-01-01",
+							1609819205
+						],
+						[
+							"2016-01-01",
+							1682261069
+						],
+						[
+							"2017-01-01",
+							1757962817
+						],
+						[
+							"2018-01-01",
+							1837071144
+						],
+						[
+							"2019-01-01",
+							1919739346
+						],
+						[
+							"2020-01-01",
+							2006127616
+						],
+						[
+							"2021-01-01",
+							2096403359
+						],
+						[
+							"2022-01-01",
+							2190741510
+						],
+						[
+							"2023-01-01",
+							2289324878
+						],
+						[
+							"2024-01-01",
+							2392344498
+						],
+						[
+							"2025-01-01",
+							2500000000
+						]
+					]
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"companies": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "sample_hydro",
+					"label": "Sample hydro company",
+					"points": [
+						[
+							"2011-01-01",
+							150000000
+						],
+						[
+							"2012-01-01",
+							155000000
+						],
+						[
+							"2013-01-01",
+							160000000
+						],
+						[
+							"2014-01-01",
+							165000000
+						],
+						[
+							"2015-01-01",
+							170000000
+						],
+						[
+							"2016-01-01",
+							175000000
+						],
+						[
+							"2017-01-01",
+							180000000
+						],
+						[
+							"2018-01-01",
+							185000000
+						],
+						[
+							"2019-01-01",
+							190000000
+						],
+						[
+							"2020-01-01",
+							195000000
+						],
+						[
+							"2021-01-01",
+							200000000
+						],
+						[
+							"2022-01-01",
+							205000000
+						],
+						[
+							"2023-01-01",
+							210000000
+						],
+						[
+							"2024-01-01",
+							215000000
+						],
+						[
+							"2025-01-01",
+							220000000
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"staff": {
+			"headline": null,
+			"grain": "year",
+			"unit": "count",
+			"nominal": [
+				{
+					"key": "transit",
+					"label": "Sample transit",
+					"points": [
+						[
+							"2011-01-01",
+							16000
+						],
+						[
+							"2012-01-01",
+							16533
+						],
+						[
+							"2013-01-01",
+							17067
+						],
+						[
+							"2014-01-01",
+							17600
+						],
+						[
+							"2015-01-01",
+							18133
+						],
+						[
+							"2016-01-01",
+							18667
+						],
+						[
+							"2017-01-01",
+							19200
+						],
+						[
+							"2018-01-01",
+							19733
+						],
+						[
+							"2019-01-01",
+							20267
+						],
+						[
+							"2020-01-01",
+							20800
+						],
+						[
+							"2021-01-01",
+							21333
+						],
+						[
+							"2022-01-01",
+							21867
+						],
+						[
+							"2023-01-01",
+							22400
+						],
+						[
+							"2024-01-01",
+							22933
+						],
+						[
+							"2025-01-01",
+							23467
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"police": {
+			"headline": null,
+			"grain": "year",
+			"unit": "count",
+			"nominal": [
+				{
+					"key": "uniformed_officers",
+					"label": "Uniformed officers",
+					"points": [
+						[
+							"2011-01-01",
+							5400
+						],
+						[
+							"2012-01-01",
+							5580
+						],
+						[
+							"2013-01-01",
+							5760
+						],
+						[
+							"2014-01-01",
+							5940
+						],
+						[
+							"2015-01-01",
+							6120
+						],
+						[
+							"2016-01-01",
+							6300
+						],
+						[
+							"2017-01-01",
+							6480
+						],
+						[
+							"2018-01-01",
+							6660
+						],
+						[
+							"2019-01-01",
+							6840
+						],
+						[
+							"2020-01-01",
+							7020
+						],
+						[
+							"2021-01-01",
+							7200
+						],
+						[
+							"2022-01-01",
+							7380
+						],
+						[
+							"2023-01-01",
+							7560
+						],
+						[
+							"2024-01-01",
+							7740
+						],
+						[
+							"2025-01-01",
+							7920
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		}
+	},
 	"differences": [
 		{
 			"about": "sector_share",

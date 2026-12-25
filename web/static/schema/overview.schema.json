@@ -86,6 +86,28 @@
 					],
 					"description": "Every government in Canada as one, by sector: the only total that may add them together."
 				},
+				"all_governments_accounts": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The same governments as one: series 'spending' (all costs, depreciation too) and 'revenue'. Another table than all_governments."
+				},
+				"all_governments_debt": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "What they owe together, less their financial assets. Series key 'net_debt'. Same table as all_governments_accounts."
+				},
 				"money_flow": {
 					"anyOf": [
 						{
@@ -120,6 +142,8 @@
 				"federal_monthly",
 				"spending_by_level",
 				"all_governments",
+				"all_governments_accounts",
+				"all_governments_debt",
 				"money_flow",
 				"differences",
 				"notes"
@@ -298,10 +322,11 @@
 			"type": "string",
 			"enum": [
 				"cad",
+				"cad_each",
 				"percent",
 				"count"
 			],
-			"description": "cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -623,6 +648,10 @@
 						}
 					],
 					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
+				},
+				"incomplete_series": {
+					"type": "string",
+					"description": "Key of the one line whose records those are. Leave out when it is every line."
 				},
 				"partial_after": {
 					"anyOf": [

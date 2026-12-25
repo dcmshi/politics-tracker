@@ -32,8 +32,11 @@ export type IsoDateTime = string;
 export type Level = 'federal' | 'ontario' | 'toronto';
 export type Grain = 'month' | 'quarter' | 'year';
 
-/** cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number. */
-export type Unit = 'cad' | 'percent' | 'count';
+/**
+ * cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip.
+ * percent: a fraction, 0.125 = 12.5%. count: a plain number.
+ */
+export type Unit = 'cad' | 'cad_each' | 'percent' | 'count';
 
 /**
  * The twelve sectors in core.sectors (ingest/sectors.py), written as ids:
@@ -216,6 +219,8 @@ export interface TimeSeriesData extends ChartBlock {
 	events: EventMarker[];
 	/** Records before this date are incomplete: shaded and labelled. Null when all are complete. */
 	incomplete_before: IsoDate | null;
+	/** Key of the one line whose records those are. Leave out when it is every line. */
+	incomplete_series?: string;
 	/** Periods starting on or after this date are not finished: shaded and labelled. Null when all are. */
 	partial_after: IsoDate | null;
 	/** What those periods are, e.g. "Not finished" or "Forecast". Null with partial_after. */
@@ -229,7 +234,7 @@ export interface TimeSeriesData extends ChartBlock {
  */
 export interface StackedAreaData extends ChartBlock {
 	grain: Grain;
-	unit: 'cad' | 'count';
+	unit: 'cad' | 'cad_each' | 'count';
 	/** Breaks in the way of counting: explained below the chart, since bands cannot be cut. */
 	events: EventMarker[];
 	series: Series[];
@@ -411,6 +416,10 @@ export interface OverviewData {
 	spending_by_level: TimeSeriesData | null;
 	/** Every government in Canada as one, by sector: the only total that may add them together. */
 	all_governments: RankedBarData | null;
+	/** The same governments as one: series 'spending' (all costs, depreciation too) and 'revenue'. Another table than all_governments. */
+	all_governments_accounts: TimeSeriesData | null;
+	/** What they owe together, less their financial assets. Series key 'net_debt'. Same table as all_governments_accounts. */
+	all_governments_debt: TimeSeriesData | null;
 	/**
 	 * Where Ontario's money comes from (federal transfers, its own revenue,
 	 * borrowing) and which sectors it goes to.
@@ -434,6 +443,8 @@ export interface ProgramRow {
 	actual: number | null;
 	/** (actual - budget) / budget, a fraction. Null if either is missing or budget is 0. */
 	variance: number | null;
+	/** Why a line below zero is no program's spending. Left out for the others. */
+	note?: string;
 }
 
 /** One ministry (Ontario) or city service (Toronto) in one year of the accounts. */
@@ -571,6 +582,196 @@ export interface TargetsByDepartmentData extends ChartBlock {
 	rows: TargetDepartmentRow[];
 }
 
+// --- Whole governments' finances (export/pages/finance_sections.py) ---
+
+/** What a government owes on the last day of each year, and the interest it pays. Never in one plot. */
+export interface DebtData {
+	/** Series keys: 'net_debt', and for Canada 'accumulated_deficit'. */
+	owed: TimeSeriesData | null;
+	/** Canada only: the accumulated deficit as a share of the economy, unit 'percent'. */
+	owed_to_gdp: TimeSeriesData | null;
+	/** Ontario only: net debt as a share of a year's revenue, unit 'percent'. Above 1 when more is owed than comes in. */
+	owed_to_revenue: TimeSeriesData | null;
+	/** Series key 'interest'. */
+	interest: TimeSeriesData | null;
+	/** Interest as a share of revenue, unit 'percent'. */
+	interest_to_revenue: TimeSeriesData | null;
+	/** Canada only: interest by what it is paid on. */
+	interest_by_kind: StackedAreaData | null;
+	/** Canada only: what new borrowing costs, yearly averages, unit 'percent'. Context, not the government's own cost. */
+	rates: TimeSeriesData | null;
+}
+
+/** Money the federal government is owed or has lost. Three counts of three things: never added. */
+export interface UncollectedData {
+	/** Taxes unpaid on March 31, by how long they have been owed. */
+	taxes_owed: StackedAreaData | null;
+	/** Debts written off, forgiven or waived in the year. */
+	written_off: StackedAreaData | null;
+	written_off_by: RankedBarData | null;
+	/** Money and property lost, each loss in the year it was first reported. */
+	losses: StackedAreaData | null;
+	losses_by: RankedBarData | null;
+	stats: Stat[];
+	/** Rows in federal/written_off.json and federal/losses.json. */
+	written_off_rows: number;
+	losses_rows: number;
+}
+
+/** What tax measures cost. They have no total: each is estimated as if only it were ended. */
+export interface TaxMeasuresData {
+	/** The newest tax year that is not a projection. */
+	largest: RankedBarData | null;
+	/** The largest of them over the years, projections marked. */
+	over_time: TimeSeriesData | null;
+	/** Rows in federal/tax_measures.json. */
+	rows: number;
+}
+
+export interface CrownCorporationsData {
+	/** By costs, newest year. */
+	largest: RankedBarData | null;
+	/** Net income of the largest; below zero is a loss. */
+	results: TimeSeriesData | null;
+	/** Rows in federal/crown_corporations.json. */
+	rows: number;
+}
+
+/** Ontario's school boards. School years, September to August. */
+export interface SchoolBoardsData {
+	/** All boards together. Series keys: 'spent', 'budget'. */
+	total: TimeSeriesData | null;
+	/** The largest boards, newest year. */
+	largest: BudgetActualData | null;
+	/** Rows in ontario/school_boards.json. */
+	rows: number;
+}
+
+/** One amount a ministry asked the legislature for after the year had begun. */
+export interface MidYearRow {
+	fiscal_year: string;
+	organization: string;
+	/** Type of spending, e.g. "Transfer payments". */
+	kind: string;
+	/** Name of the transfer. Null for other types. */
+	program: string | null;
+	amount: number;
+}
+
+export interface MidYearRequestsData {
+	/** One bar a year, oldest first. A year without a bar is not known to have had none. */
+	by_year: RankedBarData | null;
+	rows: TableData<MidYearRow> | null;
+}
+
+/** From the return the City files with the Province each year. */
+export interface CityFinancesData {
+	/** Property tax billed. Series keys: 'city_levy', 'school_levy'. */
+	tax_levy: TimeSeriesData | null;
+	/** The City's part, newest year. */
+	tax_by_class: RankedBarData | null;
+	/** Net long-term debt on December 31. Series key 'net_debt'. */
+	debt: TimeSeriesData | null;
+	debt_by_purpose: RankedBarData | null;
+	/** Reserves on December 31, by how free the City is to use them. */
+	reserves: StackedAreaData | null;
+	/** Profit and dividends of the companies it owns. */
+	companies: TimeSeriesData | null;
+	/** Funded positions, the largest services. Unit 'count'. */
+	staff: TimeSeriesData | null;
+	/** Police staff by kind. Unit 'count'. */
+	police: TimeSeriesData | null;
+}
+
+/** A row of federal/written_off.json. */
+export interface WrittenOffRow {
+	fiscal_year: string;
+	organization: string;
+	/** Written off, forgiven, remitted or waived. */
+	action: string;
+	/** The law it was done under. Null when the publisher names none. */
+	law: string | null;
+	amount: number;
+}
+
+/** A row of federal/losses.json. */
+export interface LossRow {
+	fiscal_year: string;
+	organization: string;
+	kind: string;
+	amount: number | null;
+	/** What became of `amount`. Null where the publisher gives no figure. */
+	recovered: number | null;
+	expected: number | null;
+	not_expected: number | null;
+}
+
+/** A row of federal/tax_measures.json. */
+export interface TaxMeasureRow {
+	measure: string;
+	group: string;
+	/** Newest tax year with an estimate that is not a projection. */
+	estimate_year: number | null;
+	estimate: number | null;
+	projection_year: number | null;
+	projection: number | null;
+}
+
+/** A row of federal/crown_corporations.json. */
+export interface CrownCorporationRow {
+	fiscal_year: string;
+	organization: string;
+	/** False: it depends on money from Parliament. */
+	is_self_supporting: boolean;
+	from_others: number | null;
+	/** From the government and its other bodies. */
+	from_government: number | null;
+	expenses: number | null;
+	net_income: number | null;
+	dividends: number | null;
+}
+
+/** A row of ontario/school_boards.json. */
+export interface SchoolBoardRow {
+	fiscal_year: string;
+	board: string;
+	budget: number | null;
+	spent: number | null;
+	/** spent - budget. */
+	difference: number | null;
+	/** difference / budget, a fraction. */
+	gap_share: number | null;
+	administration: number | null;
+	/** Revenue less spending. */
+	surplus: number | null;
+}
+
+/** A row of politicians/attendance.json: sessions listed for a member of Toronto council in one term. */
+export interface AttendanceRow {
+	term: string;
+	name: string;
+	council_sessions: number;
+	council_attended: number;
+	/** Null with too few sessions. */
+	council_share: number | null;
+	/** Committees and boards the member sits on. */
+	other_sessions: number;
+	other_attended: number;
+	other_share: number | null;
+}
+
+export interface AttendanceData {
+	/** Share of council sessions the middle member attended, by term, newest first. Unit 'percent'. */
+	by_term: RankedBarData | null;
+	/** Rows in politicians/attendance.json. */
+	rows: number;
+}
+
+/** A long list in a file of its own. */
+export interface ListFile<Row> extends TableData<Row> {
+	meta: PageMeta;
+}
+
 export interface LevelPageData {
 	meta: PageMeta;
 	answer: string | null;
@@ -622,6 +823,32 @@ export interface LevelPageData {
 	provincial_health: TimeSeriesData | null;
 	/** Ontario only; null on the other two pages, which leave the section out. */
 	public_salaries: PublicSalariesData | null;
+	/** Federal and Ontario: series 'spending' and 'revenue' of the audited accounts, hospitals and schools included. */
+	whole_accounts: TimeSeriesData | null;
+	/** Federal and Ontario. */
+	debt: DebtData | null;
+	/** Federal and Ontario: each kind of revenue as a share of all of it, unit 'percent'. */
+	revenue_by_kind: TimeSeriesData | null;
+	/** Federal only: revenue and spending of the newest year, from the accounts of whole_accounts. */
+	money_flow: SankeyData | null;
+	/** Ontario only: what each business it owns brings in, as forecast. */
+	businesses: TimeSeriesData | null;
+	/** Federal only. */
+	uncollected: UncollectedData | null;
+	/** Federal only. */
+	tax_measures: TaxMeasuresData | null;
+	/** Federal only. */
+	crown_corporations: CrownCorporationsData | null;
+	/** Federal only: the Main Estimates by type of spending beside what was spent. */
+	plan_by_type: BudgetActualData | null;
+	/** Ontario only. */
+	school_boards: SchoolBoardsData | null;
+	/** Ontario only: Supplementary Estimates. */
+	mid_year_requests: MidYearRequestsData | null;
+	/** Ontario only: cases in an average month. Series key 'cases', unit 'count'. */
+	social_assistance: TimeSeriesData | null;
+	/** Toronto only. */
+	city_finances: CityFinancesData | null;
 	differences: Difference[];
 	notes: DataNote[];
 }
@@ -695,6 +922,8 @@ export interface ContractRow {
 	original_value: number | null;
 	procurement_method: ProcurementMethod;
 	number_of_bids: number | null;
+	/** Id of a contract that may be the same one, listed twice: see PossibleDuplicateRow. */
+	possible_duplicate_of: string | null;
 }
 
 /** From core.grants. */
@@ -707,7 +936,33 @@ export interface GrantRow {
 	recipient_province: string | null;
 	agreement_date: IsoDate | null;
 	value: number | null;
+	/** Id of a grant that may be the same one, listed twice: see PossibleDuplicateRow. */
+	possible_duplicate_of: string | null;
 }
+
+/**
+ * Grants or contracts that may be one agreement listed twice: they share the organization, the name,
+ * the day and the amount agreed, under different references. Nothing proves it, so all are counted.
+ * A row of contracts/possible_duplicates.json, the most repeated money first.
+ */
+export interface PossibleDuplicateRow {
+	kind: 'grants' | 'contracts';
+	level: Level;
+	organization: string | null;
+	/** Recipient or vendor. */
+	name: string | null;
+	/** Start of the grant, or the day the contract was signed. */
+	date: IsoDate;
+	/** The amount they share: a grant's value, or a contract's value at award. */
+	agreed: number;
+	/** How many records share it. */
+	records: number;
+	/** What the records add to the totals beyond the largest of them. */
+	repeated: number;
+	/** The publisher's numbers, with "; " between them. */
+	references: string;
+}
+
 
 /** A contract whose value rose a lot after award. */
 export interface GrowthRow {
@@ -829,6 +1084,8 @@ export interface ContractsData {
 	contracts: TableData<ContractRow> | null;
 	/** Up to 2,000 rows, largest value first. */
 	grants: TableData<GrantRow> | null;
+	/** Rows of the page's list files, contracts/<name>.json. Null when there is nothing to list. */
+	record_lists: Record<'possible_duplicates', number | null>;
 	notes: DataNote[];
 }
 
@@ -864,12 +1121,17 @@ export interface PersonRow {
 	office_other: number | null;
 	/** Sum of the expense columns; leaves out `pay`. */
 	total_expenses: number | null;
+	/** Name of the file about them in politicians/members/. Null when there is none. */
+	file: string | null;
 }
 
 export interface VoteRow {
 	level: Level;
 	vote_id: string;
+	/** The day, or the first day of the meeting where only that is known. */
 	vote_date: IsoDate | null;
+	/** Last day of that meeting. Left out when `vote_date` is the day itself. */
+	vote_date_to?: IsoDate;
 	/** "House of Commons", "City Council", or a committee name. */
 	body: string | null;
 	subject: string;
@@ -1052,6 +1314,119 @@ export interface CouncilDivisionData extends ChartBlock {
 	rows: CouncilTermRow[];
 }
 
+// --- What members bought and declared (export/pages/member_records.py) ---
+
+/** One line of a member's published travel, hospitality or contract report. */
+export interface PurchaseRow {
+	/** The quarter it was reported in, e.g. "January to March 2026". */
+	period_label: string;
+	period_start: IsoDate;
+	/** Day of the trip, event or invoice. Null when none is stated, or when it cannot be right. */
+	date: IsoDate | null;
+	kind: 'travel' | 'hospitality' | 'contract';
+	/** As published. */
+	purpose: string | null;
+	/** Only where the name shows an organization: others may be private people. Always null for travel. */
+	supplier: string | null;
+	/** Below zero for a repayment. */
+	amount: number;
+}
+/** A row of politicians/largest_purchases.json. */
+export interface LargestPurchaseRow extends PurchaseRow {
+	name: string;
+}
+
+/** What a member spent on one kind of purchase in one fiscal year. */
+export interface MemberPurchaseRow {
+	fiscal_year: string;
+	/** e.g. "Office space". */
+	purchase: string;
+	amount: number;
+	lines: number;
+	/** The same of the middle member of the same chamber. */
+	middle: number;
+	/** True when a report of that year is missing, for everyone. */
+	is_incomplete: boolean;
+}
+
+export type DeclarationKind = 'gift' | 'sponsored_travel' | 'travel' | 'recusal' | 'agreed_measure' | 'order' | 'penalty' | 'report' | 'exemption';
+
+/** One entry about a member in the federal ethics registry. Its free text is left out, since it often names private people. */
+export interface DeclarationRow {
+	disclosed_date: IsoDate | null;
+	kind: DeclarationKind;
+	/** Who gave the gift or paid for the trip, only where the name shows an organization. */
+	given_by: string | null;
+	place: string | null;
+	start_date: IsoDate | null;
+	end_date: IsoDate | null;
+	/** "Forfeited", or the registry's own remark that it no longer applies. */
+	remark: string | null;
+	/** Dollars, for a penalty. */
+	penalty: number | null;
+}
+
+/** politicians/members/<file>.json, for sitting MPs and senators. */
+export interface MemberFileData {
+	meta: PageMeta;
+	name: string;
+	role: 'mp' | 'senator';
+	/** Complete fiscal years, newest first. */
+	purchases: TableData<MemberPurchaseRow> | null;
+	/** The largest lines of their reports. */
+	largest: TableData<PurchaseRow> | null;
+	/** MPs only: senators declare to an officer of their own. Newest first. */
+	declarations: TableData<DeclarationRow> | null;
+}
+
+/** A row of politicians/trips.json: a trip of an MP that someone else paid for. No cost is published. */
+export interface TripRow {
+	name: string;
+	/** Only where the name shows an organization. */
+	sponsor: string | null;
+	place: string | null;
+	start_date: IsoDate | null;
+	end_date: IsoDate | null;
+	disclosed_date: IsoDate | null;
+}
+
+/** A row of politicians/ontario_ministries.json. */
+export interface MinistryClaimsRow {
+	fiscal_year: string;
+	organization: string | null;
+	role: 'minister' | 'parliamentary_assistant' | 'staff' | 'other' | 'official';
+	travel: number | null;
+	hospitality: number | null;
+	other: number | null;
+	total: number;
+}
+
+/** A row of politicians/ontario_ministers.json, by year and name: not a ranking. */
+export interface MinisterClaimsRow {
+	fiscal_year: string;
+	name: string;
+	role: 'minister' | 'parliamentary_assistant';
+	ministry: string | null;
+	travel: number | null;
+	hospitality: number | null;
+	total: number;
+}
+
+/** A row of politicians/senate_contracts.json. Values, not amounts paid. */
+export interface SenateContractRow {
+	/** "Senate Administration", or the senator. */
+	office: string;
+	/** Only where the name shows an organization. */
+	supplier: string | null;
+	subject: string | null;
+	/** As published. */
+	contract_period: string | null;
+	original_value: number | null;
+	current_value: number | null;
+	/** The newest quarter that lists it. */
+	last_listed: string;
+}
+
 export interface PoliticiansData {
 	meta: PageMeta;
 	answer: string | null;
@@ -1086,6 +1461,88 @@ export interface PoliticiansData {
 	ontario_pay_rules: TableData<PayRuleRow> | null;
 	/** Newest year first, then largest. */
 	officials_expenses: TableData<OfficialsExpenseRow> | null;
+	/** Toronto council. Null hides it. */
+	attendance: AttendanceData | null;
+	/** What all MPs' offices spent the newest full year on, staff pay left out. */
+	purchases: RankedBarData | null;
+	/** The same kinds of purchase by quarter. A quarter whose report is missing has no figure. */
+	purchases_over_time: TimeSeriesData | null;
+	/** Trips and events senators itemized. */
+	senate_purchases: RankedBarData | null;
+	/** Declarations of MPs and ministers in the federal ethics registry, by kind and year. Unit 'count'. */
+	declarations_by_kind: TimeSeriesData | null;
+	/** Penalties of all office-holders by the kind of office, never by name. Unit 'count'. */
+	penalties_by_office: RankedBarData | null;
+	/** Travel, meals and hospitality paid by Ontario's ministries. Series keys: 'ministers', 'assistants', 'staff', 'officials'. */
+	ontario_claims: StackedAreaData | null;
+	/** Rows in the file of that name in politicians/. Null when it is not there. */
+	record_lists: Record<'largest_purchases' | 'senate_contracts' | 'trips' | 'ontario_ministries' | 'ontario_ministers', number | null>;
+	differences: Difference[];
+	notes: DataNote[];
+}
+
+// ---------------------------------------------------------------------------
+// politics_money.json
+// ---------------------------------------------------------------------------
+
+/** What part of a party's money came in gifts of each size, in dollars. A gift counts at its own size, not its donor's total. */
+export interface GiftSizeRow {
+	party: string;
+	/** $200 or less each, with the small gifts that are reported as one total. */
+	up_to_200: number;
+	up_to_500: number;
+	up_to_1000: number;
+	above_1000: number;
+}
+export interface GiftSizesData extends ChartBlock {
+	period_label: string;
+	/** Largest total first. */
+	rows: GiftSizeRow[];
+}
+
+/** A row of politics_money/ridings.json: what an association, or a party's candidate, received in one riding and year. */
+export interface RidingContributionsRow {
+	year: number;
+	riding: string;
+	party: string | null;
+	recipient: 'riding_association' | 'candidate';
+	amount: number;
+	/** Contributions listed, small ones as one. Never fewer than five: such rows are left out. */
+	contributions: number;
+}
+
+/** No field of this file names or describes a donor. Figures resting on fewer than five contributions are left out or folded into "others". */
+export interface PoliticsMoneyData {
+	meta: PageMeta;
+	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
+	stats: Stat[];
+	/** The lead chart: contributions to each federal party, newest full year. */
+	party_ranking: RankedBarData | null;
+	/** A line for each larger party. Series keys: 'party_0' and on, by size over all years, and 'others'. */
+	parties_over_time: TimeSeriesData | null;
+	/** Series keys: 'party', 'riding_association', 'candidate', 'leadership_contestant', 'nomination_contestant'. Never added up. */
+	recipient_types: TimeSeriesData | null;
+	/** Series keys: 'individual' (with the small gifts reported as one total), 'business', 'union', 'organization'. */
+	donors_to_parties: StackedAreaData | null;
+	/** The same for everyone else who may receive. */
+	donors_to_candidates: StackedAreaData | null;
+	gift_sizes: GiftSizesData | null;
+	/** Riding associations that received most. */
+	top_ridings: RankedBarData | null;
+	/** Rows in the file of that name in politics_money/. Null when it is not there. */
+	record_lists: Record<'ridings', number | null>;
+	/** Public money. Series keys: 'election_costs', 'allowance'. */
+	public_support: TimeSeriesData | null;
+	/** Series key 'credit'. */
+	tax_credit: TimeSeriesData | null;
+	/** What Ontario paid each of its parties. Series keys: 'party_0' and on. */
+	ontario_support: TimeSeriesData | null;
+	/** Active registrations in Ontario by who lobbies. Unit 'count'. */
+	lobbying: RankedBarData | null;
+	/** Sources about this subject that could not be had. */
+	missing: AccessIssueRow[] | null;
 	notes: DataNote[];
 }
 
@@ -1216,6 +1673,209 @@ export interface FlagsData {
 	year_end: YearEndData | null;
 	/** Share of the yearly total in each calendar month. Twelve rows. */
 	month_profile: TableData<MonthProfileRow> | null;
+	notes: DataNote[];
+}
+
+// ---------------------------------------------------------------------------
+// transportation.json
+// ---------------------------------------------------------------------------
+
+/** One year of the TTC's approved operating budget and what else changed that year. Changes are fractions of the year before; null when not known. */
+export interface TransitBudgetYear {
+	year: string;
+	budget: number;
+	budget_change: number | null;
+	/** Consumer prices in Toronto. */
+	prices_change: number | null;
+	trips_change: number | null;
+	/** What running it cost, from the yearly return: another count than the budget. */
+	cost_change: number | null;
+}
+
+export interface CityContractRow {
+	contract_date: IsoDate | null;
+	/** The City division that awarded it. */
+	organization: string | null;
+	vendor: string | null;
+	description: string | null;
+	value: number | null;
+	procurement_method: ProcurementMethod | null;
+}
+
+/** A published report that the site lists. What it found is only here once it has been read. */
+export interface ReportRow {
+	title: string;
+	published: IsoDate | null;
+	url: string;
+	is_read: boolean;
+}
+
+export interface LateProjectRow {
+	title: string | null;
+	category: string | null;
+	recipient: string | null;
+	province: string | null;
+	/** The newest date planned, which may have been moved during the work. */
+	planned_end: IsoDate;
+	actual_end: IsoDate;
+	months_late: number;
+	total_cost: number | null;
+}
+
+export interface GasTaxRow {
+	municipality: string;
+	year: string;
+	amount: number;
+	/** Of all municipalities' gas tax money for transit in the year. */
+	share: number;
+	/** The year before. */
+	prior_amount: number | null;
+}
+
+export interface TransportationData {
+	meta: PageMeta;
+	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
+	stats: Stat[];
+	/** The lead chart: the cost of one trip in two parts. Series keys: 'fares', 'rest'. */
+	ttc_who_pays: StackedAreaData | null;
+	/** Cost of running the TTC as a fraction of the last year before the pandemic. Series keys: 'published', 'constant' (after inflation). */
+	ttc_cost_index: TimeSeriesData | null;
+	/** Trips on the same scale and the same dates as ttc_cost_index, so that the two are drawn one above the other. */
+	ttc_trips_index: TimeSeriesData | null;
+	/** Cost left after fares, for each trip. Series keys: 'nominal', 'constant'. */
+	ttc_net_cost: TimeSeriesData | null;
+	/** Dollars per resident from each government. Series keys are Levels; 'toronto' also holds what the TTC earns besides fares. */
+	ttc_running_funding: TimeSeriesData | null;
+	/** The same for building. What the City paid itself is not published by service. */
+	ttc_building_funding: TimeSeriesData | null;
+	/** Cost left after fares for each trip, lowest first, in Ontario's larger transit services. */
+	transit_compared: RankedBarData | null;
+	ttc_budget: TimeSeriesData | null;
+	/** Newest year first. */
+	ttc_budget_changes: TableData<TransitBudgetYear> | null;
+	/** Building budget of each year, by the City's reason for the work. */
+	ttc_capital: StackedAreaData | null;
+	/** The newest ten-year building plan by kind of work. */
+	ttc_projects: RankedBarData | null;
+	/** People on Ontario's salary list. Series keys: 'listed', 'indexed'. */
+	ttc_pay: TimeSeriesData | null;
+	/** The signals the TTC raises, as on the closer-look page. Null when it raises none. */
+	signals: SignalInfo[] | null;
+	initiatives: Initiative[] | null;
+	marked_years: { label: string; years: string[] };
+	/** City contracts whose description names the TTC: the TTC's own are not published as data. */
+	ttc_contracts: TableData<CityContractRow> | null;
+	/** Reports of Toronto's auditor general about the TTC. Null until they are loaded. */
+	ttc_audits: TableData<ReportRow> | null;
+	/** For each GO and airport-train trip. Series keys: 'subsidy', 'fares'. */
+	go_subsidy: TimeSeriesData | null;
+	/** Trips by month. Series keys: 'ttc', 'metrolinx', 'canada'. Never added: Canada holds the other two. */
+	trips_monthly: TimeSeriesData | null;
+	/** Ontario Builds: the costliest transit projects with a published cost. */
+	transit_projects: RankedBarData | null;
+	/** Who spends each government's transport money. One block per government; never add them. */
+	organizations: (RankedBarData & { level: Level })[] | null;
+	/** Finished federal projects that ended a year or more after the planned date, as a share, by kind. */
+	late_projects: RankedBarData | null;
+	late_project_list: TableData<LateProjectRow> | null;
+	/** Number of highway contracts by range of cost. */
+	highways: RankedBarData | null;
+	gas_tax: TableData<GasTaxRow> | null;
+	differences: Difference[];
+	notes: DataNote[];
+}
+
+// ---------------------------------------------------------------------------
+// health.json
+// ---------------------------------------------------------------------------
+
+export interface HealthAgreementRow {
+	fiscal_year: string;
+	program: string | null;
+	organization: string;
+	amount: number;
+}
+
+export interface HealthProgramRow {
+	program: string;
+	organization: string;
+	budget: number | null;
+	/** Below zero for a bookkeeping entry. */
+	actual: number | null;
+	/** (actual - budget) / budget. Null without a budget above zero. */
+	variance: number | null;
+}
+
+export interface HospitalRow {
+	hospital: string;
+	/** One for each of the table's `years`. Null where the corporation was not listed. */
+	amounts: (number | null)[];
+	/** From the first of the years to the newest. Null for one that merged, opened or was renamed. */
+	change: number | null;
+	/** The same for each Ontarian and after inflation. */
+	real_change_per_person: number | null;
+	/** Not listed under this name in both the first and the newest year. */
+	renamed: boolean;
+}
+
+export interface HospitalTable extends TableData<HospitalRow> {
+	headline: string | null;
+	years: string[];
+}
+
+export interface CityHealthRow {
+	service: string;
+	cost: number;
+	from_province: number | null;
+	from_ottawa: number | null;
+	fees: number | null;
+	/** What grants and fees leave of the cost: property tax and other City money. 0 when they exceed it. */
+	city: number;
+}
+
+export interface CityHealthData extends ChartBlock {
+	fiscal_year: string;
+	/** Largest cost first. */
+	rows: CityHealthRow[];
+}
+
+export interface HealthData {
+	meta: PageMeta;
+	answer: string | null;
+	/** How the figures in `answer` are counted. Null when it states no dollars. */
+	answer_counted: Counted | null;
+	stats: Stat[];
+	/** The lead chart: Ontario's health ministries. Series key 'health'. */
+	spending: TimeSeriesData | null;
+	/** The Canada Health Transfer to Ontario. Series keys: 'paid', 'expected' (years still to come). */
+	transfer: TimeSeriesData | null;
+	/** The transfer against health spending. Series key 'transfer'. */
+	transfer_share: TimeSeriesData | null;
+	/** Newest year first. */
+	agreements: TableData<HealthAgreementRow> | null;
+	/** Largest programs of the newest full year. Entries below zero are left out and named in a note. */
+	program_spending: RankedBarData | null;
+	programs_vs_plan: BudgetActualData | null;
+	/** Every program, entries below zero too. */
+	programs: TableData<HealthProgramRow> | null;
+	largest_hospitals: RankedBarData | null;
+	/** Largest first. */
+	hospitals: HospitalTable | null;
+	/** The books of hospitals and other health institutions together. Series keys: 'income', 'costs', 'pay'. Never add to spending. */
+	institutions: TimeSeriesData | null;
+	/** Nursing and residential care homes. Series keys: 'income', 'costs'. The two blocks cover the same dates. */
+	care_private: TimeSeriesData | null;
+	care_public: TimeSeriesData | null;
+	/** Cost of the City of Toronto's health services. One series per service. */
+	city_services: TimeSeriesData | null;
+	city_funding: CityHealthData | null;
+	/** Share of calls reached within the City's own time, most serious first. */
+	ambulances: RankedBarData | null;
+	/** Series keys: 'over_65', 'over_80'. */
+	older_people: TimeSeriesData | null;
+	differences: Difference[];
 	notes: DataNote[];
 }
 
@@ -1485,6 +2145,8 @@ export interface ExploreRecord {
 	detail: string | null;
 	/** The publisher's id. */
 	reference: string | null;
+	/** Id of a record that may be the same one, listed twice: see PossibleDuplicateRow. Left out for the others. */
+	possible_duplicate_of?: string;
 }
 
 export interface ExploreOrganizationYear extends RealChange {
@@ -1525,6 +2187,8 @@ export interface ExplorePayeeProgram {
 	amount: number;
 	/** The part of `amount` paid to payees too small to be named. Null when the source has no such line. */
 	unnamed: number | null;
+	/** The part paid to payees whose names the source withholds or leaves out. Absent when there is none. */
+	withheld?: number;
 	/** Named payees. */
 	payee_count: number;
 	/** The largest named payees: [place in the file's `payees`, dollars]. */
@@ -1650,6 +2314,8 @@ export interface MoneyItem {
 	/** How the year is known: stated in the title, or worked out from a date. */
 	fiscal_year_basis: string | null;
 	status: string | null;
+	/** Who brought in a bill. Null for motions and council items, and where it is not published. */
+	sponsor: string | null;
 	introduced_date: IsoDate | null;
 	latest_date: IsoDate | null;
 	/** Places in VotesLevelData.votes. */
@@ -1659,7 +2325,13 @@ export interface MoneyItem {
 export interface MoneyVote {
 	id: string;
 	item_id: string;
+	/** The day, or the first day of the meeting where only that is known. */
 	date: IsoDate | null;
+	/** Last day of that meeting. Left out when `date` is the day itself. */
+	date_to?: IsoDate;
+	/** First and last day of the meeting that probably voted, for a vote without a date. Always shown as likely. */
+	likely_date?: IsoDate;
+	likely_date_to?: IsoDate;
 	subject: string;
 	stage: string;
 	/** True when a yes is a vote for the measure itself. */
@@ -1680,7 +2352,7 @@ export interface VotesLevelData {
 	items: MoneyItem[];
 	votes: MoneyVote[];
 	/**
-	 * By name. `ballots` has one letter per entry of `votes`: y yes, n no, p paired, a absent,
+	 * By name. `parties` is empty where members belong to none. `ballots` has one letter per entry of `votes`: y yes, n no, p paired, a absent,
 	 * o other, "." no ballot recorded.
 	 */
 	members: { name: string; parties: string[]; districts: string[]; ballots: string }[];
@@ -1750,6 +2422,8 @@ export interface SourceRow {
 	level: Level | null;
 	/** Core table it fills, e.g. "spending". */
 	core_table: string;
+	/** What that table holds, in words. */
+	holds: string;
 	granularity: string;
 	/** LicenceRow.name. Null when no one publisher's terms cover it. */
 	licence: string | null;
@@ -1891,8 +2565,11 @@ export interface PageDataMap {
 	sectors: SectorsData;
 	contracts: ContractsData;
 	infrastructure: InfrastructureData;
+	transportation: TransportationData;
+	health: HealthData;
 	flags: FlagsData;
 	politicians: PoliticiansData;
+	politics_money: PoliticsMoneyData;
 	votes: VotesData;
 	ridings: RidingsData;
 	about: AboutData;
@@ -1902,7 +2579,21 @@ export type PageName = keyof PageDataMap;
 export interface FileDataMap {
 	index: CatalogueData;
 	governments: GovernmentsData;
+	'contracts/possible_duplicates': ListFile<PossibleDuplicateRow>;
 	'infrastructure/*': ProjectListData;
+	'federal/written_off': ListFile<WrittenOffRow>;
+	'federal/losses': ListFile<LossRow>;
+	'federal/tax_measures': ListFile<TaxMeasureRow>;
+	'federal/crown_corporations': ListFile<CrownCorporationRow>;
+	'ontario/school_boards': ListFile<SchoolBoardRow>;
+	'politicians/attendance': ListFile<AttendanceRow>;
+	'politicians/largest_purchases': ListFile<LargestPurchaseRow>;
+	'politicians/senate_contracts': ListFile<SenateContractRow>;
+	'politicians/trips': ListFile<TripRow>;
+	'politicians/ontario_ministries': ListFile<MinistryClaimsRow>;
+	'politicians/ontario_ministers': ListFile<MinisterClaimsRow>;
+	'politicians/members/*': MemberFileData;
+	'politics_money/ridings': ListFile<RidingContributionsRow>;
 	'votes/*': VotesLevelData;
 	'explore/*/index': ExploreLevelData;
 	'explore/*/years/*': ExploreYearData;

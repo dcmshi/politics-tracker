@@ -50,7 +50,7 @@ GOVERNMENTS = {
         name="Federal",
         mid_name="federal",
         spender="Ottawa",
-        ways=("federal_costs", "purpose", "federal_departments", "federal_programs"),
+        ways=("federal_costs", "purpose", "federal_departments", "federal_programs", "audited_accounts"),
         sectors_by="purpose",
         timeline_source="federal.fiscal_monitor",
         organization_source="federal.infobase_org",
@@ -69,7 +69,7 @@ GOVERNMENTS = {
         mid_name="Ontario",
         spender="Ontario",
         # Audited and counted one way throughout; the quarterly figures have a break in 2024.
-        ways=("ontario_accounts", "purpose", "ontario_monitor"),
+        ways=("ontario_accounts", "purpose", "ontario_monitor", "audited_accounts"),
         sectors_by="purpose",
         timeline_source="ontario.fao_spending",
         organization_source="ontario.fao_spending",
@@ -120,6 +120,10 @@ class Break:
     text: str  # a sentence, printed below the chart
     # Only these sectors changed. Totals changed with them; other sectors are not cut.
     sectors: tuple[str, ...] | None = None
+    # Only this government's figures changed, in a source that covers several.
+    level: str | None = None
+    # Only these lines of a published statement changed, as the loader names them (core.finances item).
+    items: tuple[str, ...] | None = None
 
 
 SMALL_PAYMENTS_ADDED = (
@@ -165,6 +169,77 @@ BREAKS = {
             (HOUSING,),
         ),
     ),
+    # As the footnotes of the publisher's tables put it.
+    "government_finances.reference_tables": (
+        Break(
+            date(1983, 4, 1),
+            "New accounting",
+            "From 1983–84 the federal accounts count money when it is earned or owed, not when it is paid, so earlier years do not compare.",
+            level="federal",
+        ),
+        Break(
+            date(1993, 4, 1),
+            "New accounting",
+            "From 1993–94 Ontario's accounts follow the national standards for public sector accounting, so earlier years do not compare.",
+            level="ontario",
+        ),
+        Break(
+            date(2001, 4, 1),
+            "Pensions recounted",
+            "From 2001–02 Ontario's spending and net debt reflect another way of counting the assets of shared pension plans.",
+            level="ontario",
+            items=("Total expenditures", "Net debt"),
+        ),
+        Break(
+            date(2005, 4, 1),
+            "Hospitals, schools added",
+            "From 2005–06 Ontario's accounts take in hospitals, school boards and colleges.",
+            level="ontario",
+        ),
+        Break(
+            date(2016, 4, 1),
+            "Investment income moved",
+            "From 2016–17 Ontario counts its investment income as revenue. Before, it was taken off the interest paid.",
+            level="ontario",
+            items=("Debt charges", "Total revenues", "Total expenditures"),
+        ),
+    ),
+    "federal_finances.debt_charges": (
+        Break(
+            date(2017, 4, 1),
+            "Pension interest recounted",
+            "From 2017–18 interest on pensions is worked out with another rate. The years before are as first published, so their totals are higher "
+            "than in the yearly accounts, which were corrected later.",
+        ),
+    ),
+    "ontario_finances.annual_report": (
+        Break(
+            date(2021, 4, 1),
+            "Investment income moved",
+            "From 2021–22 these reports count investment income as revenue. Before, it was taken off the interest paid.",
+            items=("Interest and Investment Income",),
+        ),
+    ),
+    # The law on who may give changed, and with it what is reported.
+    "donations.elections_canada": (
+        Break(
+            date(2004, 1, 1),
+            "Business gifts ended",
+            "From 2004 parties could no longer take money from businesses and unions, gifts by one person were limited, and riding "
+            "associations and nomination contestants began to report. From then small gifts can be reported as one total.",
+        ),
+        Break(
+            date(2007, 1, 1),
+            "Individuals only",
+            "From 2007 only individuals may give, to anyone, and they may give less than before.",
+        ),
+        Break(
+            date(2015, 1, 1),
+            "Party allowance ended",
+            "From 2015 parties get no public allowance for their votes. It was cut in steps from April 2012 and ended in April 2015, so they "
+            "depend more on contributions since.",
+        ),
+    ),
     "legislatures.politician_pay_history": (
         Break(
             date(2001, 1, 1),
@@ -195,6 +270,8 @@ RECORD_DAYS = {
     "core.ethics_disclosures": "disclosed_date",
     "core.attendance": "session_date",
 }
+# Tables whose years are calendar years for every government.
+CALENDAR_YEARS = {"core.donations", "core.ethics_disclosures", "core.lobbying_registrations"}
 # Sources that fill no core table, because their rows are totals: {source: (table, year column, rows)}.
 # A year that is not over is not counted as covered.
 RAW_SOURCES = {
@@ -211,13 +288,24 @@ RAW_SOURCES = {
         "publication_date IS NOT NULL",
     ),
     "toronto.fir_return": ("raw.toronto_fir_return", "year", "true"),
+    "toronto.section_37": ("raw.toronto_section_37", "year(decision_date)", "decision_date IS NOT NULL"),
     "reference.cofog_consolidated": ("raw.cofog", "ref_year", "table_id = '10-10-0005'"),
     "transport.transit_fares": ("raw.transit_monthly", "year(month)", "fare_revenue IS NOT NULL"),
     "transport.municipal_transit": ("raw.ontario_municipal_transit", "year", "true"),
     "transport.highway_programs": ("raw.ontario_highway_program", "year(published)", "true"),
     "health.institutions": ("raw.statcan_health_institutions", "ref_year", "true"),
     "health.residential_care": ("raw.statcan_residential_care", "ref_year", "true"),
+    "health.ambulance_response": ("raw.ontario_ambulance_response", "year", "actual_share IS NOT NULL"),
     "health.major_transfers": ("raw.federal_major_transfers", "left(fiscal_year, 4)", "NOT is_plan"),
+    # "2026-1" is April to June 2025, and "2026-4" January to March 2026.
+    "parliament.commons_expense_details": (
+        "raw.commons_expense_details",
+        "(left(quarter, 4)::INTEGER - (right(quarter, 1) <> '4')::INTEGER)",
+        "true",
+    ),
+    "legislatures.senate_expense_details": ("raw.senate_expense_details", "left(quarter, 4)", "true"),
+    "legislatures.senate_contracts": ("raw.senate_contracts", "year(period_start)", "true"),
+    "reports.auditor_reports": ("raw.auditor_reports", "year(published)", "published IS NOT NULL"),
     "public_accounts.transfers_by_province": (
         "raw.federal_transfers_by_province",
         "left(fiscal_year, 4)",
@@ -238,6 +326,10 @@ MIN_ORIGINAL, MIN_INCREASE = 100_000, 1_000_000
 # Departments disclose each contract above this. The central buying department's own list also holds
 # smaller ones, but few of them in later years, so its figures start here too.
 DISCLOSED_ABOVE = 10_000
+# Grants and contracts from this much that share their organization, name, day and amount with another
+# are marked as possibly listed twice (queries/setup_possible_duplicates.sql). They stay in every total.
+# Below it, equal amounts on one day are mostly programs that pay everyone the same.
+DUPLICATE_MIN_VALUE = 1_000_000
 # Upper edges of the contract size bands; the last band is open.
 SIZE_BANDS = (25e3, 100e3, 1e6, 10e6, 100e6)
 
@@ -265,22 +357,129 @@ PAY_BAND, PAY_TOP_CODE = 10_000, 300_000
 # in. Signals in them are marked on the site, never left out of the files.
 PANDEMIC_YEARS = ("the pandemic years", (2020, 2021))
 
+# --- Transit ---
+# The municipality of raw.ontario_municipal_transit whose transit a government runs, and how its
+# transit commission is named in the City's budgets and on Ontario's salary list (SQL patterns).
+TRANSIT = {"toronto": "20002"}
+TTC_BUDGET = "Toronto Transit Commission%"
+TTC_EMPLOYER = r"toronto transit comm|- TTC$"
+# Services carrying fewer trips a year are not compared: a few buses in a small town cost far more a trip.
+MIN_TRIPS = 1_000_000
+# Highway contracts from this much are called large in the sentence above their chart.
+LARGE_HIGHWAY = 100e6
+
+# --- Whole governments' finances ---
+# Bars and lines drawn for a list too long to draw, such as tax measures or Crown corporations: its largest.
+LARGEST_BARS, LARGEST_LINES = 10, 6
+# A council term, or a member in it, needs this many sessions before a share of them is worked out.
+MIN_SESSIONS = 20
+
+# --- Money in politics ---
+# A figure resting on fewer contributions than this is not shown: it could show what one person gave.
+FEWEST_CONTRIBUTIONS = 5
+# Parties with a line of their own, and with a bar of their own; the others are one.
+PARTY_LINES, PARTY_BARS = 7, 10
+# A party is in the chart of gift sizes if it got at least this share of what all parties got.
+MIN_PARTY_SHARE = 0.01
+RIDING_BARS = 20
+# As the finance ministry names it in its list of tax measures.
+POLITICAL_TAX_CREDIT = "Political Contribution Tax Credit"
+
+# --- What members' offices buy ---
+# (key, words, kinds of report, pattern of the published purpose). The first that fits is taken; purposes
+# are worded in hundreds of ways that change over the years.
+PURCHASES = (
+    (
+        "ottawa_travel",
+        "Travel to Ottawa and lodging there",
+        ("travel",),
+        r"to/from constituency and ottawa|session or related activities in ottawa|secondary residence|senate sitting",
+    ),
+    ("other_travel", "Other travel", ("travel",), r""),
+    ("hospitality", "Hospitality", ("hospitality",), r""),
+    (
+        "technology",
+        "Phones, internet and computers",
+        ("contract",),
+        r"voice|phone|internet|cable|computer|software|licen[cs]e renewal|telecommunication|video comm|long distance|toll-free|"
+        r"data (plan|comm)|digital comm|it support|information technology|photocopier|equipment rental|office equipment|securid",
+    ),
+    (
+        "advertising",
+        "Advertising, printing and mail",
+        ("contract",),
+        r"advertis|print|householder|mail|postage|courier|freight|signage|promotional|photograph|web ?site|bulk paper|pins and flags",
+    ),
+    (
+        "contractors",
+        "Contracted staff and advice",
+        ("contract",),
+        r"officer|expert|consultant|communication services|writer|office (assistant|support)|translation|legal|temporary|human resources|"
+        r"captioning|accounting|professional services",
+    ),
+    (
+        "office_space",
+        "Office space",
+        ("contract",),
+        r"rental|rent and|lease|utilit|janitorial|renovation|insurance|reconfiguration|alarm|security|common area|relocation|tenant|storage",
+    ),
+    ("other_goods", "Supplies, furniture, training and other", ("contract",), r""),
+)
+# Lines kept for one member, and in the list of the largest of all MPs.
+MEMBER_LINES, LARGEST_PURCHASES = 25, 500
+
+# --- Ethics registry ---
+# Roles of cabinet members, as the registry writes them.
+CABINET_ROLES = (
+    r"^(member of parliament|(deputy )?prime minister|minister|secretary of state|parliamentary secretary|"
+    r"president of the (treasury|k\.?p\.?c|king|queen))"
+)
+# (key, words, pattern of the role), the first that fits.
+OFFICES = (
+    ("cabinet", "Prime ministers, ministers and parliamentary secretaries", CABINET_ROLES),
+    (
+        "staff",
+        "Ministers’ staff",
+        r"advis[oe]r|assistant|driver|^advance|press secretary|chief of staff|director of (communications|issues|parliamentary|tour|policy)",
+    ),
+    (
+        "executives",
+        "Deputy ministers, heads of agencies and envoys",
+        r"deputy minister|chief executive|^president|ambassador|consul|special representative|comptroller",
+    ),
+    ("boards", "Members of boards, tribunals and commissions", r"member|commissioner|director|chair"),
+    ("other", "Other office-holders", r""),
+)
+
 # --- People ---
 # Votes with the most dissent kept per Parliament.
 DISSENT_ROWS = 10
 # Everyday and narrow names of parties. A party not listed keeps its published name.
 PARTY_NAMES = {
+    "Animal Protection Party of Canada": ("Animal Protection", "Animal"),
     "Bloc Québécois": ("Bloc Québécois", "Bloc"),
+    "Canadian Future Party": ("Canadian Future", "Future"),
+    # The Reform Party took this name in 2000: one party, so one line.
+    "Canadian Reform Conservative Alliance": ("Reform and Canadian Alliance", "Alliance"),
+    "Christian Heritage Party": ("Christian Heritage", "CHP"),
+    "Christian Heritage Party of Canada": ("Christian Heritage", "CHP"),
     "Conservative": ("Conservative", "Cons."),
     "Conservative Party of Canada": ("Conservative", "Cons."),
     "Green Party": ("Green", "Green"),
+    "The Green Party of Canada": ("Green", "Green"),
     "Green Party of Canada": ("Green", "Green"),
     "Green Party of Ontario": ("Green", "Green"),
+    "Liberal Party": ("Liberal", "Liberal"),
     "Liberal Party of Canada": ("Liberal", "Liberal"),
     "New Democratic Party": ("NDP", "NDP"),
     "New Democratic Party of Ontario": ("NDP", "NDP"),
     "Ontario Liberal Party": ("Liberal", "Liberal"),
+    "People's Party of Canada": ("People’s", "PPC"),
+    "Progressive Conservative Party": ("Progressive Conservative", "PC"),
+    "Progressive Conservative Party of Canada": ("Progressive Conservative", "PC"),
     "Progressive Conservative Party of Ontario": ("Progressive Conservative", "PC"),
+    "Reform Party": ("Reform and Canadian Alliance", "Alliance"),
+    "Reform Party of Canada": ("Reform and Canadian Alliance", "Alliance"),
 }
 
 # --- Summaries ---
@@ -310,4 +509,7 @@ SIGNAL_RULES = {
     "missed_targets": 0.5,
     "min_targets": MIN_TARGETS,
     "months_late": 12,  # past an infrastructure project's target date
+    "trip_cost_years": 10,
+    "trip_cost_rise": 0.5,  # cost left after fares, per trip and after inflation, against that many years earlier
+    "fare_share": 0.5,  # of a transit service's running cost
 }

@@ -1,6 +1,7 @@
 -- Per organization over the period: value, non-competitive share, how much of the value
 -- the three largest vendors hold, and growth after award.
 -- * Shares leave out contracts with no stated method. Advance notices are a share of their own.
+-- * What the largest vendors hold is a share of the contracts that name a vendor.
 -- * Growth covers only contracts that publish a value at award (Toronto's do not track later changes).
 -- Toronto divisions were renamed over time and appear under each name.
 WITH scope AS (
@@ -10,7 +11,7 @@ WITH scope AS (
       AND organization IS NOT NULL
 ), vendor_totals AS (
     SELECT level, organization, vendor_key, mode(vendor_name ORDER BY vendor_name) AS vendor, sum(value) AS vendor_value
-    FROM scope WHERE value > 0 GROUP BY level, organization, vendor_key
+    FROM scope WHERE value > 0 AND vendor_key <> '' GROUP BY level, organization, vendor_key
 ), vendors AS (
     SELECT *, row_number() OVER (PARTITION BY level, organization ORDER BY vendor_value DESC, vendor_key) AS place
     FROM vendor_totals

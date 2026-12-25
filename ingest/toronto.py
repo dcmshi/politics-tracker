@@ -17,7 +17,8 @@ from pathlib import Path
 
 from python_calamine import CalamineWorkbook, SheetVisibleEnum
 
-from ingest.common import first_match, raw_files, replace_source, sql_path
+from ingest.common import first_match, made_by_another, note_input, raw_files, replace_source, sql_path
+from ingest.names import stated_name
 
 SPIDER = "toronto_open_data"
 
@@ -159,10 +160,18 @@ def repaired(column):
 
 
 def load_council_votes(con):
-    """City Council and committee votes: one CSV per term, one row per member per vote."""
+    """City Council and committee votes: one CSV per term, one row per member per vote.
+
+    Dates are blank for nearly all City Council votes before November 2022. Where the item's number
+    names the meeting that voted, the vote gets that meeting's days. An item that came from a
+    committee was probably voted on at the next council meeting; that is kept apart, as likely_date.
+    Both come from raw.toronto_item_meetings, made by apis.toronto_meetings.
+    """
     files = csv_files("council_voting_record")
     if not files:
         return
+    schedules = csv_files("council_meeting_schedule")
+    note_input(SPIDER, "council_declared_interests")  # which helps to tell the committees' codes apart
     find_text_repairs(
         con, files, ['"First Name"', '"Last Name"', '"Agenda Item Title"', '"Vote Description"']
     )
@@ -188,22 +197,40 @@ def load_council_votes(con):
         SELECT *, concat(term, '/', agenda_item, '/', left(motion_key, 12), '-', repeat_number) AS vote_id
         FROM numbered
     """)
-    # Dates are blank for nearly all City Council votes before November 2022.
+    meetings = "raw.toronto_item_meetings"
+    if not schedules or not made_by_another(con, meetings):
+        print("note: the council's meetings are not loaded, so undated votes stay without a date")
+        meetings = """(SELECT NULL AS term, NULL AS body, NULL AS agenda_item, NULL AS basis,
+                              NULL::DATE AS first_day, NULL::DATE AS last_day WHERE false)"""
     # Result reads 'Carried, 25-1' (yes-no). Those counts are used because on boards
     # and some committees they include citizen members, who have no ballot rows.
     replace_source(
         con,
         "core.votes",
         "toronto.council_votes",
-        """
-        SELECT 'toronto' AS level, vote_id, min(committee) AS body, min(term) AS session,
-               try_cast(left(min(voted_at), 10) AS DATE) AS vote_date,
-               concat_ws(' - ', min(title), min(motion_type)) AS subject,
-               regexp_extract(min(result), '^([^,]+)', 1) AS result,
-               CAST(regexp_extract(min(result), '(\\d+)-(\\d+)', 1) AS INTEGER) AS yeas,
-               CAST(regexp_extract(min(result), '(\\d+)-(\\d+)', 2) AS INTEGER) AS nays,
-               min(source_file) AS source_file
-        FROM toronto_ballots GROUP BY vote_id
+        f"""
+        WITH voted AS (
+            SELECT vote_id, min(committee) AS body, min(term) AS session, min(agenda_item) AS agenda_item,
+                   try_cast(left(min(voted_at), 10) AS DATE) AS published,
+                   concat_ws(' - ', min(title), min(motion_type)) AS subject,
+                   min(result) AS result, min(source_file) AS source_file
+            FROM toronto_ballots GROUP BY vote_id
+        ), dated AS (  -- a published date wins
+            SELECT v.*, CASE WHEN published IS NULL THEN m.basis END AS basis, m.first_day,
+                   nullif(m.last_day, m.first_day) AS later_day
+            FROM voted v LEFT JOIN {meetings} m
+                ON (m.term, m.body, m.agenda_item) = (v.session, v.body, v.agenda_item)
+        )
+        SELECT 'toronto' AS level, vote_id, body, session,
+               coalesce(published, CASE WHEN basis = 'meeting' THEN first_day END) AS vote_date,
+               CASE WHEN basis = 'meeting' THEN later_day END AS vote_date_end,
+               CASE WHEN basis = 'next_council_meeting' THEN first_day END AS likely_date,
+               CASE WHEN basis = 'next_council_meeting' THEN later_day END AS likely_date_end,
+               basis AS date_found_by,
+               subject, regexp_extract(result, '^([^,]+)', 1) AS result,
+               CAST(regexp_extract(result, '(\\d+)-(\\d+)', 1) AS INTEGER) AS yeas,
+               CAST(regexp_extract(result, '(\\d+)-(\\d+)', 2) AS INTEGER) AS nays, source_file
+        FROM dated
     """,
     )
     # 'Absent(Interest Declared)' is a declared conflict, not a missed vote.
@@ -437,7 +464,8 @@ def load_awarded_contracts(con):
                              left(regexp_replace(lower(vendor), '\\band\\b|[^a-z0-9]', '', 'g'), 8)
                 ORDER BY award_date, row_id) = 1
         )
-        SELECT 'toronto' AS level, document_number AS contract_id, division AS organization, vendor,
+        SELECT 'toronto' AS level, document_number AS contract_id, division AS organization,
+               {stated_name("vendor")} AS vendor,
                description, award_date AS contract_date, value, initial_value AS original_value,
                'competitive' AS procurement_method, solicitation_type AS method_detail,
                CASE high_level_category WHEN 'Construction Services' THEN 'construction'
@@ -462,7 +490,7 @@ def load_non_competitive_contracts(con):
         "toronto.non_competitive_contracts",
         f"""
         SELECT DISTINCT 'toronto' AS level, trim("Workspace Number") AS contract_id,
-               {division_name("Division")} AS organization, trim("Supplier Name") AS vendor,
+               {division_name("Division")} AS organization, {stated_name('trim("Supplier Name")')} AS vendor,
                CASE WHEN "Contract Amount" LIKE '%USD%'
                     THEN 'Amount published as ' || trim("Contract Amount") END AS description,
                CAST("Contract Date" AS DATE) AS contract_date,
@@ -673,7 +701,8 @@ def load_community_grants(con):
             FROM raw.toronto_older_grants AS older
             LEFT JOIN toronto_wards ON CAST(toronto_wards.number AS VARCHAR) = older.ward
         )
-        SELECT 'toronto' AS level, {division_name("division")} AS organization, coalesce(label, program) AS program, recipient,
+        SELECT 'toronto' AS level, {division_name("division")} AS organization, coalesce(label, program) AS program,
+               {stated_name("recipient")} AS recipient,
                district, make_date(year, 1, 1) AS agreement_date, make_date(year, 12, 31) AS end_date,
                amount AS value, source_file
         FROM combined LEFT JOIN labels ON labels.code = lower(program)
@@ -1147,10 +1176,11 @@ def load_consulting(con):
         con,
         "core.payments",
         "toronto.consulting",
-        """
+        f"""
         SELECT 'toronto' AS level, CAST(year AS VARCHAR) AS fiscal_year,
                make_date(year, 1, 1) AS period_start, make_date(year, 12, 31) AS period_end,
-               division AS organization, 'Consulting services' AS program, consultant AS payee,
+               division AS organization, 'Consulting services' AS program,
+               {stated_name("consultant")} AS payee,
                'vendor' AS payment_type, amount, source_file
         FROM raw.toronto_consulting
     """,
@@ -1262,6 +1292,31 @@ def load_police_statistics(con):
         """)
 
 
+def load_section_37(con):
+    """What developers agreed to give for extra height or density -> raw.toronto_section_37.
+
+    One row per by-law or tribunal order, by ward. The value is the City's, for money and for things to be
+    built or kept, and the text can list several. Kept in raw only: it is neither spending nor revenue of
+    a year, since it may be paid or built long after, or never if the building is not.
+    """
+    files = csv_files("section_37")
+    if not files:
+        return
+    wards = ", ".join(
+        f"({number}, '{name.replace("'", "''")}')" for number, name in enumerate(WARDS, start=1)
+    )
+    con.execute(f"""
+        CREATE OR REPLACE TABLE raw.toronto_section_37 AS
+        SELECT CAST(_id AS INTEGER) AS row_id, try_cast(Ward AS INTEGER) AS ward_number, w.name AS ward,
+               try_cast(left("Council/OMB Date", 10) AS DATE) AS decision_date,
+               {number('"Monetary Value"')}::DECIMAL(18, 2) AS value, trim(ByLaw) AS by_law,
+               trim("Location") AS location, trim("Community Benefits") AS benefits, {FILE_NAME}
+        FROM {read_csv(files)}
+        LEFT JOIN (VALUES {wards}) AS w(number, name) ON w.number = try_cast(Ward AS INTEGER)
+        ORDER BY row_id
+    """)
+
+
 MONTHS = [calendar.month_name[number] for number in range(1, 13)]
 
 
@@ -1366,4 +1421,5 @@ LOADERS = {
     "police_statistics": load_police_statistics,
     "development_charges": load_development_charges,
     "fir_return": load_fir_return,
+    "section_37": load_section_37,
 }

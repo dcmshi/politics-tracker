@@ -15,7 +15,7 @@
 	import ChartFrame from './ChartFrame.svelte';
 	import GovernmentKey from './GovernmentKey.svelte';
 	import Legend from './Legend.svelte';
-	import { cutsFor, segments } from './breaks.ts';
+	import { cutsFor, incompleteLine, segments } from './breaks.ts';
 	import LinePanel from './marks/LinePanel.svelte';
 	import { altText, timeAxis, tipNote, tipRow, tipTitle, tooltip, valueAxis } from './options.ts';
 	import { linear } from './scale.ts';
@@ -69,7 +69,8 @@
 	const beyond = $derived(top === null ? [] : series[0].points.filter((p) => (p[1] ?? 0) > top));
 
 	const dates = $derived(stopsOf(series.map((s) => s.points), data?.grain ?? 'year'));
-	const markers = $derived((data?.events ?? []).filter((e) => within(e.date)));
+	/** One mark for each day, also where a change cut several lines. */
+	const markers = $derived([...new Map((data?.events ?? []).filter((e) => within(e.date)).map((e) => [e.date, e])).values()]);
 
 	const page = usePage();
 	let governments = $state.raw<GovernmentsData | null>(null);
@@ -79,10 +80,12 @@
 	/** The pandemic years, as this government counts its years. */
 	const marked = $derived(governments?.levels.find((l) => l.level === level)?.marked.filter((m) => span && m.start_date <= span.last && m.end_date > span.first) ?? []);
 	const terms = $derived(level && span ? termsIn(governments, level, span.first, span.last) : []);
-	/** Spans drawn shaded: [from, to, words]. */
+	/** Spans drawn shaded: [from, to, words, the one line they are about if not all]. */
 	const shaded = $derived.by(() => {
-		const list: [string, string, string][] = [];
-		if (span && data?.incomplete_before && data.incomplete_before > span.first) list.push([span.first, data.incomplete_before, 'Incomplete records']);
+		const list: [string, string, string, string?][] = [];
+		const about = data?.incomplete_series;
+		if (span && data?.incomplete_before && data.incomplete_before > span.first && (!about || series.some((s) => s.key === about)))
+			list.push([span.first, data.incomplete_before, about ? `${incompleteLine(data)}: incomplete records` : 'Incomplete records', about]);
 		if (span && data?.partial_after && data.partial_after <= span.last) list.push([data.partial_after, span.last, data.partial_label ?? '']);
 		return list;
 	});
@@ -98,7 +101,7 @@
 	const drawnNote = $derived(averages.length ? `Thick line: average of the past ${size} ${data!.grain}s. Thin line: each ${data!.grain}.` : '');
 	/** Unit and basis, for the foot of a tooltip. */
 	const tipWords = $derived(
-		[hasReal ? (view === 'real' ? `Per person, in ${data?.real_base_year} dollars` : 'Total as published') : unit === 'cad' ? 'Dollars as published' : '', ...new Set((data?.sources ?? []).flatMap((s) => (s.basis && unit !== 'count' ? [`counted as ${s.basis.label}`] : [])))]
+		[hasReal ? (view === 'real' ? `Per person, in ${data?.real_base_year} dollars` : 'Total as published') : unit === 'cad' ? 'Dollars as published' : unit === 'cad_each' ? 'Dollars for each one' : '', ...new Set((data?.sources ?? []).flatMap((s) => (s.basis && unit !== 'count' ? [`counted as ${s.basis.label}`] : [])))]
 			.filter(Boolean)
 			.join('; ')
 	);
@@ -124,6 +127,10 @@
 			];
 		});
 		const placed = (date: string) => days(span!.first, date) / Math.max(days(span!.first, span!.last), 1);
+		/** Room between two marks, and whether their names, or even their years, would run into each other. */
+		const gap = (i: number) => (placed(markers[i].date) - placed(markers[i - 1].date)) * (narrow ? 270 : 760);
+		const crowded = markers.some((m, i) => i > 0 && gap(i) < 3.5 * (m.label.length + markers[i - 1].label.length));
+		const tight = markers.some((_, i) => i > 0 && gap(i) < 34);
 		const dots = series.every((s) => s.points.length <= (narrow ? 8 : 16));
 		return {
 			textStyle: { fontFamily: t.font },
@@ -254,7 +261,7 @@
 							...markers.map((m) => ({
 								xAxis: m.date,
 								// Several names do not fit side by side on a phone: the year, which the note below starts with.
-								label: { formatter: narrow && markers.length > 1 ? m.date.slice(0, 4) : m.label, align: placed(m.date) > 0.8 ? ('right' as const) : placed(m.date) < 0.15 ? ('left' as const) : ('center' as const), ...(m.kind === 'break' ? { color: t.ink, fontWeight: 650 as const } : {}) },
+								label: { formatter: crowded || (narrow && markers.length > 1) ? (tight ? `’${m.date.slice(2, 4)}` : m.date.slice(0, 4)) : m.label, align: placed(m.date) > 0.8 ? ('right' as const) : placed(m.date) < 0.15 ? ('left' as const) : ('center' as const), ...(m.kind === 'break' ? { color: t.ink, fontWeight: 650 as const } : {}) },
 								...(m.kind === 'break' ? { lineStyle: { color: t.ink, width: 1.5, type: 'dashed' as const } } : {})
 							}))
 						]
@@ -305,7 +312,7 @@
 					y={linear(Math.min(0, ...s.points.map((p) => p[1] ?? 0)), Math.max(0, ...s.points.map((p) => p[1] ?? 0)))}
 					format={(v) => fmt.byUnit(v, unit)}
 					exact={(v) => fmt.byUnit(v, unit, true)}
-					shades={shaded.filter(([from, to]) => s.points.some((p) => p[1] !== null && p[0] >= from && p[0] < to)).map(([from, to, label]) => ({ from, to, label }))}
+					shades={shaded.filter(([from, to, , about]) => (!about || about === s.key) && s.points.some((p) => p[1] !== null && p[0] >= from && p[0] < to)).map(([from, to, label]) => ({ from, to, label }))}
 					label={altText('Line chart', s.label, data, description)}
 					lines={[{ key: s.key, label: s.label, color: seriesCssColor(s.key, i), strong: true, parts: segments(s.points, cuts(s.key)) }]}
 				/>

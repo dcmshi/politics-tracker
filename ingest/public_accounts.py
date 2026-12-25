@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from ingest.common import first_match, raw_files, replace_source
 from ingest.legislatures import _save_raw
+from ingest.names import stated_name, without_markup
 
 PORTAL = "canada_open_data"
 
@@ -65,7 +66,7 @@ def _files(name):
 
 
 def _text(row, column):
-    return " ".join((row.get(column) or "").split()) or None
+    return " ".join(without_markup(row.get(column) or "").split()) or None
 
 
 def _number(text):
@@ -112,7 +113,7 @@ def _load_payees(con, name, payment_type, type_column, payee_column, place_colum
         f"public_accounts.{name}",
         f"""
         SELECT {PERIOD}, organization, program,
-            CASE WHEN is_unnamed_total THEN '{UNNAMED_PAYEES}' ELSE payee END AS payee,
+            CASE WHEN is_unnamed_total THEN '{UNNAMED_PAYEES}' ELSE {stated_name("payee")} END AS payee,
             '{payment_type}' AS payment_type, amount, source_file
         FROM raw.federal_{name}
     """,

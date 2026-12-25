@@ -188,6 +188,133 @@
 					],
 					"description": "Newest year first, then largest."
 				},
+				"attendance": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/AttendanceData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto council. Null hides it."
+				},
+				"purchases": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "What all MPs' offices spent the newest full year on, staff pay left out."
+				},
+				"purchases_over_time": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The same kinds of purchase by quarter. A quarter whose report is missing has no figure."
+				},
+				"senate_purchases": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Trips and events senators itemized."
+				},
+				"declarations_by_kind": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Declarations of MPs and ministers in the federal ethics registry, by kind and year. Unit 'count'."
+				},
+				"penalties_by_office": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Penalties of all office-holders by the kind of office, never by name. Unit 'count'."
+				},
+				"ontario_claims": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Travel, meals and hospitality paid by Ontario's ministries. Series keys: 'ministers', 'assistants', 'staff', 'officials'."
+				},
+				"record_lists": {
+					"type": "object",
+					"properties": {
+						"largest_purchases": {
+							"type": [
+								"number",
+								"null"
+							]
+						},
+						"senate_contracts": {
+							"type": [
+								"number",
+								"null"
+							]
+						},
+						"trips": {
+							"type": [
+								"number",
+								"null"
+							]
+						},
+						"ontario_ministries": {
+							"type": [
+								"number",
+								"null"
+							]
+						},
+						"ontario_ministers": {
+							"type": [
+								"number",
+								"null"
+							]
+						}
+					},
+					"required": [
+						"largest_purchases",
+						"senate_contracts",
+						"trips",
+						"ontario_ministries",
+						"ontario_ministers"
+					],
+					"additionalProperties": false,
+					"description": "Rows in the file of that name in politicians/. Null when it is not there."
+				},
+				"differences": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Difference"
+					}
+				},
 				"notes": {
 					"type": "array",
 					"items": {
@@ -214,6 +341,15 @@
 				"mp_pay_history",
 				"ontario_pay_rules",
 				"officials_expenses",
+				"attendance",
+				"purchases",
+				"purchases_over_time",
+				"senate_purchases",
+				"declarations_by_kind",
+				"penalties_by_office",
+				"ontario_claims",
+				"record_lists",
+				"differences",
 				"notes"
 			],
 			"additionalProperties": false
@@ -390,10 +526,11 @@
 			"type": "string",
 			"enum": [
 				"cad",
+				"cad_each",
 				"percent",
 				"count"
 			],
-			"description": "cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -863,6 +1000,7 @@
 					"type": "string",
 					"enum": [
 						"cad",
+						"cad_each",
 						"count"
 					]
 				},
@@ -1089,6 +1227,13 @@
 						"null"
 					],
 					"description": "Sum of the expense columns; leaves out `pay`."
+				},
+				"file": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Name of the file about them in politicians/members/. Null when there is none."
 				}
 			},
 			"required": [
@@ -1104,7 +1249,8 @@
 				"hospitality",
 				"contracts",
 				"office_other",
-				"total_expenses"
+				"total_expenses",
+				"file"
 			],
 			"additionalProperties": false
 		},
@@ -1172,7 +1318,12 @@
 						{
 							"type": "null"
 						}
-					]
+					],
+					"description": "The day, or the first day of the meeting where only that is known."
+				},
+				"vote_date_to": {
+					"$ref": "#/definitions/IsoDate",
+					"description": "Last day of that meeting. Left out when `vote_date` is the day itself."
 				},
 				"body": {
 					"type": [
@@ -1693,6 +1844,10 @@
 					],
 					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
 				},
+				"incomplete_series": {
+					"type": "string",
+					"description": "Key of the one line whose records those are. Leave out when it is every line."
+				},
 				"partial_after": {
 					"anyOf": [
 						{
@@ -1883,6 +2038,196 @@
 			],
 			"additionalProperties": false,
 			"description": "Ministers, their staff and senior officials: claims per department and year."
+		},
+		"AttendanceData": {
+			"type": "object",
+			"properties": {
+				"by_term": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Share of council sessions the middle member attended, by term, newest first. Unit 'percent'."
+				},
+				"rows": {
+					"type": "number",
+					"description": "Rows in politicians/attendance.json."
+				}
+			},
+			"required": [
+				"by_term",
+				"rows"
+			],
+			"additionalProperties": false
+		},
+		"RankedBarData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"unit": {
+					"$ref": "#/definitions/Unit"
+				},
+				"apart": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarRow"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "An amount that is not part of the comparison, e.g. \"Not stated\": drawn first, hatched, on the same scale."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "What the bars cover, e.g. \"2024-25\" or \"Apr 2023 to Mar 2026\"."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/RankedBarRow"
+					}
+				}
+			},
+			"required": [
+				"apart",
+				"headline",
+				"period_label",
+				"rows",
+				"sources",
+				"unit"
+			],
+			"additionalProperties": false,
+			"description": "Rows descend by value, or follow a natural order when the labels have one (one bid, two bids, ...). About 25 at most. Never a ranking of named people."
+		},
+		"RankedBarRow": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"value": {
+					"type": "number",
+					"description": ">= 0."
+				},
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set to colour the bar by government; null for the default colour."
+				},
+				"note": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Short extra fact shown after the label, e.g. \"42 contracts\"."
+				}
+			},
+			"required": [
+				"label",
+				"value",
+				"level",
+				"note"
+			],
+			"additionalProperties": false
+		},
+		"Difference": {
+			"type": "object",
+			"properties": {
+				"about": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Field name of the block it belongs beside, as in DataNote. Null where the file holds only one."
+				},
+				"level": {
+					"$ref": "#/definitions/Level"
+				},
+				"subject": {
+					"type": "string",
+					"description": "e.g. \"Federal spending on health\"."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/CountedRow"
+					},
+					"description": "Two or more. The one used here comes first."
+				}
+			},
+			"required": [
+				"about",
+				"level",
+				"subject",
+				"rows"
+			],
+			"additionalProperties": false,
+			"description": "One subject under each way of counting it, printed where a reader may have met another figure."
+		},
+		"CountedRow": {
+			"type": "object",
+			"properties": {
+				"basis": {
+					"$ref": "#/definitions/Basis"
+				},
+				"period_label": {
+					"type": "string"
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				},
+				"share": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Of all spending counted the same way, a fraction. Null when the row is all of it."
+				},
+				"here": {
+					"type": "boolean",
+					"description": "The way used by the block it is printed beside."
+				}
+			},
+			"required": [
+				"basis",
+				"period_label",
+				"amount",
+				"share",
+				"here"
+			],
+			"additionalProperties": false
 		},
 		"DataNote": {
 			"type": "object",

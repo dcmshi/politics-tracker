@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 import polars as pl
 
-from ingest.common import ROOT, raw_files, replace_source, sql_path
+from ingest.common import ROOT, made_by_another, raw_files, replace_source, sql_path
 from ingest.parsed import parsed_rows
 
 SEED_PAY = ROOT / "ingest" / "seeds" / "politician_pay.csv"
@@ -50,19 +50,28 @@ BILL_STAGE_DATES = [
 ]
 
 
+def ottawa_day(column):
+    """SQL for the day of an instant in LEGISinfo's bill lists.
+
+    The lists write Ottawa clock time as if it were UTC and then give it Ottawa's offset: midnight on
+    December 4 is "2015-12-03T19:00:00-05:00". The day of the instant in UTC is the day in Ottawa,
+    as the files of single bills confirm.
+    """
+    return f"make_timestamp(epoch_us({column}::TIMESTAMPTZ))::DATE"
+
+
 def load_bills(con):
     """LEGISinfo bill list. One file per session, one row per bill in a session.
 
-    A bill carried over from the previous session is listed in both, and its
-    first reading may only be dated in the earlier one.
+    The list leaves the sponsor blank; it comes from the file of each bill, which
+    apis.bill_details has read into raw.legisinfo_bill_details. So does the first reading
+    of a bill carried over from the session before, which only the earlier bill has.
     """
     files = raw_files("parliament", "bills", "*.json")
     if not files:
         print("note    parliament.bills: no bill list found, skipped")
         return
-    # Timestamps carry their own Ottawa offset, so the first ten characters are
-    # the local date; casting to a timestamp could shift it to another day.
-    dates = ", ".join(f"left({c}, 10)::DATE" for c in BILL_STAGE_DATES)
+    dates = ", ".join(map(ottawa_day, BILL_STAGE_DATES))
     columns = ", ".join(
         f"{c}: '{t}'"
         for c, t in [
@@ -85,28 +94,36 @@ def load_bills(con):
                'data/raw/parliament/bills/' || parse_filename(filename) AS source_file
         FROM read_json({_file_list(files)}, columns = {{{columns}}}, filename = true)
     """)
+    details = "raw.legisinfo_bill_details"
+    if not raw_files("parliament", "bill_details", "*/*.json") or not made_by_another(con, details):
+        print("note    parliament.bills: the files of single bills are not loaded, so no sponsors")
+        details = "(SELECT NULL AS bill_id, NULL AS sponsor, NULL::DATE AS introduced_date WHERE false)"
     replace_source(
         con,
         "core.bills",
         "parliament.bills",
         f"""
-        SELECT 'federal' AS level,
-               ParliamentNumber || '-' || SessionNumber || '/' || NumberCode AS bill_id,
+        WITH bills AS (
+            SELECT *, ParliamentNumber || '-' || SessionNumber || '/' || NumberCode AS bill_id
+            FROM raw.legisinfo_bills
+        )
+        SELECT 'federal' AS level, bill_id,
                ParliamentNumber || '-' || SessionNumber AS session,
                NumberCode AS number,
                -- The short title is the name people know; many bills have none.
                coalesce(nullif(trim(ShortTitleEn), ''), trim(LongTitleEn)) AS title,
                BillDocumentTypeNameEn AS bill_type,
-               nullif(trim(SponsorPersonName), '') AS sponsor,
+               coalesce(details.sponsor, nullif(trim(SponsorPersonName), '')) AS sponsor,
                StatusNameEn AS status,
                -- First reading in whichever chamber the bill started in.
-               least(left(PassedHouseFirstReadingDateTime, 10)::DATE,
-                     left(PassedSenateFirstReadingDateTime, 10)::DATE) AS introduced_date,
+               coalesce(least({ottawa_day("PassedHouseFirstReadingDateTime")},
+                              {ottawa_day("PassedSenateFirstReadingDateTime")}),
+                        details.introduced_date) AS introduced_date,
                -- The file's own "latest event" date is always the 0001-01-01
                -- placeholder, so use the latest stage the bill has passed.
                greatest({dates}) AS latest_date,
-               source_file
-        FROM raw.legisinfo_bills
+               bills.source_file
+        FROM bills LEFT JOIN {details} AS details USING (bill_id)
     """,
     )
 

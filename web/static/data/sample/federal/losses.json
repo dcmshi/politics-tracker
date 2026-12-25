@@ -1,0 +1,32 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"rows": [
+		{
+			"fiscal_year": "2024-25",
+			"organization": "Sample Department A",
+			"kind": "Public money",
+			"amount": 300000000,
+			"recovered": 100000000,
+			"expected": 150000000,
+			"not_expected": 50000000
+		}
+	],
+	"total_rows": 1,
+	"sources": [
+		{
+			"name": "SAMPLE of GC InfoBase",
+			"url": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+			"as_of": "2026-09-30",
+			"covers": "2011-12 to 2025-26",
+			"caveat": "Made-up figures for layout only.",
+			"basis": {
+				"label": "a made-up count of spending",
+				"definition": "A made-up way of counting, to show the layout."
+			}
+		}
+	]
+}

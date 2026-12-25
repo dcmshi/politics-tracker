@@ -103,6 +103,21 @@ def test_loader_that_failed_part_way_runs_again(con, raw_dir, tmp_path):
     assert not runner.is_current(con, "x", code)
 
 
+def test_loader_runs_again_when_a_file_was_saved_while_it_ran(con, raw_dir, tmp_path, capsys):
+    code, folder = tmp_path / "loader.py", raw_dir / "spider" / "folder"
+    code.touch()
+    folder.mkdir(parents=True)
+    runner.run_loader(con, "x", lambda con: common.raw_files("spider", "folder"), code)
+
+    def load(con):
+        common.raw_files("spider", "folder")
+        (folder / "new.csv").write_text("a")  # by a spider, after the loader listed its files
+
+    runner.run_loader(con, "x", load, code)
+    assert not runner.is_current(con, "x", code)
+    assert "will run again next time" in capsys.readouterr().out
+
+
 def test_loader_runs_again_when_a_module_it_takes_helpers_from_changes(con, raw_dir, tmp_path):
     (tmp_path / "loader.py").write_text("from ingest.helpers import a\nfrom ingest.common import raw_files\n")
     (tmp_path / "helpers.py").write_text("from ingest.deeper import b\n")
@@ -282,6 +297,21 @@ def test_reference_used_again_for_another_agreement_stays_separate(load_grants):
         ("R-2", "COVID19-07", 1, "2020-05-25", "2021-03-31", 171, "A University"),
     )
     assert sorted(grants.values()) == [1, 2, 49, 171, 577, 1925]
+
+
+def test_amendment_filed_under_another_recipients_number_stays_separate(load_grants):
+    grants = load_grants(
+        # One reference and one number, but nothing else in common.
+        ("141-Q4-04000", "18155325", 0, "2022-12-26", "2024-03-31", 147, "Musqueam Indian Band"),
+        ("141-Q4-04000", "18155325", 1, "2020-04-01", "2024-04-30", 15002, "The Immigrant Services Society"),
+        ("141-Q4-04000", "18155325", 2, "2022-12-26", "2024-03-31", 223, "Musqueam Indian Band"),
+        # A word in common, or the same start or value, is enough to be a new name of one recipient.
+        ("R-2", "161186", 0, "2014-04-01", "2019-06-30", 37, "Tshiuetin Rail Transportation"),
+        ("R-2", "161186", 1, "2014-09-18", "2021-06-30", 52, "Transport Ferroviaire Tshiuetin"),
+        ("R-3", "508613", 0, "2010-06-18", "2012-12-31", 1967, "Example Laboratory"),
+        ("R-3", "508613", 1, "2011-02-22", "2032-04-30", 1967, "Firan Group"),
+    )
+    assert sorted(grants.values()) == [52, 223, 1967, 15002]
 
 
 def test_research_council_reference_used_again_is_a_new_award(load_grants):

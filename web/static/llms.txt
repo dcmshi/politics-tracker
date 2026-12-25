@@ -20,8 +20,11 @@ Every page of the site has a Markdown summary and a JSON data file, made togethe
 - [Sectors](https://public-money-tracker.onrender.com/summaries/sectors.md): The same twelve sectors for each government, per resident and over time.
 - [Contracts and grants](https://public-money-tracker.onrender.com/summaries/contracts.md): Contracts by size, year and award method, the largest vendors, growth after award, and grants.
 - [Infrastructure](https://public-money-tracker.onrender.com/summaries/infrastructure.md): Projects each government pays for: how many, how far along, and the costliest.
+- [Transportation](https://public-money-tracker.onrender.com/summaries/transportation.md): What the TTC costs and who pays, GO's subsidy, transit trips, projects finished late, highways and gas tax.
+- [Health](https://public-money-tracker.onrender.com/summaries/health.md): Ontario's health spending, the Canada Health Transfer, programs, hospitals, care homes and Toronto's health services.
 - [Worth a closer look](https://public-money-tracker.onrender.com/summaries/flags.md): Programs, organizations and contracts that match a fixed rule. Prompts for a closer look, not proof of waste.
-- [Politicians](https://public-money-tracker.onrender.com/summaries/politicians.md): What members are paid, how their expenses spread, and how parties vote.
+- [Politicians](https://public-money-tracker.onrender.com/summaries/politicians.md): What members are paid, spend and declare, and how parties vote.
+- [Money in politics](https://public-money-tracker.onrender.com/summaries/politics_money.md): Contributions to federal parties, candidates and riding associations, what the public pays towards them, and what is not published.
 - [Votes on public money](https://public-money-tracker.onrender.com/summaries/votes.md): Budget, supply and tax votes, by party. Voting for money is not the same as being responsible for it.
 - [Grants by riding](https://public-money-tracker.onrender.com/summaries/ridings.md): Federal grants by the riding their recipient is based in, and how many can be tied to one.
 - [About the data](https://public-money-tracker.onrender.com/summaries/about.md): Every way of counting side by side, and every source with its years, licence and limits.
@@ -29,23 +32,40 @@ Every page of the site has a Markdown summary and a JSON data file, made togethe
 ## Data
 
 - [Catalogue](https://public-money-tracker.onrender.com/data/index.json): Every data file with its contents, governments, sources, licences, ways of counting, dates, size and JSON Schema. Start here.
-- [Where public money goes in Canada](https://public-money-tracker.onrender.com/data/overview.json): Where each $100 goes, the federal balance, and spending by the three governments side by side. 54 KB.
-- [Government of Canada](https://public-money-tracker.onrender.com/data/federal.json): Federal spending by month, sector, department and type, budgets, results and payees. 473 KB.
-- [Ontario](https://public-money-tracker.onrender.com/data/ontario.json): Provincial spending by quarter, sector and ministry, plans, suppliers and the public salary list. 1.0 MB.
-- [City of Toronto](https://public-money-tracker.onrender.com/data/toronto.json): What the City spends, the budgets it approves and where its money comes from. 255 KB.
+- [Where public money goes in Canada](https://public-money-tracker.onrender.com/data/overview.json): Where each $100 goes, the federal balance, and spending by the three governments side by side. 61 KB.
+- [Government of Canada](https://public-money-tracker.onrender.com/data/federal.json): Federal spending by month, sector, department and type, budgets, results and payees. 551 KB.
+- [Ontario](https://public-money-tracker.onrender.com/data/ontario.json): Provincial spending by quarter, sector and ministry, plans, suppliers and the public salary list. 1.1 MB.
+- [City of Toronto](https://public-money-tracker.onrender.com/data/toronto.json): What the City spends, the budgets it approves and where its money comes from. 274 KB.
 - [Explore the spending](https://public-money-tracker.onrender.com/data/explore.json): From a whole government down to a sector, organization, program, type of spending and single records, for any year. 2 KB.
-- [Sectors](https://public-money-tracker.onrender.com/data/sectors.json): The same twelve sectors for each government, per resident and over time. 57 KB.
-- [Contracts and grants](https://public-money-tracker.onrender.com/data/contracts.json): Contracts by size, year and award method, the largest vendors, growth after award, and grants. 1.3 MB.
+- [Sectors](https://public-money-tracker.onrender.com/data/sectors.json): The same twelve sectors for each government, per resident and over time. 58 KB.
+- [Contracts and grants](https://public-money-tracker.onrender.com/data/contracts.json): Contracts by size, year and award method, the largest vendors, growth after award, and grants. 1.4 MB.
 - [Infrastructure](https://public-money-tracker.onrender.com/data/infrastructure.json): Projects each government pays for: how many, how far along, and the costliest. 1.2 MB.
-- [Worth a closer look](https://public-money-tracker.onrender.com/data/flags.json): Programs, organizations and contracts that match a fixed rule. Prompts for a closer look, not proof of waste. 653 KB.
-- [Politicians](https://public-money-tracker.onrender.com/data/politicians.json): What members are paid, how their expenses spread, and how parties vote. 2.5 MB.
-- [Votes on public money](https://public-money-tracker.onrender.com/data/votes.json): Budget, supply and tax votes, by party. Voting for money is not the same as being responsible for it. 37 KB.
-- [Grants by riding](https://public-money-tracker.onrender.com/data/ridings.json): Federal grants by the riding their recipient is based in, and how many can be tied to one. 657 KB.
-- [About the data](https://public-money-tracker.onrender.com/data/about.json): Every way of counting side by side, and every source with its years, licence and limits. 105 KB.
+- [Transportation](https://public-money-tracker.onrender.com/data/transportation.json): What the TTC costs and who pays, GO's subsidy, transit trips, projects finished late, highways and gas tax. 139 KB.
+- [Health](https://public-money-tracker.onrender.com/data/health.json): Ontario's health spending, the Canada Health Transfer, programs, hospitals, care homes and Toronto's health services. 80 KB.
+- [Worth a closer look](https://public-money-tracker.onrender.com/data/flags.json): Programs, organizations and contracts that match a fixed rule. Prompts for a closer look, not proof of waste. 706 KB.
+- [Politicians](https://public-money-tracker.onrender.com/data/politicians.json): What members are paid, spend and declare, and how parties vote. 2.5 MB.
+- [Money in politics](https://public-money-tracker.onrender.com/data/politics_money.json): Contributions to federal parties, candidates and riding associations, what the public pays towards them, and what is not published. 46 KB.
+- [Votes on public money](https://public-money-tracker.onrender.com/data/votes.json): Budget, supply and tax votes, by party. Voting for money is not the same as being responsible for it. 39 KB.
+- [Grants by riding](https://public-money-tracker.onrender.com/data/ridings.json): Federal grants by the riding their recipient is based in, and how many can be tied to one. 658 KB.
+- [About the data](https://public-money-tracker.onrender.com/data/about.json): Every way of counting side by side, and every source with its years, licence and limits. 118 KB.
 - [Who governed when](https://public-money-tracker.onrender.com/data/governments.json): Prime ministers, premiers and mayors with their terms, for the bands behind lines over time. 7 KB.
+- [Grants and contracts that may be listed twice](https://public-money-tracker.onrender.com/data/contracts/possible_duplicates.json): Groups that share their organization, name, day and amount under different references. All of them are counted. 105 KB.
 - [Infrastructure projects of one government](https://public-money-tracker.onrender.com/data/infrastructure/{level}.json): Each project with its status, dates, cost and municipality, costliest first. 2 files, 3.0 MB in all.
+- [Debts the federal government gave up](https://public-money-tracker.onrender.com/data/federal/written_off.json): Each organization's debts written off, forgiven, remitted or waived, by law and year. No person is named. 212 KB.
+- [Losses of federal money and property](https://public-money-tracker.onrender.com/data/federal/losses.json): Each organization's losses by kind and year, and what became of them. 434 KB.
+- [What each federal tax measure costs](https://public-money-tracker.onrender.com/data/federal/tax_measures.json): The newest estimate and the newest projection for each. They cannot be added up. 29 KB.
+- [Federal Crown corporations](https://public-money-tracker.onrender.com/data/federal/crown_corporations.json): Each corporation's income, costs, result and dividends by year. 275 KB.
+- [Ontario's school boards](https://public-money-tracker.onrender.com/data/ontario/school_boards.json): Each board's plan, spending, administration and result by school year. 78 KB.
+- [Attendance at Toronto council](https://public-money-tracker.onrender.com/data/politicians/attendance.json): Sessions listed for each member and attended, by term, in order of name. Absence has many ordinary reasons. 39 KB.
+- [Largest lines of MPs' expense reports](https://public-money-tracker.onrender.com/data/politicians/largest_purchases.json): Trips, events, contracts and purchases of MPs' offices since July 2020, largest first: an order of purchases, not of members. 109 KB.
+- [Contracts of the Senate](https://public-money-tracker.onrender.com/data/politicians/senate_contracts.json): Contracts of the Senate Administration and of senators' offices since April 2019, each once, at its value. 487 KB.
+- [Trips of MPs that someone else paid for](https://public-money-tracker.onrender.com/data/politicians/trips.json): Who went where, when, and which organization paid, newest first. No cost is published. 69 KB.
+- [Travel, meals and hospitality by Ontario ministry](https://public-money-tracker.onrender.com/data/politicians/ontario_ministries.json): Claims by year, ministry and role, without names. 261 KB.
+- [Travel, meals and hospitality of Ontario's ministers](https://public-money-tracker.onrender.com/data/politicians/ontario_ministers.json): Claims of ministers and parliamentary assistants by year, in order of name. 128 KB.
+- [One MP or senator](https://public-money-tracker.onrender.com/data/politicians/members/{member}.json): What their office spent on by year, the largest lines of their reports, and what they declared to the ethics commissioner. 441 files, 4.5 MB in all.
+- [Contributions by riding](https://public-money-tracker.onrender.com/data/politics_money/ridings.json): What riding associations and candidates received by riding, party and year. 606 KB.
 - [Votes on public money of one government](https://public-money-tracker.onrender.com/data/votes/{level}.json): Every bill or motion on money, each vote on it, and how each member voted. 3 files, 1.6 MB in all.
-- [Index of one government's spending](https://public-money-tracker.onrender.com/data/explore/{level}/index.json): Its years, organizations, sources, and what is not published. 3 files, 91 KB in all.
+- [Index of one government's spending](https://public-money-tracker.onrender.com/data/explore/{level}/index.json): Its years, organizations, sources, and what is not published. 3 files, 92 KB in all.
 - [One government's spending in one year](https://public-money-tracker.onrender.com/data/explore/{level}/years/{year}.json): Sectors, and organizations in each sector. 44 files, 2.0 MB in all.
 - [One organization in every year](https://public-money-tracker.onrender.com/data/explore/{level}/organizations/{organization}.json): Programs, types of spending, plans, staff, ministers, signals and the largest records. 273 files, 21.1 MB in all.
 - [Who one organization paid](https://public-money-tracker.onrender.com/data/explore/{level}/payees/{organization}.json): Payments by program or type of service and year, with the largest named payees. 120 files, 9.1 MB in all.
@@ -78,6 +98,7 @@ The data belongs to its publishers. The catalogue gives the licence of each sour
 - [Conflict of Interest and Ethics Commissioner, Important Notices](https://www.ethicscanada.ca/en/important-notices): Non-commercial copying is free if accurate, with the Commissioner's Office named as the source, and not shown as official or endorsed. Commercial redistribution needs written permission.
 - [© Office of the Integrity Commissioner of Ontario, no terms given](https://www.oico.on.ca/en/policies): The office's sites carry this copyright notice. We found no terms of use on them.
 - [Canada.ca Terms and Conditions](https://www.canada.ca/en/transparency/terms.html): Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs written permission.
+- [Bank of Canada, Terms of Use](https://www.bankofcanada.ca/terms/): Free to use, copy and pass on if the Bank is named as the source and changes are stated. No suggestion of endorsement. Content sold or in a paid service must say that it is free on the Bank's site. Attribution: “Source: Bank of Canada. Yearly averages were worked out by this site.”
 
 ## Contribute
 

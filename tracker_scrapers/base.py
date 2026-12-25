@@ -77,6 +77,8 @@ class TrackerSpider(scrapy.Spider):
                        fetched again only if our copy dates from when it could
         expires_days:  for a file whose publisher gives no date: how old our
                        last check may be (default: the FILES_EXPIRES setting)
+        min_days:      a changed file is left alone until this many days after
+                       it was last fetched; for very large ones that change daily
 
         stream=True streams a large file whose size the page does not state.
         """

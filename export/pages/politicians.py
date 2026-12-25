@@ -22,6 +22,8 @@ from export.common import (
     year_label,
 )
 from export.config import DISSENT_ROWS, GOVERNMENTS, LEVELS, PARTY_NAMES
+from export.pages import member_records
+from export.pages.finance_sections import attendance, attendance_list
 from export.pages.governments import governments_by_level
 from export.sources import SOURCES
 
@@ -54,6 +56,7 @@ def politicians(db):
         quarters.setdefault(row["period_start"], {})[row["category"]] = row["amount"]
     members = people(db, pay, quarters)
     spread = expense_spread(members)
+    member_records.link(db, members)
     db.setup("party_sides")
     return {
         **(answer(spread[0], spread[0]["measures"][0]["headline"]) if spread else answer(None)),
@@ -72,8 +75,15 @@ def politicians(db):
         "ontario_pay_rules": ontario_pay_rules(db),
         "council_expenses": council_expenses(db),
         "officials_expenses": officials_expenses(db),
-        "notes": NOTES,
+        "attendance": attendance(db),
+        **member_records.blocks(db),
+        "notes": [*NOTES, *member_records.notes(db)],
     }
+
+
+def politician_lists(db):
+    """The files in politicians/: lists too long for the page, and one file about each MP and senator."""
+    return {**attendance_list(db), **db.once(member_records.record_files)}
 
 
 def expense_years(quarters):
@@ -503,8 +513,8 @@ def bills(db):
             db.ref(
                 "parliament.bills",
                 None,
-                "The file does not name sponsors. A bill that had not passed when its session ended went no "
-                "further; its status shows where it stopped.",
+                "A bill that had not passed when its session ended went no further; its status shows where it stopped. One brought "
+                "back in the next session keeps the date it was first introduced.",
             )
         )
     if any(row["level"] == "ontario" for row in rows):
@@ -600,6 +610,7 @@ def votes(db):
                 "level": row["level"],
                 "vote_id": row["vote_id"],
                 "vote_date": iso(row["vote_date"]),
+                **day_if_known(row["vote_date_end"], "vote_date_to"),
                 "body": row["body"],
                 "subject": row["subject"],
                 "bill_number": row["bill_number"],
@@ -622,6 +633,11 @@ def votes(db):
         ],
         rows[0]["total_rows"],
     )
+
+
+def day_if_known(day, key):
+    """{key: day}, or nothing: for days that few votes have, which the site takes as absent."""
+    return {key: iso(day)} if day else {}
 
 
 def vote_url(row):

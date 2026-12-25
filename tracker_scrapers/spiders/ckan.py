@@ -40,6 +40,11 @@ def _is_french_only(resource):
     return False
 
 
+def _limits(dataset):
+    """How often a dataset's files may be fetched, where sources.yaml says so."""
+    return {"min_days": dataset["min_days"]} if "min_days" in dataset else {}
+
+
 def _file_name(url):
     return PurePosixPath(unquote(urlparse(url).path)).name
 
@@ -147,6 +152,7 @@ class CkanSpider(TrackerSpider):
                 size=resource.get("size"),
                 resource_name=name,
                 last_modified=stamp,
+                **_limits(dataset),
             )
             if dataset.get("robots_blocked") and not self.dry_run:
                 # Requests nothing; only gets the file onto the blocked list.
@@ -180,7 +186,7 @@ class CkanSpider(TrackerSpider):
             if _text(entry, ".resource-info .label::text").lower() == "french":
                 self.logger.info("Skipped %s/%s: French copy", folder, title)
                 continue
-            details = {"resource_name": title}
+            details = {"resource_name": title, **_limits(dataset)}
             updated = LAST_UPDATED.search(_text(entry, ".details::text"))
             if updated:
                 stamp = datetime.strptime(updated[1], "%B %d, %Y").date().isoformat()

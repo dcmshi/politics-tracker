@@ -1,14 +1,14 @@
 # Politicians
 
-> What members are paid, how their expenses spread, and how parties vote.
+> What members are paid, spend and declare, and how parties vote.
 
 Canada Public Money Tracker. This is an independent, non-commercial project, not affiliated with or endorsed by any government. Its figures come from published open data.
 
 - Page: https://public-money-tracker.onrender.com/politicians/
 - Data (JSON): https://public-money-tracker.onrender.com/data/politicians.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/politicians.schema.json
-- Loaded from the publishers: 2026-12-25T13:08:06Z
-- Data through: 2026-12-16. Each section gives its own date.
+- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Data through: 2026-12-18. Each section gives its own date.
 
 **Half of MPs had total office expenses above $523,192 in 2025-26; the middle 80% ranged from $429,929 to $611,690.**
 
@@ -100,6 +100,146 @@ Newest 8 of 25 periods.
 
 Source: [House of Commons, Members' Expenditures](https://www.ourcommons.ca/ProactiveDisclosure/en/members), covers 2020-21 to 2026-27, data as of 2026-09-30. “Staff salaries” pays members' employees, never the members. January to March is high every year because of year-end payments.
 
+## What MPs’ offices spent on
+
+Travel, hospitality and purchases, line by line. Staff pay is not in it.
+
+Travel to Ottawa and lodging there made up 29% of what MPs’ offices spent on travel, hospitality and purchases in 2025-26.
+
+Counted as: expenses as disclosed. Total: $74.9 million (2025-26).
+
+Period: 2025-26.
+
+| Name | Amount | Note |
+| --- | --- | --- |
+| Travel to Ottawa and lodging there | $21,855,032 | 14,730 lines |
+| Office space | $18,005,462 | 14,875 lines |
+| Advertising, printing and mail | $13,129,248 | 33,004 lines |
+| Other travel | $9,168,162 | 11,725 lines |
+| Phones, internet and computers | $5,424,720 | 24,286 lines |
+| Supplies, furniture, training and other | $3,356,033 | 17,050 lines |
+| Contracted staff and advice | $2,356,606 | 1,612 lines |
+| Hospitality | $1,589,355 | 10,051 lines |
+
+Source: [House of Commons, Members' Expenditures: travel, hospitality and contract reports](https://www.ourcommons.ca/ProactiveDisclosure/en/members), covers 2020 to 2025, data as of 2026-03-31. The lines behind members' quarterly totals, not money on top of them. They add up to 98.9% of those totals. Nearly all that is missing is in April to June 2022. Suppliers are named only where the name shows a company or public body; others may be private people. How a line is sorted is our reading of its published purpose. An expense within the rules is part of the job. The size of one says nothing about its use.
+
+What MPs bought is part of their office expenses: These are the lines behind travel, hospitality and contracts in the quarterly totals. Staff pay is not itemized.
+
+## What MPs’ offices spent on, quarter by quarter
+
+Other travel changed most: MPs’ offices spent $11.9 million on it in the 12 months to September 2026, against $6 million in the 12 months to September 2023.
+
+Counted as: expenses as disclosed.
+
+Dollars of each year, not adjusted for inflation. Newest 8 of 25 periods.
+
+| Period | Travel to Ottawa and lodging there | Other travel | Hospitality | Phones, internet and computers | Advertising, printing and mail | Contracted staff and advice | Office space | Supplies, furniture, training and other |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| October to December 2024 | $7,945,055 | $1,844,281 | $444,420 | $988,590 | $3,050,916 | $593,324 | $3,958,607 | $430,931 |
+| January to March 2025 | $4,838,584 | $2,464,139 | $707,339 | $1,464,768 | $5,025,570 | $1,106,913 | $3,289,332 | $698,196 |
+| April to June 2025 | $4,443,395 | $908,456 | $121,087 | $677,447 | $1,133,633 | $175,063 | $4,843,975 | $238,723 |
+| July to September 2025 | $3,973,619 | $2,464,200 | $437,655 | $1,210,718 | $2,533,842 | $488,033 | $4,377,648 | $800,137 |
+| October to December 2025 | $6,205,108 | $1,981,989 | $405,003 | $1,227,833 | $3,384,815 | $589,010 | $4,613,270 | $736,995 |
+| January to March 2026 | $7,232,910 | $3,813,517 | $625,610 | $2,308,722 | $6,076,958 | $1,104,500 | $4,170,569 | $1,580,178 |
+| April to June 2026 | $5,821,563 | $2,134,726 | $375,801 | $1,103,179 | $3,105,480 | $413,667 | $5,540,011 | $605,522 |
+| July to September 2026 | $4,191,473 | $3,959,991 | $554,102 | $1,198,341 | $3,480,733 | $404,960 | $4,382,046 | $554,620 |
+
+Source: [House of Commons, Members' Expenditures: travel, hospitality and contract reports](https://www.ourcommons.ca/ProactiveDisclosure/en/members), covers 2020 to 2025, data as of 2026-09-30. The lines behind members' quarterly totals, not money on top of them. They add up to 98.9% of those totals. Nearly all that is missing is in April to June 2022. Suppliers are named only where the name shows a company or public body; others may be private people. How a line is sorted is our reading of its published purpose. An expense within the rules is part of the job. The size of one says nothing about its use. January to March is high every year because of year-end payments.
+
+## Trips and events senators itemized
+
+Travel to Ottawa and lodging there made up 55% of the trips and events senators itemized in 2025-26.
+
+Counted as: expenses as disclosed. Total: $5.4 million (2025-26).
+
+Period: 2025-26.
+
+| Name | Amount | Note |
+| --- | --- | --- |
+| Travel to Ottawa and lodging there | $2,980,102 | 1,613 lines |
+| Other travel | $2,318,292 | 1,302 lines |
+| Hospitality | $150,423 | 656 lines |
+
+Source: [Senate of Canada, proactive disclosure: travel and hospitality reports](https://sencanada.ca/en/proactive/summary/), covers 2019 to 2025, data as of 2026-03-31. The trips listed add up to 63% of the travel in senators' quarterly totals; the rest is not itemized. How a line is sorted is our reading of its published purpose. An expense within the rules is part of the job. The size of one says nothing about its use.
+
+## Travel, meals and hospitality of Ontario’s ministries
+
+Paid by the ministries, not by the legislature: another purse than members' own expenses.
+
+Ministers’ and assistants’ staff made up 45% of Ontario ministries’ travel, meal and hospitality claims in 2025-26, followed by senior public servants at 28%.
+
+Counted as: travel, meals and hospitality paid by Ontario’s ministries. Total: $2.9 million (2025-26).
+
+Newest 11 of 16 periods.
+
+| Period | Ministers | Parliamentary assistants | Ministers’ and assistants’ staff | Senior public servants |
+| --- | --- | --- | --- | --- |
+| 2015-16 | $400,307 | $85,892 | $704,012 | $1,269,277 |
+| 2016-17 | $377,494 | $27,504 | $805,643 | $1,479,100 |
+| 2017-18 | $486,962 | $31,005 | $958,368 | $1,507,591 |
+| 2018-19 | $142,887 | $37,862 | $269,621 | $662,663 |
+| 2019-20 | $329,984 | $65,466 | $540,275 | $594,350 |
+| 2020-21 | $46,326 | $1,728 | $108,838 | $38,917 |
+| 2021-22 | $173,732 | $6,490 | $314,074 | $57,920 |
+| 2022-23 | $317,206 | $62,574 | $785,649 | $378,734 |
+| 2023-24 | $432,916 | $67,957 | $1,104,194 | $608,049 |
+| 2024-25 | $490,860 | $77,469 | $1,115,987 | $655,132 |
+| 2025-26 | $620,152 | $152,045 | $1,326,517 | $820,778 |
+
+Source: [Ontario.ca, travel, meal and hospitality expenses](https://www.ontario.ca/page/travel-meal-and-hospitality-expenses), covers 2009-10 to 2026-27, data as of 2026-03-31. Ministers, parliamentary assistants, their staff and senior public servants. Provincial agencies publish theirs on their own sites. Separate from members' expenses at the legislature. Travel is part of these jobs. A minister for the north or for trade travels more than others.
+
+Who is named: Ministers and parliamentary assistants are named only if they are found among the members of the legislature. Staff and public servants are in the totals by ministry.
+
+Travel, meals and hospitality in Ontario politics, counted each way. These are the same subject, never to be added:
+
+| Counted as | Period | Amount | Share |
+| --- | --- | --- | --- |
+| travel, meals and hospitality paid by Ontario’s ministries (used here) | 2025-26 | $2,919,493 | — |
+| expenses as disclosed | 2025-26 | $2,974,390 | — |
+
+## Gifts, trips and other declarations
+
+Counts, not dollars. Declaring is what the rules ask for, not a sign of wrongdoing.
+
+MPs and ministers declared 189 gifts and 9 trips paid by someone else in 2025.
+
+| Period | Gifts | Trips paid by someone else | Stepping aside from a decision | Measures agreed to avoid a conflict | Flights on private or chartered aircraft |
+| --- | --- | --- | --- | --- | --- |
+| 2016 | 135 | 25 | 1 | 4 | 0 |
+| 2017 | 155 | 43 | 0 | 0 | 5 |
+| 2018 | 144 | 37 | 2 | 4 | 1 |
+| 2019 | 101 | 26 | 0 | 0 | 4 |
+| 2020 | 59 | 8 | 3 | 4 | 1 |
+| 2021 | 42 | 3 | 4 | 4 | 2 |
+| 2022 | 92 | 37 | 1 | 3 | 7 |
+| 2023 | 129 | 70 | 9 | 3 | 7 |
+| 2024 | 102 | 27 | 9 | 2 | 3 |
+| 2025 | 189 | 9 | 13 | 12 | 1 |
+
+Source: [Conflict of Interest and Ethics Commissioner, public registry](https://www.ethicscanada.ca/en/public-registry), covers 2012 to 2026, data as of 2025-12-31. Gifts and sponsored travel are published without a dollar value. Declarations about private assets, debts and family are not shown on this site. Declaring a gift, a trip or a recusal is what the rules ask for, not a sign of wrongdoing. The registry holds only 54 declarations from before 2016. We do not know if it is complete for those years, so they are not drawn.
+
+Declaring is following the rules: Members and ministers have to declare gifts and trips worth more than a set amount. In 2025, 50% of the gifts were declared by the prime minister, who is given presents on official visits. Staff and appointees made 58 more that year, which are not counted here.
+
+## Penalties and compliance orders by kind of office
+
+For reports that were late or incomplete. Nobody is named.
+
+The registry lists 42 penalties and 25 compliance orders from August 2014 to December 2026; 15 of the penalties went to members of boards, tribunals and commissions.
+
+Period: August 2014 to December 2026.
+
+| Name | Number | Note |
+| --- | --- | --- |
+| Members of boards, tribunals and commissions | 15 | 14 compliance orders; penalties of $3,100 in all |
+| Ministers’ staff | 14 | 8 compliance orders; penalties of $2,550 in all |
+| Deputy ministers, heads of agencies and envoys | 7 | 3 compliance orders; penalties of $1,950 in all |
+| Prime ministers, ministers and parliamentary secretaries | 5 | no compliance orders; penalties of $850 in all |
+| Other office-holders | 1 | no compliance orders; penalties of $250 in all |
+
+Source: [Conflict of Interest and Ethics Commissioner, public registry](https://www.ethicscanada.ca/en/public-registry), covers 2012 to 2026, data as of 2026-12-15. Gifts and sponsored travel are published without a dollar value. Declarations about private assets, debts and family are not shown on this site. Declaring a gift, a trip or a recusal is what the rules ask for, not a sign of wrongdoing. How an office is sorted is our reading of its published title.
+
+Penalties here are for reports, not for gain: The Conflict of Interest Act sets these penalties for filing a report late or leaving something out of it. They are not a finding that anyone gained from a conflict. An order asks an office-holder to do something the Act requires.
+
 ## How often parties vote the same way
 
 ### Federal, 45th Parliament
@@ -150,6 +290,24 @@ Source: [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en
 | 2026–2030 | 48 | 31.2% | 45.8% | 22.9% |
 
 Source: [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/), covers 2009 to 2026, data as of 2026-12-10. City Council votes only, grouped by term because most older votes have no date. Absent members are not counted.
+
+## How often council members came to council
+
+Absence has many ordinary reasons, such as illness, leave or another meeting for the City at the same time.
+
+Half of the members of Toronto council were at 92% or more of its sessions in the 2022-2026 term.
+
+Period: Council terms, newest first.
+
+| Name | Share | Note |
+| --- | --- | --- |
+| 2022-2026 | 92.4% | 29 members; the middle 80% between 82% and 97% |
+| 2018-2022 | 95.7% | 27 members; the middle 80% between 91% and 99% |
+| 2014-2018 | 88.2% | 48 members; the middle 80% between 77% and 95% |
+| 2010-2014 | 83.7% | 45 members; the middle 80% between 75% and 93% |
+| 2006-2010 | 84.5% | 45 members; the middle 80% between 71% and 93% |
+
+Source: [City of Toronto, council meeting attendance](https://open.toronto.ca/dataset/members-of-toronto-city-council-meeting-attendance/), covers 2009 to 2026, data as of 2026-12-18. Absence has many ordinary reasons, such as illness or another meeting at the same time. Attendance before 2009 is not published. A member needs 20 sessions in a term to be counted, so a term that has just begun is not here.
 
 ## Base pay of an MP over time
 
@@ -250,6 +408,11 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [City of Toronto, councillor office expenses](https://open.toronto.ca/dataset/councillors-constituency-services-office-expense-reporting/) | Open Government Licence – Toronto |
 | [Government of Canada, proactive disclosure of travel](https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce) | Open Government Licence – Canada |
 | [Government of Canada, proactive disclosure of hospitality](https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54) | Open Government Licence – Canada |
+| [City of Toronto, council meeting attendance](https://open.toronto.ca/dataset/members-of-toronto-city-council-meeting-attendance/) | Open Government Licence – Toronto |
+| [House of Commons, Members' Expenditures: travel, hospitality and contract reports](https://www.ourcommons.ca/ProactiveDisclosure/en/members) | House of Commons open data |
+| [Senate of Canada, proactive disclosure: travel and hospitality reports](https://sencanada.ca/en/proactive/summary/) | Senate of Canada, Intellectual Property |
+| [Conflict of Interest and Ethics Commissioner, public registry](https://www.ethicscanada.ca/en/public-registry) | Conflict of Interest and Ethics Commissioner, Important Notices |
+| [Ontario.ca, travel, meal and hospitality expenses](https://www.ontario.ca/page/travel-meal-and-hospitality-expenses) | Ontario.ca Terms of Use |
 
 - [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada): Any lawful use, commercial too. No suggestion of official status or endorsement.
 - [Open Government Licence – Toronto](https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/): Any lawful use, commercial too. No suggestion of official status or endorsement.
@@ -259,7 +422,9 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 - [Library of Parliament, Notices](https://lop.parl.ca/sites/PublicWebsite/default/en_CA/Notices): Permission to reproduce or otherwise use the content “must be obtained from the Library prior to use”.
 - [Senate of Canada, Intellectual Property](https://sencanada.ca/en/intellectual-property/): Documents other than proceedings may be reproduced for non-commercial use if accurate, with the Senate named as author, the title, and a statement that it is a copy of the version at the linked address. Not to be shown as official or endorsed.
 - [Legislative Assembly of Ontario, terms of use](https://www.ola.org/en/office-assembly/copyright-privacy): Excerpts may be used if the use is reasonable, fair and non-commercial, and credits the Assembly.
+- [Ontario.ca Terms of Use](https://www.ontario.ca/page/terms-use): Refers to the King's Printer's copyright page. Non-commercial reproduction is allowed when the source is credited, Crown copyright is acknowledged and the content is not altered. Commercial reproduction needs a licence. (Seen only as quoted by a search engine.)
 - [King's Printer for Ontario, legal materials](https://www.ontario.ca/page/copyright-information): Laws may be reproduced free and without permission if accurate, with the notice “© King's Printer for Ontario” and the year of first publication, and a statement that the copy is not an official version. (Seen only as quoted by a search engine.)
+- [Conflict of Interest and Ethics Commissioner, Important Notices](https://www.ethicscanada.ca/en/important-notices): Non-commercial copying is free if accurate, with the Commissioner's Office named as the source, and not shown as official or endorsed. Commercial redistribution needs written permission.
 
 Attribution the publishers ask for:
 

@@ -91,6 +91,19 @@ def test_ckan_package_prefers_the_datastore_export():
     assert items[0]["last_modified"] == "2026-02-03T00:00:00"  # the copy's date
 
 
+def test_ckan_dataset_can_ask_for_fewer_downloads():
+    spider = CanadaOpenDataSpider()
+    response = respond(
+        "ckan_package.json", "https://open.canada.ca/data/api/3/action/package_show", TextResponse
+    )
+    slow, usual = (
+        next(iter(spider.parse_package(response, {"name": "data", **extra}, "data")))
+        for extra in ({"min_days": 7}, {})
+    )
+    assert slow["min_days"] == 7
+    assert "min_days" not in usual
+
+
 def test_ckan_formats_and_match_limit_the_files():
     response = respond("ckan_package.json", "https://example.org/api", TextResponse)
     parse = CanadaOpenDataSpider().parse_package

@@ -1,5 +1,6 @@
 <!-- Parts of a whole over time (StackedAreaData): one column per period, as shares or as amounts. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import type { Series, StackedAreaData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
@@ -17,10 +18,12 @@
 		description: string;
 		data: StackedAreaData | null | undefined;
 		height?: number;
+		/** What it opens on: amounts where the total matters more than the mix. */
+		opens?: 'share' | 'amount';
 	}
-	let { title, description, data, height = 320 }: Props = $props();
+	let { title, description, data, height = 320, opens = 'share' }: Props = $props();
 
-	let view = $state<'share' | 'amount'>('share');
+	let view = $state<'share' | 'amount'>(untrack(() => opens));
 	const unit = $derived(data?.unit ?? 'cad');
 
 	const sum = (s: Series) => s.points.reduce((a, p) => a + (p[1] ?? 0), 0);
@@ -84,7 +87,7 @@
 			bind:value={view}
 			options={[
 				{ value: 'share', label: 'Share of total' },
-				{ value: 'amount', label: unit === 'cad' ? 'Dollars' : 'Number' }
+				{ value: 'amount', label: unit === 'count' ? 'Number' : 'Dollars' }
 			]}
 		/>
 	{/snippet}

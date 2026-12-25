@@ -5371,6 +5371,1272 @@
 			]
 		}
 	},
+	"whole_accounts": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "spending",
+				"label": "Spending",
+				"points": [
+					[
+						"2011-04-01",
+						112892900000
+					],
+					[
+						"2012-04-01",
+						116515500000
+					],
+					[
+						"2013-04-01",
+						118725100000
+					],
+					[
+						"2014-04-01",
+						125473900000
+					],
+					[
+						"2015-04-01",
+						132672300000
+					],
+					[
+						"2016-04-01",
+						141123500000
+					],
+					[
+						"2017-04-01",
+						143187300000
+					],
+					[
+						"2018-04-01",
+						150658000000
+					],
+					[
+						"2019-04-01",
+						157965500000
+					],
+					[
+						"2020-04-01",
+						199294600000
+					],
+					[
+						"2021-04-01",
+						192788200000
+					],
+					[
+						"2022-04-01",
+						182028600000
+					],
+					[
+						"2023-04-01",
+						188811200000
+					],
+					[
+						"2024-04-01",
+						199403600000
+					],
+					[
+						"2025-04-01",
+						209114700000
+					]
+				]
+			},
+			{
+				"key": "revenue",
+				"label": "Revenue",
+				"points": [
+					[
+						"2011-04-01",
+						102177300000
+					],
+					[
+						"2012-04-01",
+						107449700000
+					],
+					[
+						"2013-04-01",
+						113730800000
+					],
+					[
+						"2014-04-01",
+						118310900000
+					],
+					[
+						"2015-04-01",
+						122120000000
+					],
+					[
+						"2016-04-01",
+						130375600000
+					],
+					[
+						"2017-04-01",
+						138873600000
+					],
+					[
+						"2018-04-01",
+						142510700000
+					],
+					[
+						"2019-04-01",
+						148549100000
+					],
+					[
+						"2020-04-01",
+						188040500000
+					],
+					[
+						"2021-04-01",
+						179534500000
+					],
+					[
+						"2022-04-01",
+						166090300000
+					],
+					[
+						"2023-04-01",
+						180581700000
+					],
+					[
+						"2024-04-01",
+						181631600000
+					],
+					[
+						"2025-04-01",
+						192320300000
+					]
+				]
+			}
+		],
+		"real_per_capita": [
+			{
+				"key": "spending",
+				"label": "Spending",
+				"points": [
+					[
+						"2011-04-01",
+						11308.01
+					],
+					[
+						"2012-04-01",
+						11284.23
+					],
+					[
+						"2013-04-01",
+						11117.3
+					],
+					[
+						"2014-04-01",
+						11360.02
+					],
+					[
+						"2015-04-01",
+						11613.8
+					],
+					[
+						"2016-04-01",
+						11944.34
+					],
+					[
+						"2017-04-01",
+						11717.52
+					],
+					[
+						"2018-04-01",
+						11920.43
+					],
+					[
+						"2019-04-01",
+						12084.56
+					],
+					[
+						"2020-04-01",
+						14741.19
+					],
+					[
+						"2021-04-01",
+						13787.52
+					],
+					[
+						"2022-04-01",
+						12586.76
+					],
+					[
+						"2023-04-01",
+						12623.23
+					],
+					[
+						"2024-04-01",
+						12889.75
+					],
+					[
+						"2025-04-01",
+						13069.67
+					]
+				]
+			},
+			{
+				"key": "revenue",
+				"label": "Revenue",
+				"points": [
+					[
+						"2011-04-01",
+						10234.68
+					],
+					[
+						"2012-04-01",
+						10406.23
+					],
+					[
+						"2013-04-01",
+						10649.64
+					],
+					[
+						"2014-04-01",
+						10711.5
+					],
+					[
+						"2015-04-01",
+						10690.08
+					],
+					[
+						"2016-04-01",
+						11034.66
+					],
+					[
+						"2017-04-01",
+						11364.52
+					],
+					[
+						"2018-04-01",
+						11275.8
+					],
+					[
+						"2019-04-01",
+						11364.19
+					],
+					[
+						"2020-04-01",
+						13908.76
+					],
+					[
+						"2021-04-01",
+						12839.66
+					],
+					[
+						"2022-04-01",
+						11484.67
+					],
+					[
+						"2023-04-01",
+						12073.04
+					],
+					[
+						"2024-04-01",
+						11740.94
+					],
+					[
+						"2025-04-01",
+						12020.02
+					]
+				]
+			}
+		],
+		"real_base_year": 2025,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"debt": {
+		"owed": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "net_debt",
+					"label": "Net debt",
+					"points": [
+						[
+							"2011-04-01",
+							226416300000
+						],
+						[
+							"2012-04-01",
+							226806200000
+						],
+						[
+							"2013-04-01",
+							235007400000
+						],
+						[
+							"2014-04-01",
+							245678700000
+						],
+						[
+							"2015-04-01",
+							264055800000
+						],
+						[
+							"2016-04-01",
+							268336400000
+						],
+						[
+							"2017-04-01",
+							296626200000
+						],
+						[
+							"2018-04-01",
+							300998400000
+						],
+						[
+							"2019-04-01",
+							314470600000
+						],
+						[
+							"2020-04-01",
+							397887500000
+						],
+						[
+							"2021-04-01",
+							369193000000
+						],
+						[
+							"2022-04-01",
+							365448300000
+						],
+						[
+							"2023-04-01",
+							382831200000
+						],
+						[
+							"2024-04-01",
+							388652000000
+						],
+						[
+							"2025-04-01",
+							406796900000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "net_debt",
+					"label": "Net debt",
+					"points": [
+						[
+							"2011-04-01",
+							22679.18
+						],
+						[
+							"2012-04-01",
+							21965.61
+						],
+						[
+							"2013-04-01",
+							22005.87
+						],
+						[
+							"2014-04-01",
+							22242.98
+						],
+						[
+							"2015-04-01",
+							23114.78
+						],
+						[
+							"2016-04-01",
+							22711.32
+						],
+						[
+							"2017-04-01",
+							24273.97
+						],
+						[
+							"2018-04-01",
+							23815.74
+						],
+						[
+							"2019-04-01",
+							24057.39
+						],
+						[
+							"2020-04-01",
+							29430.48
+						],
+						[
+							"2021-04-01",
+							26403.35
+						],
+						[
+							"2022-04-01",
+							25269.71
+						],
+						[
+							"2023-04-01",
+							25594.71
+						],
+						[
+							"2024-04-01",
+							25123.05
+						],
+						[
+							"2025-04-01",
+							25424.81
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"owed_to_gdp": null,
+		"owed_to_revenue": {
+			"headline": null,
+			"grain": "year",
+			"unit": "percent",
+			"nominal": [
+				{
+					"key": "debt_to_revenue",
+					"label": "Sample share",
+					"points": [
+						[
+							"2011-04-01",
+							2
+						],
+						[
+							"2012-04-01",
+							2.0667
+						],
+						[
+							"2013-04-01",
+							2.1333
+						],
+						[
+							"2014-04-01",
+							2.2
+						],
+						[
+							"2015-04-01",
+							2.2667
+						],
+						[
+							"2016-04-01",
+							2.3333
+						],
+						[
+							"2017-04-01",
+							2.4
+						],
+						[
+							"2018-04-01",
+							2.4667
+						],
+						[
+							"2019-04-01",
+							2.5333
+						],
+						[
+							"2020-04-01",
+							2.6
+						],
+						[
+							"2021-04-01",
+							2.6667
+						],
+						[
+							"2022-04-01",
+							2.7333
+						],
+						[
+							"2023-04-01",
+							2.8
+						],
+						[
+							"2024-04-01",
+							2.8667
+						],
+						[
+							"2025-04-01",
+							2.9333
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"interest": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "interest",
+					"label": "Interest",
+					"points": [
+						[
+							"2011-04-01",
+							8686500000
+						],
+						[
+							"2012-04-01",
+							9158500000
+						],
+						[
+							"2013-04-01",
+							9823300000
+						],
+						[
+							"2014-04-01",
+							10141600000
+						],
+						[
+							"2015-04-01",
+							10793800000
+						],
+						[
+							"2016-04-01",
+							10887600000
+						],
+						[
+							"2017-04-01",
+							11462600000
+						],
+						[
+							"2018-04-01",
+							11964500000
+						],
+						[
+							"2019-04-01",
+							12760800000
+						],
+						[
+							"2020-04-01",
+							16106200000
+						],
+						[
+							"2021-04-01",
+							14859400000
+						],
+						[
+							"2022-04-01",
+							14773400000
+						],
+						[
+							"2023-04-01",
+							15065800000
+						],
+						[
+							"2024-04-01",
+							15376200000
+						],
+						[
+							"2025-04-01",
+							16841700000
+						]
+					]
+				}
+			],
+			"real_per_capita": [
+				{
+					"key": "interest",
+					"label": "Interest",
+					"points": [
+						[
+							"2011-04-01",
+							870.09
+						],
+						[
+							"2012-04-01",
+							886.98
+						],
+						[
+							"2013-04-01",
+							919.84
+						],
+						[
+							"2014-04-01",
+							918.19
+						],
+						[
+							"2015-04-01",
+							944.86
+						],
+						[
+							"2016-04-01",
+							921.5
+						],
+						[
+							"2017-04-01",
+							938.03
+						],
+						[
+							"2018-04-01",
+							946.66
+						],
+						[
+							"2019-04-01",
+							976.22
+						],
+						[
+							"2020-04-01",
+							1191.32
+						],
+						[
+							"2021-04-01",
+							1062.69
+						],
+						[
+							"2022-04-01",
+							1021.54
+						],
+						[
+							"2023-04-01",
+							1007.24
+						],
+						[
+							"2024-04-01",
+							993.94
+						],
+						[
+							"2025-04-01",
+							1052.61
+						]
+					]
+				}
+			],
+			"real_base_year": 2025,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"interest_to_revenue": {
+			"headline": null,
+			"grain": "year",
+			"unit": "percent",
+			"nominal": [
+				{
+					"key": "interest_to_revenue",
+					"label": "Sample share",
+					"points": [
+						[
+							"2011-04-01",
+							0.08
+						],
+						[
+							"2012-04-01",
+							0.0827
+						],
+						[
+							"2013-04-01",
+							0.0853
+						],
+						[
+							"2014-04-01",
+							0.088
+						],
+						[
+							"2015-04-01",
+							0.0907
+						],
+						[
+							"2016-04-01",
+							0.0933
+						],
+						[
+							"2017-04-01",
+							0.096
+						],
+						[
+							"2018-04-01",
+							0.0987
+						],
+						[
+							"2019-04-01",
+							0.1013
+						],
+						[
+							"2020-04-01",
+							0.104
+						],
+						[
+							"2021-04-01",
+							0.1067
+						],
+						[
+							"2022-04-01",
+							0.1093
+						],
+						[
+							"2023-04-01",
+							0.112
+						],
+						[
+							"2024-04-01",
+							0.1147
+						],
+						[
+							"2025-04-01",
+							0.1173
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"interest_by_kind": null,
+		"rates": null
+	},
+	"revenue_by_kind": {
+		"headline": null,
+		"grain": "year",
+		"unit": "percent",
+		"nominal": [
+			{
+				"key": "income_tax",
+				"label": "Sample income tax",
+				"points": [
+					[
+						"2011-04-01",
+						0.4
+					],
+					[
+						"2012-04-01",
+						0.4133
+					],
+					[
+						"2013-04-01",
+						0.4267
+					],
+					[
+						"2014-04-01",
+						0.44
+					],
+					[
+						"2015-04-01",
+						0.4533
+					],
+					[
+						"2016-04-01",
+						0.4667
+					],
+					[
+						"2017-04-01",
+						0.48
+					],
+					[
+						"2018-04-01",
+						0.4933
+					],
+					[
+						"2019-04-01",
+						0.5067
+					],
+					[
+						"2020-04-01",
+						0.52
+					],
+					[
+						"2021-04-01",
+						0.5333
+					],
+					[
+						"2022-04-01",
+						0.5467
+					],
+					[
+						"2023-04-01",
+						0.56
+					],
+					[
+						"2024-04-01",
+						0.5733
+					],
+					[
+						"2025-04-01",
+						0.5867
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"money_flow": null,
+	"businesses": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "sample_lottery",
+				"label": "Sample lottery",
+				"points": [
+					[
+						"2011-04-01",
+						2000000000
+					],
+					[
+						"2012-04-01",
+						2066666667
+					],
+					[
+						"2013-04-01",
+						2133333333
+					],
+					[
+						"2014-04-01",
+						2200000000
+					],
+					[
+						"2015-04-01",
+						2266666667
+					],
+					[
+						"2016-04-01",
+						2333333333
+					],
+					[
+						"2017-04-01",
+						2400000000
+					],
+					[
+						"2018-04-01",
+						2466666667
+					],
+					[
+						"2019-04-01",
+						2533333333
+					],
+					[
+						"2020-04-01",
+						2600000000
+					],
+					[
+						"2021-04-01",
+						2666666667
+					],
+					[
+						"2022-04-01",
+						2733333333
+					],
+					[
+						"2023-04-01",
+						2800000000
+					],
+					[
+						"2024-04-01",
+						2866666667
+					],
+					[
+						"2025-04-01",
+						2933333333
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": "2025-04-01",
+		"partial_label": "Forecast",
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"uncollected": null,
+	"tax_measures": null,
+	"crown_corporations": null,
+	"plan_by_type": null,
+	"school_boards": {
+		"total": {
+			"headline": null,
+			"grain": "year",
+			"unit": "cad",
+			"nominal": [
+				{
+					"key": "spent",
+					"label": "Spent",
+					"points": [
+						[
+							"2011-04-01",
+							30000000000
+						],
+						[
+							"2012-04-01",
+							31000000000
+						],
+						[
+							"2013-04-01",
+							32000000000
+						],
+						[
+							"2014-04-01",
+							33000000000
+						],
+						[
+							"2015-04-01",
+							34000000000
+						],
+						[
+							"2016-04-01",
+							35000000000
+						],
+						[
+							"2017-04-01",
+							36000000000
+						],
+						[
+							"2018-04-01",
+							37000000000
+						],
+						[
+							"2019-04-01",
+							38000000000
+						],
+						[
+							"2020-04-01",
+							39000000000
+						],
+						[
+							"2021-04-01",
+							40000000000
+						],
+						[
+							"2022-04-01",
+							41000000000
+						],
+						[
+							"2023-04-01",
+							42000000000
+						],
+						[
+							"2024-04-01",
+							43000000000
+						],
+						[
+							"2025-04-01",
+							44000000000
+						]
+					]
+				}
+			],
+			"real_per_capita": null,
+			"real_base_year": null,
+			"events": [],
+			"incomplete_before": null,
+			"partial_after": null,
+			"partial_label": null,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"largest": {
+			"headline": null,
+			"fiscal_year": "2024-25",
+			"scope": null,
+			"budget_label": "Planned at start",
+			"rows": [
+				{
+					"label": "Sample board A",
+					"budget": 4000000000,
+					"actual": 4100000000
+				},
+				{
+					"label": "Sample board B",
+					"budget": 2000000000,
+					"actual": 2050000000
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"rows": 1
+	},
+	"mid_year_requests": {
+		"by_year": {
+			"headline": null,
+			"unit": "cad",
+			"period_label": "2022-23 to 2023-24",
+			"apart": null,
+			"rows": [
+				{
+					"label": "2022-23",
+					"value": 6000000000,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "2023-24",
+					"value": 3000000000,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"rows": {
+			"rows": [
+				{
+					"fiscal_year": "2023-24",
+					"organization": "Sample Ministry A",
+					"kind": "Transfer payments",
+					"program": "Sample grants",
+					"amount": 3000000000
+				}
+			],
+			"total_rows": 1,
+			"sources": [
+				{
+					"name": "SAMPLE of Public Accounts of Ontario",
+					"url": "https://data.ontario.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		}
+	},
+	"social_assistance": {
+		"headline": null,
+		"grain": "year",
+		"unit": "count",
+		"nominal": [
+			{
+				"key": "cases",
+				"label": "Sample cases",
+				"points": [
+					[
+						"2011-04-01",
+						600000
+					],
+					[
+						"2012-04-01",
+						620000
+					],
+					[
+						"2013-04-01",
+						640000
+					],
+					[
+						"2014-04-01",
+						660000
+					],
+					[
+						"2015-04-01",
+						680000
+					],
+					[
+						"2016-04-01",
+						700000
+					],
+					[
+						"2017-04-01",
+						720000
+					],
+					[
+						"2018-04-01",
+						740000
+					],
+					[
+						"2019-04-01",
+						760000
+					],
+					[
+						"2020-04-01",
+						780000
+					],
+					[
+						"2021-04-01",
+						800000
+					],
+					[
+						"2022-04-01",
+						820000
+					],
+					[
+						"2023-04-01",
+						840000
+					],
+					[
+						"2024-04-01",
+						860000
+					],
+					[
+						"2025-04-01",
+						880000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"city_finances": null,
 	"differences": [
 		{
 			"about": "sector_share",

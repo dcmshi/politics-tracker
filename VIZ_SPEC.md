@@ -55,13 +55,23 @@ From an audit of every chart on every page, on a desktop and a phone, in both th
 - **Monthly and quarterly lines** carry a 12-month (4-quarter) average in front of thin raw lines: a March peak is accounting, not a trend. No average is taken across a gap or a break.
 - **Parts of a whole over time** are columns, one per period. Areas draw values between two years that nobody published, and cannot show a break. Breaks are dashed lines through the columns.
 - **Governments of very different size** never share one axis of totals: each gets a plot and a scale of its own, and the chart says so. This is decided from the data (ten times or more) and only for governments; the two lines of the salary list differ as much, and that gap is the point.
+- **Did the cost rise, or did fewer people use it?** Both as a share of one year, in two panels on one scale, never on two axes; the cost also after inflation. The cost for each use is a chart of its own. A comparison with other places is an order by that cost with the reason it is not a ranking of how well they are run, and names who was left out and why.
 - **Extreme years** are drawn in full by default. Where one or two years are three times the middle one and the line came back, the reader can scale to the usual years; the others are then marked at the edge with their value. No broken axes and no log scales.
 - **Organizations by size** open on ranked bars with each one's largest program; the boxes are the second view. The sector colours pass the colour-blindness check only between neighbours in a stack, and boxes put any two side by side.
 - **Flows** become two lists of bars, money in and money out, where the screen is too narrow for the diagram.
 - **Years on an axis** stand under their own values and carry their own names ("2025–26"). Years that start on different days (April, January) are read together, each under its own name.
 - **The pandemic years** are outlined and named behind every line about one government. The span is in `governments.json`, from `PANDEMIC_YEARS`. It is a mark, not an explanation.
 - **Reading values**: every chart answers to a pointer, a finger and the arrow keys. The tooltip of a line gives the period, every line's value, the unit and how it is counted. Small multiples read the same year in every panel.
+- **Debt, revenue and other whole-government accounts** (`export/pages/finance_sections.py`): what is held on a day (debt, reserves, taxes owed) and what moves in a year (interest, revenue, write-offs) never share a plot. Interest rates of the day get a small plot of their own, never a second axis. A line stops at each change the publisher's footnotes name, for the lines it touches only.
+- **Kinds of revenue** are shares of the whole as small multiples, not a stack: there are more kinds than colours that can be told apart, and sixty columns do not fit a phone.
+- **A part to notice in a stack** wears the accent and the rest greys, as taxes owed for over five years do.
+- **Detail is folded.** A section shows its leading chart and names the others on one line (`Fold`). Lists of organizations open on ten bars.
+- **Attendance** is shown as the middle member of each term with the range of most members. Members are listed in order of name, in a file of its own, never ranked or named in a sentence.
 - **Colour checks** (validator of the `dataviz` skill, 2026-12-25): the three governments pass in any order in both themes (worst pair 10.9 light, 12.9 dark; at least 8 is needed). The eight sector hues pass in stack order (13.5 and 11.4). In any order they fail (1.8 and 1.0), so do not use them in maps, scatter plots or small multiples. The greys fail the chroma test by design: they mean "context".
+
+- **Money in politics** (`export/pages/politics_money.py`): parties are bars in the accent and small multiples on one scale, never in party colours, which mean nothing else on this site. Changes in the law on who may give cut the lines. Contributions (private) and public support never share a chart. Kinds of recipient are never stacked: they pass money to each other.
+- **What members bought and declared** (`export/pages/member_records.py`): sums of all members in charts, one member at a time by name, with the middle member beside each figure. The only list by amount is one of purchases, not of people. Declarations are counts, with the ordinary explanation beside them, in a section apart from votes and purchases.
+- **Several changes in counting close together** are marked by their years above stacked columns, one a step higher; the notes below start with the year.
 
 `npm run validate-data` also checks what a chart needs of its data: dates ascend, stacked parts cover the same periods, are never negative and are counted one way.
 

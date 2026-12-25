@@ -250,6 +250,149 @@
 					],
 					"description": "Ontario only; null on the other two pages, which leave the section out."
 				},
+				"whole_accounts": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal and Ontario: series 'spending' and 'revenue' of the audited accounts, hospitals and schools included."
+				},
+				"debt": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/DebtData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal and Ontario."
+				},
+				"revenue_by_kind": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal and Ontario: each kind of revenue as a share of all of it, unit 'percent'."
+				},
+				"money_flow": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SankeyData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only: revenue and spending of the newest year, from the accounts of whole_accounts."
+				},
+				"businesses": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only: what each business it owns brings in, as forecast."
+				},
+				"uncollected": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/UncollectedData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only."
+				},
+				"tax_measures": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TaxMeasuresData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only."
+				},
+				"crown_corporations": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/CrownCorporationsData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only."
+				},
+				"plan_by_type": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/BudgetActualData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Federal only: the Main Estimates by type of spending beside what was spent."
+				},
+				"school_boards": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SchoolBoardsData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only."
+				},
+				"mid_year_requests": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/MidYearRequestsData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only: Supplementary Estimates."
+				},
+				"social_assistance": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only: cases in an average month. Series key 'cases', unit 'count'."
+				},
+				"city_finances": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/CityFinancesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Toronto only."
+				},
 				"differences": {
 					"type": "array",
 					"items": {
@@ -289,6 +432,19 @@
 				"payees",
 				"provincial_health",
 				"public_salaries",
+				"whole_accounts",
+				"debt",
+				"revenue_by_kind",
+				"money_flow",
+				"businesses",
+				"uncollected",
+				"tax_measures",
+				"crown_corporations",
+				"plan_by_type",
+				"school_boards",
+				"mid_year_requests",
+				"social_assistance",
+				"city_finances",
 				"differences",
 				"notes"
 			],
@@ -466,10 +622,11 @@
 			"type": "string",
 			"enum": [
 				"cad",
+				"cad_each",
 				"percent",
 				"count"
 			],
-			"description": "cad: raw dollars. percent: a fraction, 0.125 = 12.5%. count: a plain number."
+			"description": "cad: raw dollars. cad_each: dollars and cents for one of something, such as a transit trip. percent: a fraction, 0.125 = 12.5%. count: a plain number."
 		},
 		"SourceRef": {
 			"type": "object",
@@ -609,6 +766,10 @@
 						}
 					],
 					"description": "Records before this date are incomplete: shaded and labelled. Null when all are complete."
+				},
+				"incomplete_series": {
+					"type": "string",
+					"description": "Key of the one line whose records those are. Leave out when it is every line."
 				},
 				"partial_after": {
 					"anyOf": [
@@ -762,6 +923,7 @@
 					"type": "string",
 					"enum": [
 						"cad",
+						"cad_each",
 						"count"
 					]
 				},
@@ -1055,6 +1217,10 @@
 						"null"
 					],
 					"description": "(actual - budget) / budget, a fraction. Null if either is missing or budget is 0."
+				},
+				"note": {
+					"type": "string",
+					"description": "Why a line below zero is no program's spending. Left out for the others."
 				}
 			},
 			"required": [
@@ -1841,6 +2007,614 @@
 			],
 			"additionalProperties": false,
 			"description": "Latest year only, for titles held by at least five listed people."
+		},
+		"DebtData": {
+			"type": "object",
+			"properties": {
+				"owed": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Series keys: 'net_debt', and for Canada 'accumulated_deficit'."
+				},
+				"owed_to_gdp": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Canada only: the accumulated deficit as a share of the economy, unit 'percent'."
+				},
+				"owed_to_revenue": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Ontario only: net debt as a share of a year's revenue, unit 'percent'. Above 1 when more is owed than comes in."
+				},
+				"interest": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Series key 'interest'."
+				},
+				"interest_to_revenue": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Interest as a share of revenue, unit 'percent'."
+				},
+				"interest_by_kind": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Canada only: interest by what it is paid on."
+				},
+				"rates": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Canada only: what new borrowing costs, yearly averages, unit 'percent'. Context, not the government's own cost."
+				}
+			},
+			"required": [
+				"owed",
+				"owed_to_gdp",
+				"owed_to_revenue",
+				"interest",
+				"interest_to_revenue",
+				"interest_by_kind",
+				"rates"
+			],
+			"additionalProperties": false,
+			"description": "What a government owes on the last day of each year, and the interest it pays. Never in one plot."
+		},
+		"SankeyData": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"headline": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "The finding in one sentence, made from this block's own figures: subject, verb, number, period. No causes. Shown as the chart's title and read out as its description. Null when no rule applies; the site then shows the topic title."
+				},
+				"fiscal_year": {
+					"type": "string"
+				},
+				"nodes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SankeyNode"
+					}
+				},
+				"links": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SankeyLink"
+					}
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"headline",
+				"links",
+				"nodes",
+				"sources"
+			],
+			"additionalProperties": false,
+			"description": "Money flows. Links must not form a loop, or the diagram cannot be drawn."
+		},
+		"SankeyNode": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique within the diagram; links refer to it."
+				},
+				"label": {
+					"type": "string"
+				},
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set for a government node, null otherwise."
+				},
+				"sector": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/SectorKey"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set for a sector node, null otherwise."
+				}
+			},
+			"required": [
+				"id",
+				"label",
+				"level",
+				"sector"
+			],
+			"additionalProperties": false
+		},
+		"SankeyLink": {
+			"type": "object",
+			"properties": {
+				"source": {
+					"type": "string",
+					"description": "SankeyNode.id"
+				},
+				"target": {
+					"type": "string",
+					"description": "SankeyNode.id"
+				},
+				"value": {
+					"type": "number",
+					"description": "Raw dollars, > 0."
+				}
+			},
+			"required": [
+				"source",
+				"target",
+				"value"
+			],
+			"additionalProperties": false
+		},
+		"UncollectedData": {
+			"type": "object",
+			"properties": {
+				"taxes_owed": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Taxes unpaid on March 31, by how long they have been owed."
+				},
+				"written_off": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Debts written off, forgiven or waived in the year."
+				},
+				"written_off_by": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"losses": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Money and property lost, each loss in the year it was first reported."
+				},
+				"losses_by": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"stats": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Stat"
+					}
+				},
+				"written_off_rows": {
+					"type": "number",
+					"description": "Rows in federal/written_off.json and federal/losses.json."
+				},
+				"losses_rows": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"taxes_owed",
+				"written_off",
+				"written_off_by",
+				"losses",
+				"losses_by",
+				"stats",
+				"written_off_rows",
+				"losses_rows"
+			],
+			"additionalProperties": false,
+			"description": "Money the federal government is owed or has lost. Three counts of three things: never added."
+		},
+		"TaxMeasuresData": {
+			"type": "object",
+			"properties": {
+				"largest": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The newest tax year that is not a projection."
+				},
+				"over_time": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The largest of them over the years, projections marked."
+				},
+				"rows": {
+					"type": "number",
+					"description": "Rows in federal/tax_measures.json."
+				}
+			},
+			"required": [
+				"largest",
+				"over_time",
+				"rows"
+			],
+			"additionalProperties": false,
+			"description": "What tax measures cost. They have no total: each is estimated as if only it were ended."
+		},
+		"CrownCorporationsData": {
+			"type": "object",
+			"properties": {
+				"largest": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "By costs, newest year."
+				},
+				"results": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Net income of the largest; below zero is a loss."
+				},
+				"rows": {
+					"type": "number",
+					"description": "Rows in federal/crown_corporations.json."
+				}
+			},
+			"required": [
+				"largest",
+				"results",
+				"rows"
+			],
+			"additionalProperties": false
+		},
+		"SchoolBoardsData": {
+			"type": "object",
+			"properties": {
+				"total": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "All boards together. Series keys: 'spent', 'budget'."
+				},
+				"largest": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/BudgetActualData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The largest boards, newest year."
+				},
+				"rows": {
+					"type": "number",
+					"description": "Rows in ontario/school_boards.json."
+				}
+			},
+			"required": [
+				"total",
+				"largest",
+				"rows"
+			],
+			"additionalProperties": false,
+			"description": "Ontario's school boards. School years, September to August."
+		},
+		"MidYearRequestsData": {
+			"type": "object",
+			"properties": {
+				"by_year": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "One bar a year, oldest first. A year without a bar is not known to have had none."
+				},
+				"rows": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CMidYearRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"by_year",
+				"rows"
+			],
+			"additionalProperties": false
+		},
+		"TableData<MidYearRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/MidYearRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"MidYearRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"organization": {
+					"type": "string"
+				},
+				"kind": {
+					"type": "string",
+					"description": "Type of spending, e.g. \"Transfer payments\"."
+				},
+				"program": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Name of the transfer. Null for other types."
+				},
+				"amount": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"organization",
+				"kind",
+				"program",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "One amount a ministry asked the legislature for after the year had begun."
+		},
+		"CityFinancesData": {
+			"type": "object",
+			"properties": {
+				"tax_levy": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Property tax billed. Series keys: 'city_levy', 'school_levy'."
+				},
+				"tax_by_class": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The City's part, newest year."
+				},
+				"debt": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Net long-term debt on December 31. Series key 'net_debt'."
+				},
+				"debt_by_purpose": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/RankedBarData"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"reserves": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/StackedAreaData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Reserves on December 31, by how free the City is to use them."
+				},
+				"companies": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Profit and dividends of the companies it owns."
+				},
+				"staff": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Funded positions, the largest services. Unit 'count'."
+				},
+				"police": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TimeSeriesData"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Police staff by kind. Unit 'count'."
+				}
+			},
+			"required": [
+				"tax_levy",
+				"tax_by_class",
+				"debt",
+				"debt_by_purpose",
+				"reserves",
+				"companies",
+				"staff",
+				"police"
+			],
+			"additionalProperties": false,
+			"description": "From the return the City files with the Province each year."
 		},
 		"Difference": {
 			"type": "object",

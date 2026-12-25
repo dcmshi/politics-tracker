@@ -17,23 +17,7 @@
 	const columns: Column<SourceRow>[] = [
 		{ key: 'name', label: 'Source', wide: true },
 		{ key: 'level', label: 'Government', format: 'level' },
-		{
-			key: 'core_table',
-			label: 'Holds',
-			map: {
-				spending: 'Spending',
-				contracts: 'Contracts',
-				grants: 'Grants',
-				payments: 'Payments',
-				public_salaries: 'Salaries',
-				expenses: 'Expenses',
-				bills: 'Bills',
-				votes: 'Votes',
-				vote_ballots: 'Each member’s votes',
-				infrastructure_projects: 'Projects',
-				reference_series: 'Prices or population'
-			}
-		},
+		{ key: 'holds', label: 'Holds' },
 		{ key: 'counted_as', label: 'Counted as', wide: true },
 		{ key: 'covers', label: 'Years' },
 		{ key: 'granularity', label: 'Detail' },

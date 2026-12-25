@@ -5,6 +5,7 @@
 	shows up to four panels, or one at a time with a menu when there are more.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import type { TimeSeriesData } from '#lib/data/types.ts';
 	import * as fmt from '#lib/design/format.ts';
@@ -24,13 +25,15 @@
 		data: TimeSeriesData | null | undefined;
 		/** Extra controls, before the scale switch. */
 		controls?: import('svelte').Snippet;
+		/** Opens with a scale for each panel: for lines so different in size that one scale would draw most of them flat. */
+		own?: boolean;
 	}
-	let { title, description, data, controls: extra }: Props = $props();
+	let { title, description, data, controls: extra, own = false }: Props = $props();
 	const id = $props.id();
 
-	let scaleBy = $state<'shared' | 'own'>('shared');
+	let scaleBy = $state<'shared' | 'own'>(untrack(() => (own ? 'own' : 'shared')));
 	const series = $derived(data?.real_per_capita ?? data?.nominal ?? []);
-	const format = (v: number) => (data?.unit === 'count' && Math.abs(v) >= 1000 ? `${fmt.number(Math.round(v / 100) / 10)}K` : fmt.byUnit(v, data?.unit ?? 'cad'));
+	const format = (v: number) => (data?.unit === 'count' && Math.abs(v) >= 1000 && Math.abs(v) < 1e6 ? `${fmt.number(Math.round(v / 100) / 10)}K` : fmt.byUnit(v, data?.unit ?? 'cad'));
 	const unitNote = $derived(data?.real_per_capita ? ` Dollars per person, in ${data.real_base_year} dollars.` : '');
 
 	let picked = $state('');
@@ -44,11 +47,24 @@
 	/** The period being read, in every panel at once. */
 	let at = $state<string | null>(null);
 
+	/** Periods that are forecasts, not finished or incomplete are shaded, from the last sure value on, and no change is worked out from them. */
+	const last = $derived(dates[dates.length - 1]);
+	const shades = $derived([
+		...(data?.partial_after && data.partial_after <= last ? [{ from: dates.findLast((d) => d < data.partial_after!) ?? data.partial_after, to: last, label: data.partial_label ?? '' }] : []),
+		...(data?.incomplete_before && data.incomplete_before > dates[0] ? [{ from: dates[0], to: data.incomplete_before, label: 'Incomplete' }] : [])
+	]);
+	const finished = (date: string) => (!data?.partial_after || date < data.partial_after) && (!data?.incomplete_before || date >= data.incomplete_before);
+	/** A change in words. Shares move by points, and a value below zero has no percentage of its start. */
+	const moved = (before: number, now: number) =>
+		data!.unit === 'percent'
+			? `${now >= before ? '+' : ''}${fmt.number((now - before) * 100)} points`
+			: `${now >= before ? '+' : ''}${fmt.byUnit(now - before, data!.unit, true)}${now > 0 ? ` (${fmt.percentChange(now / before - 1).replace(/\.\d/, '')})` : ''}`;
+
 	const LONG_RUN = 10;
 	const changes = $derived(
 		series
 			.flatMap((s) => {
-				const change = longRun(s.points, cutsFor(s.key, data?.events ?? []), LONG_RUN);
+				const change = longRun(s.points.filter((p) => finished(p[0])), cutsFor(s.key, data?.events ?? []), LONG_RUN);
 				return change ? [{ label: s.label, ...change, before: change.from[1]!, now: change.to[1]! }] : [];
 			})
 			.sort((a, b) => b.now - b.before - (a.now - a.before))
@@ -102,7 +118,7 @@
 			rows={changes.map((c) => ({
 				label: c.label,
 				note: c.from[0] > start ? (c.cut ? `since ${period(c.from[0])}, when the count changed` : `since ${period(c.from[0])}`) : null,
-				value: `${c.now >= c.before ? '+' : ''}${fmt.byUnit(c.now - c.before, data!.unit, true)} (${fmt.percentChange(c.now / c.before - 1).replace(/\.\d/, '')})`,
+				value: moved(c.before, c.now),
 				dots: [
 					{ name: 'Start', key: c.from[0] > start ? undefined : period(start), value: c.before, color: 'var(--pair-2)', shape: 'ring', tip: `${period(c.from[0])}: ${fmt.byUnit(c.before, data!.unit, true)}` },
 					{ name: 'Now', key: period(c.to[0]), value: c.now, color: 'var(--mark)', tip: `${period(c.to[0])}: ${fmt.byUnit(c.now, data!.unit, true)}` }
@@ -121,6 +137,7 @@
 					grain={data!.grain}
 					y={scaleBy === 'shared' ? shared : axis([s])}
 					{format}
+					{shades}
 					exact={(v) => fmt.byUnit(v, data!.unit, true)}
 					label={altText('Small line chart', s.label, data, description)}
 					lines={(scaleBy === 'shared' ? lines : lines.filter((l) => l.key === s.key)).map((l) => ({

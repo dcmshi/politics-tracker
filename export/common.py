@@ -8,7 +8,16 @@ from pathlib import Path
 
 import duckdb
 
-from export.config import BREAKS, GOVERNMENTS, PARTY_NAMES, RAW_SOURCES, RECORD_DAYS, WINDOW
+from export.config import (
+    BREAKS,
+    CALENDAR_YEARS,
+    DUPLICATE_MIN_VALUE,
+    GOVERNMENTS,
+    PARTY_NAMES,
+    RAW_SOURCES,
+    RECORD_DAYS,
+    WINDOW,
+)
 from export.sources import BASES, SOURCES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,7 +67,16 @@ class Database:
             if name in self._ready:
                 continue
             extra = {}
+            if name == "dated_votes":
+                columns = {
+                    "vote_date_end": "DATE",
+                    "likely_date": "DATE",
+                    "likely_date_end": "DATE",
+                    "date_found_by": "VARCHAR",
+                }
+                extra["absent"] = self._absent("core.votes", columns)
             if name == "votes":
+                self.setup("dated_votes")
                 extra["vote_details"] = (
                     "raw.toronto_vote_details"
                     if "raw.toronto_vote_details" in self.tables
@@ -66,13 +84,29 @@ class Database:
                 )
             if name == "record_days":
                 extra = self._record_tables()
+            if name == "approved_money":
+                votes = "raw.infobase_votes"
+                extra["votes"] = (
+                    votes
+                    if votes in self.tables
+                    else "(SELECT NULL AS org_name, NULL AS fy_ef, NULL AS description, NULL AS vote_and_statutory, "
+                    "NULL AS authorities, NULL AS expenditures WHERE false)"
+                )
+            if name == "possible_duplicates":
+                self.setup("suspect_awards", "vendor_key", "contracts")
+                extra["least"] = str(DUPLICATE_MIN_VALUE)
             self.con.execute(self.sql(f"setup_{name}", **extra))
             self._ready.add(name)
+
+    def _absent(self, table, columns):
+        """SQL for the columns, {name: type}, that a database loaded before they were added lacks."""
+        present = {row[0] for row in self.con.execute(f"DESCRIBE {table}").fetchall()}
+        return "".join(f", NULL::{kind} AS {name}" for name, kind in columns.items() if name not in present)
 
     def _record_tables(self):
         """The parts of setup_record_days.sql that follow from config.RECORD_DAYS and RAW_SOURCES."""
         parts = [
-            f"SELECT source, '{table}', level, {day}, count(*), true FROM {table} GROUP BY ALL"
+            f"SELECT source, '{table}', {'NULL' if table in CALENDAR_YEARS else 'level'}, {day}, count(*), true FROM {table} GROUP BY ALL"
             for table, day in RECORD_DAYS.items()
             if table in self.tables  # a database loaded before a table was added does not have it
         ] + [
@@ -83,13 +117,16 @@ class Database:
         ]
         # Lines for a period, not records: a plan counts only for a source that publishes nothing else.
         known = "SELECT source FROM core.finances WHERE measure IN ('actual', 'estimate')"
+        # Their years do not all start when their government's do: a tax year in January, a school year in September.
+        year = "CASE WHEN grain = 'year' THEN CASE month(period_start) WHEN 1 THEN 'calendar' WHEN 9 THEN 'from September' ELSE 'from April' END ELSE level END"
+
         for table, rows in {
             "core.finances": f"measure IN ('actual', 'estimate') OR source NOT IN ({known})",
             "core.counts": "true",
         }.items():
             if table in self.tables:
                 parts.append(
-                    f"SELECT source, '{table}', level, period_end, count(*), false FROM {table} WHERE {rows} GROUP BY ALL"
+                    f"SELECT source, '{table}', {year}, period_end, count(*), false FROM {table} WHERE {rows} GROUP BY ALL"
                 )
         budgets = [basis.source for basis in BASES.values() if basis.source and basis.measure == "budget"]
         return {
@@ -186,7 +223,8 @@ class Database:
         """A caveat with its {placeholders} worked out from the data."""
         from export.facts import FACTS  # which uses this module
 
-        return re.sub(r"\{(\w+)\}", lambda name: self.once(FACTS[name[1]]), text or "").strip()
+        filled = re.sub(r"\{(\w+)\}", lambda name: self.once(FACTS[name[1]]), text or "")
+        return " ".join(filled.split())  # one with nothing to report leaves a gap
 
     @cached_property
     def deflator(self):
@@ -280,6 +318,11 @@ def cad(value):
     return None if value is None else round(value)
 
 
+def cents(value):
+    """Dollars for one of something, such as a trip, where whole dollars would be too coarse."""
+    return None if value is None else round(value, 2)
+
+
 def share(part, whole=1):
     return None if part is None or not whole else round(part / whole, 4)
 
@@ -292,6 +335,11 @@ def dollars(amount):
     """50e6 -> '$50 million', for thresholds written in words."""
     size, word = (1e9, "billion") if abs(amount) >= 999.5e6 else (1e6, "million")
     return f"${amount / size:,.1f}".removesuffix(".0") + f" {word}"
+
+
+def counted(count, noun):
+    """'1 contract' or '2,000 contracts'."""
+    return f"{count:,} {noun}{'' if count == 1 else 's'}"
 
 
 def percent(fraction):
@@ -504,12 +552,14 @@ def line_series(key, label, values, grain, convert=cad):
     }
 
 
-def breaks_of(source, sector=None):
-    """config.BREAKS that touch a line drawn from a source: one sector's, or a total."""
+def breaks_of(source, sector=None, level=None):
+    """config.BREAKS that touch a line drawn from a source: one sector's, or a total. ``level`` is for a
+    source that covers several governments."""
     return [
         found
         for found in BREAKS.get(source, ())
-        if sector is None or found.sectors is None or sector in found.sectors
+        if (sector is None or found.sectors is None or sector in found.sectors)
+        and (level is None or found.level is None or found.level == level)
     ]
 
 
@@ -558,18 +608,20 @@ def time_series(
     db=None,
     events=(),
     incomplete_before=None,
+    incomplete_series=None,
     partial_after=None,
     partial_label="Not finished",
 ):
     """A line chart block.
 
     ``lines`` is a list of (key, label, level, {period start: value}). With ``db`` the
-    real per-person version is added, using each line's own level.
+    real per-person version is added, using each line's own level. ``incomplete_series`` is
+    the key of the one line whose records are incomplete, where the others' are not.
     """
     lines = [line for line in lines if any(value is not None for value in line[3].values())]
     if not lines:
         return None
-    convert = cad if unit == "cad" else (lambda v: share(v)) if unit == "percent" else (lambda v: v)
+    convert = {"cad": cad, "cad_each": cents, "percent": share}.get(unit, lambda value: value)
     nominal = [line_series(key, label, values, grain, convert) for key, label, _, values in lines]
     real, base = None, None
     if db is not None and db.deflator.base_year:
@@ -594,6 +646,7 @@ def time_series(
         "real_base_year": base,
         "events": list(events),
         "incomplete_before": iso(incomplete_before),
+        **({"incomplete_series": incomplete_series} if incomplete_before and incomplete_series else {}),
         "partial_after": iso(partial_after),
         "partial_label": partial_label if partial_after else None,
         "sources": sources,
@@ -608,11 +661,12 @@ def stacked(lines, grain, sources, unit="cad", events=()):
     days = sorted({day for _, _, values in lines for day in values})
     if not days:
         return None
+    convert = cents if unit == "cad_each" else cad
     series = [
         {
             "key": key,
             "label": label,
-            "points": [[iso(day), max(0, cad(values.get(day) or 0))] for day in days],
+            "points": [[iso(day), max(0, convert(values.get(day) or 0))] for day in days],
         }
         for key, label, values in lines
     ]

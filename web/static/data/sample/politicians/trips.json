@@ -1,0 +1,31 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"rows": [
+		{
+			"name": "Sample Member 1",
+			"sponsor": "Sample Society",
+			"place": "Sample City",
+			"start_date": "2025-05-01",
+			"end_date": "2025-05-05",
+			"disclosed_date": "2025-06-01"
+		}
+	],
+	"total_rows": 1,
+	"sources": [
+		{
+			"name": "SAMPLE of House of Commons, Members’ expenditures",
+			"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+			"as_of": "2026-09-30",
+			"covers": "2011-12 to 2025-26",
+			"caveat": "Made-up figures for layout only.",
+			"basis": {
+				"label": "a made-up count of spending",
+				"definition": "A made-up way of counting, to show the layout."
+			}
+		}
+	]
+}

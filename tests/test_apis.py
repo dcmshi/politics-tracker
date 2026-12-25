@@ -8,7 +8,7 @@ import yaml
 from scrapy.http import TextResponse
 from scrapy.utils.test import get_crawler
 
-from ingest import apis
+from ingest import apis, common, parliament, toronto
 from tracker_scrapers.base import ROOT, load_sources
 from tracker_scrapers.spiders.bank_of_canada import BankOfCanadaSpider
 from tracker_scrapers.spiders.statcan import StatCanSpider, released
@@ -177,6 +177,59 @@ def test_bill_details_give_sponsors_and_follow_a_carried_over_bill(con, raw_dir)
     ]
 
 
+def test_bills_take_ottawa_days_and_sponsors(con, raw_dir):
+    """The lists write Ottawa clock time as if it were UTC: midnight looks like the evening before."""
+    names = (
+        "LongTitleEn",
+        "ShortTitleEn",
+        "StatusNameEn",
+        "BillDocumentTypeNameEn",
+        *parliament.BILL_STAGE_DATES,
+    )
+    listed = [
+        dict.fromkeys(names) | entry
+        for entry in (
+            bill(1, 1, "S-2", PassedSenateFirstReadingDateTime="2020-02-03T19:00:00-05:00")
+            | {"PassedHouseFirstReadingDateTime": "2020-06-15T06:15:55.557-04:00", "SponsorPersonName": None},
+            bill(2, 2, "S-2") | {"SponsorPersonName": None},
+        )
+    ]
+    path = raw_dir / "parliament" / "bills" / "43.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(listed))
+    query = """SELECT bill_id, sponsor, introduced_date::VARCHAR, latest_date::VARCHAR FROM core.bills ORDER BY bill_id"""
+
+    parliament.load_bills(con)  # without the files of single bills
+    assert con.execute(query).fetchall() == [
+        ("43-1/S-2", None, "2020-02-04", "2020-06-15"),
+        ("43-2/S-2", None, None, None),
+    ]
+    con.execute(
+        "CREATE TABLE raw.legisinfo_bill_details AS SELECT * FROM (VALUES ('43-1/S-2', 'Ann Example', DATE '2020-02-04'), "
+        "('43-2/S-2', 'Ann Example', DATE '2020-02-04')) AS t(bill_id, sponsor, introduced_date)"
+    )
+    single = raw_dir / "parliament" / "bill_details" / "43-1" / "bill.json"
+    single.parent.mkdir(parents=True)
+    single.write_text("[]")
+    parliament.load_bills(con)
+    assert con.execute(query).fetchall() == [
+        ("43-1/S-2", "Ann Example", "2020-02-04", "2020-06-15"),
+        # Brought back in the next session: the day is that of its first introduction.
+        ("43-2/S-2", "Ann Example", "2020-02-04", None),
+    ]
+    assert ("parliament", "bill_details") in common.inputs_read
+
+
+def test_bills_run_again_when_the_single_bills_were_not_read_yet(con, raw_dir):
+    for folder in ("bills", "bill_details/43-1"):
+        path = raw_dir / "parliament" / folder / "43.json"
+        path.parent.mkdir(parents=True)
+        path.write_text("[]")
+    common.inputs_read.clear()
+    parliament.load_bills(con)
+    assert not common.inputs_read  # so the runner never takes it for current
+
+
 # --- Toronto council meetings -----------------------------------------------------------
 
 SCHEDULE_OLD = """_id,Term,Committee,MTGNum,Date
@@ -220,6 +273,28 @@ def test_toronto_items_are_dated_by_their_meeting(con, raw_dir):
         ("City Council", "2027.CC1.2", "meeting", "2026-11-19", "2026-11-19"),
         ("Executive Committee", "2011.EX1.4", "meeting", "2011-01-20", "2011-01-20"),
     ]  # and nothing for ZZ, a code no committee is known to use
+
+    # The voting record dates only one of its votes. A published date wins over the meeting's.
+    path = raw_dir / "toronto_open_data" / "council_voting_record" / "votes.csv"
+    lines = VOTES.strip().splitlines()
+    more = "First Name,Last Name,Date/Time,Agenda Item Title,Motion Type,Vote,Result,Vote Description"
+    path.write_text(
+        f"{lines[0]},{more}\n"
+        + "".join(
+            f'{line},Ann,Example,{"2027-02-08" if "2027" in line else ""},Item,Adopt Item,Yes,"Carried, 1-0",\n'
+            for line in lines[1:]
+        )
+    )
+    toronto.load_council_votes(con)
+    query = """SELECT body, split_part(vote_id, '/', 2), vote_date::VARCHAR, vote_date_end::VARCHAR, likely_date::VARCHAR,
+                      likely_date_end::VARCHAR, date_found_by FROM core.votes ORDER BY ALL"""
+    assert con.execute(query).fetchall() == [
+        ("City Council", "2011.EX1.4", None, None, "2011-02-07", "2011-02-08", "next_council_meeting"),
+        ("City Council", "2011.MM2.1", "2011-02-07", "2011-02-08", None, None, "meeting"),
+        ("City Council", "2011.ZZ1.1", None, None, None, None, None),
+        ("City Council", "2027.CC1.2", "2027-02-08", None, None, None, None),
+        ("Executive Committee", "2011.EX1.4", "2011-01-20", None, None, None, "meeting"),
+    ]
 
     apis.load_toronto_declared_interests(con)
     query = "SELECT person_name, declared_date::VARCHAR, written_date FROM raw.toronto_declared_interests"

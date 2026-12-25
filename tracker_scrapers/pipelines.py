@@ -162,6 +162,14 @@ class FileState:
             return {"url": url, "path": relative, "status": "uptodate"}
         return {"url": url, "path": relative, "status": "downloaded", "size": size, "sha256": sha256}
 
+    @staticmethod
+    def _too_soon(min_days, record):
+        """Whether a file with a ``min_days`` was last fetched or checked less than that long ago."""
+        last = record.get("checked_at") or record.get("fetched_at")
+        return bool(min_days and last) and (
+            time.time() - datetime.fromisoformat(last).timestamp() < min_days * 86400
+        )
+
     def request_headers(self, item, url, relative):
         """None if the file on disk is current, else headers for fetching it.
 
@@ -175,6 +183,8 @@ class FileState:
         # A different size means a write was cut short.
         if record and (record["url"] != url or record["size"] != path.stat().st_size):
             return {}
+        if self._too_soon(item.get("min_days"), record):
+            return None
         if item.get("immutable"):
             # A copy saved while the file could still change (the newest quarter,
             # an open session) is fetched one last time.

@@ -6,12 +6,15 @@ Done and removed from this list: project setup, all spiders, all loaders for str
 
 ## Decided by the owner
 
-All on 2026-12-24. The reasons and the full record are in `DESIGN.md`, section 8.
+All on 2026-12-24 unless a date is given. The reasons and the full record are in `DESIGN.md`, section 8.
 
 **Figures and what they count**
 - **Personnel spending per full-time equivalent** shows every year, however extreme, with a note that names and explains the extreme ones.
 - **Who was paid** keeps every file, every year from 2002-03 and ten payees per program and year. The size of `web/static/data/explore/federal/payees/` (120 files, 9 MB) is accepted.
 - **CanadaBuys** is kept. Its tables stay in raw, and the central buying department's contracts have a section of their own on the Contracts page, never added to the disclosed contracts. Standing offers that carry a value stay in its figures. Its overlap with the disclosed contracts is printed as a range, strict to loose matching (44% to 57% in December 2026), worked out at each export.
+- **Possible duplicates** (2026-12-25): grants and contracts of $1 million or more that match another are marked and listed, and stay in every total.
+- **Canadian Grain Commission** (2026-12-25) stays in the "approved money not spent" signal, with the ordinary explanation: the money is in its revolving fund.
+- **Names withheld or left out** (2026-12-25), such as a vendor called "REDACTED", are "not stated": in the totals, in no ranking or share.
 - **Sources with restrictive or unclear terms** (table at the end of `ACCESS_LOG.md`) keep being shown as they are, the Canadian Institute for Health Information and the Library of Parliament included.
 
 **Sources and fetching**
@@ -52,6 +55,8 @@ All on 2026-12-24. The reasons and the full record are in `DESIGN.md`, section 8
 - [ ] **Flag beside the federal page heading**: keep it, or limit flags to the navigation and cards? On phones it sits close to the words "Government of Canada".
 - [ ] **Render headers**: add `Access-Control-Allow-Origin: *` for `/data/*`, `/schema/*`, `/summaries/*`, `/llms.txt` and `/llms-full.txt` in the Render dashboard (public-money-tracker, Headers), or apply `render.yaml` as a Blueprint. Until then other sites' browser tools cannot fetch the data files; scripts can.
 - [ ] **Still undecided from earlier**: thresholds of the signals (25% and $50 million; single bid 50%); the default order of "Over plan"; Ontario's headline total (audited accounts or the Financial Accountability Office); whether to make the CI jobs required checks.
+- [ ] **Thresholds of the two transit signals** (`SIGNAL_RULES` in `export/config.py`): cost beyond fares up 50% a trip after inflation in ten years; fares under 50% of running cost. Both are raised by the TTC, the only service tested.
+- [ ] **Canada Post in federal transport money**: the sector map puts it there ($1.39B paid in 2025-26), so it is in the federal total on the Transportation page, which says so. Keep, or move it to another sector?
 - [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Owner decided on 2026-12-24 to keep showing them as they are and that the site is and stays non-commercial (no ads, no paid use), which several of those terms require. Still open: whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
 - [ ] **Which new sources to add** (see the last section).
 - [ ] **Browser step for three registers**: the federal lobbying files, Toronto's lobbyist registry and Toronto's 2018 campaign contributions (`browser: true`, 8 files in all). Their loaders can be written once a file is at hand.
@@ -81,14 +86,15 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 ### Loaded but not on the site
 
-- [ ] From the official APIs (`ingest/apis.py`): bill sponsors and corrected dates, the meeting dates of Toronto's undated council votes, declared conflicts of interest (never the reasons given), and interest rates. The first two belong in `core.bills` and `core.votes`: see `ACCESS_LOG.md`.
+- [ ] From the official APIs (`ingest/apis.py`): declared conflicts of interest (never the reasons given).
+- [ ] Toronto's section 37 contributions: 1,435 of them with ward, date and value, $1.6 billion since 1984 (`raw.toronto_section_37`).
 - [ ] Finances beyond spending (`core.finances`, `core.counts`, `core.attendance`; described in `export/sources.py`, queries `export/queries/finances_*.sql`), in order of value: federal debt and interest since 1966-67 and Ontario's since 1990-91; what tax breaks cost; taxes owed, written off and lost; all governments together (revenue, cost, debt); Toronto's property tax by class, debt and reserves; school boards' budgets against spending; Crown corporations; Ontario's revenue by source; council attendance; the plan by type of spending beside what was spent.
 - [ ] Other municipalities (`raw.fir_municipalities`): comparing Toronto with them needs a year nearly all have filed (2022 is the last with all 444), figures per household or person, and regions added to the towns inside them.
-- [ ] Donations, lobbying, ethics declarations and Ontario government expenses: tables, source notes and queries are ready (`core.donations`, `core.lobbying_*`, `core.ethics_disclosures`, `core.expenses`); no page shows them yet. The rules for showing them are in `DESIGN.md`, section 3.5.
+- [x] Federal contributions and public support for parties ("Money in politics"); declarations in the ethics registry, Ontario ministries' travel claims, and the expense lines of MPs and senators ("Politicians").
+- [ ] Lobbying in Ontario: whom each registration names and what it is about, once most registrations have been read (`export/queries/lobbying_*.sql` are ready). Only counts are shown. The rules are in `DESIGN.md`, section 3.5.
 - [ ] Public Accounts of Canada: spending by type from 2002-03 to 2010-11 (`core.spending`, source `public_accounts.standard_objects`) and transfers by province (`raw.federal_transfers_by_province`).
 - [ ] Ontario bills and votes from 1995 to June 2022.
 - [ ] Toronto capital project pipeline, open solicitations and police spending by division (`raw.toronto_capital_pipeline`, `raw.toronto_open_solicitations`, `raw.toronto_police_divisions`).
-- [ ] Senate line items and contracts (April 2019 on); House of Commons line items (July 2020 on, first full pull running on 2026-12-24).
 - [ ] GC InfoBase: staff by program (`core.staffing`; the explorer shows organizations), and departments' own explanations for being over or under plan (`raw.infobase_plan_explanations`, useful beside the "over plan" signal).
 - [ ] Ontario Estimates for 2026-27 by ministry and program (`core.spending`, source `ontario.estimates`): the explorer has no year for them until the accounts come out.
 - [ ] Toronto incentive recipients (82 rows) and municipal finance (10-10-0020).
@@ -98,6 +104,7 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 - [ ] Describe `analysis.documents`, `analysis.sections`, `analysis.findings`, `analysis.figures` and `analysis.projects` in `export/sources.py`, with a basis of their own, before the first results are exported: the About page lists every loaded source.
 - [ ] Show the results on the site: audit findings by organization, and a link from a program to what the auditor said of it.
+- [ ] The TTC first: 6 budget notes and statements (`toronto_transit_reports`), 29 reports of the auditor general and the variance reports hold what no data file does (budget against spending, the repair backlog, audit findings). The Transportation page lists the audit reports as not read yet.
 - [ ] Toronto variance reports (53) and council remuneration reports (30 PDFs, 8 web pages): ready to be read.
 - [ ] Auditor general findings: Ontario (1,288 files), Toronto (715), Canada (149). Needed for the "auditor findings" signal, which the site says it does not cover.
 - [ ] MPP annual expense reports, 2015-16 to 2025-26 (11 PDFs).

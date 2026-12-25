@@ -32,15 +32,18 @@ site is built, and folders of files the site fetches when a reader gets to them.
 | Page | File |
 |---|---|
 | `/` | `overview.json` |
-| `/federal` | `federal.json` |
-| `/ontario` | `ontario.json` |
+| `/federal` | `federal.json`, and `federal/`: `written_off`, `losses`, `tax_measures`, `crown_corporations` |
+| `/ontario` | `ontario.json`, and `ontario/school_boards.json` |
 | `/toronto` | `toronto.json` |
 | `/explore` | `explore.json`, and `explore/<level>/`: `index`, `years/<year>`, `organizations/<id>`, `payees/<id>`, `separate/<key>` |
 | `/sectors` | `sectors.json` |
 | `/contracts` | `contracts.json` |
 | `/infrastructure` | `infrastructure.json`, and `infrastructure/<level>.json` for each government's list |
+| `/transportation` | `transportation.json` |
+| `/health` | `health.json` |
 | `/flags` ("Worth a closer look") | `flags.json` |
-| `/politicians` | `politicians.json` |
+| `/politicians` | `politicians.json`, and `politicians/`: lists, and `members/<file>` about each MP and senator |
+| `/money-in-politics` | `politics_money.json`, and `politics_money/ridings.json` |
 | `/votes` | `votes.json`, and `votes/<level>.json` with every measure, vote and ballot |
 | `/ridings` | `ridings.json` |
 | `/about` | `about.json` |
@@ -99,8 +102,12 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | A caution about one chart | a note with `about` set to the block's field name; it is printed beside that chart |
 | A change in how something is counted | `BREAKS` in `export/config.py`, with the sentence that explains it; lines are cut there, the sentence is printed below, and no change is worked out across it |
 | Which years a source covers, or a count of affected records | `Database.coverage` and `export/facts.py`: a caveat names a `{placeholder}`. Never typed |
-| Records known to be incomplete, or a period still running | `incomplete_before` and `partial_after` on the block; partial columns are hatched |
+| Records known to be incomplete, or a period still running | `incomplete_before` and `partial_after` on the block, with `incomplete_series` when only one line is incomplete; partial columns are hatched |
+| The day of a vote | `voteDay` in `web/src/lib/data/vote-days.ts`: the day, the meeting's days, or "Likely ..." |
+| Records without a vendor, recipient or payee | `apart` of the ranking, with "... not stated" |
+| Records that may be listed twice | `possible_duplicate_of` in the row, in a column "May be the same as" |
 | A long list of records | `Browse`; one too long to embed in the page goes in its own file and is passed as `remote` |
+| Charts that only add detail to a section | `Fold`: one line that names them, drawn when opened. A section keeps one leading chart, two at most, outside it. The smoke test opens every fold |
 | A file fetched when it is needed | `LISTS` in `export/pages/__init__.py`, `FileDataMap` in `types.ts`, `loadFile` in `load.ts` |
 | A choice worth sharing (a year, a department, a member) | `Query`: it lives in the address after `?`. Read it with `get`, change it with `set`, or make a link with `href`. Pages are built without an address, so every choice needs a default |
 | A link to a view on another page | `withQuery(resolve('/explore'), { gov, year, org })` |
@@ -108,9 +115,14 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | Who governed, behind a line | `level` on `TimeSeriesChart`. Bands are grey: a party's colour would read as a government or a verdict |
 | Who was responsible in a year | `InOffice`. Never in the same block as how members voted |
 | Choosing a government | `LevelFilter`, offering only governments with rows; `all={false}` where their figures must not be mixed |
+| A name from a register or an expense report (who gave, who was paid) | `organization()` in `export/private.py`, in the export: it lets a name through only when it shows an organization. The site never gets the others, and says so in the source's caveat |
+| Figures that could show what one person gave | folded into "others", or left out, under `FEWEST_CONTRIBUTIONS` in `export/config.py`. Never only hidden by the page |
 | Hover text on an HTML mark | the `data-tip` attribute; it may repeat a figure, never be the only place for it. Attach `marks/roving` to the marks' parent, so the arrow keys read them one by one |
 | A small line plot, or several on one time axis | `marks/LinePanel`; bind `at` so that all of them read the same period |
 | Parts of a whole over time | `StackedAreaChart`: one column per period |
+| Dollars for one of something, such as a trip | the unit `cad_each`, which keeps the cents |
+| Two measures of different size, compared by how they moved | each as a share of one year, in `StackedLineCharts`: two panels on one scale. Never two axes |
+| Lines too different in size for one scale | `LinePanels` with `own` |
 | Spending against a plan | `BudgetVsActualBars`: the difference, either side of zero |
 | Something worked out from a line's points | a function in `src/lib/charts/series.ts`, with a test in `tests/series.test.ts` (`npm test`) |
 | The site's name and address, what it covers, the line saying it is independent, or a link to the repository | `src/lib/config.ts`, the one place each is written |

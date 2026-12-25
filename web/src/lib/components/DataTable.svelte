@@ -67,9 +67,9 @@
 		cell
 	}: Props = $props();
 
-	const columns = $derived(offered.filter((c) => !c.optional || rows?.some((r) => r[c.key] !== null)));
+	const columns = $derived(offered.filter((c) => !c.optional || rows?.some((r) => (r[c.key] ?? null) !== null)));
 
-	const NUMERIC = new Set(['cad', 'cad_compact', 'percent', 'count']);
+	const NUMERIC = new Set(['cad', 'cad_each', 'cad_compact', 'percent', 'count']);
 	const isNumeric = (c: Column<Row>) => NUMERIC.has(c.format ?? 'text');
 
 	/** What a reader sees in the cell, as text. */
@@ -79,6 +79,8 @@
 		switch (c.format) {
 			case 'cad':
 				return fmt.cadFull(v as number);
+			case 'cad_each':
+				return fmt.byUnit(v as number, 'cad_each');
 			case 'cad_compact':
 				return fmt.cadCompact(v as number);
 			case 'percent':

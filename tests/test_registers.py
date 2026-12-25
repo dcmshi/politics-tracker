@@ -453,7 +453,7 @@ def test_register_queries(con, tmp_path):
         ("party", 2900),
         ("riding_association", 50),
     ]
-    assert len(db.rows("donations_by_donor_class")) == 2
+    assert len(db.rows("donations_by_donor_class", {"recipients": ["party"]})) == 2
     # One large contribution would show what one person gave.
     small, large = db.rows("donations_size_bands", {"level": "federal", "year": 2024, "fewest": 5})
     assert (small["contributions"], small["amount"], small["is_hidden"]) == (5, 500, False)

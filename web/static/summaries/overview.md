@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/
 - Data (JSON): https://public-money-tracker.onrender.com/data/overview.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/overview.schema.json
-- Loaded from the publishers: 2026-12-24T03:31:46Z
+- Loaded from the publishers: 2026-12-25T13:08:06Z
 - Data through: 2026-09-30. Each section gives its own date.
 
 **Of every $100 Ottawa spends, $39 goes to social services and housing; in Ontario $41 goes to health; in Toronto $31 goes to social services and housing.**
@@ -99,6 +99,7 @@ Federal spending in total, counted each way. These are the same subject, never t
 | all federal costs, monthly accounts | 2025-26 | $555,295,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
 Federal spending on social services and housing, counted each way. These are the same subject, never to be added:
 
@@ -121,6 +122,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $228,689,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 Ontario spending on health, counted each way. These are the same subject, never to be added:
 
@@ -318,6 +320,7 @@ Federal spending in total, counted each way. These are the same subject, never t
 | all federal costs, monthly accounts | 2025-26 | $555,295,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
 Ontario spending in total, counted each way. These are the same subject, never to be added:
 
@@ -326,6 +329,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $228,689,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 ## What every government in Canada spends together
 
@@ -351,6 +355,90 @@ Period: 2025-26.
 | Culture and recreation | $26,209,000,000 | $629 per person |
 
 Source: [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501), covers 2008 to 2025, data as of 2026-03-31. Leaves out the Canada and Quebec Pension Plans and government businesses such as power companies.
+
+## Revenue and costs of every government together
+
+Another table than the one above, with depreciation as a cost: never mix the two.
+
+All governments in Canada together took in $1.2 trillion in 2025-26 and spent $1.3 trillion, $63.1 billion more.
+
+Counted as: government income and costs, Statistics Canada method.
+
+Dollars of each year, not adjusted for inflation. Newest 11 of 18 periods.
+
+| Period | Costs | Revenue |
+| --- | --- | --- |
+| 2015-16 | $726,745,000,000 | $716,715,000,000 |
+| 2016-17 | $753,997,000,000 | $738,598,000,000 |
+| 2017-18 | $790,892,000,000 | $780,504,000,000 |
+| 2018-19 | $832,480,000,000 | $833,003,000,000 |
+| 2019-20 | $875,622,000,000 | $838,139,000,000 |
+| 2020-21 | $1,125,866,000,000 | $841,406,000,000 |
+| 2021-22 | $1,053,254,000,000 | $989,354,000,000 |
+| 2022-23 | $1,074,415,000,000 | $1,080,147,000,000 |
+| 2023-24 | $1,196,542,000,000 | $1,108,891,000,000 |
+| 2024-25 | $1,251,536,000,000 | $1,199,186,000,000 |
+| 2025-26 | $1,281,065,000,000 | $1,217,974,000,000 |
+
+Dollars per person, after inflation, in 2025 dollars. Newest 11 of 18 periods.
+
+| Period | Costs | Revenue |
+| --- | --- | --- |
+| 2015-16 | $26,269 | $25,906 |
+| 2016-17 | $26,540 | $25,998 |
+| 2017-18 | $27,052 | $26,696 |
+| 2018-19 | $27,478 | $27,496 |
+| 2019-20 | $27,915 | $26,721 |
+| 2020-21 | $35,362 | $26,428 |
+| 2021-22 | $31,393 | $29,488 |
+| 2022-23 | $29,465 | $29,623 |
+| 2023-24 | $30,886 | $28,623 |
+| 2024-25 | $30,817 | $29,528 |
+| 2025-26 | $30,605 | $29,098 |
+
+Source: [Statistics Canada, table 10-10-0147 (consolidated governments)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010014701), covers 2007-08 to 2025-26, data as of 2026-03-31. Fiscal years ending nearest to December 31. Leaves out the Canada and Quebec Pension Plans and government businesses. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
+
+Two totals from Statistics Canada: This is another table than the one by purpose. It counts the yearly wear on buildings and equipment as a cost, so its total is higher. Both leave out the Canada and Quebec Pension Plans, and the two are never mixed here.
+
+## What every government owes together
+
+The net debt of all governments in Canada per person fell 10% after inflation between 2015-16 and 2025-26, to $38,098.
+
+Counted as: government income and costs, Statistics Canada method.
+
+Dollars of each year, not adjusted for inflation. Newest 11 of 19 periods.
+
+| Period | Net debt of all governments |
+| --- | --- |
+| 2015-16 | $1,166,931,000,000 |
+| 2016-17 | $1,140,784,000,000 |
+| 2017-18 | $1,145,145,000,000 |
+| 2018-19 | $1,178,931,000,000 |
+| 2019-20 | $1,281,999,000,000 |
+| 2020-21 | $1,514,678,000,000 |
+| 2021-22 | $1,433,604,000,000 |
+| 2022-23 | $1,375,293,000,000 |
+| 2023-24 | $1,469,357,000,000 |
+| 2024-25 | $1,582,801,000,000 |
+| 2025-26 | $1,594,719,000,000 |
+
+Dollars per person, after inflation, in 2025 dollars. Newest 11 of 19 periods.
+
+| Period | Net debt of all governments |
+| --- | --- |
+| 2015-16 | $42,180 |
+| 2016-17 | $40,155 |
+| 2017-18 | $39,169 |
+| 2018-19 | $38,914 |
+| 2019-20 | $40,871 |
+| 2020-21 | $47,575 |
+| 2021-22 | $42,730 |
+| 2022-23 | $37,717 |
+| 2023-24 | $37,928 |
+| 2024-25 | $38,974 |
+| 2025-26 | $38,098 |
+
+Source: [Statistics Canada, table 10-10-0147 (consolidated governments)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010014701), covers 2007-08 to 2025-26, data as of 2026-03-31. Fiscal years ending nearest to December 31. Leaves out the Canada and Quebec Pension Plans and government businesses. What governments owe less the financial assets they hold, on the last day of the year. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
 
 ## Where Ontario’s money comes from and goes
 
@@ -386,6 +474,7 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method (used here) | 2025-26 | $228,689,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
 ## Licences
 
@@ -398,6 +487,7 @@ Name the publisher's source when you repeat a figure, with a link to it and to t
 | [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/) | Open Government Licence – Ontario |
 | [Statistics Canada, table 10-10-0024 (spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010002401) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0005 (consolidated spending by function)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Statistics Canada Open Licence |
+| [Statistics Canada, table 10-10-0147 (consolidated governments)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010014701) | Statistics Canada Open Licence |
 | [Statistics Canada, table 10-10-0017 (provincial finances)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010001701) | Statistics Canada Open Licence |
 
 - [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario): Any use, commercial too. Personal information is not covered. (Seen only as quoted by a search engine.)
@@ -411,4 +501,5 @@ Attribution the publishers ask for:
 - Adapted from Statistics Canada, table 10-10-0024 (spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
 - Adapted from Statistics Canada, table 10-10-0133 (Fiscal Monitor data), 2026-09-30. This does not constitute an endorsement by Statistics Canada of this product.
 - Adapted from Statistics Canada, table 10-10-0005 (consolidated spending by function), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
+- Adapted from Statistics Canada, table 10-10-0147 (consolidated governments), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.
 - Adapted from Statistics Canada, table 10-10-0017 (provincial finances), 2026-03-31. This does not constitute an endorsement by Statistics Canada of this product.

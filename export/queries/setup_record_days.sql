@@ -1,7 +1,8 @@
 -- TEMP TABLE record_days: how many records each source has per day, whatever table they are in.
 -- * is_ahead: dated after the data was loaded, which an actual record cannot be. Budgets and plans
 --   are not records, so they never are.
--- * year_start: first day of the fiscal year (calendar year for Toronto, pay lists and series).
+-- * year_start: first day of the fiscal year (calendar year for Toronto, pay lists and series). Yearly
+--   lines of a statement say themselves when their year starts: see _record_tables in export/common.py.
 -- * spending counts actual figures, or budgets for a source that publishes nothing else for
 --   recent years or at all, or revenue for a source of nothing but revenue.
 CREATE OR REPLACE TEMP TABLE record_days AS
@@ -23,6 +24,7 @@ WITH loaded AS (
         THEN 'budget' ELSE 'actual' END GROUP BY ALL
 )
 SELECT source, core_table, day, records, is_record AND day > last_day AS is_ahead,
-    CASE WHEN level IN ('federal', 'ontario') THEN make_date(year(day - INTERVAL 3 MONTH), 4, 1)
+    CASE WHEN level IN ('federal', 'ontario', 'from April') THEN make_date(year(day - INTERVAL 3 MONTH), 4, 1)
+         WHEN level = 'from September' THEN make_date(year(day) - 1, 9, 1)
          ELSE date_trunc('year', day)::DATE END AS year_start
 FROM dated CROSS JOIN loaded WHERE day IS NOT NULL;

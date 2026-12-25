@@ -1,0 +1,509 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$ref": "#/definitions/MemberFileData",
+	"definitions": {
+		"MemberFileData": {
+			"type": "object",
+			"properties": {
+				"meta": {
+					"$ref": "#/definitions/PageMeta"
+				},
+				"name": {
+					"type": "string"
+				},
+				"role": {
+					"type": "string",
+					"enum": [
+						"mp",
+						"senator"
+					]
+				},
+				"purchases": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CMemberPurchaseRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Complete fiscal years, newest first."
+				},
+				"largest": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CPurchaseRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "The largest lines of their reports."
+				},
+				"declarations": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/TableData%3CDeclarationRow%3E"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "MPs only: senators declare to an officer of their own. Newest first."
+				}
+			},
+			"required": [
+				"meta",
+				"name",
+				"role",
+				"purchases",
+				"largest",
+				"declarations"
+			],
+			"additionalProperties": false,
+			"description": "politicians/members/<file>.json, for sitting MPs and senators."
+		},
+		"PageMeta": {
+			"type": "object",
+			"properties": {
+				"schema_version": {
+					"type": "number",
+					"const": 1,
+					"description": "Raise only on a breaking change to this file."
+				},
+				"generated_at": {
+					"$ref": "#/definitions/IsoDateTime"
+				},
+				"is_sample": {
+					"type": "boolean",
+					"description": "True only in web/static/data/sample/. The export step always writes false."
+				}
+			},
+			"required": [
+				"schema_version",
+				"generated_at",
+				"is_sample"
+			],
+			"additionalProperties": false
+		},
+		"IsoDateTime": {
+			"type": "string"
+		},
+		"TableData<MemberPurchaseRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/MemberPurchaseRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"SourceRef": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Publisher and dataset, e.g. \"Statistics Canada, table 10-10-0133\"."
+				},
+				"url": {
+					"type": "string",
+					"description": "Public page a reader can open to check the figure."
+				},
+				"as_of": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Date of the newest data in the block, or of the download if that is all we know."
+				},
+				"covers": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Years the source covers, read from the data, e.g. \"2016 to 2022\". Null for a single year or list."
+				},
+				"caveat": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "One or two plain sentences on limits or method. Null if there are none."
+				},
+				"basis": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Basis"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "How it counts money. Null when the block shows no dollars from it."
+				}
+			},
+			"required": [
+				"name",
+				"url",
+				"as_of",
+				"covers",
+				"caveat",
+				"basis"
+			],
+			"additionalProperties": false,
+			"description": "Shown under every chart."
+		},
+		"IsoDate": {
+			"type": "string",
+			"description": "THE DATA CONTRACT between the Python export step and this website.\n\nThe export step writes one JSON file per page to `web/static/data/<page>.json`. `PageDataMap` and `FileDataMap` at the bottom of this file map each file name to its type.\n\nRules that apply everywhere\n---------------------------\n- Field names are snake_case, matching the DuckDB columns in ingest/schema.sql.\n- Dollars are raw Canadian dollars as JSON numbers: 1250000, never 1.25 or \"1.25M\".\n- Percentages and shares are fractions: 0.125 means 12.5%.\n- Dates are ISO strings, 'YYYY-MM-DD'. Timestamps are ISO 8601 UTC.\n- An unknown value is `null`. Never 0, \"\", \"N/A\" or NaN (NaN is not valid JSON;   use json.dump(..., allow_nan=False)).\n- Every figure names how it is counted: a block through its sources' `basis`, with `wholes`   for what its shares are of, and the opening sentence through `answer_counted`.\n- Every block (chart, table, map) typed `| null` may be null when its data is not   loaded yet. The page then shows \"data not loaded yet\" for that block only.   The key itself must still be present.\n- Arrays are already sorted as described on each type. Dates ascend.\n- Keep each file under about 2 MB: it is embedded in the page's HTML. Pre-aggregate,   and cut long tables to the top rows, putting the full count in `total_rows`. Tables that   would still be too long go in files of their own: see `FileDataMap`.\n- Topic titles and explanations live in the pages. The files carry data, sources,   caveats, and the sentences that state a figure (`headline`, `answer`): those are   built by export/headlines.py from the same numbers, never typed by hand."
+		},
+		"Basis": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string",
+					"description": "Completes \"Counted as ...\", e.g. \"spending by purpose, Statistics Canada method\"."
+				},
+				"definition": {
+					"type": "string",
+					"description": "What is in it and what is not, in a sentence or two."
+				}
+			},
+			"required": [
+				"label",
+				"definition"
+			],
+			"additionalProperties": false,
+			"description": "One way of counting money (BASES in export/sources.py). Two figures can be compared only if they share one, so every total, share and per-person figure on the site names its own."
+		},
+		"Whole": {
+			"type": "object",
+			"properties": {
+				"level": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/Level"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Set where a block shows several governments."
+				},
+				"period_label": {
+					"type": "string",
+					"description": "e.g. \"2025-26\"."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Raw dollars."
+				}
+			},
+			"required": [
+				"level",
+				"period_label",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "The amount that shares are part of, or that a per-person figure is worked out from."
+		},
+		"Level": {
+			"type": "string",
+			"enum": [
+				"federal",
+				"ontario",
+				"toronto"
+			]
+		},
+		"MemberPurchaseRow": {
+			"type": "object",
+			"properties": {
+				"fiscal_year": {
+					"type": "string"
+				},
+				"purchase": {
+					"type": "string",
+					"description": "e.g. \"Office space\"."
+				},
+				"amount": {
+					"type": "number"
+				},
+				"lines": {
+					"type": "number"
+				},
+				"middle": {
+					"type": "number",
+					"description": "The same of the middle member of the same chamber."
+				},
+				"is_incomplete": {
+					"type": "boolean",
+					"description": "True when a report of that year is missing, for everyone."
+				}
+			},
+			"required": [
+				"fiscal_year",
+				"purchase",
+				"amount",
+				"lines",
+				"middle",
+				"is_incomplete"
+			],
+			"additionalProperties": false,
+			"description": "What a member spent on one kind of purchase in one fiscal year."
+		},
+		"TableData<PurchaseRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/PurchaseRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"PurchaseRow": {
+			"type": "object",
+			"properties": {
+				"period_label": {
+					"type": "string",
+					"description": "The quarter it was reported in, e.g. \"January to March 2026\"."
+				},
+				"period_start": {
+					"$ref": "#/definitions/IsoDate"
+				},
+				"date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					],
+					"description": "Day of the trip, event or invoice. Null when none is stated, or when it cannot be right."
+				},
+				"kind": {
+					"type": "string",
+					"enum": [
+						"travel",
+						"hospitality",
+						"contract"
+					]
+				},
+				"purpose": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "As published."
+				},
+				"supplier": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Only where the name shows an organization: others may be private people. Always null for travel."
+				},
+				"amount": {
+					"type": "number",
+					"description": "Below zero for a repayment."
+				}
+			},
+			"required": [
+				"period_label",
+				"period_start",
+				"date",
+				"kind",
+				"purpose",
+				"supplier",
+				"amount"
+			],
+			"additionalProperties": false,
+			"description": "One line of a member's published travel, hospitality or contract report."
+		},
+		"TableData<DeclarationRow>": {
+			"type": "object",
+			"properties": {
+				"sources": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/SourceRef"
+					},
+					"description": "At least one."
+				},
+				"wholes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/Whole"
+					},
+					"description": "Where the block or its headline states a share or a per-person figure: of what."
+				},
+				"rows": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/DeclarationRow"
+					},
+					"description": "Sorted so that the most relevant rows come first."
+				},
+				"total_rows": {
+					"type": "number",
+					"description": "Rows that exist in the database, which can exceed rows.length."
+				}
+			},
+			"required": [
+				"rows",
+				"sources",
+				"total_rows"
+			],
+			"additionalProperties": false
+		},
+		"DeclarationRow": {
+			"type": "object",
+			"properties": {
+				"disclosed_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"kind": {
+					"$ref": "#/definitions/DeclarationKind"
+				},
+				"given_by": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Who gave the gift or paid for the trip, only where the name shows an organization."
+				},
+				"place": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"start_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"end_date": {
+					"anyOf": [
+						{
+							"$ref": "#/definitions/IsoDate"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"remark": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "\"Forfeited\", or the registry's own remark that it no longer applies."
+				},
+				"penalty": {
+					"type": [
+						"number",
+						"null"
+					],
+					"description": "Dollars, for a penalty."
+				}
+			},
+			"required": [
+				"disclosed_date",
+				"kind",
+				"given_by",
+				"place",
+				"start_date",
+				"end_date",
+				"remark",
+				"penalty"
+			],
+			"additionalProperties": false,
+			"description": "One entry about a member in the federal ethics registry. Its free text is left out, since it often names private people."
+		},
+		"DeclarationKind": {
+			"type": "string",
+			"enum": [
+				"gift",
+				"sponsored_travel",
+				"travel",
+				"recusal",
+				"agreed_measure",
+				"order",
+				"penalty",
+				"report",
+				"exemption"
+			]
+		}
+	}
+}

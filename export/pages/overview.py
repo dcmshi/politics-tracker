@@ -18,6 +18,7 @@ from export.common import (
 )
 from export.config import GOVERNMENTS, LEVEL_LABEL, LEVELS
 from export.counts import explain, sector_years, totals
+from export.pages import finance_sections as finances
 from export.pages import spending as sp
 
 # Whose spending each block is about, for the notes on why its totals differ from the headline's.
@@ -28,6 +29,7 @@ def overview(db):
     months = sp.monthly(db)
     by_sector = sector_years(db)
     hundred = per_hundred(db, by_sector)
+    accounts, net_debt = finances.together(db)
     page = {
         **answer(hundred),
         "stats": stats(db),
@@ -36,6 +38,8 @@ def overview(db):
         "federal_monthly": federal_monthly(db, months),
         "spending_by_level": spending_by_level(db, by_sector),
         "all_governments": all_governments(db),
+        "all_governments_accounts": accounts,
+        "all_governments_debt": net_debt,
         "money_flow": money_flow(db, by_sector),
     }
     return {**page, "differences": explain(db, page, ABOUT, by_purpose={"per_hundred"}), "notes": NOTES}
@@ -52,6 +56,12 @@ NOTES = [
         "Spending is also paid for by borrowing and by transfers from other governments. For Canada and Ontario, transport is "
         "inside “Economy and jobs”; for Toronto it is on its own.",
         "per_hundred",
+    ),
+    note(
+        "Two totals from Statistics Canada",
+        "This is another table than the one by purpose. It counts the yearly wear on buildings and equipment as a cost, so its total is "
+        "higher. Both leave out the Canada and Quebec Pension Plans, and the two are never mixed here.",
+        "all_governments_accounts",
     ),
 ]
 

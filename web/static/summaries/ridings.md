@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ridings/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ridings.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ridings.schema.json
-- Loaded from the publishers: 2026-12-25T13:08:06Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-12-15. Each section gives its own date.
 
 **48% of the 82,089 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
@@ -33,18 +33,18 @@ Counted as: the full value of agreements when signed.
 | --- | --- | --- | --- |
 | 2015-16 | 54 | 7,043 | 0 |
 | 2016-17 | 289 | 22,848 | 12 |
-| 2017-18 | 713 | 40,639 | 11 |
+| 2017-18 | 713 | 40,640 | 11 |
 | 2018-19 | 5,393 | 74,556 | 182 |
 | 2019-20 | 11,370 | 79,020 | 151 |
-| 2020-21 | 20,152 | 90,153 | 60 |
-| 2021-22 | 16,351 | 92,955 | 195 |
-| 2022-23 | 54,393 | 47,856 | 595 |
+| 2020-21 | 20,152 | 90,154 | 60 |
+| 2021-22 | 16,351 | 92,956 | 195 |
+| 2022-23 | 54,393 | 47,858 | 595 |
 | 2023-24 | 32,671 | 74,490 | 429 |
 | 2024-25 | 31,739 | 70,336 | 663 |
 | 2025-26 | 39,370 | 39,744 | 2,975 |
 | 2026-27 | 39,264 | 27,200 | 1,436 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 5,177 agreements worth $646 million repeat another in department, program, recipient, dates, amount and description, under a different id. They are counted, so totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. 344 grants, worth $336 million, without a recipient's name: the publisher withholds it or left it out. They are in the totals, but in no ranking or share of recipients. Counted, but possibly listed twice: 260 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,083 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 Source: [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo). Who held each riding, by date.
 

@@ -61,6 +61,20 @@ def test_file_with_a_publisher_date_is_fetched_again_only_when_that_changes(stat
     assert not is_current(state, last_modified="2026-02-01")
 
 
+def test_changed_file_with_min_days_waits(state):
+    save(state, last_modified="2026-01-01")
+    assert is_current(state, last_modified="2026-01-02", min_days=7)
+    assert not is_current(state, last_modified="2026-01-02")
+    record_path = state.store / "_state" / f"{PATH}.json"
+    record = json.loads(record_path.read_text())
+    record_path.write_text(json.dumps({**record, "checked_at": "2026-01-01T00:00:00+00:00"}))
+    assert not is_current(state, last_modified="2026-01-02", min_days=7)
+    # A file that is missing or was cut short is fetched whatever its age.
+    save(state, last_modified="2026-01-01")
+    (state.store / PATH).write_bytes(b"a")
+    assert not is_current(state, last_modified="2026-01-02", min_days=7)
+
+
 def test_file_cut_short_or_from_another_address_is_fetched_again(state):
     save(state, immutable=True)
     assert is_current(state, immutable=True)

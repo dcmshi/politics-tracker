@@ -36,6 +36,7 @@ ELECTIONS_ONTARIO_TERMS = "Elections Ontario, terms of use"
 ETHICS_NOTICE = "Conflict of Interest and Ethics Commissioner, Important Notices"
 INTEGRITY_NOTICE = "© Office of the Integrity Commissioner of Ontario, no terms given"
 CANADA_CA_TERMS = "Canada.ca Terms and Conditions"
+BANK_TERMS = "Bank of Canada, Terms of Use"
 
 
 @dataclass(frozen=True)
@@ -162,6 +163,13 @@ LICENCES = {
         "of the version at the linked address. Commercial reproduction needs written permission.",
         checked="2026-12-25",
     ),
+    BANK_TERMS: Licence(
+        "https://www.bankofcanada.ca/terms/",
+        "Free to use, copy and pass on if the Bank is named as the source and changes are stated. No suggestion of endorsement. Content "
+        "sold or in a paid service must say that it is free on the Bank's site.",
+        "Source: Bank of Canada. Yearly averages were worked out by this site.",
+        checked="2026-12-25",
+    ),
 }
 
 
@@ -278,6 +286,11 @@ BASES = {
         "What developers paid the City in the year, less refunds. The money is set aside for building projects, and the City's yearly "
         "accounts count it as revenue only when it is used.",
     ),
+    "developer_benefits": Basis(
+        "what developers agreed to give for extra height or density",
+        "Money, and the City's value of things to be built or kept, promised in return for a larger building than the rules allow. Paid or "
+        "built later, and not a year's revenue.",
+    ),
     "city_capital": Basis(
         "the approved capital plan",
         "What council approved for building projects. The operating budget already contains money set aside for them.",
@@ -336,6 +349,11 @@ BASES = {
     "expenses": Basis(
         "expenses as disclosed", "Costs published under each member's or official's name or office."
     ),
+    "ministry_claims": Basis(
+        "travel, meals and hospitality paid by Ontario’s ministries",
+        "Claims of ministers, parliamentary assistants, their staff and senior public servants, each at its cost. What the legislature "
+        "pays its members for their work as members is not in it.",
+    ),
     "major_transfers": Basis(
         "major federal transfers, finance ministry's table",
         "What Ottawa owes each province under the law for the year, or expects to. One-time additions are left out. Federal money that "
@@ -351,9 +369,9 @@ BASES = {
         "What the homes took in and spent, including what residents paid themselves. Not a measure of public spending.",
     ),
     "transit_accounts": Basis(
-        "transit in the City's yearly return",
-        "What running transit cost, what riders paid, and what each government gave, as the City files them with the Province. The costs "
-        "are part of the City's actual spending, not on top of it.",
+        "transit in the municipality's yearly return",
+        "What running transit cost, what riders paid, and what each government gave, as each municipality files them with the Province. "
+        "Toronto's costs are part of the City's actual spending, not on top of it.",
     ),
     "transit_fares": Basis(
         "fares and other income of transit agencies",
@@ -382,6 +400,8 @@ BASES = {
         "the government's audited accounts, as the federal finance ministry sets them side by side",
         "Revenue, costs, interest and debt of the whole government at the end of the fiscal year, Employment Insurance and benefits paid "
         "through the tax system included.",
+        # Lines of core.finances: export/queries/basis_accounts.sql adds them up.
+        "government_finances.reference_tables",
     ),
     "statistics_accounts": Basis(
         "government income and costs, Statistics Canada method",
@@ -449,9 +469,21 @@ BASES = {
         "the universities' own income",
         "Everything universities took in, from governments, students, donors and investments. Only the governments' part is public spending.",
     ),
+    "property_tax": Basis(
+        "property tax billed for the year",
+        "What owners were billed, for the City and for the school boards, before write-offs and changes to past years. The City's part is in "
+        "its revenue; the school boards' part never is.",
+    ),
     "city_balances": Basis(
         "what the City holds and owes at year end",
         "Reserves and long-term debt on December 31, as filed with the Province.",
+    ),
+    # Read out of documents by the package analysis/, never typed or added up.
+    "model_read": Basis(
+        "what a language model read in published PDFs",
+        "A language model read the document and gave each record with its page and a quote, and a program checked that the quote is on "
+        "that page. The model can still have misunderstood it: check the original. Amounts repeat figures of other sources, so they are "
+        "never added to spending, or to each other.",
     ),
 }
 
@@ -491,8 +523,9 @@ SOURCES = {
         OPEN_CANADA + "d8f85d91-7dec-4fd1-8055-483b77225d8b",
         "Per contract over $10,000",
         OGL_CANADA,
-        "{method_unknown}",
+        "{method_unknown} {no_name_federal_contracts}",
         basis="contracts",
+        always="{possible_duplicate_contracts_federal}",
     ),
     "federal.small_contracts": _source(
         "federal",
@@ -509,9 +542,9 @@ SOURCES = {
         OPEN_CANADA + "432527ab-7aac-45b5-81d6-7597107a7013",
         "Per agreement",
         OGL_CANADA,
-        "Publication before about 2018 is incomplete.",
+        "Publication before about 2018 is incomplete. {no_name_federal_grants}",
         basis="grants",
-        always="{duplicates}",
+        always="{possible_duplicate_grants}",
     ),
     "canadabuys.contract_history": _source(
         "federal",
@@ -587,7 +620,8 @@ SOURCES = {
         OPEN_CANADA + "69bdc3eb-e919-4854-bc52-a435a3e19092",
         "Yearly, per program and recipient",
         OGL_CANADA,
-        "Payments under $100,000 are one line per program. Before 2009-10 those small payments are not listed at all.",
+        "Payments under $100,000 are one line per program. Before 2009-10 those small payments are not listed at all. "
+        "{no_name_public_accounts_transfer_payments}",
         basis="payments",
     ),
     "public_accounts.professional_services": _source(
@@ -596,7 +630,8 @@ SOURCES = {
         OPEN_CANADA + "ac597ff8-ee13-48c3-b315-42e528090af2",
         "Yearly, per department and supplier",
         OGL_CANADA,
-        "Payments under $100,000 are one line per department. Before 2009-10 those small payments are not listed at all.",
+        "Payments under $100,000 are one line per department. Before 2009-10 those small payments are not listed at all. "
+        "{no_name_public_accounts_professional_services}",
         basis="payments",
     ),
     "federal.infobase_program": _source(
@@ -640,6 +675,17 @@ SOURCES = {
         COMMONS_OPEN_DATA,
         "“Salaries” in this source pays each member's employees, not the member.",
         basis="expenses",
+    ),
+    "parliament.commons_expense_details": _source(
+        "federal",
+        "House of Commons, Members' Expenditures: travel, hospitality and contract reports",
+        "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+        "Per claim or invoice",
+        COMMONS_OPEN_DATA,
+        "The lines behind members' quarterly totals, not money on top of them. {purchases_gap} Suppliers are named only where the name "
+        "shows a company or public body; others may be private people. How a line is sorted is our reading of its published purpose.",
+        basis="expenses",
+        always="An expense within the rules is part of the job. The size of one says nothing about its use.",
     ),
     "parliament.travel_expenses": _source(
         "federal",
@@ -738,7 +784,7 @@ SOURCES = {
         "https://data.ontario.ca/dataset/public-accounts-detailed-schedule-of-payments",
         "Yearly, per payee",
         ONTARIO_TERMS,
-        "Payees below a yearly threshold are not named.",
+        "Payees below a yearly threshold are not named. {no_name_ontario_payments}",
         basis="payments",
     ),
     "ontario.ministry_statements": _source(
@@ -828,6 +874,26 @@ SOURCES = {
         "Travel, hospitality and office costs. Senators' staff pay is not included.",
         basis="expenses",
     ),
+    "legislatures.senate_expense_details": _source(
+        "federal",
+        "Senate of Canada, proactive disclosure: travel and hospitality reports",
+        "https://sencanada.ca/en/proactive/summary/",
+        "Per trip or event",
+        SENATE_TERMS,
+        "{senate_gap} How a line is sorted is our reading of its published purpose.",
+        basis="expenses",
+        always="An expense within the rules is part of the job. The size of one says nothing about its use.",
+    ),
+    "legislatures.senate_contracts": _source(
+        "federal",
+        "Senate of Canada, proactive disclosure: contracts",
+        "https://sencanada.ca/en/proactive/summary/",
+        "Per contract and quarter in which it was signed or changed",
+        SENATE_TERMS,
+        "Each contract is shown once, as last listed. Suppliers are named only where the name shows a company or public body; others may "
+        "be private people.",
+        basis="contracts",
+    ),
     "donations.elections_canada": _source(
         "federal",
         "Elections Canada, contributions to political entities",
@@ -836,7 +902,9 @@ SOURCES = {
         ELECTIONS_CANADA_NOTICE,
         "Each return is taken as Elections Canada reviewed it, or as filed until then, and the newest year of the parties from their "
         "quarterly returns. Contributions too small to be listed by name are one total. Donors' names are not shown on this site. "
-        "Rules changed in 2004 and 2007: businesses and unions could give before, and cannot now.",
+        "Rules changed in 2004 and 2007: businesses and unions could give before, and cannot now. For 2022 and 2023 the sums were checked "
+        "against the audited statements of the Conservative and New Democratic parties: they are within 0.1%, except the Conservatives’ "
+        "2023, which is 1.6% below the audited figure for a reason we have not found.",
         basis="donations",
         always="A contribution does not show why it was given, or that anything was done in return.",
     ),
@@ -878,7 +946,8 @@ SOURCES = {
         ONTARIO_TERMS,
         "Ministers, parliamentary assistants, their staff and senior public servants. Provincial agencies publish theirs on their own "
         "sites. Separate from members' expenses at the legislature.",
-        basis="expenses",
+        basis="ministry_claims",
+        always="Travel is part of these jobs. A minister for the north or for trade travels more than others.",
     ),
     "toronto.operating_budget": _source(
         "toronto",
@@ -913,7 +982,8 @@ SOURCES = {
         OPEN_TORONTO + "consulting-services-expenditures/",
         "Yearly, per contract",
         OGL_TORONTO,
-        "The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here.",
+        "The 2016 sheet prints a total of $11.1 million but its rows add to $31.9 million, which is used here. "
+        "{no_name_toronto_consulting}",
         basis="payments",
     ),
     "toronto.awarded_contracts": _source(
@@ -922,8 +992,9 @@ SOURCES = {
         OPEN_TORONTO + "tobids-awarded-contracts/",
         "Per award",
         OGL_TORONTO,
-        None,
+        "{no_name_toronto_awarded_contracts}",
         basis="awards",
+        always="{possible_duplicate_contracts_toronto}",
     ),
     "toronto.non_competitive_contracts": _source(
         "toronto",
@@ -931,7 +1002,7 @@ SOURCES = {
         OPEN_TORONTO + "tobids-non-competitive-contracts/",
         "Per contract",
         OGL_TORONTO,
-        "Published separately from competitive awards, with the City's stated reason.",
+        "Published separately from competitive awards, with the City's stated reason. {no_name_toronto_non_competitive_contracts}",
         basis="awards",
     ),
     "toronto.community_grants": _source(
@@ -940,7 +1011,7 @@ SOURCES = {
         OPEN_TORONTO + "community-grants-allocations/",
         "Per grant and year",
         OGL_TORONTO,
-        "In 2019 the amounts for two school food charities look swapped at the source.",
+        "In 2019 the amounts for two school food charities look swapped at the source. {no_name_toronto_community_grants}",
         basis="grants",
     ),
     "toronto.pcards": _source(
@@ -951,6 +1022,15 @@ SOURCES = {
         OGL_TORONTO,
         "Purchases by city staff. Cardholders are not named.",
         basis="card_purchases",
+    ),
+    "toronto.section_37": _source(
+        "toronto",
+        "City of Toronto, benefits secured under section 37 of the Planning Act",
+        OPEN_TORONTO + "section-37/",
+        "Per by-law, with its ward",
+        OGL_TORONTO,
+        "Not used in any figure yet. Some entries give no value, or list benefits that have none.",
+        basis="developer_benefits",
     ),
     "toronto.council_votes": _source(
         "toronto",
@@ -1013,6 +1093,15 @@ SOURCES = {
         STATCAN_LICENCE,
         "The Toronto index covers the metropolitan area.",
     ),
+    "apis.interest_rates": _source(
+        None,
+        "Bank of Canada, interest rates",
+        "https://www.bankofcanada.ca/rates/",
+        "Monthly",
+        BANK_TERMS,
+        "What new borrowing would cost in that month. A government pays the rates of the years in which it borrowed, so its own interest "
+        "follows these with a delay.",
+    ),
     "reference.population": _source(
         None,
         "Statistics Canada, table 17-10-0009 (population)",
@@ -1064,6 +1153,14 @@ SOURCES = {
         ONTARIO_COPYRIGHT,
         "Costs are published as ranges, the widest “Over $1 billion”. Some of the same work is also in Ontario Builds.",
         basis="highway_ranges",
+    ),
+    "reports.auditor_reports": _source(
+        "toronto",
+        "Auditor General of Toronto, published reports",
+        "https://www.torontoauditor.ca/reports/",
+        "Per report: title, date and address",
+        TORONTO_COPYRIGHT,
+        "Titles and dates only. What the reports found is not read here: open them at the source.",
     ),
     "health.institutions": _source(
         "ontario",
@@ -1427,7 +1524,7 @@ SOURCES = {
         "Yearly, per class of property",
         OGL_ONTARIO,
         "What was billed, before write-offs. The school boards' part goes to the Province's school system, not to the City.",
-        basis="city_accounts",
+        basis="property_tax",
     ),
     "city_finances.reserves": _source(
         "toronto",
@@ -1488,4 +1585,42 @@ SOURCES = {
         OGL_TORONTO,
         None,
     ),
+} | {
+    # One source for each table of what the package analysis/ read. The document's own address is in each row.
+    f"analysis.{table}": _source(
+        None,
+        f"Reports read by a language model, {name}",
+        "https://github.com/dcmshi/politics-tracker/tree/main/analysis",
+        granularity,
+        None,
+        caveat,
+        basis="model_read",
+    )
+    for table, name, granularity, caveat in (
+        (
+            "documents",
+            "documents",
+            "Per document",
+            "Each document stays under its publisher's own terms. The summaries are the model's words, not the publisher's.",
+        ),
+        (
+            "sections",
+            "summaries of sections",
+            "Per section",
+            "The summaries are the model's words, not the publisher's.",
+        ),
+        (
+            "findings",
+            "auditors' findings",
+            "Per finding or recommendation",
+            "How serious a finding is follows the report's own words, by a scale in the instructions to the model.",
+        ),
+        ("figures", "amounts", "Per amount", "One amount can appear in several documents."),
+        (
+            "projects",
+            "capital projects",
+            "Per project and report",
+            "A project is listed again in each later report.",
+        ),
+    )
 }

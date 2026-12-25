@@ -94,6 +94,7 @@ class PayeeLists:
                             "program": programs[row["program_id"]],
                             "amount": cad(row["amount"]),
                             "unnamed": cad(row["unnamed"]),
+                            **({"withheld": cad(row["withheld"])} if row["withheld"] is not None else {}),
                             "payee_count": row["payee_count"],
                             "payees": [
                                 [place_of(payee), cad(float(amount))] for payee, amount in row["payees"]

@@ -1,6 +1,7 @@
 <!-- One member's ballots on public money, and the list of members to choose from: in order of name, never of votes. -->
 <script lang="ts">
 	import type { VotesLevelData } from '#lib/data/types.ts';
+	import { voteDay, voteOrder } from '#lib/data/vote-days.ts';
 	import * as fmt from '#lib/design/format.ts';
 	import Browse from './Browse.svelte';
 	import DataTable, { type Column } from './DataTable.svelte';
@@ -38,7 +39,7 @@
 				const letter = chosen?.ballots[i] ?? '.';
 				if (letter === '.' || (which === 'deciding' && !v.decides)) return [];
 				const item = items.get(v.item_id);
-				return [{ ...v, year: item?.fiscal_year ?? null, title: item?.title ?? v.subject, stage: fmt.capitalize(v.stage), ballot: WORD[letter] }];
+				return [{ ...v, year: item?.fiscal_year ?? null, day: voteDay(v), order: voteOrder(v), title: item?.title ?? v.subject, stage: fmt.capitalize(v.stage), ballot: WORD[letter] }];
 			})
 			.reverse()
 	);
@@ -55,7 +56,7 @@
 		{ key: 'stage', label: 'Vote on' },
 		{ key: 'ballot', label: 'Their ballot' },
 		{ key: 'result', label: 'Result' },
-		{ key: 'date', label: 'Date', format: 'date', optional: true },
+		{ key: 'day', label: 'Date', sortKey: 'order', optional: true },
 		{ key: 'url', label: 'Record', format: 'link', optional: true }
 	];
 </script>

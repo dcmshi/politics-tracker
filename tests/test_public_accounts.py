@@ -20,6 +20,26 @@ def add_table(raw_dir):
     return add
 
 
+def test_program_with_markup_in_one_year_is_one_program(con, add_table):
+    header = "Fscl-yr_Ex-fin,Dept-name_Nom-min_eng,Rcpt-class_Cat-bnfcrs_eng,Rcpt-nm-locn_Nm-lieu-bnfcrs_eng,Aggregate-payments_Versements-totalisant\n"
+    act, payee = "the <em>Patent Act</em>", "Beardy's &amp; Okemasis Band"
+    add_table("transfer_payments", "2018.csv", f"{header}2017/2018,Health,Payments under {act},{payee},5\n")
+    add_table(
+        "transfer_payments",
+        "2019.csv",
+        f"{header}2018/2019,Health,Payments under the Patent Act,Names withheld (12 recipients),7\n",
+    )
+    public_accounts.load_transfer_payments(con)
+    query = "SELECT DISTINCT program, payee FROM core.payments ORDER BY ALL"
+    assert con.execute(query).fetchall() == [
+        ("Payments under the Patent Act", "Beardy's & Okemasis Band"),
+        ("Payments under the Patent Act", None),
+    ]
+    # The words the publisher printed stay in the raw table.
+    query = "SELECT payee FROM raw.federal_transfer_payments WHERE amount = 7"
+    assert con.execute(query).fetchone() == ("Names withheld (12 recipients)",)
+
+
 def test_transfer_payments_across_the_yearly_layouts(con, rows, add_table):
     add_table(
         "transfer_payments",

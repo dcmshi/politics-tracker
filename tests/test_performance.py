@@ -2,6 +2,8 @@
 
 import gzip
 import re
+import zipfile
+import zlib
 from datetime import date
 from pathlib import Path
 
@@ -126,6 +128,32 @@ def test_rows_can_be_used_in_sql(pages, con):
 def test_the_constants_in_a_version_are_written_the_same_every_time():
     assert parsed._written({"b", "a"}) == "{'a', 'b'}"
     assert parsed._written({"k": [re.compile("x" * 300, re.I)]}).count("x") == 300
+
+
+@pytest.mark.parametrize("way", [zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED])
+def test_a_zipped_csv_is_read_without_unpacking_it(raw_dir, con, way):
+    path = raw_dir / "gifts.zip"
+    with zipfile.ZipFile(path, "w", way) as archive:
+        archive.writestr("read me.txt", "not this one")
+        archive.writestr("folder/Gifts.csv", "name,amount\n" + "".join(f"Zoë {i},{i}\n" for i in range(5000)))
+    with common.zipped_csv(path) as csv:
+        found = con.execute(f"SELECT count(*), sum(amount), max(name) FROM {common.sql_path(csv)}").fetchone()
+        assert (csv.stat().st_size < 60_000) == (way == zipfile.ZIP_DEFLATED)
+    assert found == (5000, 12_497_500, "Zoë 999")
+    assert not csv.exists()
+
+
+@pytest.mark.parametrize("place", range(100, 1000, 100))
+def test_a_damaged_zip_is_not_loaded(raw_dir, place):
+    """DuckDB alone would load wrong rows from about half of these without a word."""
+    path = raw_dir / "gifts.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("gifts.csv", "amount\n" + "".join(f"{i * 7919 % 10007}\n" for i in range(5000)))
+    content = bytearray(path.read_bytes())
+    content[place] ^= 4
+    path.write_bytes(content)
+    with pytest.raises((zipfile.BadZipFile, zlib.error)), common.zipped_csv(path):
+        pass
 
 
 # --- The database -----------------------------------------------------------------

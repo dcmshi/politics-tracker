@@ -431,6 +431,12 @@ class LevelTree:
             for organization_id, years in lists.years.items():
                 for start in years:
                     records[organization_id][start][key] = lists.summary(organization_id, start)
+        # The name and value too: one Toronto document can have several winners.
+        self.db.setup("possible_duplicates")
+        matches = {
+            (row["kind"], row["reference"], row["name"], row["value"]): row["other_reference"]
+            for row in self.db.rows("possible_duplicate_marks", {"level": self.level})
+        }
         for kind in self.config.records:
             if kind.by:
                 continue
@@ -443,7 +449,10 @@ class LevelTree:
                     "kind": kind.key,
                     "total_count": group[0]["total_count"],
                     "total_amount": cad(group[0]["total_amount"]),
-                    "rows": [record(row) for row in group],
+                    "rows": [
+                        record(row, matches.get((kind.key, row["reference"], row["name"], row["amount"])))
+                        for row in group
+                    ],
                 }
         return records
 
@@ -879,7 +888,7 @@ def by_size(nodes):
     return sorted(nodes, key=lambda node: (-node["amount"], node["name"], node["id"], node["sector"] or ""))
 
 
-def record(row):
+def record(row, same_as=None):
     text = " ".join((row["description"] or "").split())
     return {
         "date": iso(row["date"]),
@@ -890,6 +899,7 @@ def record(row):
         "end_date": iso(row["end_date"]),
         "detail": row["detail"],
         "reference": row["reference"],
+        **({"possible_duplicate_of": same_as} if same_as else {}),
     }
 
 

@@ -7,6 +7,47 @@ from export.config import LEVELS
 from export.counts import all_ways
 from export.sources import BASES, DERIVED, SOURCES, attribution, licence_rows
 
+# What each standard table holds, in a reader's words.
+HOLDS = {
+    "spending": "Spending",
+    "contracts": "Contracts",
+    "grants": "Grants",
+    "payments": "Payments",
+    "staffing": "Staff",
+    "public_salaries": "Salaries",
+    "expenses": "Expenses",
+    "bills": "Bills",
+    "votes": "Votes",
+    "vote_ballots": "Each member's votes",
+    "infrastructure_projects": "Projects",
+    "document_reads": "Documents read",
+    "document_sections": "Summaries of sections",
+    "document_findings": "Auditors' findings",
+    "document_figures": "Amounts in documents",
+    "document_projects": "Projects in documents",
+    "donations": "Political contributions",
+    "lobbying_registrations": "Lobbying registrations",
+    "lobbying_subjects": "Subjects of lobbying",
+    "lobbying_targets": "Offices lobbied",
+    "lobbying_communications": "Lobbying contacts",
+    "ethics_disclosures": "Declarations of office-holders",
+    "finances": "Lines of financial statements",
+    "counts": "Counts of people or cases",
+    "attendance": "Attendance at meetings",
+    "reference_series": "Prices, population and other series",
+    "governments": "Governments and their terms",
+    "ministers": "Ministers",
+    "member_terms": "Members and their terms",
+}
+
+
+def holds(table):
+    """What a table holds, never its name in the database."""
+    schema, name = table.split(".")
+    if schema == "raw":
+        return "A published table, kept as it is"
+    return HOLDS.get(name) or name.replace("_", " ").capitalize()
+
 
 def about(db):
     sources = loaded_sources(db)
@@ -32,6 +73,7 @@ def loaded_sources(db):
                 "name": info.get("name", row["source"]),
                 "level": info.get("level"),
                 "core_table": row["core_table"].removeprefix("core."),
+                "holds": holds(row["core_table"]),
                 "granularity": info.get("granularity", ""),
                 "licence": info.get("licence"),
                 "attribution": attribution(

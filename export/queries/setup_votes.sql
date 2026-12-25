@@ -19,6 +19,6 @@ SELECT v.*, d.agenda_item, d.agenda_year,
         coalesce(d.motion_type, '') ILIKE 'adopt item%'
         AND regexp_matches(v.subject, '^20\d\d (operating|capital)( and (operating|capital))? budgets?( |$)|^budget implementation|^20\d\d property tax rates', 'i')
     END AS is_spending
-FROM core.votes v
+FROM dated_votes v
 LEFT JOIN core.bills b ON b.level = v.level AND v.level <> 'toronto' AND b.bill_id = v.session || '/' || v.bill_number
 LEFT JOIN {vote_details} d ON d.vote_id = v.vote_id AND v.level = 'toronto';

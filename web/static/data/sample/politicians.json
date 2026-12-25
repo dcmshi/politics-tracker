@@ -779,6 +779,7 @@
 		"rows": [
 			{
 				"level": "federal",
+				"file": "mp-sample-member-1",
 				"name": "Sample Member 1",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -794,6 +795,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 2",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -809,6 +811,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 3",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -824,6 +827,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 4",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -839,6 +843,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 5",
 				"role": "mp",
 				"party": "Sample Party C",
@@ -854,6 +859,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 6",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -869,6 +875,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 7",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -884,6 +891,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 8",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -899,6 +907,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 9",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -914,6 +923,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 10",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -929,6 +939,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 11",
 				"role": "mp",
 				"party": "Sample Party C",
@@ -944,6 +955,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 12",
 				"role": "mp",
 				"party": "Sample Party C",
@@ -959,6 +971,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 13",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -974,6 +987,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 14",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -989,6 +1003,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 15",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1004,6 +1019,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 16",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1019,6 +1035,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 17",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -1034,6 +1051,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 18",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1049,6 +1067,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 19",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1064,6 +1083,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 20",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1079,6 +1099,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 21",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1094,6 +1115,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 22",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1109,6 +1131,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 23",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1124,6 +1147,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 24",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -1139,6 +1163,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 25",
 				"role": "mp",
 				"party": "Sample Party C",
@@ -1154,6 +1179,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 26",
 				"role": "mp",
 				"party": "Sample Party B",
@@ -1169,6 +1195,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 27",
 				"role": "mp",
 				"party": "Sample Party C",
@@ -1184,6 +1211,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 28",
 				"role": "mp",
 				"party": "Sample Party C",
@@ -1199,6 +1227,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 29",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -1214,6 +1243,7 @@
 			},
 			{
 				"level": "federal",
+				"file": null,
 				"name": "Sample Member 30",
 				"role": "mp",
 				"party": "Sample Party A",
@@ -1229,6 +1259,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 31",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1244,6 +1275,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 32",
 				"role": "mpp",
 				"party": "Sample Party A",
@@ -1259,6 +1291,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 33",
 				"role": "mpp",
 				"party": "Sample Party A",
@@ -1274,6 +1307,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 34",
 				"role": "mpp",
 				"party": "Sample Party A",
@@ -1289,6 +1323,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 35",
 				"role": "mpp",
 				"party": "Sample Party C",
@@ -1304,6 +1339,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 36",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1319,6 +1355,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 37",
 				"role": "mpp",
 				"party": "Sample Party A",
@@ -1334,6 +1371,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 38",
 				"role": "mpp",
 				"party": "Sample Party A",
@@ -1349,6 +1387,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 39",
 				"role": "mpp",
 				"party": "Sample Party A",
@@ -1364,6 +1403,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 40",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1379,6 +1419,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 41",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1394,6 +1435,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 42",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1409,6 +1451,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 43",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1424,6 +1467,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 44",
 				"role": "mpp",
 				"party": "Sample Party C",
@@ -1439,6 +1483,7 @@
 			},
 			{
 				"level": "ontario",
+				"file": null,
 				"name": "Sample Member 45",
 				"role": "mpp",
 				"party": "Sample Party B",
@@ -1454,6 +1499,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 46",
 				"role": "mayor",
 				"party": null,
@@ -1469,6 +1515,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 47",
 				"role": "councillor",
 				"party": null,
@@ -1484,6 +1531,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 48",
 				"role": "councillor",
 				"party": null,
@@ -1499,6 +1547,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 49",
 				"role": "councillor",
 				"party": null,
@@ -1514,6 +1563,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 50",
 				"role": "councillor",
 				"party": null,
@@ -1529,6 +1579,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 51",
 				"role": "councillor",
 				"party": null,
@@ -1544,6 +1595,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 52",
 				"role": "councillor",
 				"party": null,
@@ -1559,6 +1611,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 53",
 				"role": "councillor",
 				"party": null,
@@ -1574,6 +1627,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 54",
 				"role": "councillor",
 				"party": null,
@@ -1589,6 +1643,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 55",
 				"role": "councillor",
 				"party": null,
@@ -1604,6 +1659,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 56",
 				"role": "councillor",
 				"party": null,
@@ -1619,6 +1675,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 57",
 				"role": "councillor",
 				"party": null,
@@ -1634,6 +1691,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 58",
 				"role": "councillor",
 				"party": null,
@@ -1649,6 +1707,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 59",
 				"role": "councillor",
 				"party": null,
@@ -1664,6 +1723,7 @@
 			},
 			{
 				"level": "toronto",
+				"file": null,
 				"name": "Sample Member 60",
 				"role": "councillor",
 				"party": null,
@@ -3359,6 +3419,640 @@
 			}
 		]
 	},
+	"attendance": {
+		"by_term": {
+			"headline": null,
+			"unit": "percent",
+			"period_label": "Council terms, newest first",
+			"apart": null,
+			"rows": [
+				{
+					"label": "2022-2026",
+					"value": 0.92,
+					"level": null,
+					"note": null
+				},
+				{
+					"label": "2018-2022",
+					"value": 0.46,
+					"level": null,
+					"note": null
+				}
+			],
+			"sources": [
+				{
+					"name": "SAMPLE of City of Toronto open data",
+					"url": "https://open.toronto.ca/",
+					"as_of": "2026-09-30",
+					"covers": "2011-12 to 2025-26",
+					"caveat": "Made-up figures for layout only.",
+					"basis": {
+						"label": "a made-up count of spending",
+						"definition": "A made-up way of counting, to show the layout."
+					}
+				}
+			]
+		},
+		"rows": 1
+	},
+	"purchases": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025-26",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample travel",
+				"value": 20000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample office space",
+				"value": 10000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample printing",
+				"value": 6666667,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of House of Commons, Members’ expenditures",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"purchases_over_time": {
+		"headline": null,
+		"grain": "quarter",
+		"unit": "cad",
+		"nominal": [
+			{
+				"key": "sample_travel",
+				"label": "Sample travel",
+				"points": [
+					[
+						"2021-04-01",
+						5312000
+					],
+					[
+						"2021-07-01",
+						4417000
+					],
+					[
+						"2021-10-01",
+						5174000
+					],
+					[
+						"2022-01-01",
+						4322000
+					],
+					[
+						"2022-04-01",
+						5178000
+					],
+					[
+						"2022-07-01",
+						5507000
+					],
+					[
+						"2022-10-01",
+						4809000
+					],
+					[
+						"2023-01-01",
+						4593000
+					],
+					[
+						"2023-04-01",
+						5295000
+					],
+					[
+						"2023-07-01",
+						4282000
+					],
+					[
+						"2023-10-01",
+						4818000
+					],
+					[
+						"2024-01-01",
+						4937000
+					],
+					[
+						"2024-04-01",
+						4509000
+					],
+					[
+						"2024-07-01",
+						5590000
+					],
+					[
+						"2024-10-01",
+						4346000
+					],
+					[
+						"2025-01-01",
+						5552000
+					],
+					[
+						"2025-04-01",
+						5096000
+					],
+					[
+						"2025-07-01",
+						4823000
+					],
+					[
+						"2025-10-01",
+						4983000
+					],
+					[
+						"2026-01-01",
+						4510000
+					],
+					[
+						"2026-04-01",
+						4315000
+					],
+					[
+						"2026-07-01",
+						5212000
+					]
+				]
+			},
+			{
+				"key": "sample_space",
+				"label": "Sample office space",
+				"points": [
+					[
+						"2021-04-01",
+						4061000
+					],
+					[
+						"2021-07-01",
+						4391000
+					],
+					[
+						"2021-10-01",
+						4006000
+					],
+					[
+						"2022-01-01",
+						3493000
+					],
+					[
+						"2022-04-01",
+						3644000
+					],
+					[
+						"2022-07-01",
+						4397000
+					],
+					[
+						"2022-10-01",
+						4323000
+					],
+					[
+						"2023-01-01",
+						4329000
+					],
+					[
+						"2023-04-01",
+						3719000
+					],
+					[
+						"2023-07-01",
+						4292000
+					],
+					[
+						"2023-10-01",
+						4166000
+					],
+					[
+						"2024-01-01",
+						3926000
+					],
+					[
+						"2024-04-01",
+						4182000
+					],
+					[
+						"2024-07-01",
+						4133000
+					],
+					[
+						"2024-10-01",
+						4311000
+					],
+					[
+						"2025-01-01",
+						3739000
+					],
+					[
+						"2025-04-01",
+						3515000
+					],
+					[
+						"2025-07-01",
+						4456000
+					],
+					[
+						"2025-10-01",
+						3978000
+					],
+					[
+						"2026-01-01",
+						3950000
+					],
+					[
+						"2026-04-01",
+						4243000
+					],
+					[
+						"2026-07-01",
+						4036000
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of House of Commons, Members’ expenditures",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"senate_purchases": {
+		"headline": null,
+		"unit": "cad",
+		"period_label": "2025-26",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample travel",
+				"value": 3000000,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample meals",
+				"value": 1500000,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of House of Commons, Members’ expenditures",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"declarations_by_kind": {
+		"headline": null,
+		"grain": "year",
+		"unit": "count",
+		"nominal": [
+			{
+				"key": "gift",
+				"label": "Gifts",
+				"points": [
+					[
+						"2016-01-01",
+						112
+					],
+					[
+						"2017-01-01",
+						204
+					],
+					[
+						"2018-01-01",
+						199
+					],
+					[
+						"2019-01-01",
+						203
+					],
+					[
+						"2020-01-01",
+						179
+					],
+					[
+						"2021-01-01",
+						100
+					],
+					[
+						"2022-01-01",
+						168
+					],
+					[
+						"2023-01-01",
+						127
+					],
+					[
+						"2024-01-01",
+						109
+					],
+					[
+						"2025-01-01",
+						203
+					]
+				]
+			},
+			{
+				"key": "sponsored_travel",
+				"label": "Trips paid by someone else",
+				"points": [
+					[
+						"2016-01-01",
+						39
+					],
+					[
+						"2017-01-01",
+						30
+					],
+					[
+						"2018-01-01",
+						28
+					],
+					[
+						"2019-01-01",
+						31
+					],
+					[
+						"2020-01-01",
+						35
+					],
+					[
+						"2021-01-01",
+						37
+					],
+					[
+						"2022-01-01",
+						24
+					],
+					[
+						"2023-01-01",
+						27
+					],
+					[
+						"2024-01-01",
+						34
+					],
+					[
+						"2025-01-01",
+						39
+					]
+				]
+			}
+		],
+		"real_per_capita": null,
+		"real_base_year": null,
+		"events": [],
+		"incomplete_before": null,
+		"partial_after": null,
+		"partial_label": null,
+		"sources": [
+			{
+				"name": "SAMPLE of House of Commons, Members’ expenditures",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"penalties_by_office": {
+		"headline": null,
+		"unit": "count",
+		"period_label": "Sample years",
+		"apart": null,
+		"rows": [
+			{
+				"label": "Sample boards",
+				"value": 12,
+				"level": null,
+				"note": null
+			},
+			{
+				"label": "Sample staff",
+				"value": 6,
+				"level": null,
+				"note": null
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of House of Commons, Members’ expenditures",
+				"url": "https://www.ourcommons.ca/ProactiveDisclosure/en/members",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"ontario_claims": {
+		"headline": null,
+		"grain": "year",
+		"unit": "cad",
+		"events": [],
+		"series": [
+			{
+				"key": "ministers",
+				"label": "Ministers",
+				"points": [
+					[
+						"2011-04-01",
+						411000
+					],
+					[
+						"2012-04-01",
+						545000
+					],
+					[
+						"2013-04-01",
+						414000
+					],
+					[
+						"2014-04-01",
+						580000
+					],
+					[
+						"2015-04-01",
+						445000
+					],
+					[
+						"2016-04-01",
+						379000
+					],
+					[
+						"2017-04-01",
+						434000
+					],
+					[
+						"2018-04-01",
+						537000
+					],
+					[
+						"2019-04-01",
+						437000
+					],
+					[
+						"2020-04-01",
+						577000
+					],
+					[
+						"2021-04-01",
+						381000
+					],
+					[
+						"2022-04-01",
+						431000
+					],
+					[
+						"2023-04-01",
+						546000
+					],
+					[
+						"2024-04-01",
+						444000
+					],
+					[
+						"2025-04-01",
+						399000
+					]
+				]
+			},
+			{
+				"key": "staff",
+				"label": "Their staff",
+				"points": [
+					[
+						"2011-04-01",
+						788000
+					],
+					[
+						"2012-04-01",
+						883000
+					],
+					[
+						"2013-04-01",
+						1071000
+					],
+					[
+						"2014-04-01",
+						866000
+					],
+					[
+						"2015-04-01",
+						892000
+					],
+					[
+						"2016-04-01",
+						1019000
+					],
+					[
+						"2017-04-01",
+						1034000
+					],
+					[
+						"2018-04-01",
+						856000
+					],
+					[
+						"2019-04-01",
+						830000
+					],
+					[
+						"2020-04-01",
+						1084000
+					],
+					[
+						"2021-04-01",
+						903000
+					],
+					[
+						"2022-04-01",
+						1171000
+					],
+					[
+						"2023-04-01",
+						1164000
+					],
+					[
+						"2024-04-01",
+						1062000
+					],
+					[
+						"2025-04-01",
+						1010000
+					]
+				]
+			}
+		],
+		"sources": [
+			{
+				"name": "SAMPLE of Public Accounts of Ontario",
+				"url": "https://data.ontario.ca/",
+				"as_of": "2026-09-30",
+				"covers": "2011-12 to 2025-26",
+				"caveat": "Made-up figures for layout only.",
+				"basis": {
+					"label": "a made-up count of spending",
+					"definition": "A made-up way of counting, to show the layout."
+				}
+			}
+		]
+	},
+	"record_lists": {
+		"largest_purchases": 1,
+		"senate_contracts": 1,
+		"trips": 1,
+		"ontario_ministries": 1,
+		"ontario_ministers": 1
+	},
+	"differences": [],
 	"officials_expenses": {
 		"rows": [
 			{

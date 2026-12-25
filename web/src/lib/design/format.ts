@@ -61,7 +61,10 @@ export function number(v: Maybe<number>): string {
 /** Format a value by its unit; compact by default, full for tooltips and tables. */
 export function byUnit(v: Maybe<number>, unit: Unit, full = false): string {
 	if (unit === 'cad') return full ? cadFull(v) : cadCompact(v);
+	if (unit === 'cad_each') return cadFull(v, true);
 	if (unit === 'percent') return percent(v, full ? 1 : 0);
+	// Millions of trips or people: written out they are too wide for an axis or a card.
+	if (!full && ok(v) && Math.abs(v) >= 1e6) return `${number(v / 1e6)}M`;
 	return number(v);
 }
 

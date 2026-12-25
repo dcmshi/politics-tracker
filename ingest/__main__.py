@@ -26,17 +26,18 @@ LOADER_MODULES = [
     "federal",
     "public_accounts",
     "canadabuys",
+    "apis",  # before parliament and toronto, which take sponsors and meeting dates from it
     "parliament",
     "ontario",
     "ontario_pages",
     "toronto",
-    "apis",
     "legislatures",
     "health",
     "donations",
     "lobbying",
     "disclosures",
     "transport",
+    "reports",
     "accountability",
     "government_finances",
     "federal_finances",
@@ -102,20 +103,29 @@ def fingerprint(module_file, inputs):
     return digest.hexdigest()
 
 
-def is_current(con, name, module_file):
+def last_run(con, name):
+    """(fingerprint, inputs) of a loader's last run, or (None, []) if it has not run or failed."""
     row = con.execute("SELECT fingerprint, inputs FROM core.load_state WHERE loader = ?", [name]).fetchone()
-    if not row:
-        return False
-    inputs = [tuple(pair) for pair in json.loads(row[1])]
+    return (row[0], [tuple(pair) for pair in json.loads(row[1])]) if row else (None, [])
+
+
+def is_current(con, name, module_file):
+    found, inputs = last_run(con, name)
     # A loader with no recorded inputs reads something we cannot watch, so run it.
-    return bool(inputs) and fingerprint(module_file, inputs) == row[0]
+    return bool(inputs) and fingerprint(module_file, inputs) == found
 
 
 def run_loader(con, name, function, module_file):
+    _, inputs = last_run(con, name)
+    before = fingerprint(module_file, inputs)
     common.inputs_read.clear()
     # A loader that fails may have replaced some of its tables, so it must not pass for current.
     con.execute("DELETE FROM core.load_state WHERE loader = ?", [name])
     function(con)
+    if inputs and before != fingerprint(module_file, inputs):
+        # A spider saved a file meanwhile, which the loader may not have seen.
+        print(f"note    {name}: its files changed while it ran, so it will run again next time")
+        return
     inputs = sorted(common.inputs_read)
     con.execute(
         "INSERT OR REPLACE INTO core.load_state (loader, fingerprint, inputs, loaded_at) "

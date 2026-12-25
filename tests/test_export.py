@@ -30,8 +30,8 @@ def test_empty_database_exports_every_page(tmp_path, run_export, schema_of):
             "is_sample": False,
         }
         assert page.get("stats", []) == []
-        # Comes from ACCESS_LOG.md, not from the database.
-        sections = nullable_sections(schema_of(name)) - {"unavailable"}
+        # These come from ACCESS_LOG.md, not from the database.
+        sections = nullable_sections(schema_of(name)) - {"unavailable", "missing"}
         assert {key: page[key] for key in sections} == dict.fromkeys(sections), name
 
     lines, again = run_export()

@@ -14,14 +14,21 @@ export function segments(points: Point[], cuts: string[]): Point[][] {
 	return parts;
 }
 
+/** Name of the one line whose older records are incomplete. Nothing when it is every line, or none. */
+export function incompleteLine(block: unknown): string | undefined {
+	const { nominal = [], incomplete_series: key } = (block ?? {}) as Partial<TimeSeriesData>;
+	return nominal.find((s) => s.key === key)?.label;
+}
+
 /** Breaks and unusual periods of a block in words. Every chart prints them; one without any gives []. */
 export function countingNotes(block: unknown): string[] {
 	const { events = [], incomplete_before: before, partial_after: after, partial_label: label } = (block ?? {}) as Partial<TimeSeriesData>;
+	const whose = incompleteLine(block);
 	const year = (date: string) => date.slice(0, 4);
 	return [
 		// Several lines can be cut by one change.
 		...new Set(events.filter((e) => e.kind === 'break').map((e) => e.text)),
-		...(before ? [`Records before ${year(before)} are incomplete.`] : []),
+		...(before ? [`${whose ? `${whose} records` : 'Records'} before ${year(before)} are incomplete.`] : []),
 		...(after && label ? [`${label} from ${year(after)}.`] : [])
 	];
 }

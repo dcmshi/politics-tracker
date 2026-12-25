@@ -38,6 +38,8 @@ for (const { level, last_year } of read('explore')?.levels ?? []) {
 	const member = read(`votes/${level}`)?.members.at(-1).name;
 	if (member) VIEWS.push(view('votes', { gov: level, member }));
 }
+const known = read('politicians')?.people?.rows.filter((p) => p.file) ?? [];
+for (const role of new Set(known.map((p) => p.role))) VIEWS.push(view('politicians', { member: known.find((p) => p.role === role).file }));
 const flags = read('flags');
 for (const { id } of flags?.signals ?? []) VIEWS.push(view('flags', { signal: id, years: 'outside' }));
 if (flags?.initiatives) VIEWS.push(view('flags', { initiative: flags.initiatives[0].id }));
@@ -61,8 +63,9 @@ for (const mode of [
 		page.on('request', (r) => /^https?:/.test(r.url()) && !r.url().startsWith(origin) && problems.push(`request to another site: ${r.url()}`));
 		try {
 		await page.goto(`${origin}${base}${path && !path.includes('?') ? `${path}/` : path}`, { waitUntil: 'networkidle' });
-		// Charts load as they come near the screen: pass every one of them.
+		// Charts load as they come near the screen: pass every one of them, the folded ones too.
 		await page.evaluate(async () => {
+			for (const fold of document.querySelectorAll('details[data-fold=charts]')) fold.open = true;
 			for (let y = 0; y < document.documentElement.scrollHeight; y += 500) {
 				scrollTo(0, y);
 				await new Promise((done) => setTimeout(done, 60));
@@ -135,6 +138,18 @@ async function use(context, mode) {
 				await page.locator('main :is(h2, h3)').filter({ hasText: name }).first().waitFor({ timeout: 10000 });
 				const { hash } = new URL(page.url());
 				if (hash) expect(await page.locator(hash).count(), `no section ${hash} on the page (${visit})`);
+			}
+		});
+	}
+	// Every long list that is a file of its own is fetched when it is opened.
+	for (const path of ['federal', 'ontario', 'politicians']) {
+		await page.goto(`${origin}${base}${path}/`, { waitUntil: 'networkidle' });
+		const lists = page.locator('details[data-fold=file]');
+		await step(`the ${await lists.count()} lists in files of their own open on /${path}`, async () => {
+			expect(await lists.count(), 'there is none');
+			for (const list of await lists.all()) {
+				await list.locator('summary').click();
+				await list.locator('tbody tr').first().waitFor({ timeout: 10000 });
 			}
 		});
 	}

@@ -11,7 +11,7 @@ from collections import defaultdict
 from export import headlines as say
 from export.common import answer, iso, note, party_name, stat, titled
 from export.config import GOVERNMENTS, LEVEL_LABEL
-from export.pages.politicians import vote_url
+from export.pages.politicians import day_if_known, vote_url
 from ingest.accountability import KINDS
 
 BALLOT_LETTER = {"yes": "y", "no": "n", "paired": "p", "absent": "a", "other": "o"}
@@ -129,13 +129,14 @@ def level_file(db, level):
     items = db.rows("money_items", {"level": level})
     if not items:
         return None
+    db.setup("dated_votes")
     rows = db.rows("money_votes", {"level": level})
     ballots = defaultdict(list)
     for row in db.rows("money_ballots", {"level": level}):
         # A chamber without parties is one line, under its own name.
         unknown = GOVERNMENTS[level].chamber if GOVERNMENTS[level].votes_by == "session" else NOT_IDENTIFIED
         party = party_name(row["party"]) or unknown
-        ballots[row["vote_id"]].append({**row, "party": party})
+        ballots[row["vote_id"]].append({**row, "party": party, "own_party": party_name(row["party"])})
     position = {vote["vote_id"]: index for index, vote in enumerate(rows)}
     by_item = defaultdict(list)
     for vote in rows:
@@ -156,6 +157,7 @@ def level_file(db, level):
                 "fiscal_year": item["fiscal_year"],
                 "fiscal_year_basis": item["fiscal_year_basis"],
                 "status": item["status"],
+                "sponsor": item["sponsor"],
                 "introduced_date": iso(item["introduced_date"]),
                 "latest_date": iso(item["latest_date"]),
                 "votes": by_item[item["item_id"]],
@@ -167,6 +169,10 @@ def level_file(db, level):
                 "id": vote["vote_id"],
                 "item_id": vote["item_id"],
                 "date": iso(vote["vote_date"]),
+                **day_if_known(vote["vote_date_end"], "date_to"),
+                # Never as its date: the item came from a committee, and may have been put off.
+                **day_if_known(vote["likely_date"], "likely_date"),
+                **day_if_known(vote["likely_date_end"], "likely_date_to"),
                 "subject": vote["subject"],
                 "stage": vote["stage"],
                 "decides": vote["decides"],
@@ -207,7 +213,8 @@ def member_ballots(ballots, position):
             )
             place = position[row["vote_id"]]
             member["letters"][place] = BALLOT_LETTER[row["ballot"]]
-            for key, value in (("parties", row["party"]), ("districts", row["district"])):
+            # Members of a council belong to no party, so they have none to list.
+            for key, value in (("parties", row["own_party"]), ("districts", row["district"])):
                 if value:
                     member[key][value] = min(place, member[key].get(value, place))
     return [
@@ -231,8 +238,9 @@ NOT_LISTED = "Members who were absent are not listed."
 def cautions(level, first_vote, first_ballot):
     if level == "toronto":
         return [
-            "Council votes on each part and amendment of the budget, so one budget has many votes. Most have no published date; the "
-            "agenda year is used.",
+            "Council votes on each part and amendment of the budget, so one budget has many votes. Most have no published date. Where the "
+            "item's number names the meeting that voted, its days are given; otherwise the likely meeting is, and is marked so. The year "
+            "of a budget comes from its title or its agenda.",
             "From 2023 the items titled Operating and Capital Budget hold only votes on changes to it, not one to adopt it.",
         ]
     found = [VOICE, NOT_LISTED]

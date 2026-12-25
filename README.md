@@ -17,7 +17,8 @@ Signals are prompts for a closer look, not proof of waste.
 | Explore | from a whole government to a sector, organization, program, type of spending and single records, for any year, with who was in office; federal departments also with their staff and with who they paid, since 2002-03 |
 | Sectors, Contracts and grants, Infrastructure | one subject across the governments |
 | Worth a closer look | programs, organizations and contracts that match a fixed rule, with the threshold and the ordinary reason |
-| Politicians | pay, expenses and voting |
+| Politicians | pay, expenses down to single purchases, declared gifts and trips, and voting |
+| Money in politics | contributions to federal parties and candidates, and what the public pays towards them; no donor is named |
 | Votes on public money | budget, supply and tax votes, by party and by member |
 | Grants by riding | federal grants by the recipient's riding, and who held it that day |
 | About the data | every source, its date and its limits |
@@ -123,7 +124,7 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 | `canada_open_data` | open.canada.ca: contracts, grants, GC InfoBase, Main Estimates, Public Accounts tables (payments by recipient and supplier since 2002-03, Crown corporations, debts written off, losses, taxes owed), travel and hospitality expenses, CanadaBuys (listed here, fetched by the browser step) |
 | `ontario_open_data` | data.ontario.ca: Public Accounts, Ontario Builds, highway programs, ambulance response times, municipal returns, Sunshine List 1996–2020 |
 | `ontario_sunshine` | ontario.ca: Sunshine List 2021 onward |
-| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending, development charges |
+| `toronto_open_data` | open.toronto.ca: budgets, council votes, expenses, contracts, grants, planned capital projects, police spending, development charges, developers' section 37 contributions |
 | `statcan` | Statistics Canada tables: monthly federal finances and debt, government accounts at every level, universities and school boards, hospitals and care homes, liquor and cannabis, spending by function, CPI, population (also by age), transit trips and fares |
 | `parliament` | Bills (LEGISinfo) with their sponsors, House of Commons votes and how each MP voted |
 | `bank_of_canada` | Interest rates by month: the policy rate, treasury bills, long federal bonds |
@@ -144,6 +145,7 @@ uv run scrapy crawl ontario_open_data -a dry_run=1        # list what would be f
 | `ballots: true` (parliament) | how each member voted, one file per vote |
 | `bill_details: true` (parliament) | the sponsor of each bill, one file per bill |
 | `details: true` (commons_expenses, senate_expenses) | line items for each member |
+| `min_days: 7` (a dataset of an open data portal) | fetch it again at most every seven days, however often it changes; set for the federal contracts and grants, 3 GB that are put out again daily |
 | `since: 2024` (senate_expenses) | leave out earlier years; not set, so everything published is fetched |
 | `immutable: true`, `period: <regex>` (a site under `reports`) | files are final once published, or once a newer period is listed |
 
@@ -233,6 +235,7 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.ethics_disclosures` | one gift, trip, recusal, order or penalty in an ethics registry |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
 | `core.infrastructure_projects` | one infrastructure project |
+| `raw.auditor_reports` | titles, dates and addresses of the Toronto auditor general's reports, read or not (loader `reports.auditor_reports`) |
 | `core.reference_series` | consumer price index and population, for real per-capita figures; transit trips by month |
 | `core.document_reads`, `core.document_sections`, `core.document_findings`, `core.document_figures`, `core.document_projects` | a document read by a language model; one section, with its summary; one finding of an auditor, with its seriousness and sector; one amount; one capital project. Check the original before relying on any |
 

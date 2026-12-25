@@ -414,6 +414,10 @@ def test_known_breaks_are_configured():
         "toronto.operating_budget": [2022],
         "legislatures.fir_toronto": [2013, 2023],
         "legislatures.politician_pay_history": [2001],
+        "government_finances.reference_tables": [1983, 1993, 2001, 2005, 2016],
+        "federal_finances.debt_charges": [2017],
+        "ontario_finances.annual_report": [2021],
+        "donations.elections_canada": [2004, 2007, 2015],
     }
     assert INCOMPLETE_BEFORE["federal.grants"].year == 2018
     assert breaks("no such source") == []

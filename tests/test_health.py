@@ -212,8 +212,8 @@ def test_every_health_source_is_described():
     for name in health.LOADERS:
         source = SOURCES[f"health.{name}"]
         assert source["licence"] in LICENCES and source["caveat"]
-        # Money in schema raw is listed with its years; the rest is in core.reference_series.
-        assert (source["basis"] in BASES) == (f"health.{name}" in RAW_SOURCES)
+        # Money is only in schema raw, so its years have to be listed for it.
+        assert source["basis"] not in BASES or f"health.{name}" in RAW_SOURCES
 
 
 # --- Queries ----------------------------------------------------------------------

@@ -74,7 +74,7 @@
 						],
 						"additionalProperties": false
 					},
-					"description": "By name. `ballots` has one letter per entry of `votes`: y yes, n no, p paired, a absent, o other, \".\" no ballot recorded."
+					"description": "By name. `parties` is empty where members belong to none. `ballots` has one letter per entry of `votes`: y yes, n no, p paired, a absent, o other, \".\" no ballot recorded."
 				},
 				"cautions": {
 					"type": "array",
@@ -182,6 +182,13 @@
 						"null"
 					]
 				},
+				"sponsor": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "Who brought in a bill. Null for motions and council items, and where it is not published."
+				},
 				"introduced_date": {
 					"anyOf": [
 						{
@@ -219,6 +226,7 @@
 				"fiscal_year",
 				"fiscal_year_basis",
 				"status",
+				"sponsor",
 				"introduced_date",
 				"latest_date",
 				"votes"
@@ -247,7 +255,19 @@
 						{
 							"type": "null"
 						}
-					]
+					],
+					"description": "The day, or the first day of the meeting where only that is known."
+				},
+				"date_to": {
+					"$ref": "#/definitions/IsoDate",
+					"description": "Last day of that meeting. Left out when `date` is the day itself."
+				},
+				"likely_date": {
+					"$ref": "#/definitions/IsoDate",
+					"description": "First and last day of the meeting that probably voted, for a vote without a date. Always shown as likely."
+				},
+				"likely_date_to": {
+					"$ref": "#/definitions/IsoDate"
 				},
 				"subject": {
 					"type": "string"

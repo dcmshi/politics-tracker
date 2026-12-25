@@ -1,0 +1,33 @@
+{
+	"meta": {
+		"schema_version": 1,
+		"generated_at": "2026-12-23T00:00:00Z",
+		"is_sample": true
+	},
+	"rows": [
+		{
+			"fiscal_year": "2024-25",
+			"board": "Sample board A",
+			"budget": 4000000000,
+			"spent": 4100000000,
+			"difference": 100000000,
+			"gap_share": 0.025,
+			"administration": 100000000,
+			"surplus": 0
+		}
+	],
+	"total_rows": 1,
+	"sources": [
+		{
+			"name": "SAMPLE of Public Accounts of Ontario",
+			"url": "https://data.ontario.ca/",
+			"as_of": "2026-09-30",
+			"covers": "2011-12 to 2025-26",
+			"caveat": "Made-up figures for layout only.",
+			"basis": {
+				"label": "a made-up count of spending",
+				"definition": "A made-up way of counting, to show the layout."
+			}
+		}
+	]
+}

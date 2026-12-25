@@ -7,6 +7,7 @@
 	import BudgetVsActualBars from '#lib/charts/BudgetVsActualBars.svelte';
 	import LinePanels from '#lib/charts/LinePanels.svelte';
 	import RankedBarChart from '#lib/charts/RankedBarChart.svelte';
+	import SankeyChart from '#lib/charts/SankeyChart.svelte';
 	import ShareBarsChart from '#lib/charts/ShareBarsChart.svelte';
 	import StackedAreaChart from '#lib/charts/StackedAreaChart.svelte';
 	import TargetDots from '#lib/charts/TargetDots.svelte';
@@ -16,12 +17,19 @@
 	import { withQuery } from '#lib/data/query.svelte.ts';
 	import type { LoadResult } from '#lib/data/load.ts';
 	import { SECTOR_LABEL } from '#lib/data/sectors.ts';
-	import type { AccountRow, Level, LevelPageData, PayeeRow, ProgramRow, TargetYearRow } from '#lib/data/types.ts';
+	import type { AccountRow, Level, LevelPageData, MidYearRow, PayeeRow, ProgramRow, TargetYearRow } from '#lib/data/types.ts';
 	import Browse from './Browse.svelte';
+	import CityFinances from './CityFinances.svelte';
+	import CrownCorporations from './CrownCorporations.svelte';
 	import type { Column } from './DataTable.svelte';
+	import DebtSection from './DebtSection.svelte';
+	import Fold from './Fold.svelte';
+	import MoneyNotCollected from './MoneyNotCollected.svelte';
 	import PageShell from './PageShell.svelte';
 	import PublicSalaries from './PublicSalaries.svelte';
+	import SchoolBoards from './SchoolBoards.svelte';
 	import Section from './Section.svelte';
+	import TaxMeasures from './TaxMeasures.svelte';
 
 	let { level, result }: { level: Level; result: LoadResult<LevelPageData> } = $props();
 	const { title, intro, bodies, body } = $derived(LEVELS[level]);
@@ -33,7 +41,8 @@
 		{ key: 'fiscal_year', label: 'Year' },
 		{ key: 'budget', label: result.data?.programs_budget_label ?? 'Budget', format: 'cad_compact' },
 		{ key: 'actual', label: 'Spent', format: 'cad_compact' },
-		{ key: 'variance', label: 'Difference', format: 'percent' }
+		{ key: 'variance', label: 'Difference', format: 'percent' },
+		{ key: 'note', label: 'Note', wide: true, optional: true }
 	]);
 	const grouped = $derived(result.data?.annual_accounts?.rows?.rows.some((r) => r.program));
 	const accounts: Column<AccountRow>[] = $derived([
@@ -48,6 +57,13 @@
 		{ key: 'organization', label: 'Paid by', wide: true },
 		{ key: 'payment_type', label: 'Kind', map: { vendor: 'Supplier', transfer: 'Transfer', other: 'Other' } },
 		{ key: 'amount', label: 'Amount', format: 'cad' }
+	];
+	const requests: Column<MidYearRow>[] = [
+		{ key: 'fiscal_year', label: 'Year' },
+		{ key: 'organization', label: 'Ministry', wide: true },
+		{ key: 'kind', label: 'Kind', wide: true },
+		{ key: 'program', label: 'For', wide: true },
+		{ key: 'amount', label: 'Asked for', format: 'cad' }
 	];
 	const targets: Column<TargetYearRow>[] = [
 		{ key: 'fiscal_year', label: 'Year' },
@@ -102,6 +118,11 @@
 					data={d.spending_by_type}
 				/>
 			{/if}
+			{#if d.plan_by_type}
+				<Fold title="By type, against the plan" hint="What departments planned to spend on staff, transfers and the rest, and what they spent">
+					<BudgetVsActualBars title="The plan and what was spent, by type" data={d.plan_by_type} />
+				</Fold>
+			{/if}
 			{#if d.revenue_sources}
 				<RankedBarChart
 					title="Where the operating budget’s money comes from"
@@ -144,7 +165,55 @@
 					data={d.outlook}
 				/>
 			{/if}
+			{#if d.mid_year_requests}
+				<RankedBarChart
+					title="Money asked for during the year"
+					description="Supplementary Estimates: what ministries asked the legislature to add after the year had begun."
+					data={d.mid_year_requests.by_year}
+				/>
+				<Browse title="What the extra money was for" data={d.mid_year_requests.rows} columns={requests} searchLabel="Search ministry, program or year" />
+			{/if}
 		</Section>
+		{#if d.whole_accounts || d.revenue_by_kind}
+			{#snippet byYear()}
+				<TimeSeriesChart
+					title="Revenue and spending of the whole government"
+					description="Everything in its audited accounts. Where spending is above revenue, the government ran a deficit."
+					data={d.whole_accounts}
+					{level}
+				/>
+			{/snippet}
+			<Section title="Money in and out">
+				<!-- One chart leads: the newest year where it can be drawn whole, or every year. -->
+				{#if d.money_flow}
+					<SankeyChart
+						title="Where federal money comes from and goes"
+						description="Revenue and borrowing on the left, spending on the right."
+						data={d.money_flow}
+					/>
+				{:else}
+					{@render byYear()}
+				{/if}
+				<Fold
+					title="More on money in and out"
+					hint="{d.money_flow ? 'Revenue and spending of every year, and each' : 'Each'} kind of revenue as a share of the whole{d.businesses ? '; what the Province’s businesses bring in' : ''}"
+				>
+					{#if d.money_flow}{@render byYear()}{/if}
+					<LinePanels title="What each kind of revenue brings in" description="Each kind as a share of all revenue of the year." data={d.revenue_by_kind} />
+					{#if d.businesses}
+						<LinePanels
+							title="What Ontario’s own businesses bring in"
+							description="Profit the Province expects to receive from the companies it owns, as last forecast for each year. Dollars of each year."
+							data={d.businesses}
+						/>
+					{/if}
+				</Fold>
+			</Section>
+		{/if}
+		{#if d.debt}<DebtSection data={d.debt} {level} />{/if}
+		{#if d.uncollected}<MoneyNotCollected data={d.uncollected} />{/if}
+		{#if d.tax_measures}<TaxMeasures data={d.tax_measures} />{/if}
+		{#if d.crown_corporations}<CrownCorporations data={d.crown_corporations} />{/if}
 		{#if d.annual_accounts}
 			<Section title="Yearly accounts">
 				<TimeSeriesChart
@@ -173,6 +242,18 @@
 					data={d.annual_accounts.rows}
 					columns={accounts}
 					searchLabel="Search {body.toLowerCase()}, sector or year"
+				/>
+			</Section>
+		{/if}
+		{#if d.city_finances}<CityFinances data={d.city_finances} />{/if}
+		{#if d.school_boards}<SchoolBoards data={d.school_boards} />{/if}
+		{#if d.social_assistance}
+			<Section title="Social assistance">
+				<TimeSeriesChart
+					title="Cases on social assistance"
+					description="Families and single people on Ontario Works, the disability program and what came before them, in an average month. A count of cases, not of dollars."
+					data={d.social_assistance}
+					{level}
 				/>
 			</Section>
 		{/if}

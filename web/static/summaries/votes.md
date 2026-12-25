@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/votes/
 - Data (JSON): https://public-money-tracker.onrender.com/data/votes.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/votes.schema.json
-- Loaded from the publishers: 2026-12-24T06:13:40Z
+- Loaded from the publishers: 2026-12-25T14:19:05Z
 - Data through: 2026-12-10. Each section gives its own date.
 
 **In 12 deciding votes on public money in 2026-27, 98% of Liberal ballots were yes, and 0% of Conservative ballots.**
@@ -110,7 +110,7 @@ In 16 deciding votes on public money in the 2022–2026 council term, 81% of Cit
 | --- | --- | --- | --- |
 | City Council | 338 | 41 | 37 |
 
-Source: [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/), covers 2009 to 2026, data as of 2026-12-10. 75% of votes have no date, most of them older ones.
+Source: [City of Toronto, council voting record](https://open.toronto.ca/dataset/members-of-toronto-city-council-voting-record/), covers 2009 to 2026, data as of 2026-12-10. 75% of votes are published without a date, most of them older ones. For 7,193 of them the item's number names the meeting that voted, so its first day is given; a meeting can last several days. For 8,569 more the next council meeting is given as the likely date, which is right for 97% of the votes that do have one.
 
 | Period | Votes on public money | Votes that decided a measure |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ Source: [City of Toronto, council voting record](https://open.toronto.ca/dataset
 | 2010–2014 council term | 292 | 42 |
 | 2006–2010 council term | 117 | 27 |
 
-- Council votes on each part and amendment of the budget, so one budget has many votes. Most have no published date; the agenda year is used.
+- Council votes on each part and amendment of the budget, so one budget has many votes. Most have no published date. Where the item's number names the meeting that voted, its days are given; otherwise the likely meeting is, and is marked so. The year of a budget comes from its title or its agenda.
 - From 2023 the items titled Operating and Capital Budget hold only votes on changes to it, not one to adopt it.
 
 ## Licences

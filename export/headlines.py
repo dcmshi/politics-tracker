@@ -62,13 +62,14 @@ def lower_first(text):
 def points_of(block, key, real=False):
     """[(day, value)] without gaps, and without years marked incomplete or unfinished."""
     series = (block["real_per_capita"] if real else block["nominal"]) or []
+    incomplete = block["incomplete_before"] if block.get("incomplete_series") in (None, key) else None
     for line in series:
         if line["key"] == key:
             return [
                 (day, value)
                 for day, value in line["points"]
                 if value is not None
-                and (not block["incomplete_before"] or day >= block["incomplete_before"])
+                and (not incomplete or day >= incomplete)
                 and (not block["partial_after"] or day < block["partial_after"])
             ]
     return []
@@ -393,7 +394,7 @@ def size_bands(block):
 
 
 def share_range(block, key, subject, beside=None):
-    """A share over the years: newest value, and the lowest and highest before it.
+    """A share over the years: newest value, and whether it is the highest or lowest so far.
 
     ``beside`` is (words, fraction) of the same whole, for a part that is close but counted apart.
     """
@@ -403,10 +404,9 @@ def share_range(block, key, subject, beside=None):
     values = [value for _, value in points]
     day, now = points[-1]
     apart = f", with another {pct(beside[1])} {beside[0]}" if beside and beside[1] else ""
-    return (
-        f"{subject} was {pct(now)} in {period(day, block['grain'])}{apart}; since {period(points[0][0], block['grain'])} "
-        f"it has ranged from {pct(min(values))} to {pct(max(values))}"
-    )
+    record = "highest" if now == max(values) else "lowest" if now == min(values) else None
+    since = f", the {record} since {period(points[0][0], block['grain'])}" if record else ""
+    return f"{subject} was {pct(now)} in {period(day, block['grain'])}{since}{apart}"
 
 
 def bids(block):
@@ -655,4 +655,741 @@ def linked_grants(years):
     return (
         f"{pct(row['linked_share'])} of the {row['grants']:,} federal grants agreed in {row['fiscal_year']} can be "
         "tied to a riding; the rest are in no riding's total"
+    )
+
+
+# --- Whole governments' finances ---------------------------------------------------------
+
+
+def inside(label):
+    """A label inside a sentence. One that starts with an abbreviation or a name of several capitals keeps it."""
+    return label if sum(letter.isupper() for letter in label.split(" ")[0]) > 1 else lower_first(label)
+
+
+def run_of(block, key):
+    """The newest stretch of a line that is counted one way throughout, without gaps."""
+    parts = segments(block, key, points_of(block, key)) if block else []
+    return parts[-1] if parts else []
+
+
+def years_before(points, years=LOOK_BACK):
+    """The point ``years`` before the last, or the oldest when the stretch is shorter. None for one point."""
+    day = points[-1][0]
+    oldest = f"{int(day[:4]) - years}{day[4:]}"
+    return next(point for point in points if point[0] >= oldest) if len(points) > 1 else None
+
+
+def share_and_peak(block, key, subject):
+    """'Interest took 10% of federal revenue in 2025-26, against 7% in 2015-16. The highest since 1983-84 was
+    38%, in 1990-91'. Only years counted as the newest one is. ``subject`` holds {} for the share."""
+    points = run_of(block, key)
+    if len(points) < 3:
+        return None
+    grain, (day, now) = block["grain"], points[-1]
+    before, high = years_before(points), max(points, key=lambda point: (point[1], point[0]))
+    text = f"{subject.format(pct(now))} in {period(day, grain)}, against {pct(before[1])} in {period(before[0], grain)}"
+    if high[0] == day:
+        return f"{text}, the highest since {period(points[0][0], grain)}"
+    if high[0] == before[0]:
+        return f"{text}, the highest of those years"
+    return f"{text}. The highest since {period(points[0][0], grain)} was {pct(high[1])}, in {period(high[0], grain)}"
+
+
+def surplus_or_gap(block, subject):
+    """'The federal government took in $526.4 billion in 2025-26 and spent $565.7 billion, $39.3 billion more'."""
+    revenue, spending = (points_of(block, key) if block else [] for key in ("revenue", "spending"))
+    if not revenue or not spending or revenue[-1][0] != spending[-1][0]:
+        return None
+    (day, earned), (_, spent) = revenue[-1], spending[-1]
+    gap = spent - earned
+    return (
+        f"{subject} took in {money(earned)} in {period(day, block['grain'])} and spent {money(spent)}, "
+        f"{money(abs(gap))} {'more' if gap > 0 else 'less'}"
+    )
+
+
+def main_shares(block, whole):
+    """The two largest shares now, each beside its own ten years earlier.
+
+    'Personal income tax made up 47% of federal revenue in 2025-26, against 49% in 2015-16; ...'
+    """
+    found = [
+        (points, line["label"])
+        for line in (block or {}).get("nominal", [])
+        if (points := run_of(block, line["key"]))
+    ]
+    newest = max((points[-1][0] for points, _ in found), default=None)
+    found = sorted(
+        (row for row in found if row[0][-1][0] == newest), key=lambda row: (-row[0][-1][1], row[1])
+    )
+    if len(found) < 2:
+        return None
+    grain, parts = block["grain"], []
+    for points, label in found[:2]:
+        before = years_before(points)
+        of = f" of {whole} in {period(newest, grain)}" if not parts else ""
+        then = f", against {pct(before[1])} in {period(before[0], grain)}" if before else ""
+        parts.append(f"{label if not parts else inside(label)} made up {pct(points[-1][1])}{of}{then}")
+    return "; ".join(parts)
+
+
+def flow_shares(block, pot, name):
+    """The largest link into one pot and out of it, each as a share of its side. Borrowing is not income."""
+    if not block:
+        return None
+    names = {node["id"]: node["label"] for node in block["nodes"]}
+    into = [link for link in block["links"] if link["target"] == pot and link["source"] != "gap"]
+    out = [link for link in block["links"] if link["source"] == pot and link["target"] != "gap"]
+    if not into or not out:
+        return None
+    first, last = (max(side, key=lambda link: link["value"]) for side in (into, out))
+    return (
+        f"{names[first['source']]} brought in {pct(first['value'] / sum(link['value'] for link in into))} of {name}'s revenue in "
+        f"{block['fiscal_year']}; {inside(names[last['target']])} took {pct(last['value'] / sum(link['value'] for link in out))} of its spending"
+    )
+
+
+def newest_total(block):
+    """(day, sum of the parts, {key: part}) of the newest period of a stacked block."""
+    parts = {line["key"]: line["points"][-1][1] for line in block["series"]}
+    return block["series"][0]["points"][-1][0], sum(parts.values()), parts
+
+
+def total_with_part(block, key, text):
+    """``text`` holds {total}, {part}, {share} and {period} of the newest period of a stacked block."""
+    if not block:
+        return None
+    day, total, parts = newest_total(block)
+    if not total:
+        return None
+    return text.format(
+        total=money(total),
+        part=money(parts[key]),
+        share=pct(parts[key] / total),
+        period=period(day, block["grain"]),
+    )
+
+
+def total_change(block, text):
+    """``text`` holds {value} and {period}: all the parts of a stacked block together, beside the year before."""
+    if not block:
+        return None
+    days = [day for day, _ in block["series"][0]["points"]]
+    sums = [
+        [day, sum(line["points"][place][1] for line in block["series"])] for place, day in enumerate(days)
+    ]
+    lines = {
+        **block,
+        "nominal": [{"key": "all", "label": "", "points": sums}],
+        "incomplete_before": None,
+        "partial_after": None,
+    }
+    return year_on_year(lines, "all", text)
+
+
+def largest_rise(block):
+    """'X rose most: from $12.8 billion in 2015 to $41.7 billion in 2024, before inflation'."""
+    best = None
+    for line in (block or {}).get("nominal", []):
+        points = run_of(block, line["key"])
+        before = years_before(points) if points else None
+        if before and (best is None or points[-1][1] - before[1] > best[2][1] - best[1][1]):
+            best = (line["label"], before, points[-1])
+    if not best or best[2][1] <= best[1][1]:
+        return None
+    label, (start, before), (end, now) = best
+    grain = block["grain"]
+    return (
+        f"Of the largest, {label} rose most: from {money(before)} in {period(start, grain)} to {money(now)} in "
+        f"{period(end, grain)}, not adjusted for inflation"
+    )
+
+
+def losses_of(rows, noun, year):
+    """How many organizations ended a year with a loss, from [(name, result)]. Names the largest loss."""
+    known = [row for row in rows if row[1] is not None]
+    below = sorted((row for row in known if row[1] < 0), key=lambda row: (row[1], row[0]))
+    if not known:
+        return None
+    text = f"{len(below)} of {len(known)} {noun} ended {year} with a loss"
+    return f"{text}; the largest was {money(-below[0][1])}, at {below[0][0]}" if below else text
+
+
+def over_plan(block, bodies):
+    """'12 of the 15 largest school boards spent more than planned in 2024-25'. Counts, without a verdict."""
+    rows = block["rows"] if block else []
+    if not rows:
+        return None
+    over = sum(row["actual"] > row["budget"] for row in rows)
+    count = f"All {len(rows)}" if over == len(rows) > 1 else f"{over} of the {len(rows)}"
+    return f"{count} {bodies} came in above the plan for {block['fiscal_year']}"
+
+
+def spent_and_planned(block, subject):
+    """'Ontario's 72 school boards spent $33.4 billion in 2024-25, 4% more than they had planned'."""
+    spent, planned = (points_of(block, key) if block else [] for key in ("spent", "budget"))
+    if not spent or not planned or spent[-1][0] != planned[-1][0] or not planned[-1][1]:
+        return None
+    (day, now), plan = spent[-1], planned[-1][1]
+    ratio = now / plan - 1
+    gap = (
+        "about as planned"
+        if abs(ratio) < SMALL_CHANGE
+        else f"{pct(abs(ratio))} {'more' if ratio > 0 else 'less'} than planned"
+    )
+    return f"{subject} spent {money(now)} in {period(day, block['grain'])}, {gap}"
+
+
+def count_trend(block, key, text):
+    """``text`` holds {value} and {period} of a count; the change over ten years is added."""
+    points = run_of(block, key)
+    if not points:
+        return None
+    grain, (day, now) = block["grain"], points[-1]
+    text = text.format(value=f"{now:,.0f}", period=period(day, grain))
+    before = years_before(points)
+    if not before or not before[1]:
+        return text
+    ratio = now / before[1] - 1
+    then = period(before[0], grain)
+    if abs(ratio) < SMALL_CHANGE:
+        return f"{text}, about the same as in {then}"
+    return f"{text}, {'up' if ratio > 0 else 'down'} {pct(abs(ratio))} from {then}"
+
+
+def rate(block, key, text):
+    """``text`` holds {value} and {period}; the year before is added. Rates keep a decimal."""
+    points = run_of(block, key)
+    if len(points) < 2:
+        return None
+    (before_day, before), (day, now) = points[-2:]
+    grain = block["grain"]
+    return f"{text.format(value=pct(now, 1), period=period(day, grain))}, against {pct(before, 1)} in {period(before_day, grain)}"
+
+
+def top_line(block, text):
+    """``text`` holds {name}, {value} and {period} of the line with the most dollars in the newest finished period."""
+    found = [
+        (points[-1], line["label"])
+        for line in (block or {}).get("nominal", [])
+        if (points := points_of(block, line["key"]))
+    ]
+    if not found:
+        return None
+    newest = max(day for (day, _), _ in found)
+    (day, value), name = max(
+        (row for row in found if row[0][0] == newest), key=lambda row: (row[0][1], row[1])
+    )
+    return text.format(name=name, value=money(value), period=period(day, block["grain"]))
+
+
+def top_part(block, whole, text):
+    """``text`` holds {name}, {share} and {period} of the first bar, as part of a whole that can be more than the bars."""
+    if not block or not whole:
+        return None
+    top = block["rows"][0]
+    return text.format(name=top["label"], share=pct(top["value"] / whole), period=block["period_label"])
+
+
+def highest_bar(block, text):
+    """``text`` holds {name} and {value} of the highest bar, for bars in an order of their own, such as years."""
+    if not block or not block["rows"]:
+        return None
+    top = max(block["rows"], key=lambda row: (row["value"], row["label"]))
+    return text.format(name=top["label"], value=money(top["value"]))
+
+
+def amount_in(amount, year, text):
+    """``text`` holds {value} and {period}. None for nothing."""
+    return text.format(value=money(amount), period=year) if amount else None
+
+
+def attendance(rows):
+    """The middle member of the newest full council term. Never says who."""
+    if not rows:
+        return None
+    row = rows[0]
+    return f"Half of the members of Toronto council were at {pct(row['value'])} or more of its sessions in the {row['label']} term"
+
+
+# --- Transportation ---------------------------------------------------------------------
+
+
+def each(amount):
+    """Dollars for one of something: 4.264 -> '$4.26'."""
+    return f"{'−' if amount < 0 else ''}${abs(amount):,.2f}"
+
+
+def _more(new, old, more="more", less="less"):
+    """'45% more', '21% less' or 'about the same'."""
+    ratio = new / old - 1
+    return (
+        "about the same" if abs(ratio) < SMALL_CHANGE else f"{pct(abs(ratio))} {more if ratio > 0 else less}"
+    )
+
+
+def _values(series, key):
+    """{day: value} of one line, without gaps."""
+    return next(
+        (
+            {day: value for day, value in line["points"] if value is not None}
+            for line in series
+            if line["key"] == key
+        ),
+        {},
+    )
+
+
+def ride(block, before):
+    """'Riders paid 37% of what a TTC trip cost to run in 2025, against 62% in 2019; ...'. ``before`` is a day."""
+    if not block:
+        return None
+    fares, rest = (_values(block["series"], key) for key in ("fares", "rest"))
+    now = max(fares)
+    share_of = {day: fares[day] / (fares[day] + rest[day]) for day in (before, now) if fares.get(day)}
+    text = f"Riders paid {pct(share_of[now])} of what a TTC trip cost to run in {now[:4]}"
+    if before not in share_of or before == now:
+        return f"{text}; the rest came to {each(rest[now])} a trip"
+    return (
+        f"{text}, against {pct(share_of[before])} in {before[:4]}; the rest came to {each(rest[now])} a trip, "
+        f"{'up' if rest[now] > rest[before] else 'down'} from {each(rest[before])}"
+    )
+
+
+def cost_and_trips(cost, trips):
+    """Both as shares of one year: 'Running the TTC cost 45% more in 2025 than in 2019, or 18% more after inflation; ...'."""
+    if not cost or not trips:
+        return None
+    published, constant, carried = (
+        _values(cost["nominal"], "published"),
+        _values(cost["nominal"], "constant"),
+        _values(trips["nominal"], "trips"),
+    )
+    now = max(carried.keys() & published.keys(), default=None)
+    base = next((day for day, value in published.items() if value == 1), None)
+    if not now or not base or now == base:
+        return None
+    real = f", or {_more(constant[now], 1)} after inflation" if now in constant else ""
+    return (
+        f"Running the TTC cost {_more(published[now], 1)} in {now[:4]} than in {base[:4]}{real}; "
+        f"it carried {_more(carried[now], 1, 'more trips', 'fewer trips')}"
+    )
+
+
+def real_each(block, before, text):
+    """``text`` holds {before}, {start}, {now} and {end}, from the line after inflation."""
+    values = _values((block or {}).get("nominal", []), "constant")
+    now = max(values, default=None)
+    if not now or before not in values or now == before:
+        return None
+    return text.format(before=each(values[before]), start=before[:4], now=each(values[now]), end=now[:4])
+
+
+def running_paid(block):
+    """Who paid the running costs that fares did not, for each resident."""
+    lines = (block or {}).get("nominal", [])
+    city, ontario, federal = (_values(lines, key) for key in ("toronto", "ontario", "federal"))
+    now = max(city, default=None)
+    if not now or now not in ontario or now not in federal:
+        return None
+    return (
+        f"Toward running the TTC, the City and the TTC's other income paid {money(city[now])} per resident in {now[:4]}, "
+        f"Ontario {money(ontario[now])} and Ottawa {money(federal[now])}"
+    )
+
+
+def building_paid(block):
+    lines = (block or {}).get("nominal", [])
+    ontario, federal = (_values(lines, key) for key in ("ontario", "federal"))
+    now = max(federal, default=None)
+    if not now or now not in ontario:
+        return None
+    return (
+        f"Toward building, Ottawa gave {money(federal[now])} per resident in {now[:4]} and Ontario {money(ontario[now])}; "
+        "what the City paid itself is not in the return"
+    )
+
+
+def employer_listed(block, name, before):
+    """One employer on the salary list, beside what the unmoved line explains."""
+    lines = (block or {}).get("nominal", [])
+    everyone, indexed = (_values(lines, key) for key in ("listed", "indexed"))
+    now = max(everyone, default=None)
+    if not now or now not in indexed or before not in everyone or before == now:
+        return None
+    return (
+        f"{name} had {everyone[now]:,} people on the {now[:4]} list, against {everyone[before]:,} in {before[:4]}; counting only pay "
+        f"above the original line after inflation, {indexed[now]:,} against {indexed[before]:,}"
+    )
+
+
+def place_among(block, name, noun):
+    """'Toronto's $4.26 a trip was the 8th lowest of 22 Ontario services ...'. Rows ascend."""
+    labels = [row["label"] for row in (block or {}).get("rows", [])]
+    if name not in labels or len(labels) < 3:
+        return None
+    place, row = labels.index(name) + 1, block["rows"][labels.index(name)]
+    ending = "th" if 10 <= place % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(place % 10, "th")
+    ordinal = "lowest" if place == 1 else f"{place}{ending} lowest"
+    return f"{name}’s {each(row['value'])} a trip was the {ordinal} of {len(labels)} {noun} in {block['period_label']}"
+
+
+def go_subsidy(block):
+    values = _values((block or {}).get("nominal", []), "subsidy")
+    now = max(values, default=None)
+    if not now:
+        return None
+    return (
+        f"Ontario's subsidy for running Metrolinx came to {each(values[now])} for each GO and airport-train trip "
+        f"in {period(now, 'year')}, at most"
+    )
+
+
+def trips_by_agency(block):
+    """The newest twelve months of each agency against the twelve before. Side by side, not added."""
+    parts = []
+    for line in (block or {}).get("nominal", []):
+        points = [(day, value) for day, value in line["points"] if value is not None]
+        if len(points) < 24:
+            continue
+        now, before = (sum(value for _, value in part) for part in (points[-12:], points[-24:-12]))
+        end = period(points[-1][0], "month")
+        name = line["label"] if not parts else line["label"].replace("All ", "all ")
+        parts.append((name, now, _more(now, before, "more", "fewer"), end))
+    if not parts:
+        return None
+    first, *rest = parts
+    text = f"{first[0]} carried {first[1] / 1e6:,.0f} million trips in the 12 months to {first[3]}, {first[2]} than in the 12 before".replace(
+        "about the same than in", "about as many as in"
+    )
+    return "; ".join([text, *(f"{name} {now / 1e6:,.0f} million, {words}" for name, now, words, _ in rest)])
+
+
+def finished_late(rows, months):
+    """How many finished projects ended late, by the only planned date there is."""
+    projects, late = sum(row["projects"] for row in rows), sum(row["late"] for row in rows)
+    if not projects:
+        return None
+    return (
+        f"At least {late:,} of {projects:,} finished federal transit, road and rail projects ended {months} months or more "
+        "after their planned date"
+    )
+
+
+def large_highways(rows, line):
+    total = sum(row["contracts"] for row in rows)
+    large = sum(row["contracts"] for row in rows if row["cost_low"] >= line)
+    if not total:
+        return None
+    return f"{large:,} of {total:,} contracts in Ontario's highway program are expected to cost {money(line)} or more"
+
+
+# --- Health -------------------------------------------------------------------------------
+
+
+def transfer(block):
+    """What Ottawa paid Ontario for health, and what is expected next."""
+    lines = (block or {}).get("nominal", [])
+    paid, expected = _values(lines, "paid"), _values(lines, "expected")
+    now = max(paid, default=None)
+    if not now:
+        return None
+    text = f"Ottawa paid Ontario {money(paid[now])} for health in {period(now, 'year')}"
+    later = max(expected, default=None)
+    return f"{text}; {money(expected[later])} is expected for {period(later, 'year')}" if later else text
+
+
+def health_programs(block):
+    """The two largest programs. No share: the parts count some money twice, which an entry below zero takes off."""
+    rows = (block or {}).get("rows", [])
+    if len(rows) < 2:
+        return None
+    first, second = rows[:2]
+    return (
+        f"“{first['label']}” was the largest of Ontario's health programs in {block['period_label']}, at {money(first['value'])}; "
+        f"“{second['label']}” came next, at {money(second['value'])}"
+    )
+
+
+def hospitals(rows, first, last):
+    """How many hospitals' money kept up with prices and population."""
+    known = [row["real_change_per_person"] for row in rows if row["real_change_per_person"] is not None]
+    if not known:
+        return None
+    less = sum(change < 0 for change in known)
+    return (
+        f"{less:,} of {len(known):,} hospital corporations got less operating money per Ontarian, after inflation, in {last} than in "
+        f"{first}"
+    )
+
+
+def institutions(block):
+    """Costs, income and pay of the newest year that is not preliminary."""
+    if not block:
+        return None
+    income, costs, pay = (dict(points_of(block, key)) for key in ("income", "costs", "pay"))
+    now = max(income.keys() & costs.keys() & pay.keys(), default=None)
+    if not now:
+        return None
+    return (
+        f"Ontario's hospitals and other health institutions took in {money(income[now])} in {period(now, 'year')} and spent "
+        f"{money(costs[now])}, {pct(pay[now] / costs[now])} of it on pay"
+    )
+
+
+def care_homes(public, private):
+    """Each kind of home in its own newest year: they are published a year apart."""
+    parts = []
+    for block, name in ((private, "Privately run homes"), (public, "publicly run homes")):
+        lines = (block or {}).get("nominal", [])
+        income, costs = _values(lines, "income"), _values(lines, "costs")
+        now = max(income.keys() & costs.keys(), default=None)
+        if now:
+            parts.append(f"{name} took in {money(income[now])} and spent {money(costs[now])} in {now[:4]}")
+    return "; ".join(parts) or None
+
+
+def city_health(block):
+    """The part of each city health service the Province paid."""
+    rows = [row for row in (block or {}).get("rows", []) if row["from_province"] is not None and row["cost"]]
+    if not rows:
+        return None
+    parts = [
+        f"{pct(min(row['from_province'] / row['cost'], 1))} of {lower_first(row['service'])}" for row in rows
+    ]
+    listed = f"{', '.join(parts[:-1])} and {parts[-1]}" if len(parts) > 1 else parts[0]
+    return f"Ontario's grants covered {listed} in Toronto in {block['fiscal_year']}"
+
+
+def ambulances(rows, year):
+    """How many kinds of call were reached in time as often as planned."""
+    known = [row for row in rows if row["planned_share"] is not None]
+    if not known:
+        return None
+    met = sum(row["actual_share"] >= row["planned_share"] for row in known)
+    worst = min(known, key=lambda row: row["actual_share"])
+    return (
+        f"Toronto's ambulances met their own target for {'all' if met == len(known) else met} {'' if met == len(known) else 'of '}"
+        f"{len(known)} kinds of call in {year}; the lowest share reached in time was {pct(worst['actual_share'])}"
+    )
+
+
+def older_people(block):
+    lines = (block or {}).get("nominal", [])
+    over_65, over_80 = _values(lines, "over_65"), _values(lines, "over_80")
+    now = max(over_65, default=None)
+    before = now and f"{int(now[:4]) - LOOK_BACK}{now[4:]}"
+    if not now or before not in over_65 or now not in over_80 or before not in over_80:
+        return None
+    return (
+        f"Ontario had {over_65[now] / 1e6:.1f} million people aged 65 or more in {now[:4]}, {_more(over_65[now], over_65[before])} than ten "
+        f"years before; the number aged 80 or more {change(over_80[now], over_80[before])}"
+    )
+
+
+# --- Money in politics, and what members bought and declared ----------------------------------
+
+
+def _against(now, before, year):
+    """'32% more than in 2024'."""
+    ratio = now / before - 1
+    if abs(ratio) < SMALL_CHANGE:
+        return f"about the same as in {year}"
+    return f"{pct(abs(ratio))} {'more' if ratio > 0 else 'less'} than in {year}"
+
+
+def party_words(name):
+    """'Liberal' -> 'the Liberal party', 'NDP' -> 'the NDP'."""
+    return (
+        f"the {name}"
+        if name.isupper() or name.startswith("Bloc") or name.endswith("Party")
+        else f"the {name} party"
+    )
+
+
+def party_money(block, total, before):
+    """'Federal parties received $91.4 million in contributions in 2025, 32% more than in 2024; $47.8 million
+    of it went to the Conservative party'."""
+    if not block or not block["rows"]:
+        return None
+    top, year = block["rows"][0], block["period_label"]
+    change_words = f", {_against(total, before, int(year) - 1)}" if before else ""
+    return (
+        f"Federal parties received {money(total)} in contributions in {year}{change_words}; {pct(top['value'] / total)} of it went to "
+        f"{party_words(top['label'])}"
+    )
+
+
+def party_lines(block):
+    """The two parties whose contributions changed most since the last change of the rules."""
+    moves = []
+    for line in (block or {}).get("nominal", []):
+        found = line["key"] != "others" and long_run(block, line["key"], real=False)
+        if found:
+            (start, before), (end, now) = found
+            moves.append((abs(now - before), line["label"], before, now, start, end))
+    if len(moves) < 2:
+        return None
+    parts = [
+        f"{label} from {money(before)} in {period(start, 'year')} to {money(now)} in {period(end, 'year')}"
+        for _, label, before, now, start, end in sorted(moves, reverse=True)[:2]
+    ]
+    return f"Contributions changed most for two parties: {parts[0]}, and {parts[1]}"
+
+
+def recipients(block):
+    """'In 2025 parties received $91.4 million, riding associations $37 million and candidates $5.2 million'."""
+    found = [
+        (points[-1], line["label"])
+        for line in (block or {}).get("nominal", [])
+        if (points := points_of(block, line["key"]))
+    ]
+    newest = max((point[0] for point, _ in found), default=None)
+    found = sorted(((point[1], label) for point, label in found if point[0] == newest), reverse=True)[:3]
+    if len(found) < 2:
+        return None
+    parts = [f"{lower_first(label)} {money(value)}" for value, label in found]
+    first = parts[0].replace(" $", " received $", 1)
+    return f"In {period(newest, 'year')} {first}, {' and '.join([', '.join(parts[1:-1]), parts[-1]]) if len(parts) > 2 else parts[-1]}"
+
+
+def last_business_year(block, who):
+    """What part businesses and unions gave in the last year before the rules shut them out."""
+    if not block:
+        return None
+    lines = {line["key"]: dict(line["points"]) for line in block["series"]}
+    given = {
+        day: sum(lines[key].get(day) or 0 for key in ("business", "union") if key in lines)
+        for day in next(iter(lines.values()), {})
+    }
+    totals = {day: sum(points.get(day) or 0 for points in lines.values()) for day in given}
+    # A few gifts came in after the rules had changed.
+    years = [day for day, amount in given.items() if totals[day] and amount >= 0.01 * totals[day]]
+    if not years:
+        return None
+    day, total = max(years), totals[max(years)]
+    return f"Businesses and unions gave {pct(given[day] / total)} of what {who} received in {period(day, 'year')}, the last year they could"
+
+
+def gift_sizes(block):
+    """The parties that depend most and least on small gifts."""
+    rows = (block or {}).get("rows", [])
+    parts = sorted(
+        (
+            row["up_to_200"]
+            / sum(row[key] for key in ("up_to_200", "up_to_500", "up_to_1000", "above_1000")),
+            row["party"],
+        )
+        for row in rows
+    )
+    if len(parts) < 2:
+        return None
+    (low, least), (high, most) = parts[0], parts[-1]
+    return (
+        f"Gifts of $200 or less made up {pct(high)} of what {party_words(most)} received in {block['period_label']}, and {pct(low)} of "
+        f"what {party_words(least)} did"
+    )
+
+
+def top_riding(block):
+    if not block or not block["rows"]:
+        return None
+    top = block["rows"][0]
+    return (
+        f"The riding association that received most in {block['period_label']} was the {top['note'].split(',')[0]} one in {top['label']}, "
+        f"with {money(top['value'])}"
+    )
+
+
+def public_costs(block):
+    """'Ottawa paid back $83.3 million of election costs in 2025-26; the party allowance ended in 2015-16'."""
+    costs = points_of(block, "election_costs") if block else []
+    if not costs:
+        return None
+    day, amount = costs[-1]
+    text = f"The federal government paid {money(amount)} towards election and audit costs in {period(day, 'year')}"
+    allowance = points_of(block, "allowance")
+    if allowance and allowance[-1][0] < day:
+        text += f"; it last paid parties an allowance for their votes in {period(allowance[-1][0], 'year')}"
+    return text
+
+
+def tax_credit(block):
+    points = points_of(block, "credit") if block else []
+    if not points:
+        return None
+    day, amount = points[-1]
+    return f"The tax credit for political contributions cost the federal government an estimated {money(amount)} in {period(day, 'year')}"
+
+
+def provincial_parties(block):
+    points = [
+        points_of(block, line["key"])
+        for line in (block or {}).get("nominal", [])
+        if points_of(block, line["key"])
+    ]
+    if not points:
+        return None
+    day = max(line[-1][0] for line in points)
+    total = sum(value for line in points for found, value in line if found == day)
+    return f"Ontario paid its political parties {money(total)} in {period(day, 'year')}"
+
+
+def lobbyists(block):
+    total = sum(row["value"] for row in block["rows"]) if block else 0
+    if not total:
+        return None
+    top = block["rows"][0]
+    return (
+        f"{total:,} lobbying registrations were active in Ontario on {block['period_label']}; {pct(top['value'] / total)} of them were by "
+        f"{lower_first(top['label'])}"
+    )
+
+
+def _quarter_end(day):
+    """'2026-07-01' -> 'September 2026'."""
+    return period(day, "quarter").split(" to ")[1]
+
+
+def purchases_trend(block):
+    """The kind of purchase that changed most in dollars: the newest four quarters against those three years before."""
+    best = None
+    for line in (block or {}).get("nominal", []):
+        values = dict(line["points"])
+        now = [point for point in line["points"][-4:] if point[1] is not None]
+        days = [f"{int(day[:4]) - 3}{day[4:]}" for day, _ in now]
+        before = [(day, values[day]) for day in days if values.get(day)]
+        if len(now) < 4 or len(before) < 4:
+            continue
+        new, old = (sum(value for _, value in part) for part in (now, before))
+        if best is None or abs(new - old) > abs(best[2] - best[1]):
+            best = (line["label"], old, new, before[-1][0], now[-1][0])
+    if not best:
+        return None
+    label, old, new, then, last = best
+    return (
+        f"{label} changed most: MPs’ offices spent {money(new)} on it in the 12 months to {_quarter_end(last)}, against {money(old)} in "
+        f"the 12 months to {_quarter_end(then)}"
+    )
+
+
+def declared(block):
+    """'MPs and ministers declared 161 gifts and 9 trips paid by someone else in 2025'."""
+    lines = {line["key"]: points_of(block, line["key"]) for line in (block or {}).get("nominal", [])}
+    if not lines.get("gift"):
+        return None
+    day, gifts = lines["gift"][-1]
+    trips = dict(lines.get("sponsored_travel", [])).get(day)
+    text = f"MPs and ministers declared {gifts:,} gifts"
+    return f"{text}{f' and {trips:,} trips paid by someone else' if trips else ''} in {period(day, 'year')}"
+
+
+def penalties(block, orders):
+    total = sum(row["value"] for row in block["rows"]) if block else 0
+    if not total:
+        return None
+    top = block["rows"][0]
+    return (
+        f"The registry lists {total:,} penalties and {orders:,} compliance orders from {block['period_label']}; {top['value']:,} of the "
+        f"penalties went to {lower_first(top['label'])}"
     )
