@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/votes/
 - Data (JSON): https://public-money-tracker.onrender.com/data/votes.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/votes.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 - Data through: 2026-12-10. Each section gives its own date.
 
 **In 12 deciding votes on public money in 2026-27, 98% of Liberal ballots were yes, and 0% of Conservative ballots.**
@@ -81,7 +81,7 @@ In 5 deciding votes on public money in 2026-27, 100% of Progressive Conservative
 | Green | 0 | 10 | 0 |
 | Independent | 0 | 4 | 0 |
 
-Source: [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1), covers 1996-97, 1998-99 to 2026-27, data as of 2026-12-10. Voice votes leave no record, and absent members are not listed. Parties come from the members' pages.
+Source: [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1), covers 1995-96 to 2026-27, data as of 2026-12-10. Voice votes leave no record, and absent members are not listed. Parties come from the members' pages.
 
 | Period | Votes on public money | Votes that decided a measure |
 | --- | --- | --- |

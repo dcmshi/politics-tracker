@@ -393,7 +393,8 @@ CREATE TABLE IF NOT EXISTS core.lobbying_targets (
     source_file     VARCHAR
 );
 
--- Government money that a client says it got, as the register asks. Its own words, without amounts.
+-- Government money that a client says it got (federal: or expects), as the register asks. Its own words, without
+-- amounts: only the federal registry asks for them (raw.federal_lobbying_funding).
 CREATE TABLE IF NOT EXISTS core.lobbying_funding (
     level           VARCHAR NOT NULL,
     source          VARCHAR NOT NULL,
@@ -405,7 +406,7 @@ CREATE TABLE IF NOT EXISTS core.lobbying_funding (
 );
 
 -- Contacts that took place: one office-holder on one day about one registration, or named in one federal
--- report, which gives no registration. Ontario publishes none.
+-- report. Ontario publishes none.
 CREATE TABLE IF NOT EXISTS core.lobbying_communications (
     level            VARCHAR NOT NULL,
     source           VARCHAR NOT NULL,

@@ -574,7 +574,7 @@ Every way of counting side by side, and every source with its years, licence and
 Sections, counted as above unless they say otherwise:
 
 - [Ways of counting](https://public-money-tracker.onrender.com/summaries/about/counting.md)
-- [Sources: Federal](https://public-money-tracker.onrender.com/summaries/about/sources_federal.md): 49 listed.
+- [Sources: Federal](https://public-money-tracker.onrender.com/summaries/about/sources_federal.md): 54 listed.
 - [Sources: Ontario](https://public-money-tracker.onrender.com/summaries/about/sources_ontario.md): 33 listed.
 - [Sources: Toronto](https://public-money-tracker.onrender.com/summaries/about/sources_toronto.md): 35 listed.
 - [Sources: All governments](https://public-money-tracker.onrender.com/summaries/about/sources_all.md): 15 listed.

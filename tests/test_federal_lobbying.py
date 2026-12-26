@@ -15,7 +15,7 @@ REGISTRATIONS = [
     (
         "1",
         "null",
-        "9-1",
+        "9-1-1",
         "1",
         "Montréal Dairy Inc.",
         "Roe Ltd",
@@ -28,7 +28,7 @@ REGISTRATIONS = [
     (
         "2",
         "1",
-        "9-1",
+        "9-1-2",
         "1",
         "Montréal Dairy Inc.",
         "Roe Ltd",
@@ -38,12 +38,16 @@ REGISTRATIONS = [
         "null",
         "2021-01-02",
     ),
-    ("3", "null", "9-2", "2", "Jo Doe Farms", "", "Jo", "Doe", "2019-03-01", "2020-03-01", "2019-03-02"),
-    ("4", "null", "9-3", "3", "Growers’ Association", "", "Al", "Poe", "2018-03-01", "", "2018-03-02"),
+    ("3", "null", "9-2-1", "2", "Jo Doe Farms", "", "Jo", "Doe", "2019-03-01", "2020-03-01", "2019-03-02"),
+    ("4", "null", "9-3-1", "3", "Growers’ Association", "", "Al", "Poe", "2018-03-01", "", "2018-03-02"),
 ]
+# (id, the one before, number of the client, client, first name, last name, day, day it was sent)
 REPORTS = [
-    ("50", "null", "Montréal Dairy Inc.", "Ann", "Roe", "2024-05-01"),
-    ("51", "50", "Montréal Dairy Inc.", "Ann", "Roe", "2024-05-02"),
+    ("50", "null", "1", "Montréal Dairy Inc.", "Ann", "Roe", "2024-05-01", "2024-06-01"),
+    ("51", "50", "1", "Montréal Dairy Inc.", "Ann", "Roe", "2024-05-02", "2024-06-02"),
+    # Both name report 49, which is not published any more. The last one sent stands.
+    ("52", "49", "3", "Growers’ Association", "Al", "Poe", "2024-11-05", "2024-12-09"),
+    ("53", "49", "3", "Growers’ Association", "Al", "Poe", "2024-11-05", "2024-12-08"),
 ]
 OFFICIALS = [
     ("50", "Pat", "Moe", "Member of Parliament", "House of Commons", ""),
@@ -51,6 +55,9 @@ OFFICIALS = [
     ("51", "Sam", "Low", "Assistant to the Member of Parliament", "House of Commons", ""),
     ("51", "Kim", "Fox", "Minister", "Health Canada (HC)", "null"),
     ("51", "Lee", "Day", "Adviser", "Other (specify)", "A new agency"),
+    ("52", "Pat", "Moe", "MP, critic for international trade", "Members of the House of Commons", ""),
+    ("52", "Pat", "Moe", "MP, critic for international trade", "Members of the House of Commons", ""),
+    ("53", "Pat", "Moe", "MP", "House of Commons", ""),
 ]
 ROWS = {
     "Registration_PrimaryExport.csv": (
@@ -62,12 +69,33 @@ ROWS = {
         "REG_ID_ENR SUBJECT_CODE_OBJET",
         [("1", "SMT-2"), ("2", "SMT-1"), ("2", "SMT-9")],
     ),
+    "Registration_SubjectMatterDetailsExport.csv": (
+        "REG_ID_ENR DESCRIPTION ASSOC_SUBJECT_CODES_OBJET",
+        [("2", "Old, without codes", "null"), ("4", "One, two", "SMT-1, SMT-2"), ("4", "Three", "SMT-1")],
+    ),
     "Registration_GovernmentInstExport.csv": (
         "REG_ID_ENR INSTITUTION",
-        [("1", "Old"), ("2", "Health Canada (HC)")],
+        [("1", "Old"), ("2", "Health Canada (HC)"), ("4", "National Defence (DND)")],
+    ),
+    "Registration_ManuallyEntered_GovernmentInstExport.csv": (
+        "REG_ID_ENR OTHER_INSTITUTION_AUTRE",
+        [("3", "Grain office"), ("3", "null")],
+    ),
+    "Registration_GovtFundingExport.csv": (
+        "REG_ID_ENR INSTITUTION AMOUNT_MONTANT FUNDS_EXP_FIN_ATTENDU",
+        [
+            ("1", "Old", "5.00", "N"),
+            ("2", "National Defence", "100.00", "Y"),
+            ("2", "National Defence", "250.00", "N"),
+            ("2", "Provincial", "10.00", "N"),
+            ("4", "Government of Ontario", "null", "Y"),
+            ("4", "null", "7.00", "N"),
+            ("3", "N/A", "0.00", "null"),
+        ],
     ),
     "Communication_PrimaryExport.csv": (
-        "COMLOG_ID PREV_COMLOG_ID_PRECEDNT EN_CLIENT_ORG_CORP_NM_AN RGSTRNT_1ST_NM_PRENOM_DCLRNT RGSTRNT_LAST_NM_DCLRNT COMM_DATE",
+        "COMLOG_ID PREV_COMLOG_ID_PRECEDNT CLIENT_ORG_CORP_NUM EN_CLIENT_ORG_CORP_NM_AN RGSTRNT_1ST_NM_PRENOM_DCLRNT "
+        "RGSTRNT_LAST_NM_DCLRNT COMM_DATE SUBMISSION_DATE_SOUMISSION",
         REPORTS,
     ),
     "Communication_DpohExport.csv": (
@@ -77,6 +105,10 @@ ROWS = {
     "Communication_SubjectMattersExport.csv": (
         "COMLOG_ID SUBJECT_CODE_OBJET",
         [("51", "SMT-2"), ("51", "SMT-1")],
+    ),
+    "Communication_SubjectMatterDetailsExport.csv": (
+        "COMLOG_ID SUBJECT_CODE_OBJET DESCRIPTION",
+        [("52", "SMT-2, SMT-1", "One"), ("52", "SMT-1", "Two")],
     ),
     "Codes_SubjectMatterTypesExport.csv": ("SUBJECT_CODE_OBJET SMT_EN_DESC", CODES),
 }
@@ -112,6 +144,7 @@ def save_archive(raw_dir):
 
 def test_a_registration_counts_once_at_its_newest_version(con, save_archive, rows):
     save_archive("lobbying_registrations")
+    save_archive("lobbying_communications")
     load_federal(con)
     found = {row["registration_id"]: row for row in rows(con, "SELECT * FROM core.lobbying_registrations")}
     assert set(found) == {"2", "3", "4"}
@@ -133,18 +166,35 @@ def test_a_registration_counts_once_at_its_newest_version(con, save_archive, row
     ).fetchall() == [
         ("2", "Health"),
         ("2", "SMT-9"),
+        ("4", "Agriculture"),  # since 2024: in the file of details, several codes in one field
+        ("4", "Health"),
     ]
     assert con.execute(
-        "SELECT registration_id, target_type, target FROM core.lobbying_targets"
-    ).fetchall() == [("2", "institution", "Health Canada (HC)")]
+        "SELECT registration_id, target_type, target FROM core.lobbying_targets ORDER BY ALL"
+    ).fetchall() == [
+        ("2", "institution", "Health Canada (HC)"),
+        ("3", "institution", "Grain office"),
+        ("4", "institution", "National Defence (DND)"),
+    ]
+    # Whose money: what the registry's own list has is federal, and "provincial" can be any province.
+    assert con.execute(
+        "SELECT registration_id, government, funder FROM core.lobbying_funding ORDER BY ALL"
+    ).fetchall() == [
+        ("2", "National Defence", "federal"),
+        ("2", "Provincial", "other"),
+        ("4", "Government of Ontario", "ontario"),
+    ]
     assert "FIRM_ADDRESS" not in str(con.execute("DESCRIBE raw.federal_lobbying_registrations").fetchall())
 
 
 def test_only_members_of_parliament_are_named_in_federal_contacts(con, save_archive, rows):
+    save_archive("lobbying_registrations")
     save_archive("lobbying_communications")
     load_federal(con)
     found = {row["official_title"]: row for row in rows(con, "SELECT * FROM core.lobbying_communications")}
-    assert len(found) == 4  # none of the report that a later one replaced
+    # None of the reports that a later one replaced, and an official who is listed twice in one report counts once.
+    assert con.execute("SELECT count(*) FROM core.lobbying_communications").fetchone() == (5,)
+    assert len(found) == 5
     member = found["Member of Parliment"]
     assert (member["official_kind"], member["member_name"], member["contact_date"]) == (
         "member",
@@ -152,7 +202,14 @@ def test_only_members_of_parliament_are_named_in_federal_contacts(con, save_arch
         date(2024, 5, 2),
     )
     assert member["subject"] == "Agriculture;Health"
-    assert {row["member_name"] for title, row in found.items() if title != "Member of Parliment"} == {None}
+    # "International" is no intern, and the registry has two names for the House.
+    critic = found["MP, critic for international trade"]
+    assert (critic["member_name"], critic["communication_id"]) == ("Pat Moe", "52/1")
+    assert critic["subject"] == "Agriculture;Health"  # from the file of details
+    # The number of the client leads to the newest version of the registration.
+    assert (member["registration_id"], critic["registration_id"]) == ("2", "4")
+    others = {"Assistant to the Member of Parliament", "Minister", "Adviser"}
+    assert {found[title]["member_name"] for title in others} == {None}
     assert found["Minister"]["institution"] == "Health Canada (HC)"
     assert found["Adviser"]["institution"] == "A new agency"
 

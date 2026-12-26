@@ -83,7 +83,7 @@ cd web && npm run check && npm run validate-data && npm run build
 
 Then follow [Re-create everything](#re-create-everything). Each step skips what has not changed, so a stopped run can be started again.
 
-**Deployment.** The site is a static build (`web/build/`). It is hosted on [Render](https://render.com) as a static site: root directory `web`, build command `npm ci && npm run build`, publish directory `build`, `NODE_VERSION` 24. It redeploys on every push to `main` that changes `web/`. [`render.yaml`](render.yaml) describes the same service and the `Access-Control-Allow-Origin` headers for the data files; apply it as a Blueprint or set the headers in the dashboard.
+**Deployment.** The site is a static build (`web/build/`). It is hosted on [Render](https://render.com) as a static site: root directory `web`, build command `npm ci && npm run build`, publish directory `build`, `NODE_VERSION` 24. It redeploys on every push to `main` that changes `web/`. [`render.yaml`](render.yaml) holds these settings and the `Access-Control-Allow-Origin` headers for the data files. The service is linked to it as a Blueprint, so **a change to that file on `main` changes the live service**.
 
 ## Re-create everything
 
@@ -261,8 +261,8 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.expenses` | an expense claimed by or for a named person or office |
 | `core.donations` | one contribution to a party, riding association, candidate or contestant, without the donor's name |
 | `core.lobbying_registrations`, `core.lobbying_subjects`, `core.lobbying_targets` | one lobbying registration; a subject it is about; an office it names |
-| `core.lobbying_communications` | one official contacted on one day about one registration (Toronto), or named in one report (federal, once its files are [saved by hand](#files-saved-by-hand)) |
-| `core.lobbying_funding` | a government whose money a lobbying client says it got |
+| `core.lobbying_communications` | one official contacted on one day about one registration (Toronto), or named in one report (federal, from files [saved by hand](#files-saved-by-hand)) |
+| `core.lobbying_funding` | a government whose money a lobbying client says it got or, in the federal registry, expects |
 | `core.ethics_disclosures` | one gift, trip, recusal, order or penalty in an ethics registry |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |
 | `core.infrastructure_projects` | one infrastructure project |
@@ -339,7 +339,7 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 | `CONTRIBUTING.md` | how to report a wrong figure, and how to add to the project |
 | `AGENTS.md` | layout, commands, rules and recipes for coding agents |
 | `docs/` | how to read and reuse the published data; a list of all documents |
-| `render.yaml` | how the site is hosted on Render |
+| `render.yaml` | how the site is hosted on Render; a change on `main` changes the live service |
 | `sources.yaml` | every dataset the spiders pull |
 | `consents.yaml` | written consents of publishers whose terms ask for one |
 | `apis.yaml` | every official API looked at, with its limits and terms, and whether it is used |
@@ -350,6 +350,7 @@ Corrections and new sources are welcome as issues and pull requests. [`CONTRIBUT
 | `web/` | static site (SvelteKit, ECharts, MapLibre) |
 | `inventory/` | list of every source file with URL and checksum |
 | `pipeline.py` | runs the steps above |
+| `scratch/` | the maintainer's working notes, one-off scripts and logs; not in git, because it holds held data |
 
 ## Licences of the data
 

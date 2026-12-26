@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/money-in-politics/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/politics_money.md
 - Data (JSON): `lobbying` in https://public-money-tracker.onrender.com/data/politics_money.json
-- Loaded from the publishers: 2026-12-25T19:41:50Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 
 ## Before you use these figures
 

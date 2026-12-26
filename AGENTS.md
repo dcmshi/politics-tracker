@@ -27,6 +27,8 @@ sources.yaml ─► tracker_scrapers/ ─► data/raw/ ─► ingest/ ─► dat
 | `web/static/data`, `summaries`, `schema`, `llms*.txt`, `sitemap.xml`, `robots.txt` | generated and committed; never edit them |
 | `tests/` | Python tests, with small made-up inputs in `tests/fixtures/` |
 | `data/` | raw files and the database; not in git |
+| `render.yaml` | how the site is hosted; a change on `main` changes the live service |
+| `scratch/` | working notes and one-off scripts, listed in its own `README.md`; not in git, never committed or quoted: it holds held data |
 
 More detail: [`README.md`](README.md) (pipeline), [`web/README.md`](web/README.md) (site, and "One way to do each thing"), [`DESIGN.md`](DESIGN.md), [`VIZ_SPEC.md`](VIZ_SPEC.md), [`ACCESS_LOG.md`](ACCESS_LOG.md) (gaps and doubts about sources).
 

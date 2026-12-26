@@ -1,8 +1,8 @@
 # The website as it runs on Render: a static site built from web/, which needs no database.
 # Reference: https://render.com/docs/blueprint-spec
 #
-# The site is live already. Linking this file as a Blueprint applies it to the service of the same
-# name; without a Blueprint, the headers can be typed in the dashboard (the site, then Headers).
+# The live service is linked to this file as a Blueprint that syncs by itself: a change here, once on
+# main, changes the service. Change settings and headers here and not in the dashboard.
 services:
   - type: web
     name: public-money-tracker

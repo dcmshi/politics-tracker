@@ -5,7 +5,7 @@ from datetime import date
 import duckdb
 import pytest
 
-from export.common import Deflator, missing_years, year_label, year_ranges
+from export.common import Database, Deflator, missing_years, year_label, year_ranges
 from export.config import GOVERNMENTS, RAW_LISTS, RAW_SOURCES
 from export.pages.explore import EXPLORERS
 from export.sources import BASES, SOURCES
@@ -432,3 +432,14 @@ def test_small_purchases_are_context_not_a_band(export_with):
     ]
     assert rows == [("2024", "Dept A", 40, 4050, 0.75), ("2024", "Dept B", 5, 500, 0.0)]
     assert "45 of them, worth $4,550, in 2024" in contracts["size_bands"]["sources"][0]["caveat"]
+
+
+def test_each_table_of_a_source_counts_apart_for_its_years(con, tmp_path):
+    con.execute("""INSERT INTO core.lobbying_registrations (level, source, registration_id, changed_date)
+        SELECT 'federal', 'lobbying.federal', day::VARCHAR, day FROM unnest([DATE '1997-05-01', DATE '2020-05-01']) t(day)""")
+    # A thousand contacts in one year do not make the registrations of another a stray date.
+    con.execute("""INSERT INTO core.lobbying_communications (level, source, communication_id, contact_date)
+        SELECT 'federal', 'lobbying.federal', n::VARCHAR, if(n = 0, DATE '2008-05-01', DATE '2020-05-01') FROM range(1000) t(n)""")
+    con.close()
+    covered = Database(tmp_path / "test.duckdb").coverage["lobbying.federal"]
+    assert [day.year for day in covered] == [1997, 2020]

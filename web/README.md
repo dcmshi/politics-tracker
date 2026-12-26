@@ -79,7 +79,8 @@ than the screen. Use the same `BASE_PATH` for both commands.
 
 ## Hosting
 
-Render builds the site from `main` as described in `render.yaml` in the project root. The headers there let pages on other sites read
+Render builds the site from `main` as described in `render.yaml` in the project root. The service is linked to that file as a
+Blueprint, so changing it on `main` changes the live service; do not change settings in the dashboard. The headers there let pages on other sites read
 `/data`, `/schema`, `/summaries` and `llms.txt`; the build itself cannot set them.
 
 ## Where things are

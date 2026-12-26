@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/about/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/about.md
 - Data (JSON): `unavailable` in https://public-money-tracker.onrender.com/data/about.json
-- Loaded from the publishers: 2026-12-25T19:41:50Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 
 ## Before you use these figures
 
@@ -42,7 +42,6 @@ Sources wanted but not had in full. Gaps on the site often trace back to one of 
 | House of Commons members' expenses before July 2020 | Federal | partial | The site's quarterly data files start in July 2020. Older periods are offered only as PDF and web pages. |
 | openparliament.ca API | Federal | blocked | The API's robots.txt now bars every bot from the whole host. Official Parliament sources are used instead. |
 | Toronto open data: procurement pipeline | Toronto | partial | The dataset has no files. Its description is the same as that of the capital project pipeline, which is saved (46 projects). |
-| Lobbying registry of Canada (lobbycanada.gc.ca): registrations and monthly communication reports | Federal | blocked | The Commissioner publishes both as weekly files under its own open data licence, and Open Canada lists them. robots.txt allows the files, but the site's firewall answers our spider with HTTP 403. With the owner's approval a real browser asked for the four files twice on 2026-12-25; each time the site showed a check for robots ("Just a moment...") in place of the file. We do not try to get around such a check. Contacts between lobbyists and federal officials are therefore missing. The owner decided on 2026-12-25 to save the four files by hand (by_hand: true in sources.yaml); they have not been saved yet. |
 | Toronto election campaign contributions, elections other than 2018 | Toronto | partial | The open-data portal has the 2018 election only. It is where the portal's robots.txt forbids fetching, so with the owner's approval of 2026-12-25 it was fetched with a real browser (2 files), and it is loaded. The City's search of campaign finances, for other elections, is on a server that refuses every scripted request (secure.toronto.ca, HTTP 403). |
 | Ontario lobbyists registry | Ontario | partial | No file is offered, so the public search is read page by page. The list of active registrations is complete and equals the number the registry reports (4,165). Reading each one in full takes about 16 hours the first time, so the subjects and targets are still missing for nearly all. The office publishes no meetings. |
 | Ontario MPPs' public disclosure statements (pds.oico.on.ca) | Ontario | not built | Statements since 2005, with gifts over $200 but no dollar amounts, are shown one member and year at a time through a form. There is no list or file. |

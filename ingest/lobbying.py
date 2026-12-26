@@ -205,9 +205,11 @@ OFFICIALS = {
 # Whose money a client says it got: the first that fits, in small letters.
 FUNDERS = (
     ("toronto", r"toronto"),
-    ("federal", r"canad|federal|\bcra\b|national research|\bnrc\b"),
-    ("ontario", r"ontari|provincial|province$|^province of on"),
+    ("federal", r"canad|federal|\bcra\b|\bnrc\b|research council|conseils? (national )?de recherches"),
+    ("ontario", r"ontari"),
 )
+# "The province" is Ontario to the City's lobbyists, and any of them to those of Canada.
+CITY_FUNDERS = (*FUNDERS, ("ontario", r"provincial|province$|^province of on"))
 FUNDING_COLUMNS = dict.fromkeys(
     ("registration_id", "government", "program", "funder", "source_file"), "VARCHAR"
 )
@@ -397,10 +399,10 @@ class Council:
         return MAYOR if mayor else COUNCILLORS, member
 
 
-def funder(government):
+def funder(government, funders=FUNDERS):
     """Which of the three governments a client names, or 'other'."""
     text = (government or "").lower()
-    return next((level for level, pattern in FUNDERS if re.search(pattern, text)), "other")
+    return next((level for level, pattern in funders if re.search(pattern, text)), "other")
 
 
 def load_toronto(con):
@@ -424,7 +426,7 @@ def load_toronto(con):
     for row in contacts:
         row["institution"], row["member"] = council.place(row)
     for row in funding:
-        row["funder"] = funder(row["government"])
+        row["funder"] = funder(row["government"], CITY_FUNDERS)
     _save_raw(con, "toronto_lobbyist_registrations", registrations)
     _save_raw(con, "toronto_lobbyist_contacts", contacts)
     _save_raw(con, "toronto_lobbyist_organizations", organizations)
@@ -497,9 +499,10 @@ def load_toronto(con):
 
 FEDERAL = "lobbying.federal"
 FEDERAL_TYPES = {"1": "consultant", "2": "in_house_corporation", "3": "in_house_organization"}
-# What is read of each archive: {table of schema raw: (file, {its column: ours})}. The names are those other
-# public projects found in the files; none of the files had been seen here when this was written. They also hold
-# lobbyists' addresses and telephone numbers, which are not loaded.
+# What is read of each archive: {table of schema raw: (file, {its column: ours})}, as the two data dictionaries in
+# the folders describe them. The files also hold lobbyists' addresses, telephone numbers and past jobs, which are
+# not loaded. Registrations since April 2024, and reports since October 2024, have their subjects in the files of
+# details, several codes in one field.
 SUBJECT_CODES = (
     "Codes_SubjectMatterTypesExport.csv",
     {"SUBJECT_CODE_OBJET": "code", "SMT_EN_DESC": "subject"},
@@ -528,9 +531,26 @@ FEDERAL_FILES = {
             "Registration_SubjectMattersExport.csv",
             {"REG_ID_ENR": "registration_id", "SUBJECT_CODE_OBJET": "code"},
         ),
+        "federal_lobbying_subject_details": (
+            "Registration_SubjectMatterDetailsExport.csv",
+            {"REG_ID_ENR": "registration_id", "ASSOC_SUBJECT_CODES_OBJET": "codes"},
+        ),
         "federal_lobbying_institutions": (
             "Registration_GovernmentInstExport.csv",
             {"REG_ID_ENR": "registration_id", "INSTITUTION": "institution"},
+        ),
+        "federal_lobbying_typed_institutions": (
+            "Registration_ManuallyEntered_GovernmentInstExport.csv",
+            {"REG_ID_ENR": "registration_id", "OTHER_INSTITUTION_AUTRE": "institution"},
+        ),
+        "federal_lobbying_funding": (
+            "Registration_GovtFundingExport.csv",
+            {
+                "REG_ID_ENR": "registration_id",
+                "INSTITUTION": "institution",
+                "AMOUNT_MONTANT": "amount",  # in the client's last full financial year
+                "FUNDS_EXP_FIN_ATTENDU": "more_expected",  # Y or N; asked since July 2008
+            },
         ),
         "federal_lobbying_subject_codes": SUBJECT_CODES,
     },
@@ -540,11 +560,13 @@ FEDERAL_FILES = {
             {
                 "COMLOG_ID": "communication_id",
                 "PREV_COMLOG_ID_PRECEDNT": "previous_id",
+                "CLIENT_ORG_CORP_NUM": "client_number",
                 "EN_CLIENT_ORG_CORP_NM_AN": "client",
                 "FR_CLIENT_ORG_CORP_NM": "client_fr",
                 "RGSTRNT_1ST_NM_PRENOM_DCLRNT": "registrant_first_name",
                 "RGSTRNT_LAST_NM_DCLRNT": "registrant_last_name",
                 "COMM_DATE": "contact_date",
+                "SUBMISSION_DATE_SOUMISSION": "submitted_date",
             },
         ),
         "federal_lobbying_officials": (
@@ -562,17 +584,25 @@ FEDERAL_FILES = {
             "Communication_SubjectMattersExport.csv",
             {"COMLOG_ID": "communication_id", "SUBJECT_CODE_OBJET": "code"},
         ),
+        "federal_lobbying_communication_subject_details": (
+            "Communication_SubjectMatterDetailsExport.csv",
+            {"COMLOG_ID": "communication_id", "SUBJECT_CODE_OBJET": "codes"},
+        ),
         "federal_lobbying_communication_codes": SUBJECT_CODES,
     },
 }
+# Of the rows of all versions of a registration, those of the newest.
+FEDERAL_NEWEST = (
+    "SEMI JOIN (FROM core.lobbying_registrations WHERE level = 'federal') USING (registration_id)"
+)
 # The title of someone at the House of Commons who is a member, and not one of a member's staff. In small letters
 # without accents. Titles are typed by hand: "Member of Parliment", "M.P.", "Député".
-MEMBER_TITLE = r"^(member of (parl|the house)|m\.? ?p\b|depute)"
-STAFF_TITLE = r"assist|advis|staff|office|aide|adjoint|conseil|chief|director|manager|intern|counsel"
+MEMBER_TITLE = r"^(member of (the )?(parl|house)|m\.? ?p\b|depute)"
+STAFF_TITLE = r"assist|advis|staff|office|\baide\b|adjoint|conseil|chief|director|manager|\bintern\b|counsel"
 
 
 def _decoded(content):
-    """The text of a published CSV file. Those read elsewhere were in the character set of Western Windows."""
+    """The text of a published CSV file: all of them are in the character set of Western Windows."""
     try:
         return content.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -590,7 +620,7 @@ def _load_archive(con, folder):
             f"keep only the newest archive in {folder}: {', '.join(path.name for path in saved)}"
         )
     with zipfile.ZipFile(saved[0]) as archive, TemporaryDirectory() as temporary:
-        # The publisher's own list of the files has a space in one name and capitals in another.
+        # The data dictionaries have a space in one of the names, and capitals in others.
         names = {re.sub(r"\s", "", Path(name).name).lower(): name for name in archive.namelist()}
         for table, (file, columns) in FEDERAL_FILES[folder].items():
             if file.lower() not in names:
@@ -613,18 +643,31 @@ def load_federal(con):
     """Registrations since 1996 and monthly communication reports since 2008 of the federal registry.
 
     - A change to a registration is a new row that names the one before it. core.lobbying_registrations has the
-      newest of each, with the day the first took effect.
-    - A corrected communication report names the one it replaces, which is left out.
-    - One row of core.lobbying_communications is one official named in one report. A report names no registration.
-      Only members of Parliament are named, and only where the title says so plainly; ministers are listed under
-      their departments, so what kind of official those are stays unknown.
-    - The money a client says it gets from governments is in the archive and not loaded: how its file is laid
-      out could not be learned yet.
+      newest of each, with the day the first took effect. One without an end date is still active.
+    - A corrected communication report names the first one, which is left out. Of two corrections of one report,
+      only the last is kept.
+    - One row of core.lobbying_communications is one official named in one report. A report has the number of the
+      client, which is the middle part of the registration's number, and so leads to the registration.
+    - Only members of Parliament are named, and only where the title says so plainly; ministers are listed under
+      their departments, so what kind of official those are stays unknown. Lobbyists type names and titles by
+      hand: a few of those called a member were never one, so a page has to check the names (DESIGN.md, 3.5).
+    - Money that a client says it got or expects from governments is in core.lobbying_funding by whose money it
+      is. The amounts are in raw.federal_lobbying_funding only, as are entries of $0 and those that name nobody.
     """
-    if archive := _load_archive(con, "lobbying_registrations"):
-        _load_federal_registrations(con, archive)
-    if archive := _load_archive(con, "lobbying_communications"):
-        _load_federal_communications(con, archive)
+    archives = [_load_archive(con, folder) for folder in FEDERAL_FILES]
+    if None not in archives:
+        registrations, communications = archives
+        _load_federal_registrations(con, registrations)
+        _load_federal_funding(con, registrations)
+        _load_federal_communications(con, communications)
+
+
+def _federal_subjects(key, table, codes):
+    """SQL for the subjects of registrations or reports: one code in a row, or since 2024 several in a field."""
+    return f"""SELECT DISTINCT {key}, coalesce(c.subject, s.code) AS subject
+        FROM (SELECT {key}, code FROM raw.{table}s WHERE code IS NOT NULL
+            UNION SELECT {key}, trim(unnest(string_split(codes, ','))) FROM raw.{table}_details WHERE codes IS NOT NULL) s
+        LEFT JOIN raw.{codes} c USING (code)"""
 
 
 def _load_federal_registrations(con, archive):
@@ -658,19 +701,17 @@ def _load_federal_registrations(con, archive):
                 WHEN lobbyist_type = '2' THEN 'corporation' END AS client_kind,
             CASE WHEN lobbyist_type = '1' THEN firm END AS lobbyist_firm,
             CASE lobbyist_type {kinds} END AS lobbyist_type,
-            CASE WHEN end_date <= (SELECT max(posted_date) FROM published) THEN 'inactive' ELSE 'active' END AS status,
+            CASE WHEN end_date IS NULL THEN 'active' ELSE 'inactive' END AS status,
             start_date, coalesce(posted_date, effective_date) AS changed_date, end_date, '{archive}' AS source_file
         FROM newest JOIN started USING (registration_id)
         """,
     )
-    of_newest = "SEMI JOIN (FROM core.lobbying_registrations WHERE level = 'federal') USING (registration_id)"
     replace_source(
         con,
         "core.lobbying_subjects",
         FEDERAL,
-        f"""SELECT DISTINCT 'federal' AS level, registration_id, coalesce(c.subject, s.code) AS subject, '{archive}' AS source_file
-            FROM raw.federal_lobbying_subjects s LEFT JOIN raw.federal_lobbying_subject_codes c USING (code) {of_newest}
-            WHERE s.code IS NOT NULL""",
+        f"""SELECT 'federal' AS level, registration_id, subject, '{archive}' AS source_file
+            FROM ({_federal_subjects("registration_id", "federal_lobbying_subject", "federal_lobbying_subject_codes")}) {FEDERAL_NEWEST}""",
     )
     replace_source(
         con,
@@ -678,7 +719,40 @@ def _load_federal_registrations(con, archive):
         FEDERAL,
         f"""SELECT DISTINCT 'federal' AS level, registration_id, 'institution' AS target_type, institution AS target,
                 '{archive}' AS source_file
-            FROM raw.federal_lobbying_institutions {of_newest} WHERE institution IS NOT NULL""",
+            FROM (FROM raw.federal_lobbying_institutions UNION FROM raw.federal_lobbying_typed_institutions) {FEDERAL_NEWEST}
+            WHERE institution IS NOT NULL""",
+    )
+
+
+def _load_federal_funding(con, archive):
+    """Clients pick a federal institution from the registry's list or type a government's name by hand."""
+
+    def plain(name):  # without the short name: "Health Canada (HC)"
+        return re.sub(r"\s*\([^()]*\)\s*$", "", name).lower()
+
+    def names(table):
+        found = con.execute(
+            f"SELECT DISTINCT institution FROM raw.{table} WHERE institution IS NOT NULL ORDER BY ALL"
+        )
+        return [name for (name,) in found.fetchall()]
+
+    listed = {plain(name) for name in names("federal_lobbying_institutions")}
+    table_from_rows(
+        con,
+        "raw.federal_lobbying_funders",
+        {"institution": "VARCHAR", "funder": "VARCHAR"},
+        [
+            (name, "federal" if plain(name) in listed else funder(name))
+            for name in names("federal_lobbying_funding")
+        ],
+    )
+    replace_source(
+        con,
+        "core.lobbying_funding",
+        FEDERAL,
+        f"""SELECT DISTINCT 'federal' AS level, registration_id, funder, institution AS government, '{archive}' AS source_file
+            FROM raw.federal_lobbying_funding JOIN raw.federal_lobbying_funders USING (institution) {FEDERAL_NEWEST}
+            WHERE TRY_CAST(amount AS DECIMAL(18, 2)) IS DISTINCT FROM 0""",
     )
 
 
@@ -691,28 +765,34 @@ def _load_federal_communications(con, archive):
         WITH reports AS (
             FROM raw.federal_lobbying_communications r
             WHERE NOT EXISTS (FROM raw.federal_lobbying_communications n WHERE n.previous_id = r.communication_id)
+            QUALIFY row_number() OVER (PARTITION BY coalesce(previous_id, communication_id)
+                ORDER BY submitted_date DESC, communication_id::BIGINT DESC) = 1
+        ), registrations AS (  -- a few old numbers were given to two registrations, one after the other
+            SELECT split_part(p.registration_number, '-', 2) AS client_number, max_by(registration_id, r.start_date) AS registration_id
+            FROM raw.federal_lobbying_registrations p JOIN core.lobbying_registrations r USING (registration_id)
+            WHERE r.level = 'federal' GROUP BY 1
         ), subjects AS (
-            SELECT communication_id, string_agg(DISTINCT coalesce(c.subject, s.code), ';' ORDER BY coalesce(c.subject, s.code)) AS subject
-            FROM raw.federal_lobbying_communication_subjects s
-            LEFT JOIN raw.federal_lobbying_communication_codes c USING (code) GROUP BY communication_id
+            SELECT communication_id, string_agg(subject, ';' ORDER BY subject) AS subject
+            FROM ({_federal_subjects("communication_id", "federal_lobbying_communication_subject", "federal_lobbying_communication_codes")}) GROUP BY communication_id
         ), officials AS (
             SELECT *, strip_accents(lower(title)) AS plain_title,
                 row_number() OVER (PARTITION BY communication_id
                     ORDER BY last_name, first_name, title, institution, other_institution) AS place
-            FROM raw.federal_lobbying_officials
+            FROM (SELECT DISTINCT * FROM raw.federal_lobbying_officials)
         ), placed AS (
-            SELECT *, coalesce(starts_with(institution, 'House of Commons') AND regexp_matches(plain_title, '{MEMBER_TITLE}')
+            SELECT *, coalesce(regexp_matches(institution, '^(Members of the )?House of Commons') AND regexp_matches(plain_title, '{MEMBER_TITLE}')
                 AND NOT regexp_matches(plain_title, '{STAFF_TITLE}'), false) AS is_member
             FROM officials
         )
         SELECT 'federal' AS level, communication_id || '/' || place AS communication_id,
-            coalesce(client, client_fr) AS client,
+            registration_id, coalesce(client, client_fr) AS client,
             CASE WHEN coalesce(institution, 'Other') LIKE 'Other%' THEN coalesce(other_institution, institution)
                 ELSE institution END AS institution,
             title AS official_title, CASE WHEN is_member THEN 'member' END AS official_kind,
             CASE WHEN is_member THEN concat_ws(' ', first_name, last_name) END AS member_name,
             1 AS reports, subject, TRY_CAST(contact_date AS DATE) AS contact_date, '{archive}' AS source_file
         FROM placed JOIN reports USING (communication_id) LEFT JOIN subjects USING (communication_id)
+        LEFT JOIN registrations USING (client_number)
         """,
     )
 

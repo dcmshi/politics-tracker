@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/politicians/
 - Data (JSON): https://public-money-tracker.onrender.com/data/politicians.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/politicians.schema.json
-- Loaded from the publishers: 2026-12-25T15:07:00Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 - Data through: 2026-12-18. Each section gives its own date.
 
 **Half of MPs had total office expenses above $523,192 in 2025-26; the middle 80% ranged from $429,929 to $611,690.**
@@ -274,7 +274,7 @@ Green and NDP voted the same way most often (96% of votes); Green and Progressiv
 | Progressive Conservative | NDP | 12.3% | 138 |
 | Progressive Conservative | Green | 10.3% | 136 |
 
-Source: [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1), covers 1996-97, 1998-99 to 2026-27, data as of 2026-12-10. Recorded votes only; most routine business passes without one. A party's side is the one most of its voting members took, which for a party with one or two members is simply their vote. Ties and independents are left out.
+Source: [Legislative Assembly of Ontario, recorded votes](https://www.ola.org/en/legislative-business/house-documents/parliament-44/session-1), covers 1995-96 to 2026-27, data as of 2026-12-10. Recorded votes only; most routine business passes without one. A party's side is the one most of its voting members took, which for a party with one or two members is simply their vote. Ties and independents are left out.
 
 ## How split Toronto council’s votes were
 

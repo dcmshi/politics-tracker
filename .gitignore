@@ -9,3 +9,6 @@ data/
 # Local settings
 .claude/
 .env
+
+# Working notes, one-off scripts, logs and screenshots from sessions; holds held data, never committed.
+/scratch/

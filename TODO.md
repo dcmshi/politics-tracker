@@ -27,15 +27,17 @@ All on 2026-12-24 unless a date is given. The reasons and the full record are in
 
 **Sources and fetching**
 - **Browser fetching is approved** for Toronto's development charge revenues and the City's provincial return, and for CanadaBuys (`browser: true` in `sources.yaml`), besides the Toronto files and the federal infrastructure list approved earlier. Approved on 2026-12-25 and fetched: Toronto's lobbyist registry, its 2018 campaign contributions, its paramedic files, the TTC's ridership since 1985, and the federal Community-Building and Public Transit Funds. Any other dataset still needs the owner's word.
+- **Canada Post stays in federal transport money** (2026-12-25): the sector map puts it there, it is in the federal total on the Transportation page, and the page says so.
 - **Held data** (2026-12-25): Elections Ontario, Metrolinx, the TTC and Ontario Health ask for written consent in their terms. Their data is fetched for local analysis, and nothing of it is published until the consent is recorded in `consents.yaml`. Requests are drafted later.
-- **Federal lobbying files** (2026-12-25): the owner saves the four files by hand, because the site stops the spiders and the browser step.
+- **Federal lobbying files** (2026-12-25): the owner saves the four files by hand, because the site stops the spiders and the browser step. Saved and loaded the same day.
 - **In scope**: political donations, lobbying registries, the federal ethics registry, and Ontario travel and hospitality expenses, for all three governments where they exist.
 
 **The site**
 - The name is **Canada Public Money Tracker**. It is an **independent, non-commercial** project (no ads, no paid use), and says so on every page.
 - **Each government has two pages** (2026-12-25): what it spends, and its finances. The federal page had grown too long.
 - A maple leaf marks the site; the flags of Canada and Ontario identify their governments; every page shares one preview image.
-- The site is **deployed on Render** as a static site (https://public-money-tracker.onrender.com) and redeploys on every push to `main` that changes `web/`.
+- The site is **deployed on Render** as a static site (https://public-money-tracker.onrender.com) and redeploys on every push to `main` that changes `web/`. Since 2026-12-26 the service is linked to `render.yaml` as a Blueprint: a change to that file on `main` changes the live service. It applied the headers that let pages on other sites read the data files.
+- **Working notes stay local** (2026-12-26): the sessions' folder of findings, one-off scripts and logs is at `scratch/`, git-ignored. `scratch/README.md` lists what is worth using again. It holds held data, so none of it is ever committed.
 - Every page links to the public repository and **welcomes contributions** (`CONTRIBUTING.md`, `AGENTS.md`).
 - The site is **easy for programs to read**: `llms.txt`, a data catalogue, published schemas and a Markdown summary per page, split by section where it is long. `llms-full.txt` is a short overview (2026-12-25), and `docs/data-access.md` explains the files. The "worth a closer look" summary **names the top items** of each signal, each under its rule and its ordinary reason.
 
@@ -64,12 +66,10 @@ All on 2026-12-24 unless a date is given. The reasons and the full record are in
 - [ ] **Highland Creek award** ($605,322,700, October 2026): keep or exclude until confirmed? And ask supplychain@toronto.ca about the three amounts that look like missing decimal points.
 - [ ] **Flag of Toronto**: the City's terms conflict (`web/src/lib/assets/flags/README.md`). Ask protocol@toronto.ca, or decide to show it under the City's public page, which asks for permission only for commercial uses.
 - [ ] **Flag beside the federal page heading**: keep it, or limit flags to the navigation and cards? On phones it sits close to the words "Government of Canada".
-- [ ] **Render headers**: add `Access-Control-Allow-Origin: *` for `/data/*`, `/schema/*`, `/summaries/*`, `/llms.txt` and `/llms-full.txt` in the Render dashboard (public-money-tracker, Headers), or apply `render.yaml` as a Blueprint. Until then other sites' browser tools cannot fetch the data files; scripts can.
 - [ ] **Still undecided from earlier**: thresholds of the signals (25% and $50 million; single bid 50%); the default order of "Over plan"; Ontario's headline total (audited accounts or the Financial Accountability Office); whether to make the CI jobs required checks.
-- [ ] **Canada Post in federal transport money**: the sector map puts it there ($1.39B paid in 2025-26), so it is in the federal total on the Transportation page, which says so. Keep, or move it to another sector?
 - [ ] **Terms of use**: ten sources limit reuse, ask for permission or state no terms (table at the end of `ACCESS_LOG.md`). Owner decided on 2026-12-24 to keep showing them as they are and that the site is and stays non-commercial (no ads, no paid use), which several of those terms require. Still open: whether to write to the Canadian Institute for Health Information (copyright@cihi.ca) and the Library of Parliament for permission.
 - [ ] **Which new sources to add** (see the last section).
-- [ ] **Federal lobbying files**: save the four files by hand (`uv run python pipeline.py by_hand` says from where and to where), then run `ingest`. Compare the first load with the two data dictionaries: the loader has only seen made-up files.
+- [ ] **Licence of the federal lobbying registry**: it is not in the saved files, and the site refuses our requests. Open https://lobbycanada.gc.ca/en/open-data/open-data-licence-agreement/ in a browser and put what it asks in `LICENCES` in `export/sources.py`, before a page shows the data.
 - [ ] **Requests for consent** to Elections Ontario, Metrolinx, the TTC and Ontario Health: draft and send them. What each has to cover is in `CONSENT_NEEDED` in `export/sources.py`, and whom to write to in `ACCESS_LOG.md`. For each that agrees: a record in `consents.yaml`, then `held: false` in `sources.yaml`.
 - [ ] **Held TTC files still missing**: 54 board papers of 2015 to 2017 and 78 chief executive's reports. `uv run scrapy crawl reports -a only=ttc_board,ttc_ceo_reports` goes on where it stopped (about half an hour).
 - [ ] **Metrolinx's cost table per project** (every quarter since 2018) and the TTC's table of large projects are in PDFs, some as pictures. Write a loader into schema `held` once Metrolinx or the TTC is likely to agree.
@@ -85,6 +85,7 @@ Nothing to build until the publisher changes something or answers a request. Con
 - [ ] Two Ontario 2016-17 Estimates pages (HTTP 403).
 - [ ] Ontario ministry revenue for 2014-15 and 2015-16 (not published as data).
 - [ ] Auditor General of Canada reports before 2022 (old site gone).
+- [ ] **Upgrade Pillow** when a fixed version is published (Dependabot alert 1, medium: a whole-number division that overflows in its `ImageMath` module can crash the program). Every version up to the one in `uv.lock` is affected and no fix is out, so Dependabot opened no pull request. This project never uses `ImageMath`: Pillow only turns pages of scanned PDFs into JPEGs (`page_image` in `analysis/text.py`). Then: `uv lock --upgrade-package pillow`.
 
 ## Not yet built
 
@@ -92,16 +93,21 @@ Nothing to build until the publisher changes something or answers a request. Con
 
 - [ ] **One list in `sources.yaml` still needs a new line** when a report comes out: Toronto's variance reports, because the meeting system that lists them refuses scripts. Sessions, Public Accounts, Ontario budgets and ola.org pages are now found from the publishers' own lists. So do Finance Canada's Fiscal Reference Tables each November (`fiscal_reference_tables`) and the federal Main Estimates each spring (`main_estimates_...`).
 - [ ] Monthly run with Windows Task Scheduler (none is set up).
+- [ ] The federal lobbying files are renewed weekly, and only by hand here: save them again (`uv run python pipeline.py by_hand`) before each refresh that should have them.
 
 ### Pull and load
 
 - [ ] **A loader for the March issues of the Fiscal Monitor** (PDFs, saved by `reports`): the federal accounts line by line before the year is closed, so that the federal pages can show which lines of spending and revenue make up the difference to the audited accounts. Today that is worked out for the totals only.
-- [ ] Money that clients say they got from governments, in the federal lobbying registry: once its file is at hand and its columns are known.
+- [ ] Files of the federal lobbying registry that are not loaded, in order of worth. Their columns are known now:
+  1. `Registration_BeneficiariesExport`: the parent company, subsidiaries and coalition members of a client, which would put one group's registrations together. Leave out the addresses, and the persons with a direct interest.
+  2. The descriptions in `Registration_SubjectMatterDetailsExport` and `Communication_SubjectMatterDetailsExport`: what the lobbying is about, in the lobbyist's words. The first would fill `goal` in `core.lobbying_registrations`. Free text can name people.
+  3. `Registration_PublicOfficeExport`, with the two lists of lobbyists: public offices they held before. Personal, so only ever counted, by institution.
+  4. `Registration_CommunicationTechniquesExport`: how a lobbyist means to make contact. Of little use.
 - [ ] Ontario municipal returns: the provincial summaries (276 files) and Toronto workbooks (17) are saved, not read. They repeat the yearly files, which are loaded for every municipality from 2009 (`raw.fir_municipalities`, 11 schedules).
 
 ### Loaded but not on the site
 
-- [ ] Lobbying of the federal government, once its files are loaded: registrations and contacts by institution, client and subject. The queries `export/queries/lobbying_*.sql` take the level; the rules on names are in `DESIGN.md`, section 3.5.
+- [ ] **Lobbying of the federal government**: loaded and checked on 2026-12-26 (registrations, institutions, subjects, contacts and whose money clients say they get), and on no page yet. The queries `export/queries/lobbying_*.sql` take the level. Before a page shows it: the licence (above); members named only if they are in the list of members, as names are typed by hand; clients through `export/private.py`, as some are people; institutions from the registry's own list, as those typed by hand can hold a name. The rules are in `DESIGN.md`, section 3.5, and the limits in `ACCESS_LOG.md`.
 - [ ] From the official APIs (`ingest/apis.py`): declared conflicts of interest (never the reasons given).
 - [ ] Toronto's section 37 contributions: 1,435 of them with ward, date and value, $1.6 billion since 1984 (`raw.toronto_section_37`).
 - [ ] Finances beyond spending (`core.finances`, `core.counts`, `core.attendance`; described in `export/sources.py`, queries `export/queries/finances_*.sql`), in order of value: federal debt and interest since 1966-67 and Ontario's since 1990-91; what tax breaks cost; taxes owed, written off and lost; all governments together (revenue, cost, debt); Toronto's property tax by class, debt and reserves; school boards' budgets against spending; Crown corporations; Ontario's revenue by source; council attendance; the plan by type of spending beside what was spent.

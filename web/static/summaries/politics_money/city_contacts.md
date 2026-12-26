@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/money-in-politics/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/politics_money.md
 - Data (JSON): `city_contacts` in https://public-money-tracker.onrender.com/data/politics_money.json
-- Loaded from the publishers: 2026-12-25T19:41:50Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 
 ## Before you use these figures
 
@@ -41,7 +41,7 @@ Newest 11 of 14 periods.
 | 2024 | 2,333 | 3,439 | 2,119 | 243 |
 | 2025 | 1,595 | 2,261 | 1,844 | 299 |
 
-Source: [City of Toronto, lobbyist registry](https://open.toronto.ca/dataset/lobbyist-registry/), covers 2010 to 2026, data as of 2025-12-31. As lobbyists reported it. One office-holder contacted on one day about one registration counts once, however many lobbyists took part; the registrar's yearly reports count each lobbyist, so their numbers are higher. E-mails count like meetings. A contact does not show what was said, or what came of it. Lobbying is legal, and reporting it is what the rules ask for. Before 2012 many contacts have no date, so earlier years are left out.
+Source: [City of Toronto, lobbyist registry](https://open.toronto.ca/dataset/lobbyist-registry/), covers 2009 to 2026, data as of 2025-12-31. As lobbyists reported it. One office-holder contacted on one day about one registration counts once, however many lobbyists took part; the registrar's yearly reports count each lobbyist, so their numbers are higher. E-mails count like meetings. A contact does not show what was said, or what came of it. Lobbying is legal, and reporting it is what the rules ask for. Before 2012 many contacts have no date, so earlier years are left out.
 
 What a contact shows: That a lobbyist wrote to, called or met an office-holder about a registered subject. Not what was said, or that anything followed. Lobbying is legal, and those who do it must report it within days.
 

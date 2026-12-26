@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/money-in-politics/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/politics_money.md
 - Data (JSON): `city_subjects` in https://public-money-tracker.onrender.com/data/politics_money.json
-- Loaded from the publishers: 2026-12-25T19:41:50Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 
 ## Before you use these figures
 
@@ -45,7 +45,7 @@ Period: 2025.
 | Attractions / Tourism | 226 |
 | Grants / Funding | 226 |
 
-Source: [City of Toronto, lobbyist registry](https://open.toronto.ca/dataset/lobbyist-registry/), covers 2010 to 2026, data as of 2025-12-31. As lobbyists reported it. One office-holder contacted on one day about one registration counts once, however many lobbyists took part; the registrar's yearly reports count each lobbyist, so their numbers are higher. E-mails count like meetings. A contact does not show what was said, or what came of it. Lobbying is legal, and reporting it is what the rules ask for. A registration can have up to three subjects, and its contacts count under each: never add the bars.
+Source: [City of Toronto, lobbyist registry](https://open.toronto.ca/dataset/lobbyist-registry/), covers 2009 to 2026, data as of 2025-12-31. As lobbyists reported it. One office-holder contacted on one day about one registration counts once, however many lobbyists took part; the registrar's yearly reports count each lobbyist, so their numbers are higher. E-mails count like meetings. A contact does not show what was said, or what came of it. Lobbying is legal, and reporting it is what the rules ask for. A registration can have up to three subjects, and its contacts count under each: never add the bars.
 
 ## Licences
 

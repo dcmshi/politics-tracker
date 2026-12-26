@@ -8,6 +8,8 @@ canada_open_data,gc_infobase,32,187484988,32,
 canada_open_data,grants,2,2458294668,2,
 canada_open_data,hospitality_expenses,2,28999477,2,
 canada_open_data,infrastructure_projects,2,13943104,2,
+canada_open_data,lobbying_communications,2,26230824,2,
+canada_open_data,lobbying_registrations,2,87035957,2,
 canada_open_data,main_estimates_2022_23,2,63700,2,
 canada_open_data,main_estimates_2023_24,2,71504,2,
 canada_open_data,main_estimates_2024_25,2,71550,2,
@@ -98,6 +100,8 @@ reports,federal_major_transfers,1,142231,1,
 reports,federal_tax_expenditures,6,1794334,6,
 reports,federal_transit_allocations,2,72737,2,
 reports,fiscal_monitor,320,119664100,320,
+reports,metrolinx_board,110,448235816,110,yes
+reports,metrolinx_reports,45,149189867,45,yes
 reports,mp_salaries,1,1188615,1,
 reports,mpp_salary_statute,2,232916,2,
 reports,ola_bills,4021,683264731,4021,
@@ -107,6 +111,7 @@ reports,ola_members,431,51669629,431,
 reports,ola_votes,2537,308540098,2537,
 reports,ontario_budget,21,132048674,21,
 reports,ontario_estimates,534,70534725,534,
+reports,ontario_health_emergency,1,253569,1,yes
 reports,ontario_quarterly_finances,20,3001508,20,
 reports,parlinfo,4,133608028,4,
 reports,public_accounts_canada,12,67661560,12,
@@ -114,6 +119,11 @@ reports,toronto_auditor_general,712,292784553,712,
 reports,toronto_council_remuneration,38,21214012,38,
 reports,toronto_transit_reports,6,14184981,6,
 reports,toronto_variance_reports,53,72084856,53,
+reports,ttc_annual_reports,14,160103721,14,yes
+reports,ttc_board,208,202459290,208,yes
+reports,ttc_ceo_reports,24,44446326,24,yes
+reports,ttc_operating_statistics,35,1586385,35,yes
+reports,ttc_plans_and_ridership,22,10790862,22,yes
 senate_expenses,contracts,30,727407,30,
 senate_expenses,details,4973,65781437,4973,
 senate_expenses,summary,180,11386583,180,

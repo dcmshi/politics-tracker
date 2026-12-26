@@ -115,7 +115,7 @@ The figures belong to their publishers, each under its own terms. Most are under
 
 ## Limits
 
-- **Web pages on other sites cannot read the files yet.** The host does not send the header that lets a browser do so (`Access-Control-Allow-Origin`). It is set in [`render.yaml`](../render.yaml) and waits to be applied. Scripts, notebooks and command-line tools are not affected.
+- Web pages on other sites can read everything under `/data/`, `/schema/` and `/summaries/`, and both `llms` files: the host sends `Access-Control-Allow-Origin: *` with them ([`render.yaml`](../render.yaml)). It does not for the site's own pages.
 - There is no query service: files are whole. Take the smallest one that holds what you need. Sizes are in the catalogue.
 - Addresses can change when a page is split or renamed. The catalogue, `llms.txt` and the sitemap always have the present ones. A breaking change to the shape of a file raises `meta.schema_version`.
 - Files change when the data is loaded again. Keep a copy of what you quote.

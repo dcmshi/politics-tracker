@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/about/
 - Data (JSON): https://public-money-tracker.onrender.com/data/about.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/about.schema.json
-- Loaded from the publishers: 2026-12-25T19:41:50Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 - Data through: 2026-12-24. Each section gives its own date.
 
 ## Before you use these figures
@@ -25,7 +25,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 This page is long, so each section has a file of its own.
 
 - [Ways of counting](https://public-money-tracker.onrender.com/summaries/about/counting.md)
-- [Sources: Federal](https://public-money-tracker.onrender.com/summaries/about/sources_federal.md): 49 listed.
+- [Sources: Federal](https://public-money-tracker.onrender.com/summaries/about/sources_federal.md): 54 listed.
 - [Sources: Ontario](https://public-money-tracker.onrender.com/summaries/about/sources_ontario.md): 33 listed.
 - [Sources: Toronto](https://public-money-tracker.onrender.com/summaries/about/sources_toronto.md): 35 listed.
 - [Sources: All governments](https://public-money-tracker.onrender.com/summaries/about/sources_all.md): 15 listed.

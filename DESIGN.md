@@ -131,7 +131,7 @@ Put in scope by the owner on 2026-12-24, for all three governments. Checked onli
 | Elections Canada, contributions | Parties, riding associations, candidates, leadership and nomination contestants, 1993 on | Per contribution; weekly update | CSV (7 zip files, 330 MB) | In |
 | Elections Ontario, contributions | The same for Ontario, 2014 on, for donors above $100 | Per contribution; nightly | CSV (zip) | Held (2026-12-25): loaded for analysis, not published until it consents in writing |
 | Toronto campaign contributions | Candidates for council and school boards in the 2018 election, and advertisers | Per contribution | Zip of workbooks | In, by the browser step |
-| Federal lobbying registry | Registrations since 1996; contacts with officials since 2008 | Per registration and contact; weekly | CSV (zip) | Its firewall stops the browser step too: saved by hand by the owner (2026-12-25), not saved yet |
+| Federal lobbying registry | Registrations since 1996; contacts with officials since 2008 | Per registration and contact; weekly | CSV (zip) | Its firewall stops the browser step too: saved by hand by the owner and loaded (2026-12-25). On no page yet |
 | Ontario lobbyists registry | Active registrations: client, subjects, goals, ministries and members named | Per registration | Search form | In, first reading under way |
 | Toronto lobbyist registry | Registrations since 2008, and every contact with an office-holder: date, office, title, how | Daily | XML (zip) | In, by the browser step |
 | Federal ethics registry | Gifts, sponsored travel, recusals, orders, penalties, assets and debts | Per declaration | Search pages | In |
@@ -381,13 +381,14 @@ What the owner has decided, so that the code and the site can be read against it
 - **No one-offs**: every part of the site is clean and extendable. New figures, charts and pages go through the shared registries and components.
 - **Small public data is committed** with the code: the exported aggregates and the inventory of source files.
 - **Spiders obey robots.txt** and each site's delays. A real browser fetches a blocked file only for a dataset the owner has approved (`browser: true` in `sources.yaml`).
+- **Working notes stay local** (2026-12-26): findings, one-off scripts, logs and screenshots are kept in `scratch/` for later use, and git ignores it. It holds held data, so nothing in it is committed or published. A script worth sharing is built into the shared structure instead.
 
 ### Sources
 
 | Decision | Detail |
 |---|---|
 | Browser fetching approved | Toronto open data files under the portal's blocked path (operating and capital budgets, community grants, consulting, councillor office expenses, development charge revenues, the City's provincial return); the federal infrastructure project list; CanadaBuys award notices and contract history. **2026-12-25**: Toronto's lobbyist registry (2) and 2018 campaign contributions (2), Toronto's paramedic files (8), the TTC's ridership since 1985 (1), and the federal Community-Building Fund's file and two pages on what federal transit funds give each city |
-| Federal lobbying files (2026-12-25) | The owner saves the four files by hand, because the site's check for robots stopped the browser step too and we do not try to get around one. `by_hand: true` in `sources.yaml` marks such a dataset, and `pipeline.py by_hand` says what to save and records it |
+| Federal lobbying files (2026-12-25) | The owner saves the four files by hand, because the site's check for robots stopped the browser step too and we do not try to get around one. `by_hand: true` in `sources.yaml` marks such a dataset, and `pipeline.py by_hand` says what to save and records it. **2026-12-26**: saved, loaded and checked against the Commissioner's data dictionaries. No page shows them yet (`TODO.md`) |
 | Put in scope | Political donations, lobbying registries, the federal ethics registry, Ontario travel and hospitality expenses (section 3.5) |
 | CanadaBuys kept | Raw tables, plus one section of its own on the Contracts page. Never added to the disclosed contracts. Valued standing offers stay in |
 | Restrictive or unclear terms | Keep showing the figures as they are (CIHI and the Library of Parliament included). The site is non-commercial, which several terms require |
@@ -422,7 +423,7 @@ What the owner has decided, so that the code and the site can be read against it
 |---|---|
 | Name and identity | "Canada Public Money Tracker"; a maple leaf mark; the flags of Canada and Ontario; one preview image for shared links. It must not look like a government site, and says it is independent and non-commercial |
 | Two pages for each government (2026-12-25) | What it spends, and its finances (revenue, debt, what is not collected, what it owns, staff), for all three alike. The rule is in `web/README.md` |
-| Hosting | Render static site, built from `web/`, redeployed on each push to `main` |
+| Hosting | Render static site, built from `web/`, redeployed on each push to `main`. **2026-12-26**: the service is linked to `render.yaml` as a Blueprint that syncs by itself, so its settings and headers are changed in that file, on `main`, and not in the dashboard. The headers let pages on other sites read the data files |
 | Open to contributions | Every page links to the repository; `CONTRIBUTING.md` for people, `AGENTS.md` for coding agents; issue and pull-request templates |
 | Open to programs | `llms.txt`, `llms-full.txt`, `data/index.json`, `schema/`, `summaries/`, a sitemap. **2026-12-25**: `llms-full.txt` no longer repeats every summary. It holds each page's finding, main figures and list of sections, up to 120 KB, and does not grow with the length of any list. A summary longer than 40 KB is split into a file for each section. The guide is `docs/data-access.md` |
 

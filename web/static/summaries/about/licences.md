@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/about/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/about.md
 - Data (JSON): `licences` in https://public-money-tracker.onrender.com/data/about.json
-- Loaded from the publishers: 2026-12-25T19:41:50Z
+- Loaded from the publishers: 2026-12-25T20:10:36Z
 
 ## Before you use these figures
 
@@ -44,5 +44,6 @@ What each publisher asks of anyone who repeats its figures, in short. Read its o
 | [Elections Canada, Important Notices](https://www.elections.ca/content.aspx?section=pri&document=index&lang=e) | Non-commercial reproduction is free if accurate, with the title and author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs permission. Open Canada lists the same files under the Open Government Licence – Canada. | — | Yes | 2026-12-24 |
 | [Conflict of Interest and Ethics Commissioner, Important Notices](https://www.ethicscanada.ca/en/important-notices) | Non-commercial copying is free if accurate, with the Commissioner's Office named as the source, and not shown as official or endorsed. Commercial redistribution needs written permission. | — | Yes | 2026-12-24 |
 | [© Office of the Integrity Commissioner of Ontario, no terms given](https://www.oico.on.ca/en/policies) | The office's sites carry this copyright notice. We found no terms of use on them. | — | Yes | 2026-12-24 |
+| [Commissioner of Lobbying of Canada, Open Data Licence Agreement](https://lobbycanada.gc.ca/en/open-data/open-data-licence-agreement/) | The Commissioner's own licence for open data, by which Open Canada lists the registry's files. Its text has not been read here: the site refuses our requests. | — | No | 2026-12-25 |
 | [Canada.ca Terms and Conditions](https://www.canada.ca/en/transparency/terms.html) | Non-commercial reproduction is free if accurate, with the complete title and the author named and a statement that it is a copy of the version at the linked address. Commercial reproduction needs written permission. | — | Yes | 2026-12-25 |
 | [Bank of Canada, Terms of Use](https://www.bankofcanada.ca/terms/) | Free to use, copy and pass on if the Bank is named as the source and changes are stated. No suggestion of endorsement. Content sold or in a paid service must say that it is free on the Bank's site. | Source: Bank of Canada. Yearly averages were worked out by this site. | Yes | 2026-12-25 |
