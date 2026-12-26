@@ -101,6 +101,55 @@ def test_growth_chart_matches_its_table(page):
     assert chart["headline"].startswith(f"{table['total_rows']:,} federal contracts at least doubled")
 
 
+# --- Programs of federal grants ------------------------------------------------------
+
+
+PROGRAMS = """
+    INSERT INTO core.grants (level, source, grant_id, organization, program, program_from, agreement_date, value) VALUES
+        ('federal', 'federal.grants', '1', 'Veterans', 'Pensions', 'description', '2022-05-01', 40e6),
+        ('federal', 'federal.grants', '2', 'Veterans', 'Pensions', NULL, '2023-05-01', 10e6),
+        ('federal', 'federal.grants', '3', 'Heritage', 'Festivals', 'description', '2022-05-01', 5e6),
+        ('federal', 'federal.grants', '4', 'Heritage', NULL, NULL, '2022-05-01', 70e6),
+        ('federal', 'federal.grants', '5', 'Heritage', NULL, NULL, '2012-05-01', 1e6)
+"""
+
+
+def test_programs_read_from_the_description_are_ranked_and_counted_apart(page):
+    contracts = page("contracts", CONTRACTS, PROGRAMS)
+    programs = contracts["grants_by_program"]
+    assert [(row["label"], row["value"]) for row in programs["rows"]] == [
+        ("Pensions", 50e6),
+        ("Festivals", 5e6),
+    ]
+    assert [tuple(row.values()) for row in programs["not_named"]] == [
+        ("Not filled in", 70e6, None, "1 agreement")
+    ]
+    (note,) = [row for row in contracts["notes"] if row["about"] == "grants_by_program"]
+    assert note["text"].startswith(
+        "For 2 agreements, worth $45 million, the department left the program blank and it was read from the description; "
+        "for 1 more, worth $70 million, the description names none."
+    )
+
+
+def test_the_caution_about_grants_counts_the_programs_of_every_year(page):
+    loaded = "INSERT INTO core.load_log VALUES ('federal.grants', 'core.grants', 5, TIMESTAMP '2025-06-01')"
+    (source,) = [
+        row for row in page("about", PROGRAMS, loaded)["sources"] if row["source"] == "federal.grants"
+    ]
+    assert "for 2 more, worth $71 million, the description names none" in source["caveat"]
+
+
+def test_nothing_is_said_of_descriptions_when_every_program_was_filled_in(page):
+    contracts = page(
+        "contracts",
+        CONTRACTS,
+        """INSERT INTO core.grants (level, source, grant_id, organization, program, agreement_date, value)
+           VALUES ('federal', 'federal.grants', '1', 'Veterans', 'Pensions', '2022-05-01', 40e6)""",
+    )
+    assert "not_named" not in contracts["grants_by_program"]
+    assert not [row for row in contracts["notes"] if row["about"] == "grants_by_program"]
+
+
 # --- The central buying department's own list ----------------------------------------
 
 # The day of the newest load, up to which records count.

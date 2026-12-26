@@ -22,6 +22,8 @@
 #   browser: true to have the "browser" step fetch the files robots.txt keeps
 #            from the spider. Set it only when the owner has approved that;
 #            without it such files are only listed in data/raw/_blocked/
+#   by_hand: true, with robots_blocked, if the site stops the browser step as well and the
+#            owner saves the files: `pipeline.py by_hand` says which, and where to put them
 canada_open_data:
   base: https://open.canada.ca/data
   datasets:
@@ -72,10 +74,10 @@ canada_open_data:
     # before it can read that.
     - {name: infrastructure_projects, id: beee0771-dab9-4be8-9b80-f8e8b3fdfd9d, formats: [CSV], robots_blocked: true, browser: true}
     # Lobbying registry. robots.txt of lobbycanada.gc.ca allows the files, but its
-    # firewall answers every script with HTTP 403. The browser step fetches them
-    # (approved by the owner on 2026-12-25; see ACCESS_LOG.md).
-    - {name: lobbying_registrations, id: 70ef2117-1095-4d77-80eb-b87f2bada2a4, formats: [CSV, XLS], robots_blocked: true, browser: true}
-    - {name: lobbying_communications, id: a34eb330-7136-4f5e-9f5f-3ba41df58b06, formats: [CSV, XLS], robots_blocked: true, browser: true}
+    # firewall answers every script with HTTP 403, and the browser step with a check for
+    # robots. The owner saves them by hand (decided on 2026-12-25; see ACCESS_LOG.md).
+    - {name: lobbying_registrations, id: 70ef2117-1095-4d77-80eb-b87f2bada2a4, formats: [CSV, XLS], robots_blocked: true, by_hand: true}
+    - {name: lobbying_communications, id: a34eb330-7136-4f5e-9f5f-3ba41df58b06, formats: [CSV, XLS], robots_blocked: true, by_hand: true}
     # Federal money for local infrastructure (the old Gas Tax Fund) by municipality. The
     # files are under /alt-format/, which robots.txt forbids. The pages with what each
     # province and city gets are under `reports` (federal_transit_allocations).
@@ -500,15 +502,16 @@ reports:
       skip: 'Derailment|Mandate_?-?Letter|MTOLetter|ALOD|Safety_Performance'
       name_parts: 1
     # What its board was told each quarter about projects, trains, riders and money. Letters from
-    # the public are left out.
+    # the public are left out, and so are the picture shows on progress (20 to 40 MB each), which
+    # the written report on the same projects goes with.
     - name: metrolinx_board
       held: true
       immutable: true
       start: https://www.metrolinx.com/en/about-us/the-board/board-meetings
       rewrite: ['^https://metrolinx\.com/', 'https://www.metrolinx.com/']
       follow: '/en/about-us/the-board/board-meetings/meeting-20\d\d-\d\d-\d\d$'
-      files: '//assets\.metrolinx\.com/.*(Capital_|CPG_|Progress|Operations|Ridership|Financ|Budget|Business_?Plan|KPI|Procure|Contract|Auditor).*\.pdf'
-      skip: 'Letters?_|Letter-|Minutes|Agenda|Marketing|_Comm|PRESTO'
+      files: '//assets\.metrolinx\.com/.*(Capital_|CPG_|Operations|Ridership|Financ|Budget|Business_?Plan|KPI|Procure|Contract|Auditor).*\.pdf'
+      skip: 'Letters?_|Letter-|Minutes|Agenda|Marketing|_Comm|PRESTO|Progress'
     # TTC: the chief executive's monthly reports, 2019 on.
     - name: ttc_ceo_reports
       held: true
@@ -537,7 +540,7 @@ reports:
     - name: ttc_operating_statistics
       held: true
       start: https://www.ttc.ca/transparency-and-accountability/Operating-Statistics
-      follow: '/Operating-Statistics/operating-statistics-+20\d\d$'
+      follow: '/Operating-Statistics/[Oo]perating-[Ss]tatistics-+20\d\d$'
       files: '/Operating-Statistics/operating-statistics-+20\d\d/[^/]*(Conventional|Wheel-Trans|Boardings|Glance|Key-Facts)[^/]*$'
       name_parts: 2
     # What the TTC's board was given about budgets, projects and purchases. The site has its
@@ -549,7 +552,7 @@ reports:
       start: https://www.ttc.ca/sitemap-1.xml
       follow: '/All-public-meetings/(board|budget-committee)/20(1[5-9]|2\d)/[^/]+$'
       files: '//cdn\.ttc\.ca/.*/20(1[4-9]|2\d)/.*(Budget|Financial|Major_?Project|Capital|Investment_?Plan|Procurement|/\d*_?PA_|Purchase_?Order|Contract_(Award|Amend|Ext)|Re-?Baselin|Capacity_(Req|Enh)|Cost)[^/]*\.pdf(\?|$)'
-      skip: 'Decision|Minutes|Agenda|Notice|Presentation|Pension|CEO|Chief_?Executive|Collective|Litigation'
+      skip: 'Decision|_dec\.|_deci\.|_des\.|/20[5-9]\d_\d+_|Minutes|Agenda|Notice|NoM_|Letter|Correspondence|Appointment|Property_Tax|Presentation|Pension|CEO|Chief_?Executive|Collective|Litigation'
       name_parts: 1
     # Ontario Health: how long patients wait in each emergency department, as a web page. Waits for
     # surgery and scans are in a search tool only, with no page or file to save.

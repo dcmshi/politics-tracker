@@ -311,10 +311,11 @@ PERIOD_NOTES = {
 
 @dataclass(frozen=True)
 class BalanceGap:
-    """Two counts of what one government took in less what it spent, and why they differ."""
+    """Two counts of what one government took in and spent, and why they differ."""
 
     other: str  # the way of counting set against the final accounts: a key of BASES
-    why: str
+    why: str  # the results (revenue less spending) differ
+    why_spending: str  # the spending totals differ
     source: tuple[str, str]
 
 
@@ -326,6 +327,8 @@ BALANCE_GAPS = {
         "The monthly accounts to March are not final. More is recorded once the year is over: tax found owing when returns are assessed, and new "
         "values for claims and other things the government owes or owns. The finance ministry says so in the March issue, and that the "
         "deficit can grow or shrink by it.",
+        "The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the "
+        "government owes or owns, are only in the final accounts. The finance ministry says so in the March issue.",
         (
             "Department of Finance Canada, The Fiscal Monitor, March 2026",
             "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html",
@@ -336,6 +339,8 @@ BALANCE_GAPS = {
         "The ministries' statements cover the ministries alone. They leave out what hospitals, school boards and colleges take in themselves, "
         "and part of what the Province's businesses and agencies bring in, while the grants to those bodies are in. So revenue less spending in them "
         "is not Ontario's deficit.",
+        "The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those "
+        "bodies spend out of money they take in themselves.",
         (
             "Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules",
             "https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules",

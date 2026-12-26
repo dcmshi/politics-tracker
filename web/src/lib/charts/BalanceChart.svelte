@@ -1,4 +1,4 @@
-<!-- Revenue minus spending, one column a year around zero. Every column is from one count; the final result of a year is in its hover text and the table. -->
+<!-- Revenue minus spending, one column a year around zero. Every column is from one count; what the final accounts say of a year is in its hover text and the table. -->
 <script lang="ts">
 	import type { Column } from '#lib/components/DataTable.svelte';
 	import type { BalanceData, BalanceRow } from '#lib/data/types.ts';
@@ -16,7 +16,7 @@
 			key: r.fiscal_year,
 			value: r.balance,
 			tick: i % 4 === 0 && rows.length - i > 3 ? r.fiscal_year : r === rows.at(-1) ? r.fiscal_year : '',
-			tip: `${r.fiscal_year}${r.partial_label ? ` (${r.partial_label})` : ''}\n${fmt.cadCompact(r.balance)}: revenue ${fmt.cadCompact(r.revenue)}, spending ${fmt.cadCompact(r.spending)}${r.final_balance === null ? '' : `\nIn the final accounts: ${fmt.cadCompact(r.final_balance)}`}`,
+			tip: `${r.fiscal_year}${r.partial_label ? ` (${r.partial_label})` : ''}\n${fmt.cadCompact(r.balance)}: revenue ${fmt.cadCompact(r.revenue)}, spending ${fmt.cadCompact(r.spending)}${r.final_balance === null ? '' : `\nIn the final accounts: ${fmt.cadCompact(r.final_balance)}, spending ${fmt.cadCompact(r.final_spending)}`}`,
 			tone: r === full.at(-1) ? 'mark' : 'plain',
 			partial: !!r.partial_label,
 			label: r === full.at(-1) || r.balance === lowest ? fmt.cadCompact(r.balance) : undefined
@@ -28,7 +28,8 @@
 		{ key: 'revenue', label: 'Revenue', format: 'cad' },
 		{ key: 'spending', label: 'Spending', format: 'cad' },
 		{ key: 'balance', label: 'Revenue minus spending', format: 'cad' },
-		{ key: 'final_balance', label: 'In the final accounts', format: 'cad' },
+		{ key: 'final_spending', label: 'Spending in the final accounts', format: 'cad' },
+		{ key: 'final_balance', label: 'Result in the final accounts', format: 'cad' },
 		{ key: 'partial_label', label: 'Part year' }
 	];
 </script>

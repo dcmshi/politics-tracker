@@ -18,6 +18,7 @@ from export.config import (
     FINAL_ACCOUNTS,
     GOVERNMENTS,
     LEVELS,
+    PERIOD_NOTES,
     REVENUE_KINDS,
 )
 from export.headlines import lower_first
@@ -134,14 +135,15 @@ def difference(db, level, about, here, start=None, sector=None, shown=None):
 
     ``here`` is the way used by the block ``about``. ``start`` picks a year; a way without that year
     is left out, or gives its newest when none is picked. ``shown`` is (amount, total) when the block
-    prints its own figure for the sector.
+    prints its own figure for the sector. Totals also say what takes the headline's count to the
+    final accounts, when both are among them.
     """
     government = GOVERNMENTS[level]
     ways = government.ways
     if sector:
         # Ways that sort the money, and the headline's for the one thing it does set apart.
         ways = tuple(dict.fromkeys([ways[0], government.sectors_by, explorer_basis(level)]))
-    rows = []
+    rows, printed = [], {}
     for basis in dict.fromkeys([here, *ways]):
         years = by_sector(db, basis, level) if sector else totals(db, basis, level)
         year = start or max(years, default=None)
@@ -153,13 +155,20 @@ def difference(db, level, about, here, start=None, sector=None, shown=None):
                 rows.append(counted_row(basis, year, amount, sum(years[year].values()), basis == here))
         elif year in years:
             rows.append(counted_row(basis, year, years[year], None, basis == here))
+            printed[basis] = year
     if len(rows) < 2 or not rows[0]["here"]:
         return None
     topic = {None: "in total", DEBT: "on interest"}.get(sector) or f"on {lower_first(sector)}"
-    return {"about": about, "level": level, "subject": f"{government.name} spending {topic}", "rows": rows}
+    return {
+        "about": about,
+        "level": level,
+        "subject": f"{government.name} spending {topic}",
+        "rows": rows,
+        **spending_steps(db, level, printed),
+    }
 
 
-# --- Why two results of one year differ --------------------------------------------
+# --- Why two results, or two spending totals, of one year differ -------------------
 
 PROGRAMS, INTEREST = "Program spending", "Interest on debt"
 
@@ -225,12 +234,62 @@ def result_changes(db, level):
     return found
 
 
+def all_result_changes(db):
+    """{level: result_changes}. Use db.once(...)."""
+    return {level: result_changes(db, level) for level in BALANCE_GAPS}
+
+
+def corrected_later(level, start):
+    """Whether the final accounts of a year were corrected afterwards, so that part of a change is that correction."""
+    notes = PERIOD_NOTES.get(BASES[FINAL_ACCOUNTS].source, ())
+    return any(note.level in (None, level) and note.first <= start <= note.last for note in notes)
+
+
+def step_label(part, amount):
+    """A step from one result to another in words that say which way it went. Spending is taken off a result, so a step
+    below zero is more spending: 'Program spending' beside a minus would read as less."""
+    return f"{'More' if amount < 0 else 'Less'} {lower_first(part)}" if part in (PROGRAMS, INTEREST) else part
+
+
+def steps(before, after, parts, note=None):
+    """From one figure to another by {part: dollars}. ``note`` says how to read the signs, where the labels do not."""
+    return {
+        "from": cad(before),
+        "to": cad(after),
+        "parts": [
+            {"label": part, "amount": cad(amount)}
+            for part, amount in sorted(parts.items(), key=lambda item: (-abs(item[1]), item[0]))
+            if abs(amount) >= 1e6
+        ],
+        "note": note,
+    }
+
+
+def spending_steps(db, level, printed):
+    """What takes a government's spending from the count beside its final accounts (BALANCE_GAPS) to those, and why.
+
+    ``printed`` is {basis: year} of the totals a reader sees. Empty unless both are there for one year, or when the
+    final accounts of that year were corrected later: the reason would not be the whole one.
+    """
+    gap = BALANCE_GAPS.get(level)
+    start = printed.get(FINAL_ACCOUNTS)
+    if not gap or not start or printed.get(gap.other) != start or corrected_later(level, start):
+        return {}
+    changes = db.once(all_result_changes)[level].get(start)
+    if not changes:
+        return {}
+    # A result falls by what is spent, so the signs turn.
+    parts = {step_label(part, changes[2][part]): -changes[2][part] for part in (PROGRAMS, INTEREST)}
+    before, after = (totals(db, basis, level)[start] for basis in (gap.other, FINAL_ACCOUNTS))
+    return {"steps": steps(before, after, parts), "why": gap.why_spending, **cited(gap.source)}
+
+
 def result_difference(db, level, about, here):
     """A government's result of the newest year by both counts, and what takes one to the other.
 
     ``here`` is the way used by the block ``about``. None when only one count is loaded.
     """
-    changes = result_changes(db, level)
+    changes = db.once(all_result_changes).get(level)
     if not changes:
         return None
     start = max(changes)
@@ -243,15 +302,12 @@ def result_difference(db, level, about, here):
         "level": level,
         "subject": f"{GOVERNMENTS[level].name} revenue less spending",
         "rows": sorted(rows, key=lambda row: not row["here"]),
-        "steps": {
-            "from": cad(before),
-            "to": cad(after),
-            "parts": [
-                {"label": part, "amount": cad(amount)}
-                for part, amount in sorted(parts.items(), key=lambda item: (-abs(item[1]), item[0]))
-                if abs(amount) >= 1e6
-            ],
-        },
+        "steps": steps(
+            before,
+            after,
+            {step_label(part, amount): amount for part, amount in parts.items()},
+            "Below zero makes the result worse.",
+        ),
         "why": gap.why,
         **cited(gap.source),
     }
@@ -284,11 +340,12 @@ def chart_in(section):
     return section if isinstance(section, dict) and "sources" in section else None
 
 
-def explain(db, page, blocks, by_purpose=()):
+def explain(db, page, blocks, by_purpose=(), headline=()):
     """A page's ``differences``: for each block that counts a government another way than its headline.
 
     ``blocks`` is {field of the page: governments it is about}. Those in ``by_purpose`` also compare
-    the sectors where the reader is most likely to meet another figure.
+    the sectors where the reader is most likely to meet another figure. Those in ``headline`` show the
+    headline's own count, and are set beside the others too.
     """
     found = []
     for about, levels in blocks.items():
@@ -299,7 +356,7 @@ def explain(db, page, blocks, by_purpose=()):
             here = next((basis for basis in used if basis in ways), None)
             if not here:
                 continue
-            if here != ways[0]:
+            if here != ways[0] or about in headline:
                 found.append(difference(db, level, about, here))
             if about in by_purpose:
                 found += [

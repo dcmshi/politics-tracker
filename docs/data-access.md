@@ -25,7 +25,7 @@ Every figure on the [site](https://public-money-tracker.onrender.com) can be rea
 - `null` means not published or not known. It is never zero.
 - `meta.generated_at` is when the data was loaded. `answer` is the page's finding in a sentence, and `stats` its main figures.
 - Every block names its `sources`. Each source has a `url`, the day it reaches (`as_of`), its limits (`caveat`) and how it counts money (`basis`).
-- `differences` sets a figure beside the same subject counted other ways. `notes` are cautions, each about the block named in `about`.
+- `differences` sets a figure beside the same subject counted other ways. Some have `steps`, the amounts that lead from a government's headline count to its final accounts, and `why`. `notes` are cautions, each about the block named in `about`.
 - A series is a list of `[first day of the period, value]`. A year of the federal and Ontario governments starts on April 1, a year of the City on January 1. An event of kind `break` marks a day on which the way of counting changed: do not work out a change across it.
 
 ## The catalogue

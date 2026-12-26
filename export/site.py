@@ -227,14 +227,15 @@ PAGES = {
             Section(
                 "federal_balance",
                 "Federal revenue minus spending",
-                "By the unaudited monthly accounts, before year-end changes; the last figure of each year is from the final accounts. Below zero "
+                "By the unaudited monthly accounts, before year-end changes; the last two figures of each year are from the final accounts. Below zero "
                 "is a deficit. Dollars of each year, not adjusted for inflation.",
                 columns=(
                     ("fiscal_year", "Year", "text"),
                     ("revenue", "Revenue", "cad"),
                     ("spending", "Spending", "cad"),
                     ("balance", "Revenue minus spending", "cad"),
-                    ("final_balance", "In the final accounts", "cad"),
+                    ("final_spending", "Spending in the final accounts", "cad"),
+                    ("final_balance", "Result in the final accounts", "cad"),
                     ("partial_label", "If not a full year", "text"),
                 ),
             ),

@@ -106,7 +106,11 @@ const difference = (about, level, amount) => ({
 	about,
 	level,
 	subject: `Sample ${level} spending`,
-	rows: [['spending', 1], ['costs', 1.05]].map(([label, factor], i) => ({ basis: basis(label), period_label: '2025-26', amount: round(amount * factor), share: null, here: !i }))
+	rows: [['spending', 1], ['costs', 1.05]].map(([label, factor], i) => ({ basis: basis(label), period_label: '2025-26', amount: round(amount * factor), share: null, here: !i })),
+	...(level === 'federal' && {
+		steps: { from: round(amount), to: round(amount * 1.05), parts: [{ label: 'More program spending', amount: round(amount * 1.05) - round(amount) }], note: null },
+		why: 'A made-up reason, to show the layout.'
+	})
 });
 const notes = [{ title: 'Sample note', text: 'A made-up caution, to show the layout.', about: null }];
 
@@ -254,7 +258,7 @@ write('overview', {
 	federal_balance: {
 		rows: YEARS.map((y) => {
 			const [revenue, spending] = [round(480e9 * growth(y) * between(0.93, 1.02), 1e8), round(500e9 * growth(y), 1e8)];
-			return { fiscal_year: `${y}-${String(y + 1).slice(2)}`, revenue, spending, balance: revenue - spending, final_balance: y === YEARS.at(-1) ? null : round(revenue - spending + between(-1.5e10, 1.5e10), 1e8), partial_label: null };
+			return { fiscal_year: `${y}-${String(y + 1).slice(2)}`, revenue, spending, balance: revenue - spending, final_spending: y === YEARS.at(-1) ? null : round(spending * 1.02, 1e8), final_balance: y === YEARS.at(-1) ? null : round(revenue - spending + between(-1.5e10, 1.5e10), 1e8), partial_label: null };
 		}),
 		sources: [SRC.fiscal]
 	},

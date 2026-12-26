@@ -2218,7 +2218,7 @@
 				},
 				"steps": {
 					"$ref": "#/definitions/ResultSteps",
-					"description": "For a result (revenue less spending) of one year: what takes one count to the other. The parts add up to the gap."
+					"description": "For a government's result (revenue less spending) or its spending in one year: what takes one count to its final accounts. The parts add up to the gap."
 				},
 				"why": {
 					"type": "string",
@@ -2299,16 +2299,24 @@
 						],
 						"additionalProperties": false
 					},
-					"description": "Largest first. Below zero makes the result worse: more was spent, or less came in."
+					"description": "Largest first."
+				},
+				"note": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "How to read the signs, e.g. \"Below zero makes the result worse.\" Null where the labels say it."
 				}
 			},
 			"required": [
 				"from",
 				"to",
-				"parts"
+				"parts",
+				"note"
 			],
 			"additionalProperties": false,
-			"description": "From one count of a government's result to another. Raw dollars."
+			"description": "From one count of a government's result, or of its spending, to another. Raw dollars."
 		},
 		"DataNote": {
 			"type": "object",

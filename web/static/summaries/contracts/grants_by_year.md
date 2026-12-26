@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/contracts.md
 - Data (JSON): `grants_by_year` in https://public-money-tracker.onrender.com/data/contracts.json
-- Loaded from the publishers: 2026-12-25T16:11:20Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 
 ## Before you use these figures
 
@@ -59,7 +59,7 @@ Dollars of each year, not adjusted for inflation. Newest 11 of 16 periods.
 | 2024 | $95,151,557 |
 | 2025 | $100,995,801 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. For 1,184 agreements, worth $27.2 billion, the department left the program blank and it was read from the description; for 120,864 more, worth $74.5 billion, the description names none. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 Source: [City of Toronto, community grants](https://open.toronto.ca/dataset/community-grants-allocations/), covers 2010 to 2025, data as of 2025-12-31. In 2019 the amounts for two school food charities look swapped at the source. Some records name no recipient: 28 grants, worth $87,826, with only a kind of recipient given. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap.
 

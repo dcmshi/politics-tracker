@@ -74,7 +74,9 @@ def level_page(db, level):
     }
     return {
         **page,
-        "differences": explain(db, page, dict.fromkeys(page, (level,)), by_purpose={"sector_share"})
+        "differences": explain(
+            db, page, dict.fromkeys(page, (level,)), by_purpose={"sector_share"}, headline={"annual_spending"}
+        )
         + interest_apart(db, level, page["spending_by_type"]),
         "notes": notes_about(db, level, page, general=True),
     }

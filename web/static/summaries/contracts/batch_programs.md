@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/contracts.md
 - Data (JSON): `batch_programs` in https://public-money-tracker.onrender.com/data/contracts.json
-- Loaded from the publishers: 2026-12-25T16:11:20Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 
 ## Before you use these figures
 
@@ -49,7 +49,7 @@ Counted as: the full value of agreements when signed.
 | (MGP) Memorial Grant Program for First Responders | Public Safety Canada | $26,400,000 | 2 | 2022-23, 2025-26 |
 | War Veterans Allowances and Civilian War Allowances | Veterans Affairs Canada | $24,637,627 | 7 | 2018-19 to 2022-23, 2024-25 to 2025-26 |
 | (ASFCP) The Assault-Style Firearms Compensation Program | Public Safety Canada | $22,108,989 | 3 | 2024-25 to 2025-26 |
-| Apprenticeship grants are intended to help apprentices enter, progress and complete their training in Red Seal trades. The two types of appr | Employment and Social Development Canada | $20,677,000 | 2 | 2025-26 |
+| Not stated | Employment and Social Development Canada | $21,204,000 | 3 | 2025-26 |
 | Canadian Forces Income Support | Veterans Affairs Canada | $17,701,889 | 7 | 2018-19 to 2022-23, 2024-25 to 2025-26 |
 | RCMP Survivor Income Plan | Royal Canadian Mounted Police | $16,925,950 | 26 | 2019-20 to 2025-26 |
 | SSHRC Paid Parental Leaves | Social Sciences and Humanities Research Council of Canada | $12,537,710 | 6 | 2018-19 to 2021-22, 2023-24 |
@@ -69,13 +69,12 @@ Counted as: the full value of agreements when signed.
 | Canadian Benefit for Parents of Young Victims of Crime (PYVC) | Employment and Social Development Canada | $1,071,050 | 2 | 2020-21, 2024-25 |
 | Treatment Allowances | Veterans Affairs Canada | $956,893 | 6 | 2019-20 to 2022-23, 2024-25 to 2025-26 |
 | Flying Accidents Compensation Regulations | Veterans Affairs Canada | $554,522 | 1 | 2018-19 |
-| The Canadian Benefit for Parents of Young Victims of Crime is a grant available to parents, and/or those legally responsible, who are taking | Employment and Social Development Canada | $527,000 | 1 | 2025-26 |
 | Assistance Fund | Veterans Affairs Canada | $450,968 | 7 | 2018-19 to 2022-23, 2024-25 to 2025-26 |
 | Veterans and Family Well-Being Fund | Veterans Affairs Canada | $444,804 | 2 | 2018-19 |
 | Treatment and related Allowances | Veterans Affairs Canada | $356,925 | 1 | 2018-19 |
 | Parents of Young Victims of Crime / Parents of Murdered or Missing Children | Employment and Social Development Canada | $349,200 | 1 | 2019-20 |
 | Family Caregiver Relief Benefit | Veterans Affairs Canada | $273,071 | 1 | 2018-19 |
-| Batch | Crown-Indigenous Relations and Northern Affairs Canada | $205,997 | 2 | 2018-19 to 2019-20 |
+| Not stated | Crown-Indigenous Relations and Northern Affairs Canada | $205,997 | 2 | 2018-19 to 2019-20 |
 | Paid Parental Leave - Scholarships and Fellowships Through SSHRC Grants | Social Sciences and Humanities Research Council of Canada | $187,520 | 1 | 2024-25 |
 | Assistance to Canadian Veterans - Overseas District | Veterans Affairs Canada | $181,604 | 7 | 2018-19 to 2022-23, 2024-25 to 2025-26 |
 | Grants and contributions in support of Indigenous Peoples’ and stakeholder participation in CER activities, including adjudication, engageme | Canada Energy Regulator | $42,800 | 2 | 2023-24 to 2024-25 |
@@ -84,7 +83,7 @@ Counted as: the full value of agreements when signed.
 | Research Partnerships | Social Sciences and Humanities Research Council of Canada | $0 | 1 | 2021-22 |
 | Research Training and Talent Development | Social Sciences and Humanities Research Council of Canada | $0 | 1 | 2021-22 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. For 1,184 agreements, worth $27.2 billion, the department left the program blank and it was read from the description; for 120,864 more, worth $74.5 billion, the description names none. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 ## Licences
 

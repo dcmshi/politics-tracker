@@ -1,7 +1,7 @@
 """How long patients wait in Ontario's emergency departments, from Ontario Health's web page.
 
 The page is the only place these are published: there is no file. It shows Ontario by month for
-about a year, and the newest month for each hospital that sees enough patients. What the page asks
+about a year, and the newest month for each hospital it lists. What the page asks
 its own service for when a reader picks another measure is not saved, so for hospitals there is one
 measure, the wait for a first assessment.
 

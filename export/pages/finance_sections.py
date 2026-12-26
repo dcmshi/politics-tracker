@@ -33,8 +33,8 @@ from export.common import (
     year_label,
 )
 from export.config import ACCOUNT_LINES as LINES
-from export.config import LARGEST_BARS, LARGEST_LINES, MIN_PLAN, MIN_SESSIONS, PERIOD_NOTES
-from export.counts import INTEREST, PROGRAMS, result_changes
+from export.config import LARGEST_BARS, LARGEST_LINES, MIN_PLAN, MIN_SESSIONS
+from export.counts import INTEREST, PROGRAMS, all_result_changes, corrected_later
 from export.pages import spending as sp
 
 ACCOUNTS = "government_finances.reference_tables"
@@ -148,10 +148,9 @@ def whole_accounts(db, level):
 
 def balance_changes(db):
     """How the federal result of each year changed between the monthly accounts to March and the final ones, and by what."""
-    found = result_changes(db, "federal")
+    found = db.once(all_result_changes)["federal"]
     if not found:
         return None
-    restated = [note for note in PERIOD_NOTES.get(ACCOUNTS, ()) if note.level in (None, "federal")]
     newest = max(found)
     block = {
         "headline": None,
@@ -165,7 +164,7 @@ def balance_changes(db):
                 # What was spent on top: above zero makes the result worse.
                 "program_spending": cad(-parts[PROGRAMS]),
                 "interest": cad(-parts[INTEREST]),
-                "restated": any(note.first <= start <= note.last for note in restated),
+                "restated": corrected_later("federal", start),
             }
             for start, (before, after, parts) in found.items()
         ],

@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ontario/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ontario.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ontario.schema.json
-- Loaded from the publishers: 2026-12-25T16:44:24Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-06-30. Each section gives its own date.
 - See also: [Ontario’s finances](https://public-money-tracker.onrender.com/summaries/ontario_finances.md). Ontario's revenue, debt and interest, money asked for during the year, and the public salary list.
 
@@ -73,6 +73,19 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 12 periods.
 
 Source: [Public Accounts of Ontario, Ministry Statements and Schedules](https://data.ontario.ca/dataset/public-accounts-ministry-statements-and-schedules), covers 2014-15 to 2025-26, data as of 2026-03-31. Ministries are renamed and merged often, so follow one across years with care. Complete fiscal years only. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
 
+Ontario spending in total, counted each way. These are the same subject, never to be added:
+
+| Counted as | Period | Amount | Share |
+| --- | --- | --- | --- |
+| ministry spending in the audited accounts (used here) | 2025-26 | $232,051,321,508 | — |
+| spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
+| the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
+
 ## What the money is spent on
 
 Health made up 41% of Ontario spending in 2025-26, followed by education at 18%.
@@ -105,6 +118,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 Ontario spending on health, counted each way. These are the same subject, never to be added:
 
@@ -175,6 +192,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 ## Health spending over the long run
 
@@ -253,6 +274,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
 
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
+
 ## Budget and actual spending
 
 8 of the 15 largest ministries spent less than planned at start in 2025-26.
@@ -291,6 +316,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 ## Spending at the finest detail published
 
@@ -336,6 +365,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 ## The year under way, by ministry
 

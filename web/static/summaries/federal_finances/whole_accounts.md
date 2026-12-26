@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/federal/finances/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/federal_finances.md
 - Data (JSON): `whole_accounts` in https://public-money-tracker.onrender.com/data/federal_finances.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 
 ## Before you use these figures
 
@@ -70,7 +70,7 @@ Federal revenue less spending, counted each way. These are the same subject, nev
 | the government's audited accounts, as the federal finance ministry sets them side by side (used here) | 2025-26 | -$39,316,000,000 | — |
 | all federal costs, unaudited monthly accounts before year-end changes | 2025-26 | -$55,277,000,000 | — |
 
-From -$55,277,000,000 to -$39,316,000,000: revenue +$26,394,000,000; program spending -$10,599,000,000; interest on debt +$166,000,000. Below zero makes the result worse.
+From -$55,277,000,000 to -$39,316,000,000: revenue +$26,394,000,000; more program spending -$10,599,000,000; less interest on debt +$166,000,000. Below zero makes the result worse.
 
 The monthly accounts to March are not final. More is recorded once the year is over: tax found owing when returns are assessed, and new values for claims and other things the government owes or owns. The finance ministry says so in the March issue, and that the deficit can grow or shrink by it. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
@@ -83,6 +83,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method | 2025-26 | $536,654,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
+
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
 ## Licences
 

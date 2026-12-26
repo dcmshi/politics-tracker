@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/sectors/
 - Data (JSON): https://public-money-tracker.onrender.com/data/sectors.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/sectors.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-03-31. Each section gives its own date.
 
 **Largest sector per person: Federal, social services and housing ($4,937); Ontario, health ($5,688); Toronto, social services and housing ($1,526).**
@@ -64,6 +64,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
+
 Federal spending on social services and housing, counted each way. These are the same subject, never to be added:
 
 | Counted as | Period | Amount | Share |
@@ -86,6 +90,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 Ontario spending on health, counted each way. These are the same subject, never to be added:
 

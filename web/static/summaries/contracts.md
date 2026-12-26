@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Data (JSON): https://public-money-tracker.onrender.com/data/contracts.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/contracts.schema.json
-- Loaded from the publishers: 2026-12-25T16:11:20Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-11-30. Each section gives its own date.
 
 **97 of 349,097 federal contracts hold half the money signed for in 2021-22 to 2025-26; the smallest 48% hold 2%.**

@@ -35,6 +35,7 @@ ELECTIONS_CANADA_NOTICE = "Elections Canada, Important Notices"
 ELECTIONS_ONTARIO_TERMS = "Elections Ontario, terms of use"
 ETHICS_NOTICE = "Conflict of Interest and Ethics Commissioner, Important Notices"
 INTEGRITY_NOTICE = "© Office of the Integrity Commissioner of Ontario, no terms given"
+LOBBYING_LICENCE = "Commissioner of Lobbying of Canada, Open Data Licence Agreement"
 CANADA_CA_TERMS = "Canada.ca Terms and Conditions"
 BANK_TERMS = "Bank of Canada, Terms of Use"
 METROLINX_TERMS = "Metrolinx, Website Terms and Conditions of Use"
@@ -159,6 +160,13 @@ LICENCES = {
     INTEGRITY_NOTICE: Licence(
         "https://www.oico.on.ca/en/policies",
         "The office's sites carry this copyright notice. We found no terms of use on them.",
+    ),
+    LOBBYING_LICENCE: Licence(
+        "https://lobbycanada.gc.ca/en/open-data/open-data-licence-agreement/",
+        "The Commissioner's own licence for open data, by which Open Canada lists the registry's files. Its text has not been read here: "
+        "the site refuses our requests.",
+        read=False,
+        checked="2026-12-25",
     ),
     CANADA_CA_TERMS: Licence(
         "https://www.canada.ca/en/transparency/terms.html",
@@ -627,7 +635,7 @@ SOURCES = {
         OPEN_CANADA + "432527ab-7aac-45b5-81d6-7597107a7013",
         "Per agreement",
         OGL_CANADA,
-        "Publication before about 2018 is incomplete. {no_name_federal_grants}",
+        "Publication before about 2018 is incomplete. {no_name_federal_grants} {programs_read}",
         basis="grants",
         always="{possible_duplicate_grants}",
     ),
@@ -1014,6 +1022,16 @@ SOURCES = {
         basis="donations",
         always="A contribution does not show why it was given, or that anything was done in return.",
     ),
+    "lobbying.federal": _source(
+        "federal",
+        "Commissioner of Lobbying of Canada, registry of lobbyists",
+        "https://lobbycanada.gc.ca/en/open-data/",
+        "Per registration, and per official named in a monthly communication report",
+        LOBBYING_LICENCE,
+        "As lobbyists reported it. A registration counts once, at its newest version; a report that a later one replaced is left out. Only "
+        "contacts that were arranged in advance and spoken have to be reported. Saved by hand, so it can be older than the registry.",
+        always="A contact does not show what was said, or what came of it. Lobbying is legal, and reporting it is what the rules ask for.",
+    ),
     "lobbying.ontario": _source(
         "ontario",
         "Office of the Integrity Commissioner of Ontario, lobbyists registry",
@@ -1352,8 +1370,8 @@ SOURCES = {
         "https://www.ontariohealth.ca/system/reporting/performance/time-spent-in-emergency-departments.html",
         "Monthly for Ontario, the newest month for each hospital",
         ONTARIO_HEALTH_TERMS,
-        "The average wait from arrival to the first assessment by a doctor, nurse practitioner or dentist. Hospitals with few patients "
-        "are not shown by the publisher.",
+        "The average wait from arrival to the first assessment by a doctor, nurse practitioner or dentist, for the hospitals that the "
+        "publisher lists.",
     ),
     "health.major_transfers": _source(
         "federal",

@@ -93,6 +93,24 @@ def names_missing(db, source, table, column, amount, words):
     return text
 
 
+def programs_read(db, scope="true", params=None):
+    """For how many federal grants the program was read from the description, and for how many it is not known."""
+    db.setup("named")
+    found = {row["is_read"]: row for row in db.rows("facts_programs", params or {}, scope=scope)}
+    read, unknown = (found.get(key) for key in (True, False))
+    if not read:
+        return ""
+    text = (
+        f"For {counted(read['grants'], 'agreement')}, worth {money(read['value'])}, the department left the program blank and it was read "
+        "from the description"
+    )
+    if unknown:
+        text += (
+            f"; for {unknown['grants']:,} more, worth {money(unknown['value'])}, the description names none"
+        )
+    return f"{text}."
+
+
 def method_unknown(db):
     rows = db.rows("facts_contracts", {"from": CONTRACTS_FROM})
     if not rows:
@@ -282,6 +300,7 @@ FACTS: dict[str, Callable[..., str]] = {
         senate_gap,
         lobbying_ontario_read,
         possible_duplicate_grants,
+        programs_read,
         method_unknown,
         undated,
         city_wide,

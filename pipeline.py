@@ -3,6 +3,7 @@
     uv run python pipeline.py            # every step, in order
     uv run python pipeline.py pull       # download source files (all spiders)
     uv run python pipeline.py browser    # browser downloads for robots-blocked files
+    uv run python pipeline.py by_hand    # which files a person has to save, and a record of those that are there
     uv run python pipeline.py analyze    # read saved PDFs: text locally, findings with a model if a budget is set
     uv run python pipeline.py ingest     # load raw files into data/tracker.duckdb
     uv run python pipeline.py export     # write the site's JSON from the database
@@ -32,7 +33,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-STEPS = ["pull", "browser", "analyze", "ingest", "export", "inventory", "site"]
+STEPS = ["pull", "browser", "by_hand", "analyze", "ingest", "export", "inventory", "site"]
 
 
 def run(command, cwd=ROOT):
@@ -82,6 +83,10 @@ def pull(only, force):
 
 def browser(only, force):
     return run(python("-m", "tracker_scrapers.browser_fetch"))
+
+
+def by_hand(only, force):
+    return run(python("-m", "tracker_scrapers.by_hand"))
 
 
 def analyze(only, force):

@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS core.grants (
     grant_id           VARCHAR,
     organization       VARCHAR,
     program            VARCHAR,
+    program_from       VARCHAR,      -- 'description': the publisher left the program blank and its name was read there
     recipient          VARCHAR,
     recipient_name_kind VARCHAR,     -- as contracts.vendor_name_kind
     recipient_type     VARCHAR,
@@ -386,7 +387,8 @@ CREATE TABLE IF NOT EXISTS core.lobbying_targets (
     level           VARCHAR NOT NULL,
     source          VARCHAR NOT NULL,
     registration_id VARCHAR NOT NULL,
-    target_type     VARCHAR NOT NULL CHECK (target_type IN ('minister_office', 'ministry', 'member', 'agency')),
+    -- institution: the federal registry does not say which kind each is
+    target_type     VARCHAR NOT NULL CHECK (target_type IN ('minister_office', 'ministry', 'member', 'agency', 'institution')),
     target          VARCHAR NOT NULL,
     source_file     VARCHAR
 );
@@ -402,8 +404,8 @@ CREATE TABLE IF NOT EXISTS core.lobbying_funding (
     source_file     VARCHAR
 );
 
--- Contacts that took place: one office-holder on one day about one registration. Toronto's only, until
--- the federal files can be fetched (see ACCESS_LOG.md); Ontario publishes none.
+-- Contacts that took place: one office-holder on one day about one registration, or named in one federal
+-- report, which gives no registration. Ontario publishes none.
 CREATE TABLE IF NOT EXISTS core.lobbying_communications (
     level            VARCHAR NOT NULL,
     source           VARCHAR NOT NULL,

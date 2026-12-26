@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/money-in-politics/
 - Data (JSON): https://public-money-tracker.onrender.com/data/politics_money.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/politics_money.schema.json
-- Loaded from the publishers: 2026-12-25T16:44:24Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-12-24. Each section gives its own date.
 
 **Federal parties received $91.4 million in contributions in 2025, 32% more than in 2024; 52% of it went to the Conservative party.**

@@ -16,8 +16,8 @@ from export.common import (
     year_end,
     year_label,
 )
-from export.config import GOVERNMENTS, LEVEL_LABEL, LEVELS
-from export.counts import explain, result_changes, result_difference, sector_years, totals
+from export.config import FINAL_ACCOUNTS, GOVERNMENTS, LEVEL_LABEL, LEVELS
+from export.counts import all_result_changes, explain, result_difference, sector_years, totals
 from export.pages import finance_sections as finances
 from export.pages import spending as sp
 
@@ -128,11 +128,12 @@ def per_hundred(db, by_sector):
 def federal_balance(db, months):
     """Revenue minus spending per fiscal year, with the year still running marked as partial.
 
-    The newest months are only in the monthly accounts, so every column is from them. The final result is beside each
-    year that has one.
+    The newest months are only in the monthly accounts, so every column is from them. What the final accounts say was
+    spent, and their result, are beside each year that has them.
     """
     years = sp.by_fiscal_year(months)
-    final = {start: after for start, (_, after, _) in result_changes(db, "federal").items()}
+    final = {start: after for start, (_, after, _) in db.once(all_result_changes)["federal"].items()}
+    spent = totals(db, FINAL_ACCOUNTS, "federal")
     rows = []
     for start, found in years.items():
         if any(row["expenses"] is None or row["revenue"] is None for row in found):
@@ -150,6 +151,7 @@ def federal_balance(db, months):
                 "revenue": revenue,
                 "spending": spending,
                 "balance": revenue - spending,
+                "final_spending": cad(spent[start]) if start in final else None,
                 "final_balance": cad(final.get(start)),
                 "partial_label": partial,
             }

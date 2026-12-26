@@ -2,7 +2,8 @@
 
 Pulls are incremental: a file is downloaded again only when its publisher has
 changed it. FileState below decides that, for both pipelines and for the
-browser downloads (browser_fetch.py).
+browser downloads (browser_fetch.py). Files a person saves are recorded there too
+(by_hand.py).
 """
 
 import hashlib
@@ -76,6 +77,13 @@ def wrong_kind(relative, start):
     return None
 
 
+def problem_with(path, relative):
+    """Why a file on disk cannot be the one its name (``relative``) says, or None if it can."""
+    with open(path, "rb") as handle:
+        start = handle.read(1024)
+    return wrong_kind(relative, start) if start else "the file is empty"
+
+
 class FileState:
     """What is known about each file on disk, to tell whether it is current.
 
@@ -145,10 +153,7 @@ class FileState:
         download, if it is empty or a web page sent in place of the file.
         """
         path = self.store / relative
-        with open(partial, "rb") as handle:
-            start = handle.read(1024)
-        problem = wrong_kind(relative, start) if start else "the file is empty"
-        if problem:
+        if problem := problem_with(partial, relative):
             partial.unlink()
             raise OSError(problem)
         size, sha256 = partial.stat().st_size, file_sha256(partial)

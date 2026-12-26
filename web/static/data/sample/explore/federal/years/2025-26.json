@@ -50,7 +50,19 @@
 				"share": null,
 				"here": false
 			}
-		]
+		],
+		"steps": {
+			"from": 500000000000,
+			"to": 525000000000,
+			"parts": [
+				{
+					"label": "More program spending",
+					"amount": 25000000000
+				}
+			],
+			"note": null
+		},
+		"why": "A made-up reason, to show the layout."
 	},
 	"sectors": [
 		{

@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 from ingest.common import raw_files, replace_source, sql_path
-from ingest.names import name_kind, stated_name
+from ingest.names import MANY, name_key, name_kind, short_name, stated_name
 
 PORTAL = "canada_open_data"
 
@@ -370,6 +370,57 @@ def _join_grant_reports(con):
     con.execute("DROP TABLE grant_links; DROP TABLE grant_groups; DROP TABLE joined_groups")
 
 
+def _read_programs(con):
+    """Read the program from the description of the grants whose program field is blank.
+
+    Departments leave the field empty and still name the program: "Exchanges Canada" as the description,
+    "Contributions under Pacific Integrated Commercial Fisheries Initiative (PICFI)", or a benefit of Veterans
+    Affairs as the description of a batch report. A text counts as the name of a program only if
+
+    - it is, whole, a name that the same department writes in its program field elsewhere. Case, accents,
+      punctuation, an abbreviation at the end and opening words such as "Contributions under the" do not
+      matter. The program then gets the department's most used spelling;
+    - or the entry is a batch report, which adds up what one program paid to many, and the text is short
+      enough to be a name.
+
+    The description is tried before the title. Anything else says what a project is about, so the program
+    stays unknown: a program that a description only mentions may be a partner's or another one. Works on
+    the temp table grant_reports; program_from is "description" where the name came from here.
+    """
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE program_names AS
+        SELECT owner_org, {name_key("program")} AS key, mode(program ORDER BY program) AS name
+        FROM grant_reports WHERE program IS NOT NULL GROUP BY ALL HAVING key IS NOT NULL
+    """)
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE programs_read AS
+        WITH unnamed AS (
+            SELECT DISTINCT owner_org, description_en, agreement_title_en,
+                coalesce({name_kind("recipient_legal_name")} = '{MANY}', false) AS is_batch
+            FROM grant_reports WHERE program IS NULL
+        ), texts AS (
+            SELECT *, unnest([description_en, agreement_title_en]) AS text, unnest([1, 2]) AS place FROM unnamed
+        ), found AS (
+            SELECT t.*, coalesce(whole.name, rest.name) AS known,
+                CASE WHEN is_batch THEN {short_name("text")} END AS batch
+            FROM texts t
+            LEFT JOIN program_names whole ON whole.owner_org = t.owner_org AND whole.key = {name_key("text")}
+            LEFT JOIN program_names rest ON rest.owner_org = t.owner_org AND rest.key = {name_key("text", opening=True)}
+        )
+        SELECT owner_org, description_en, agreement_title_en, is_batch,
+            coalesce(arg_min(known, place), arg_min(batch, place)) AS name
+        FROM found GROUP BY ALL HAVING name IS NOT NULL
+    """)
+    con.execute(f"""
+        UPDATE grant_reports SET program = p.name, program_from = 'description' FROM programs_read p
+        WHERE grant_reports.program IS NULL AND grant_reports.owner_org = p.owner_org
+            AND grant_reports.description_en IS NOT DISTINCT FROM p.description_en
+            AND grant_reports.agreement_title_en IS NOT DISTINCT FROM p.agreement_title_en
+            AND coalesce({name_kind("recipient_legal_name")} = '{MANY}', false) = p.is_batch
+    """)
+    con.execute("DROP TABLE program_names; DROP TABLE programs_read")
+
+
 def load_grants(con):
     """Proactive Disclosure of Grants and Contributions.
 
@@ -391,8 +442,10 @@ def load_grants(con):
       by each amendment, up to 2025-26. Their rows from 2026-27 (six-digit
       suffix) carry the running total. Value is that total when there is one,
       otherwise the sum of the additions.
+    - The program is left blank on many. Its French field, which some departments fill in instead, is
+      read next, then the description (see _read_programs).
 
-    raw.federal_grants keeps every published row with grant_id and is_latest.
+    raw.federal_grants keeps every published row with grant_id, is_latest, program and program_from.
     """
     path = _first_file("grants", "grants.csv")
     if path is None:
@@ -409,6 +462,8 @@ def load_grants(con):
             recipient_country, recipient_province, {_english("recipient_city")} AS recipient_city,
             recipient_postal_code, {_english("federal_riding_name_en")} AS federal_riding_name_en,
             federal_riding_number, {_english("prog_name_en")} AS prog_name_en,
+            coalesce({stated_name(_english("prog_name_en"))}, {short_name(_english("prog_name_fr"))}) AS program,
+            NULL::VARCHAR AS program_from,
             trim(agreement_title_en) AS agreement_title_en,
             CASE WHEN NOT {NO_AGREEMENT_NUMBER} THEN trim(agreement_number) END AS agreement_number,
             CASE WHEN NOT {NO_AGREEMENT_NUMBER} THEN {AGREEMENT_KEY} END AS agreement_key,
@@ -461,6 +516,7 @@ def load_grants(con):
         FROM terms
     """)
     _join_grant_reports(con)
+    _read_programs(con)
     con.execute("""
         CREATE OR REPLACE TABLE raw.federal_grants AS
         SELECT * EXCLUDE (recipient_key, agreement_key),
@@ -495,7 +551,8 @@ def load_grants(con):
                 coalesce(
                     sum(agreement_value) FILTER (has_total AND amendment_number = last_total),
                     sum(agreement_value)) AS value,
-                arg_max(prog_name_en, (agreement_value, prog_name_en)) AS main_program
+                arg_max({{'name': program, 'read_from': program_from}}, (agreement_value, program))
+                    FILTER (program IS NOT NULL) AS main_program
             FROM (SELECT *, max(amendment_number) FILTER (has_total)
                       OVER (PARTITION BY grant_id) AS last_total
                   FROM reported)
@@ -504,7 +561,8 @@ def load_grants(con):
         SELECT 'federal' AS level, g.grant_id, g.organization,
             -- An Indigenous Services agreement covers many programs; the one with
             -- the largest single amount stands for it.
-            coalesce(a.main_program, g.prog_name_en) AS program,
+            coalesce(a.main_program.name, g.program) AS program,
+            CASE WHEN a.main_program IS NULL THEN g.program_from ELSE a.main_program.read_from END AS program_from,
             {stated_name("g.recipient_legal_name")} AS recipient,
             {name_kind("g.recipient_legal_name")} AS recipient_name_kind,
             CASE g.recipient_type

@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/
 - Data (JSON): https://public-money-tracker.onrender.com/data/overview.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/overview.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-09-30. Each section gives its own date.
 
 **Of every $100 Ottawa spends, $39 goes to social services and housing; in Ontario $41 goes to health; in Toronto $31 goes to social services and housing.**
@@ -101,6 +101,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
+
 Federal spending on social services and housing, counted each way. These are the same subject, never to be added:
 
 | Counted as | Period | Amount | Share |
@@ -123,6 +127,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 Ontario spending on health, counted each way. These are the same subject, never to be added:
 
@@ -161,32 +169,32 @@ City of Toronto spending on interest, counted each way. These are the same subje
 
 ## Federal revenue minus spending
 
-By the unaudited monthly accounts, before year-end changes; the last figure of each year is from the final accounts. Below zero is a deficit. Dollars of each year, not adjusted for inflation.
+By the unaudited monthly accounts, before year-end changes; the last two figures of each year are from the final accounts. Below zero is a deficit. Dollars of each year, not adjusted for inflation.
 
 The federal government ended 2025-26 with a deficit of $39.3 billion in its final accounts; the monthly accounts, before year-end changes, had shown a deficit of $55.3 billion.
 
 Counted as: all federal costs, unaudited monthly accounts before year-end changes; the government's audited accounts, as the federal finance ministry sets them side by side.
 
-| Year | Revenue | Spending | Revenue minus spending | In the final accounts | If not a full year |
-| --- | --- | --- | --- | --- | --- |
-| 2009-10 | $219,694,000,000 | $266,650,000,000 | -$46,956,000,000 | -$56,368,000,000 | — |
-| 2010-11 | $233,133,000,000 | $267,574,000,000 | -$34,441,000,000 | -$34,953,000,000 | — |
-| 2011-12 | $249,924,000,000 | $271,510,000,000 | -$21,586,000,000 | -$28,033,000,000 | — |
-| 2012-13 | $253,897,000,000 | $272,590,000,000 | -$18,693,000,000 | -$21,293,000,000 | — |
-| 2013-14 | $267,347,000,000 | $278,766,000,000 | -$11,419,000,000 | -$8,050,000,000 | — |
-| 2014-15 | $279,022,000,000 | $276,080,000,000 | $2,942,000,000 | -$550,000,000 | — |
-| 2015-16 | $289,592,000,000 | $291,554,000,000 | -$1,962,000,000 | -$2,861,000,000 | — |
-| 2016-17 | $290,229,000,000 | $312,073,000,000 | -$21,844,000,000 | -$18,957,000,000 | — |
-| 2017-18 | $303,528,000,000 | $320,220,000,000 | -$16,692,000,000 | -$18,961,000,000 | — |
-| 2018-19 | $328,257,000,000 | $340,061,000,000 | -$11,804,000,000 | -$13,964,000,000 | — |
-| 2019-20 | $334,259,000,000 | $356,032,000,000 | -$21,773,000,000 | -$39,392,000,000 | — |
-| 2020-21 | $299,466,000,000 | $613,461,000,000 | -$313,995,000,000 | -$327,729,000,000 | — |
-| 2021-22 | $396,821,000,000 | $492,387,000,000 | -$95,566,000,000 | -$90,315,000,000 | — |
-| 2022-23 | $431,040,000,000 | $472,354,000,000 | -$41,314,000,000 | -$35,322,000,000 | — |
-| 2023-24 | $444,765,000,000 | $495,695,000,000 | -$50,930,000,000 | -$61,876,000,000 | — |
-| 2024-25 | $494,810,000,000 | $537,964,000,000 | -$43,154,000,000 | -$36,348,000,000 | — |
-| 2025-26 | $500,018,000,000 | $555,295,000,000 | -$55,277,000,000 | -$39,316,000,000 | — |
-| 2026-27 | $254,617,000,000 | $265,115,000,000 | -$10,498,000,000 | — | April to September only |
+| Year | Revenue | Spending | Revenue minus spending | Spending in the final accounts | Result in the final accounts | If not a full year |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2009-10 | $219,694,000,000 | $266,650,000,000 | -$46,956,000,000 | $276,979,000,000 | -$56,368,000,000 | — |
+| 2010-11 | $233,133,000,000 | $267,574,000,000 | -$34,441,000,000 | $274,208,000,000 | -$34,953,000,000 | — |
+| 2011-12 | $249,924,000,000 | $271,510,000,000 | -$21,586,000,000 | $274,715,000,000 | -$28,033,000,000 | — |
+| 2012-13 | $253,897,000,000 | $272,590,000,000 | -$18,693,000,000 | $275,703,000,000 | -$21,293,000,000 | — |
+| 2013-14 | $267,347,000,000 | $278,766,000,000 | -$11,419,000,000 | $278,062,000,000 | -$8,050,000,000 | — |
+| 2014-15 | $279,022,000,000 | $276,080,000,000 | $2,942,000,000 | $280,455,000,000 | -$550,000,000 | — |
+| 2015-16 | $289,592,000,000 | $291,554,000,000 | -$1,962,000,000 | $295,469,000,000 | -$2,861,000,000 | — |
+| 2016-17 | $290,229,000,000 | $312,073,000,000 | -$21,844,000,000 | $309,825,000,000 | -$18,957,000,000 | — |
+| 2017-18 | $303,528,000,000 | $320,220,000,000 | -$16,692,000,000 | $330,177,000,000 | -$18,961,000,000 | — |
+| 2018-19 | $328,257,000,000 | $340,061,000,000 | -$11,804,000,000 | $346,182,000,000 | -$13,964,000,000 | — |
+| 2019-20 | $334,259,000,000 | $356,032,000,000 | -$21,773,000,000 | $373,523,000,000 | -$39,392,000,000 | — |
+| 2020-21 | $299,466,000,000 | $613,461,000,000 | -$313,995,000,000 | $644,175,000,000 | -$327,729,000,000 | — |
+| 2021-22 | $396,821,000,000 | $492,387,000,000 | -$95,566,000,000 | $503,592,000,000 | -$90,315,000,000 | — |
+| 2022-23 | $431,040,000,000 | $472,354,000,000 | -$41,314,000,000 | $483,137,000,000 | -$35,322,000,000 | — |
+| 2023-24 | $444,765,000,000 | $495,695,000,000 | -$50,930,000,000 | $521,425,000,000 | -$61,876,000,000 | — |
+| 2024-25 | $494,810,000,000 | $537,964,000,000 | -$43,154,000,000 | $547,299,000,000 | -$36,348,000,000 | — |
+| 2025-26 | $500,018,000,000 | $555,295,000,000 | -$55,277,000,000 | $565,728,000,000 | -$39,316,000,000 | — |
+| 2026-27 | $254,617,000,000 | $265,115,000,000 | -$10,498,000,000 | — | — | April to September only |
 
 Source: [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301), covers 2009-10 to 2026-27, data as of 2026-09-30. Monthly figures are unaudited and differ from the audited year-end accounts, which add adjustments made after March.
 
@@ -199,7 +207,7 @@ Federal revenue less spending, counted each way. These are the same subject, nev
 | all federal costs, unaudited monthly accounts before year-end changes (used here) | 2025-26 | -$55,277,000,000 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | -$39,316,000,000 | — |
 
-From -$55,277,000,000 to -$39,316,000,000: revenue +$26,394,000,000; program spending -$10,599,000,000; interest on debt +$166,000,000. Below zero makes the result worse.
+From -$55,277,000,000 to -$39,316,000,000: revenue +$26,394,000,000; more program spending -$10,599,000,000; less interest on debt +$166,000,000. Below zero makes the result worse.
 
 The monthly accounts to March are not final. More is recorded once the year is over: tax found owing when returns are assessed, and new values for claims and other things the government owes or owns. The finance ministry says so in the March issue, and that the deficit can grow or shrink by it. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
@@ -335,6 +343,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
+
 Ontario spending in total, counted each way. These are the same subject, never to be added:
 
 | Counted as | Period | Amount | Share |
@@ -343,6 +355,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 ## What every government in Canada spends together
 
@@ -488,6 +504,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $236,336,000,000 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 ## Licences
 

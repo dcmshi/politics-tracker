@@ -654,7 +654,7 @@ def beside(data, about):
 
 
 def steps(difference):
-    """What takes one count of a result to the other, and why."""
+    """What takes one count to the other, and why."""
     found = difference.get("steps")
     if not found:
         return []
@@ -662,8 +662,9 @@ def steps(difference):
         f"{lower_first(part['label'])} {'+' if part['amount'] > 0 else ''}{shown(part['amount'], 'cad')}"
         for part in found["parts"]
     )
+    note = f" {found['note']}" if found["note"] else ""
     return [
-        f"From {shown(found['from'], 'cad')} to {shown(found['to'], 'cad')}: {parts}. Below zero makes the result worse.",
+        f"From {shown(found['from'], 'cad')} to {shown(found['to'], 'cad')}: {parts}.{note}",
         f"{difference['why']}{citation(difference)}",
     ]
 

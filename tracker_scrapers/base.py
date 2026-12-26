@@ -22,16 +22,21 @@ def load_sources():
         return yaml.safe_load(handle)
 
 
-def browser_datasets(sources):
-    """(spider, name) of every dataset marked ``browser: true`` in sources.yaml."""
+def marked_datasets(sources, option):
+    """(spider, name) of every dataset with ``<option>: true`` in sources.yaml."""
     return {
         (spider, entry["name"])
         for spider, section in sources.items()
         for entries in section.values()
         if isinstance(entries, list)
         for entry in entries
-        if isinstance(entry, dict) and entry.get("browser")
+        if isinstance(entry, dict) and entry.get(option)
     }
+
+
+def browser_datasets(sources):
+    """(spider, name) of every dataset marked ``browser: true`` in sources.yaml."""
+    return marked_datasets(sources, "browser")
 
 
 def split_arg(value):

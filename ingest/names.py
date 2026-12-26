@@ -145,6 +145,44 @@ def stated_name(column):
     return f"CASE WHEN {name_kind(column)} IS NULL THEN {column} END"
 
 
+# An abbreviation after a name: "(PICFI)", "(AFS / NIFA)". "(Grant)" is none: it tells two programs apart.
+ABBREVIATION = r"\s*\([A-Z0-9&/. -]{2,15}\)\s*$"
+# What stands before the name in "Contributions under the ...", "Canada's assessed contribution to the ...",
+# as name_key() writes it.
+OPENING_WORDS = (
+    r"^(payments? of )?(canada s )?((the|an?|annual|assessed) )*(grants?|contributions?|funding) "
+    r"(under|to|for)( support| the support of)? (the )?"
+)
+# A longer text, or one with a full stop in it, tells what something is about and does not name it.
+NAME_MAX_WORDS = 12
+
+
+def one_line(column):
+    """SQL for a text without line breaks or repeated spaces."""
+    return f"trim(regexp_replace({column}, '\\s+', ' ', 'g'))"
+
+
+def name_key(column, opening=False):
+    """SQL for what two spellings of one name share: no case, accents, punctuation or abbreviation at the end.
+
+    With ``opening`` the words of OPENING_WORDS are left out too. NULL if nothing is left.
+    """
+    plain = f"lower(strip_accents(regexp_replace({column}, '{ABBREVIATION}', '')))"
+    key = f"trim(regexp_replace({plain}, '[^\\pL\\d]+', ' ', 'g'))"
+    if opening:
+        key = f"regexp_replace({key}, '{OPENING_WORDS}', '')"
+    return f"nullif({key}, '')"
+
+
+def short_name(column):
+    """SQL for a text on one line if it reads as a name, or NULL: see NAME_MAX_WORDS and stated_name()."""
+    text = one_line(column)
+    return (
+        f"CASE WHEN len(string_split({text}, ' ')) <= {NAME_MAX_WORDS} "
+        f"AND NOT regexp_matches({text}, '[.!?]( |$)') THEN {stated_name(text)} END"
+    )
+
+
 # "the <em>Patent Act</em>", and a typesetter's "<MI>Sechelt Indian Band Act<D>".
 TAG = re.compile(r"</?[A-Za-z]{1,6}>")
 # "&amp;", "& amp;" and "&#299;". Without the ";" it may be a name: "Johnson &Sons".

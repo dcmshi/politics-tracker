@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/toronto/
 - Data (JSON): https://public-money-tracker.onrender.com/data/toronto.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/toronto.schema.json
-- Loaded from the publishers: 2026-12-25T16:44:24Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2025-12-31. Each section gives its own date.
 - See also: [Toronto’s finances](https://public-money-tracker.onrender.com/summaries/toronto_finances.md). The City's revenue, property tax, debt, reserves, companies and staff.
 
@@ -77,6 +77,14 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 17 periods.
 | 2025 | $4,864 |
 
 Source: [Ontario municipal affairs ministry, Financial Information Return (Toronto)](https://efis.fma.csc.gov.on.ca/fir/), covers 2009 to 2025, data as of 2025-12-31. The newest return may still be revised. Complete fiscal years only. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates. Toronto uses the metropolitan area's price index and the City's own population.
+
+City of Toronto spending in total, counted each way. These are the same subject, never to be added:
+
+| Counted as | Period | Amount | Share |
+| --- | --- | --- | --- |
+| actual city spending, without depreciation (used here) | 2025 | $15,915,592,602 | — |
+| actual city spending, with depreciation | 2025 | $18,028,717,959 | — |
+| the approved operating budget | 2026 | $18,143,452,666 | — |
 
 ## What the money is spent on
 

@@ -335,6 +335,7 @@
 				"revenue": 253200000000,
 				"spending": 270000000000,
 				"balance": -16800000000,
+				"final_spending": 275400000000,
 				"final_balance": -17100000000,
 				"partial_label": null
 			},
@@ -343,6 +344,7 @@
 				"revenue": 271800000000,
 				"spending": 282100000000,
 				"balance": -10300000000,
+				"final_spending": 287700000000,
 				"final_balance": -9900000000,
 				"partial_label": null
 			},
@@ -351,6 +353,7 @@
 				"revenue": 285000000000,
 				"spending": 294800000000,
 				"balance": -9800000000,
+				"final_spending": 300700000000,
 				"final_balance": -17600000000,
 				"partial_label": null
 			},
@@ -359,6 +362,7 @@
 				"revenue": 295700000000,
 				"spending": 308100000000,
 				"balance": -12400000000,
+				"final_spending": 314300000000,
 				"final_balance": -24400000000,
 				"partial_label": null
 			},
@@ -367,6 +371,7 @@
 				"revenue": 294900000000,
 				"spending": 322000000000,
 				"balance": -27100000000,
+				"final_spending": 328400000000,
 				"final_balance": -32500000000,
 				"partial_label": null
 			},
@@ -375,6 +380,7 @@
 				"revenue": 310200000000,
 				"spending": 336500000000,
 				"balance": -26300000000,
+				"final_spending": 343200000000,
 				"final_balance": -16600000000,
 				"partial_label": null
 			},
@@ -383,6 +389,7 @@
 				"revenue": 344100000000,
 				"spending": 351600000000,
 				"balance": -7500000000,
+				"final_spending": 358600000000,
 				"final_balance": 7300000000,
 				"partial_label": null
 			},
@@ -391,6 +398,7 @@
 				"revenue": 352700000000,
 				"spending": 367400000000,
 				"balance": -14700000000,
+				"final_spending": 374700000000,
 				"final_balance": -5900000000,
 				"partial_label": null
 			},
@@ -399,6 +407,7 @@
 				"revenue": 354600000000,
 				"spending": 383900000000,
 				"balance": -29300000000,
+				"final_spending": 391600000000,
 				"final_balance": -37900000000,
 				"partial_label": null
 			},
@@ -407,6 +416,7 @@
 				"revenue": 382600000000,
 				"spending": 401200000000,
 				"balance": -18600000000,
+				"final_spending": 409200000000,
 				"final_balance": -11900000000,
 				"partial_label": null
 			},
@@ -415,6 +425,7 @@
 				"revenue": 375400000000,
 				"spending": 419300000000,
 				"balance": -43900000000,
+				"final_spending": 427700000000,
 				"final_balance": -55200000000,
 				"partial_label": null
 			},
@@ -423,6 +434,7 @@
 				"revenue": 407700000000,
 				"spending": 438100000000,
 				"balance": -30400000000,
+				"final_spending": 446900000000,
 				"final_balance": -23300000000,
 				"partial_label": null
 			},
@@ -431,6 +443,7 @@
 				"revenue": 425400000000,
 				"spending": 457900000000,
 				"balance": -32500000000,
+				"final_spending": 467100000000,
 				"final_balance": -40900000000,
 				"partial_label": null
 			},
@@ -439,6 +452,7 @@
 				"revenue": 463900000000,
 				"spending": 478500000000,
 				"balance": -14600000000,
+				"final_spending": 488100000000,
 				"final_balance": -4400000000,
 				"partial_label": null
 			},
@@ -447,6 +461,7 @@
 				"revenue": 460300000000,
 				"spending": 500000000000,
 				"balance": -39700000000,
+				"final_spending": null,
 				"final_balance": null,
 				"partial_label": null
 			}
@@ -3055,7 +3070,19 @@
 					"share": null,
 					"here": false
 				}
-			]
+			],
+			"steps": {
+				"from": 500000000000,
+				"to": 525000000000,
+				"parts": [
+					{
+						"label": "More program spending",
+						"amount": 25000000000
+					}
+				],
+				"note": null
+			},
+			"why": "A made-up reason, to show the layout."
 		}
 	],
 	"notes": [

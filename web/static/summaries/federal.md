@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/federal/
 - Data (JSON): https://public-money-tracker.onrender.com/data/federal.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/federal.schema.json
-- Loaded from the publishers: 2026-12-25T16:44:24Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-09-30. Each section gives its own date.
 - See also: [Federal finances](https://public-money-tracker.onrender.com/summaries/federal_finances.md). Federal revenue, debt and interest, taxes not collected, tax measures and Crown corporations.
 
@@ -73,6 +73,20 @@ Dollars per person, after inflation, in 2025 dollars. Newest 11 of 17 periods.
 
 Source: [Statistics Canada, table 10-10-0133 (Fiscal Monitor data)](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010013301), covers 2009-10 to 2026-27, data as of 2026-03-31. Monthly figures are unaudited and differ from the audited year-end accounts, which add adjustments made after March. Complete fiscal years only. Per-person figures are in 2025 dollars, using Statistics Canada's consumer price index and population estimates.
 
+Federal spending in total, counted each way. These are the same subject, never to be added:
+
+| Counted as | Period | Amount | Share |
+| --- | --- | --- | --- |
+| all federal costs, unaudited monthly accounts before year-end changes (used here) | 2025-26 | $555,295,000,000 | — |
+| spending by purpose, Statistics Canada method | 2025-26 | $536,654,000,000 | — |
+| department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
+| department spending by program | 2025-26 | $475,367,129,873 | — |
+| the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
+
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
+
 ## What the money is spent on
 
 Social services and housing made up 39% of federal spending in 2025-26, followed by general government at 16%.
@@ -106,6 +120,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
+
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
 Federal spending on social services and housing, counted each way. These are the same subject, never to be added:
 
@@ -171,6 +189,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
+
 ## By organization
 
 Department of Finance accounts for 31% of spending in 2025-26.
@@ -208,6 +230,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method | 2025-26 | $536,654,000,000 | — |
 | department spending approved by Parliament | 2025-26 | $478,053,005,516 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
+
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
 ## Budget and actual spending
 
@@ -247,6 +273,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
 
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
+
 ## What departments spend on
 
 Transfer payments made up 60% of department spending in 2025-26.
@@ -281,6 +311,10 @@ Federal spending in total, counted each way. These are the same subject, never t
 | spending by purpose, Statistics Canada method | 2025-26 | $536,654,000,000 | — |
 | department spending by program | 2025-26 | $475,367,129,873 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | $565,728,000,000 | — |
+
+From $555,295,000,000 to $565,728,000,000: more program spending +$10,599,000,000; less interest on debt -$166,000,000.
+
+The monthly accounts to March are not final. Costs recorded once the year is over, such as new values for claims and other things the government owes or owns, are only in the final accounts. The finance ministry says so in the March issue. See [Department of Finance Canada, The Fiscal Monitor, March 2026](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html).
 
 Federal spending on interest, counted each way. These are the same subject, never to be added:
 

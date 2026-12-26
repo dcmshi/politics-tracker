@@ -109,7 +109,7 @@ export interface Difference {
 	subject: string;
 	/** Two or more. The one used here comes first. */
 	rows: CountedRow[];
-	/** For a result (revenue less spending) of one year: what takes one count to the other. The parts add up to the gap. */
+	/** For a government's result (revenue less spending) or its spending in one year: what takes one count to its final accounts. The parts add up to the gap. */
 	steps?: ResultSteps;
 	/** Why they differ, for two counts of one thing. The definitions of `rows` say it for the others. */
 	why?: string;
@@ -117,12 +117,14 @@ export interface Difference {
 	source?: Citation;
 }
 
-/** From one count of a government's result to another. Raw dollars. */
+/** From one count of a government's result, or of its spending, to another. Raw dollars. */
 export interface ResultSteps {
 	from: number;
 	to: number;
-	/** Largest first. Below zero makes the result worse: more was spent, or less came in. */
+	/** Largest first. */
 	parts: { label: string; amount: number }[];
+	/** How to read the signs, e.g. "Below zero makes the result worse." Null where the labels say it. */
+	note: string | null;
 }
 
 /** Shown under every chart. */
@@ -395,7 +397,9 @@ export interface BalanceRow {
 	spending: number;
 	/** revenue - spending. Below zero is a deficit. */
 	balance: number;
-	/** The same in the final, audited accounts of the year. Null until they are published. */
+	/** Spending in the final, audited accounts of the year. Null until they are published. */
+	final_spending: number | null;
+	/** Revenue minus spending in the same accounts. */
 	final_balance: number | null;
 	/** e.g. "April to September only" for a year still running. Null for a full year. */
 	partial_label: string | null;

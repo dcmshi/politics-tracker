@@ -48,7 +48,7 @@ from export.config import (
     SIZE_BANDS,
 )
 from export.counts import central_contracts, small_contracts
-from export.facts import possible_duplicates
+from export.facts import possible_duplicates, programs_read
 from export.pages.spending import real_caveat
 
 FEDERAL = "federal.contracts"
@@ -56,6 +56,10 @@ CENTRAL = "canadabuys.contract_history"
 CITY = "toronto.awarded_contracts"
 CITY_SOLE = "toronto.non_competitive_contracts"
 FEDERAL_GRANTS = "federal.grants"
+# The federal grants of a period, as grants_top.sql takes them.
+GRANTS_OF_PERIOD = (
+    "level = 'federal' AND agreement_date >= $first AND agreement_date < $last + INTERVAL 1 YEAR"
+)
 # As written by queries/contracts_bids.sql.
 NOT_STATED = "Number not stated"
 # How a contract was awarded, as core.contracts.procurement_method and in the order of a stack.
@@ -693,18 +697,19 @@ def grant_sections(db):
 
     ranks = {}
     db.setup("named")
-    unnamed = (
-        db.rows(
+    # Agreements without a name to rank them by, for the two rankings of names.
+    unnamed = {
+        column: db.rows(
             "names_missing",
             period,
             table="named_grants",
-            column="recipient",
+            column=column,
             amount="value",
-            scope="level = 'federal' AND agreement_date >= $first AND agreement_date < $last + INTERVAL 1 YEAR",
+            scope=GRANTS_OF_PERIOD,
         )
+        for column in ("recipient", "program")
         if period
-        else []
-    )
+    }
     for key, column, caveat in (
         ("grants_by_organization", "organization", None),
         (
@@ -740,7 +745,7 @@ def grant_sections(db):
                 "cad",
                 years_label(complete_from, last),
                 [federal_ref(caveat)],
-                not_named=unnamed_bars(unnamed, "agreement") if key == "top_recipients" else (),
+                not_named=unnamed_bars(unnamed.get(column, []), "agreement"),
             )
             if rows
             else None
@@ -873,6 +878,17 @@ def batch_notes(db):
     return found
 
 
+def program_notes(db):
+    """How many programs were read from the description, in the years of the ranking of programs."""
+    last = db.contract_years.get("federal", {}).get("complete")
+    if not last or not db.has("core.grants"):
+        return []
+    text = programs_read(db, GRANTS_OF_PERIOD, {"first": INCOMPLETE_BEFORE[FEDERAL_GRANTS], "last": last})
+    explained = f"{text} Agreements without a program are in every total. A description that only mentions a program is not taken for one."
+    title = "Some program names were read from the description"
+    return [note(title, explained, "grants_by_program")] if text else []
+
+
 def consulting(db):
     values = {row["year_start"]: row["amount"] for row in db.rows("consulting_by_year")}
     if not values:
@@ -941,4 +957,4 @@ def notes(db):
                     "top_vendors_toronto",
                 ),
             )
-    return result + batch_notes(db)
+    return result + batch_notes(db) + program_notes(db)

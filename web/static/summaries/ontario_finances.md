@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ontario/finances/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ontario_finances.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ontario_finances.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-03-31. Each section gives its own date.
 - See also: [Ontario](https://public-money-tracker.onrender.com/summaries/ontario.md). Provincial spending by quarter, sector and ministry, plans, school boards and suppliers.
 
@@ -91,7 +91,7 @@ Ontario revenue less spending, counted each way. These are the same subject, nev
 | the government's audited accounts, as the federal finance ministry sets them side by side (used here) | 2025-26 | -$13,006,000,000 | — |
 | ministry spending in the audited accounts | 2025-26 | -$28,071,004,922 | — |
 
-From -$28,071,004,922 to -$13,006,000,000: hospitals’, schools’ and colleges’ own income +$11,953,000,000; fees, interest and other revenue +$4,405,688,935; program spending -$4,234,555,141; government businesses +$2,365,095,611; federal transfers +$972,914,129; taxes -$347,015,261; interest on debt -$50,123,351. Below zero makes the result worse.
+From -$28,071,004,922 to -$13,006,000,000: hospitals’, schools’ and colleges’ own income +$11,953,000,000; fees, interest and other revenue +$4,405,688,935; more program spending -$4,234,555,141; government businesses +$2,365,095,611; federal transfers +$972,914,129; taxes -$347,015,261; more interest on debt -$50,123,351. Below zero makes the result worse.
 
 The ministries' statements cover the ministries alone. They leave out what hospitals, school boards and colleges take in themselves, and part of what the Province's businesses and agencies bring in, while the grants to those bodies are in. So revenue less spending in them is not Ontario's deficit. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
@@ -103,6 +103,10 @@ Ontario spending in total, counted each way. These are the same subject, never t
 | ministry spending in the audited accounts | 2025-26 | $232,051,321,508 | — |
 | spending by purpose, Statistics Canada method | 2025-26 | $228,689,000,000 | — |
 | the Financial Accountability Office's early count | 2025-26 | $236,339,385,651 | — |
+
+From $232,051,321,508 to $236,336,000,000: more program spending +$4,234,555,141; more interest on debt +$50,123,351.
+
+The ministries' statements cover the ministries alone. The grants to hospitals, school boards and colleges are in, but not what those bodies spend out of money they take in themselves. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 
 ## Spending and revenue in the yearly accounts
 
@@ -151,7 +155,7 @@ Ontario revenue less spending, counted each way. These are the same subject, nev
 | ministry spending in the audited accounts (used here) | 2025-26 | -$28,071,004,922 | — |
 | the government's audited accounts, as the federal finance ministry sets them side by side | 2025-26 | -$13,006,000,000 | — |
 
-From -$28,071,004,922 to -$13,006,000,000: hospitals’, schools’ and colleges’ own income +$11,953,000,000; fees, interest and other revenue +$4,405,688,935; program spending -$4,234,555,141; government businesses +$2,365,095,611; federal transfers +$972,914,129; taxes -$347,015,261; interest on debt -$50,123,351. Below zero makes the result worse.
+From -$28,071,004,922 to -$13,006,000,000: hospitals’, schools’ and colleges’ own income +$11,953,000,000; fees, interest and other revenue +$4,405,688,935; more program spending -$4,234,555,141; government businesses +$2,365,095,611; federal transfers +$972,914,129; taxes -$347,015,261; more interest on debt -$50,123,351. Below zero makes the result worse.
 
 The ministries' statements cover the ministries alone. They leave out what hospitals, school boards and colleges take in themselves, and part of what the Province's businesses and agencies bring in, while the grants to those bodies are in. So revenue less spending in them is not Ontario's deficit. See [Government of Ontario, Public Accounts 2025–26: Ministry Statements and Schedules](https://www.ontario.ca/page/public-accounts-2025-26-ministry-statements-and-schedules).
 

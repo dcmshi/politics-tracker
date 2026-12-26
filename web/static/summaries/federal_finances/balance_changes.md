@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/federal/finances/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/federal_finances.md
 - Data (JSON): `balance_changes` in https://public-money-tracker.onrender.com/data/federal_finances.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 
 ## Before you use these figures
 

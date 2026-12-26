@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/contracts.md
 - Data (JSON): `batch_reports` in https://public-money-tracker.onrender.com/data/contracts.json
-- Loaded from the publishers: 2026-12-25T16:11:20Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 
 ## Before you use these figures
 
@@ -38,7 +38,7 @@ Counted as: the full value of agreements when signed. Total: $6.1 billion (2025-
 | 2024-25 | $5,557,383,416 | $3,272,134 | $0 | $104,851,197 |
 | 2025-26 | $6,056,677,649 | $3,267,412 | $0 | $53,303,880 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-03-31. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. For 1,184 agreements, worth $27.2 billion, the department left the program blank and it was read from the description; for 120,864 more, worth $74.5 billion, the description names none. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 What a batch report is: The Treasury Board lets departments report many small awards as one, for example where the recipients’ personal information may not be published. The name reads “batch report” and the amount is the total for all of them. The file does not say how many they are. See [Treasury Board of Canada Secretariat, Guidelines on the Reporting of Grants and Contributions Awards, Appendix C](https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32563).
 

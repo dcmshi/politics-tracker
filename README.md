@@ -97,6 +97,7 @@ That runs these steps in order. Each can be run alone, and several can be named 
 |---|---|---|---|
 | `uv run python pipeline.py pull` | Downloads every source with the Scrapy spiders into `data/raw/` | about 33 hours, nearly all of it for Ontario's lobbyists registry and MPs' expense line items; `--only` takes it in parts | under an hour: some sites ask for 10–20 s between requests |
 | `uv run python pipeline.py browser` | Downloads files a site's robots.txt keeps from the spiders, using a real browser; only for datasets marked `browser: true` in `sources.yaml` | 5 minutes | seconds |
+| `uv run python pipeline.py by_hand` | Says which files [a person has to save](#files-saved-by-hand), from where and to where, and records those that are there. Asks no site for anything | seconds | seconds |
 | `uv run python pipeline.py analyze` | Reads the saved PDFs: their text on this machine, and figures and findings with a model on OpenRouter once a budget is set ([below](#reading-the-pdfs)) | 8 minutes for the text | seconds |
 | `uv run python pipeline.py ingest` | Loads the raw files into the standard tables in `data/tracker.duckdb`, then takes the space left by replaced rows out of the file | 3–5 minutes | seconds |
 | `uv run python pipeline.py export` | Writes the aggregates the site shows to `web/static/data/*.json` | about a minute | seconds |
@@ -165,10 +166,20 @@ How the spiders behave:
 - If a site's firewall starts sending web pages in place of PDFs, nothing more is requested from it in that run.
 - What is marked `held: true` is left out of a normal pull: see [below](#data-that-is-held).
 - Files that robots.txt keeps from them are only listed, in `data/raw/_blocked/`. The `browser` step (`tracker_scrapers/browser_fetch.py`) fetches those whose dataset has `browser: true` in `sources.yaml`, and leaves the rest. It skips unchanged files the same way the spiders do.
+- Files that no program may have are [saved by hand](#files-saved-by-hand).
 
 The raw files are not committed (over 11 GB). Instead, [`inventory/files.csv`](inventory/files.csv) records every file's source URL, size, SHA-256 checksum and fetch time, and [`inventory/sources.csv`](inventory/sources.csv) summarises them per source, so a fresh pull can be compared against ours. Files that are held are listed apart, in `inventory/held.csv`.
 
 Sources we could not fetch, and open questions about data we did fetch, are in [`ACCESS_LOG.md`](ACCESS_LOG.md).
+
+### Files saved by hand
+
+Some sites let no program have their files: they answer the browser step, too, with a check for robots, which we do not try to get around. When the maintainer decides to save such a dataset by hand, it carries `by_hand: true` in `sources.yaml` (with `robots_blocked: true`, so the spider lists its files and asks for none). So far that is the federal lobbying registry.
+
+1. `uv run python pipeline.py by_hand` prints each file's address and the full path to save it under.
+2. Save the files in an ordinary browser under exactly those names, over any older copy. A browser that finds the name taken writes `name (1).zip`, which the next step reports.
+3. Run `uv run python pipeline.py by_hand` again. It refuses a web page saved in place of a file, and records address, size, SHA-256 checksum and day, as for a download.
+4. Run `ingest`, `export` and `inventory` as usual. The addresses change now and then; a pull of the spider that lists them brings the new ones.
 
 ### Data that is held
 
@@ -250,7 +261,7 @@ uv run python -m ingest --compact              # only reclaim unused space (part
 | `core.expenses` | an expense claimed by or for a named person or office |
 | `core.donations` | one contribution to a party, riding association, candidate or contestant, without the donor's name |
 | `core.lobbying_registrations`, `core.lobbying_subjects`, `core.lobbying_targets` | one lobbying registration; a subject it is about; an office it names |
-| `core.lobbying_communications` | one official contacted on one day about one registration (Toronto; the federal files are not reachable yet) |
+| `core.lobbying_communications` | one official contacted on one day about one registration (Toronto), or named in one report (federal, once its files are [saved by hand](#files-saved-by-hand)) |
 | `core.lobbying_funding` | a government whose money a lobbying client says it got |
 | `core.ethics_disclosures` | one gift, trip, recusal, order or penalty in an ethics registry |
 | `core.bills`, `core.votes`, `core.vote_ballots` | a bill; a recorded vote; one member's vote |

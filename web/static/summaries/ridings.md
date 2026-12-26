@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/ridings/
 - Data (JSON): https://public-money-tracker.onrender.com/data/ridings.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/ridings.schema.json
-- Loaded from the publishers: 2026-12-25T16:11:20Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-12-15. Each section gives its own date.
 
 **48% of the 82,089 federal grants agreed in 2025-26 can be tied to a riding; the rest are in no riding's total.**
@@ -44,7 +44,7 @@ Counted as: the full value of agreements when signed.
 | 2025-26 | 39,370 | 39,744 | 2,975 |
 | 2026-27 | 39,264 | 27,200 | 1,436 |
 
-Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
+Source: [Government of Canada, Grants and Contributions](https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013), covers 2005-06 to 2026-27, data as of 2026-12-15. Publication before about 2018 is incomplete. Some records name no recipient: 55 grants, worth $232 million, with the recipient's name withheld by the publisher; 162 grants, worth $1.1 million, with the recipient's name not filled in; 291 grants, worth $122 million, with only a kind of recipient given; 409 grants, worth $34.8 billion, that each add up what many recipients got in one entry. They are in the totals, but in no ranking or share of recipients. Leaving out the names of private individuals is normal practice, not a gap. For 1,184 agreements, worth $27.2 billion, the department left the program blank and it was read from the description; for 120,864 more, worth $74.5 billion, the description names none. Counted, but possibly listed twice: 259 agreements of $1 million or more, worth $2.1 billion, with the department, recipient, start date and value of another under a different reference; and 5,078 smaller agreements, worth $158 million, repeating another in every detail. Nothing in the file proves it. Totals may be too high by up to that much.
 
 Source: [Library of Parliament, ParlInfo](https://lop.parl.ca/en/parlinfo). Who held each riding, by date.
 

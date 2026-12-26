@@ -79,7 +79,7 @@ From an audit of every chart on every page, on a desktop and a phone, in both th
 ### One count per figure (added 2026-12-24)
 
 - Every total, share, per-person figure and change names how it is counted, with the total a share is of. The words come from `BASES` in `export/sources.py`, never from a page.
-- Where a page counts a government another way than its headline total, the note "Why other figures on this site differ" sits at that spot, made from the definitions and the amounts. No free-text notes about this.
+- Where a page counts a government another way than its headline total, the note "Why other figures on this site differ" sits at that spot, made from the definitions and the amounts. The chart of the headline total itself has one too. Where a government has final accounts, the note says what takes the headline's count to them. No free-text notes about this.
 - One treatment per subject. Toronto's actual spending leaves out depreciation and includes public housing on every page; only the filed yearly accounts, which set revenue beside spending, keep depreciation. Both changes in how housing is counted (2013, 2023) cut the lines they touch.
 - An advance contract award notice is neither a competition nor the absence of one: always its own band, and the no-competition signal gives the figure both ways.
 - Text never states which years exist or how many records are affected: the export reads that from the data. A record dated after it was loaded moves no "data through" date or newest year.

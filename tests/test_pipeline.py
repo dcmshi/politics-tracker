@@ -36,7 +36,8 @@ def test_all_steps_run_in_order(run):
     code, calls = run()
     assert code == 0
     assert calls == [
-        (step, [], False) for step in ("pull", "browser", "analyze", "ingest", "export", "inventory", "site")
+        (step, [], False)
+        for step in ("pull", "browser", "by_hand", "analyze", "ingest", "export", "inventory", "site")
     ]
 
 

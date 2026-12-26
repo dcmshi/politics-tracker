@@ -3,7 +3,8 @@
 The spiders obey robots.txt, and list the files it keeps from them in
 data/raw/_blocked/<spider>.json. This script fetches the listed files whose
 dataset is marked ``browser: true`` in sources.yaml, which the project owner
-decides per dataset; it leaves the others alone.
+decides per dataset; it leaves the others alone. Those marked ``by_hand: true`` are
+for a person to save (see by_hand.py).
 
 Files are saved where the spider would have put them, and as with the spiders a
 file is fetched again only when its publisher has changed it (see FileState in
@@ -24,7 +25,7 @@ from contextlib import contextmanager
 from playwright.sync_api import Error, sync_playwright
 from scrapy.settings import Settings
 
-from tracker_scrapers.base import ROOT, browser_datasets, load_sources
+from tracker_scrapers.base import ROOT, browser_datasets, load_sources, marked_datasets
 from tracker_scrapers.pipelines import FileState, target_path
 
 PAUSE_SECONDS = 1.0  # one file at a time, with a pause, like the spiders
@@ -117,7 +118,8 @@ def main():
     approved = browser_datasets(load_sources())
     items = listed_files(state.store, args.spiders)
     wanted = [item for item in items if is_opted_in(item, approved)]
-    left = Counter(f"{item['source']}/{item['subdir']}" for item in items if not is_opted_in(item, approved))
+    known = approved | marked_datasets(load_sources(), "by_hand")
+    left = Counter(f"{item['source']}/{item['subdir']}" for item in items if not is_opted_in(item, known))
     for dataset, count in sorted(left.items()):
         print(f"not fetched  {dataset}: {count} files, no browser: true in sources.yaml")
 

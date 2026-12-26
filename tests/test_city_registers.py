@@ -50,8 +50,6 @@ def workbook(sheets):
 # --- The browser step ---------------------------------------------------------------------------
 
 APPROVED = {
-    ("canada_open_data", "lobbying_registrations"),
-    ("canada_open_data", "lobbying_communications"),
     ("canada_open_data", "community_building_fund"),
     ("reports", "federal_transit_allocations"),
     *(

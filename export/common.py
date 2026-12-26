@@ -87,7 +87,9 @@ class Database:
                         "core.contracts",
                         {"organization_name_kind": "VARCHAR", "vendor_name_kind": "VARCHAR"},
                     ),
-                    "grants": self._absent("core.grants", {"recipient_name_kind": "VARCHAR"}),
+                    "grants": self._absent(
+                        "core.grants", {"recipient_name_kind": "VARCHAR", "program_from": "VARCHAR"}
+                    ),
                     "payments": self._absent("core.payments", {"payee_name_kind": "VARCHAR"}),
                 }
             if name == "contracts":

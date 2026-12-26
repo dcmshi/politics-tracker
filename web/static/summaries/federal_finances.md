@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/federal/finances/
 - Data (JSON): https://public-money-tracker.onrender.com/data/federal_finances.json
 - Schema of the data: https://public-money-tracker.onrender.com/schema/federal_finances.schema.json
-- Loaded from the publishers: 2026-12-25T14:19:05Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 - Data through: 2026-03-31. Each section gives its own date.
 - See also: [Government of Canada](https://public-money-tracker.onrender.com/summaries/federal.md). Federal spending by month, sector, department and type, budgets, results and payees.
 

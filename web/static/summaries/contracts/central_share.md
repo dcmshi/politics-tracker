@@ -7,7 +7,7 @@ Canada Public Money Tracker. This is an independent, non-commercial project, not
 - Page: https://public-money-tracker.onrender.com/contracts/
 - Summary of the page and its other sections: https://public-money-tracker.onrender.com/summaries/contracts.md
 - Data (JSON): `central_share` in https://public-money-tracker.onrender.com/data/contracts.json
-- Loaded from the publishers: 2026-12-25T16:11:20Z
+- Loaded from the publishers: 2026-12-25T19:41:50Z
 
 ## Before you use these figures
 

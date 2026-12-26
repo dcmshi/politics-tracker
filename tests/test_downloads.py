@@ -1,4 +1,4 @@
-"""Which files are fetched again (FileState), and the browser step. Nothing is downloaded."""
+"""Which files are fetched again (FileState), the browser step, and files saved by hand. Nothing is downloaded."""
 
 import asyncio
 import json
@@ -13,8 +13,8 @@ from scrapy.settings import Settings
 from scrapy.utils.test import get_crawler
 
 import pipeline
-from tracker_scrapers import browser_fetch
-from tracker_scrapers.base import browser_datasets, load_sources
+from tracker_scrapers import browser_fetch, by_hand
+from tracker_scrapers.base import browser_datasets, load_sources, marked_datasets
 from tracker_scrapers.pipelines import (
     FIREWALL_LIMIT,
     NOT_A_PDF,
@@ -22,6 +22,7 @@ from tracker_scrapers.pipelines import (
     STOPPED,
     FileState,
     RawFilesPipeline,
+    file_sha256,
 )
 from tracker_scrapers.spiders.page_links import PageLinksSpider
 
@@ -258,6 +259,58 @@ def test_browser_failure_is_reported_and_the_rest_still_fetched(state, capsys):
     items = [item(url=url) for url in urls]
     assert browser_fetch.fetch_all(items, state, download, pause=0) == {"failed": 1, "downloaded": 1}
     assert "FAILED   portal/budget/bad.csv: net::ERR_CONNECTION_RESET\n" in capsys.readouterr().out
+
+
+# --- Files saved by hand ------------------------------------------------------------
+
+
+def test_a_file_saved_by_hand_is_recorded_like_a_download(state, capsys):
+    items = [item(name="Budget"), item(url="https://example.org/b.zip")]
+    path, other = state.store / PATH, state.store / "portal/budget/b.zip"
+    assert by_hand.check(items, state) == 0
+    told = capsys.readouterr().out
+    assert f"“Budget”, {URL}\n         as {path}" in told
+    assert f"as {other}" in told
+
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"a,b\n")
+    os.utime(path, (DAY, DAY))
+    other.write_bytes(b"PK")
+    assert by_hand.check(items, state) == 0
+    assert f"saved    {path}: on 1970-01-02" in capsys.readouterr().out
+    record = state.load(PATH)
+    assert (record["url"], record["size"], record["fetched_at"]) == (URL, 4, "1970-01-02T00:00:00+00:00")
+    assert record["sha256"] == file_sha256(path)
+
+    # A newer copy is recorded again, and one that has not changed is not.
+    checked = state.load("portal/budget/b.zip")["checked_at"]
+    path.write_bytes(b"a,b,c\n")
+    by_hand.check(items, state)
+    assert state.load(PATH)["size"] == 6
+    assert state.load("portal/budget/b.zip")["checked_at"] == checked
+
+
+def test_a_page_or_a_wrong_name_saved_by_hand_is_told(state, capsys):
+    path = state.store / PATH
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"<!DOCTYPE html><title>Just a moment...</title>")
+    path.with_name("budget (1).csv").write_bytes(b"a,b\n")
+    assert by_hand.check([item()], state) == 2
+    told = capsys.readouterr().out
+    assert f"wrong    {path}: {NOT_THE_FILE}" in told
+    assert "budget (1).csv: not the name of a listed file" in told
+    assert state.load(PATH) == {}
+
+
+def test_what_is_saved_by_hand_is_asked_for_by_no_step():
+    sources = load_sources()
+    marked = marked_datasets(sources, "by_hand")
+    assert {
+        ("canada_open_data", f"lobbying_{kind}") for kind in ("registrations", "communications")
+    } <= marked
+    assert not marked & browser_datasets(sources)
+    listed = marked_datasets(sources, "robots_blocked")
+    assert marked <= listed  # the spider lists them and goes no further
 
 
 def test_pipeline_browser_step_runs_the_filtering_script(monkeypatch):

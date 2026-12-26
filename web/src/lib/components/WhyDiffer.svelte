@@ -29,7 +29,7 @@
 				{/each}
 			</ul>
 			{#if d.steps}
-				<p>From {fmt.cadCompact(d.steps.from)} to {fmt.cadCompact(d.steps.to)}: {d.steps.parts.map((part) => `${part.label.toLowerCase()} ${signed(part.amount)}`).join(', ')}. Below zero makes the result worse.</p>
+				<p>From {fmt.cadCompact(d.steps.from)} to {fmt.cadCompact(d.steps.to)}: {d.steps.parts.map((part) => `${part.label.toLowerCase()} ${signed(part.amount)}`).join(', ')}.{#if d.steps.note}{' '}{d.steps.note}{/if}</p>
 			{/if}
 			{#if d.why}<p><Cited text={d.why} source={d.source} /></p>{/if}
 		{/each}

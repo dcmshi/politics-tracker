@@ -102,7 +102,7 @@ Render builds the site from `main` as described in `render.yaml` in the project 
 | The sentence that states a finding | `headline`, written by `export/headlines.py`; null falls back to the topic title. Never type a figure into a page |
 | Opening sentence, numbers, lead chart, section links | `PageShell`; sections link themselves |
 | How a figure is counted | `basis` on its source, from `BASES` in `export/sources.py`; `CountedAs` prints it in every `ChartFrame`, `StatCard` and opening sentence. Put what a share is of in `wholes` |
-| Why two figures for one thing differ | `differences`, made by `explain()` in `export/counts.py`; `BesideNotes` prints them beside the block. Never a note written by hand |
+| Why two figures for one thing differ | `differences`, made by `explain()` in `export/counts.py`; `BesideNotes` prints them beside the block. For a government in `BALANCE_GAPS` (`export/config.py`), `steps` and `why` say what takes its headline's count to its final accounts. Never a note written by hand |
 | A caution about one chart | a note with `about` set to the block's field name; it is printed beside that chart |
 | A change in how something is counted | `BREAKS` in `export/config.py`, with the sentence that explains it; lines are cut there, the sentence is printed below, and no change is worked out across it |
 | Which years a source covers, or a count of affected records | `Database.coverage` and `export/facts.py`: a caveat names a `{placeholder}`. Never typed |

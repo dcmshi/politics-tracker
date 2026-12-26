@@ -71,11 +71,61 @@ def test_the_monthly_result_is_set_beside_the_final_one(page, federal):
     assert (steps["from"], steps["to"]) == (-56e9, -40e9)
     assert steps["parts"] == [
         {"label": "Revenue", "amount": 20e9},
-        {"label": "Program spending", "amount": -5e9},
-        {"label": "Interest on debt", "amount": 1e9},
+        {"label": "More program spending", "amount": -5e9},  # the audited total is higher, not lower
+        {"label": "Less interest on debt", "amount": 1e9},
     ]
+    assert steps["note"] == "Below zero makes the result worse."
     assert sum(part["amount"] for part in steps["parts"]) == steps["to"] - steps["from"]
     assert result["why"] == BALANCE_GAPS["federal"].why and result["source"]["url"].startswith("https://")
+
+
+def spending_in_total(found, about):
+    (row,) = [
+        row
+        for row in found["differences"]
+        if (row["about"], row["subject"]) == (about, "Federal spending in total")
+    ]
+    return row
+
+
+def test_the_headline_total_is_set_beside_the_audited_one(page, federal):
+    """The monthly total stays the headline. Beside it: the audited total, what takes one to the other, and why."""
+    found = page("federal", PRICES, *federal)
+    assert (found["stats"][0]["key"], found["stats"][0]["value"]) == ("spending", 556e9)
+    beside = spending_in_total(found, "annual_spending")
+    assert [(row["amount"], row["here"]) for row in beside["rows"]] == [(556e9, True), (560e9, False)]
+    # More spending is above zero here, though the same step is below zero in the result.
+    assert beside["steps"] == {
+        "from": 556e9,
+        "to": 560e9,
+        "parts": [
+            {"label": "More program spending", "amount": 5e9},
+            {"label": "Less interest on debt", "amount": -1e9},
+        ],
+        "note": None,
+    }
+    assert beside["why"] == BALANCE_GAPS["federal"].why_spending and beside["source"]["url"].startswith(
+        "https://"
+    )
+    # The same is said where the audited total is the one used.
+    final = spending_in_total(page("federal_finances"), "whole_accounts")
+    assert [(row["amount"], row["here"]) for row in final["rows"]] == [(560e9, True), (556e9, False)]
+    assert (final["steps"], final["why"]) == (beside["steps"], beside["why"])
+
+
+def test_a_year_corrected_later_is_not_put_down_to_the_year_end(page):
+    early = [*reference(2016, 290, 310, 21, 500, 400), *months(2016, 290, 288, 24)]
+    beside = spending_in_total(page("federal", PRICES, *early), "annual_spending")
+    assert len(beside["rows"]) == 2 and not {"steps", "why", "source"} & set(beside)
+
+
+def test_a_year_without_final_accounts_has_no_steps(page, federal):
+    """The newest years of the two counts are not the same one."""
+    beside = spending_in_total(
+        page("federal", PRICES, *federal, *months(2026, 510, 520, 55)), "annual_spending"
+    )
+    assert [row["period_label"] for row in beside["rows"]] == ["2026-27", "2025-26"]
+    assert "steps" not in beside
 
 
 def test_every_year_shows_how_its_result_changed(page, federal):
@@ -107,9 +157,11 @@ def test_years_corrected_later_are_marked_and_left_out_of_the_usual_change(page,
 def test_the_overview_gives_both_results_and_says_which_is_final(page, federal):
     found = page("overview", *federal)
     block = found["federal_balance"]
-    rows = {row["fiscal_year"]: (row["balance"], row["final_balance"]) for row in block["rows"]}
-    assert rows["2025-26"] == (-56e9, -40e9)
-    assert rows["2026-27"][1] is None
+    rows = {row["fiscal_year"]: row for row in block["rows"]}
+    newest = rows["2025-26"]
+    assert (newest["spending"], newest["final_spending"]) == (556e9, 560e9)
+    assert (newest["balance"], newest["final_balance"]) == (-56e9, -40e9)
+    assert (rows["2026-27"]["final_spending"], rows["2026-27"]["final_balance"]) == (None, None)
     assert block["headline"] == (
         "The federal government ended 2025-26 with a deficit of $40 billion in its final accounts; the monthly accounts, before year-end "
         "changes, had shown a deficit of $56 billion"
@@ -167,9 +219,13 @@ def test_ontarios_ministries_alone_do_not_give_its_deficit(page):
     assert {part["label"]: part["amount"] for part in results[0]["steps"]["parts"]} == {
         "Hospitals’, schools’ and colleges’ own income": 12e9,
         "Fees, interest and other revenue": 5e9,
-        "Program spending": -5e9,
+        "More program spending": -5e9,
         "Government businesses": 3e9,
     }
+    # Its two spending totals are explained the same way as the federal ones, with a reason of their own.
+    totals = [row for row in found["differences"] if row["subject"] == "Ontario spending in total"]
+    assert totals and all(row["why"] == BALANCE_GAPS["ontario"].why_spending for row in totals)
+    assert totals[0]["steps"]["parts"] == [{"label": "More program spending", "amount": 5e9}]
 
 
 # --- Particular years -----------------------------------------------------------------------------

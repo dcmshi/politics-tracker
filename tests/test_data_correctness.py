@@ -179,6 +179,7 @@ GRANT_COLUMNS = [
     "federal_riding_name_en",
     "federal_riding_number",
     "prog_name_en",
+    "prog_name_fr",
     "agreement_title_en",
     "agreement_number",
     "agreement_value",
@@ -312,6 +313,71 @@ def test_amendment_filed_under_another_recipients_number_stays_separate(load_gra
         ("R-3", "508613", 1, "2011-02-22", "2032-04-30", 1967, "Firan Group"),
     )
     assert sorted(grants.values()) == [52, 223, 1967, 15002]
+
+
+# (department, recipient, program in English, in French, title, description) -> (program, where it was read).
+FUND = "Integrated Fisheries Initiative (IFI)"
+BATCH = "batch report│rapport en lots"
+PROGRAMS = {
+    # The department's own field, in either language, stands as it is.
+    ("dfo-mpo", "A band", FUND, "", "", "Boats for a harbour"): (FUND, None),
+    ("dfo-mpo", "A band", "", "Fonds│Fund", "", "Boats for a harbour"): ("Fonds", None),
+    # The description is a name the department uses, whatever its case, accents and opening words.
+    ("dfo-mpo", "A band", "", "", "New boats", "integrated  FISHERIES initiative"): (FUND, "description"),
+    ("dfo-mpo", "A band", "", "", "", f"Contributions under the {FUND}"): (FUND, "description"),
+    ("dfo-mpo", "A band", "N/A", "", "Contribution to the Fonds", ""): ("Fonds", "description"),
+    # What only mentions a program, or is another department's, names none; nor does what a project is about.
+    ("dfo-mpo", "A band", "", "", "", f"A study that builds on the {FUND}"): (None, None),
+    ("pch", "A band", "", "", "", FUND): (None, None),
+    ("pch", "A band", "", "", "Summer Festival Program", "Celebrating summer."): (None, None),
+    ("pch", "A band", "", "A note on the grant. See file 12.", "", ""): (None, None),
+    # A batch report adds up what one program paid, so a short description is that program.
+    ("vac-acc", BATCH, "", "", "", " Disability  Pensions"): ("Disability Pensions", "description"),
+    ("vac-acc", BATCH, "", "", "Paid Leave", "These grants help students. They are paid once."): (
+        "Paid Leave",
+        "description",
+    ),
+    ("vac-acc", BATCH, "", "", "", "Batch"): (None, None),
+    ("vac-acc", BATCH, "", "", "", " ".join(["word"] * 13)): (None, None),
+    ("vac-acc", "A legion", "", "", "", "Repairs to a hall"): (None, None),
+}
+
+
+def test_a_blank_program_is_read_from_the_description_only_if_it_names_one(con, write_raw):
+    columns = ("owner_org", "recipient_legal_name", "prog_name_en", "prog_name_fr", "agreement_title_en")
+    rows = [
+        dict(zip((*columns, "description_en"), published, strict=True))
+        | {"ref_number": f"001-2024-2025-Q4-{number:02}", "amendment_number": 0, "agreement_value": 10}
+        for number, published in enumerate(PROGRAMS)
+    ]
+    write_raw("canada_open_data/grants", "grants.csv", GRANT_COLUMNS, rows)
+    federal.load_grants(con)
+    found = con.execute("SELECT program, program_from FROM core.grants ORDER BY grant_id[-2:]").fetchall()
+    assert dict(zip(PROGRAMS, found, strict=True)) == PROGRAMS
+    # The raw table says the same of each report, beside the field as published.
+    assert con.execute(
+        "SELECT count(*) FROM raw.federal_grants WHERE program_from = 'description' AND prog_name_en IS NULL"
+    ).fetchone() == (4,)
+
+
+def test_the_program_of_an_agreement_with_many_says_where_the_largest_was_read(con, write_raw):
+    same = {
+        "owner_org": "isc-sac",
+        "recipient_legal_name": "A band",
+        "agreement_number": "2425-ON-1",
+        "agreement_start_date": "2024-04-01",
+        "amendment_number": 0,
+    }
+    rows = [
+        same | {"ref_number": "1910-2024-2025-Qrt1-1", "agreement_value": 10, "prog_name_en": "Schools"},
+        same | {"ref_number": "1910-2024-2025-Qrt2-2", "agreement_value": 5, "description_en": "SCHOOLS"},
+        same | {"ref_number": "1910-2024-2025-Qrt3-3", "agreement_value": 90},
+    ]
+    write_raw("canada_open_data/grants", "grants.csv", GRANT_COLUMNS, rows)
+    federal.load_grants(con)
+    assert con.execute("SELECT program, program_from, value FROM core.grants").fetchall() == [
+        ("Schools", None, 105)
+    ]
 
 
 def test_research_council_reference_used_again_is_a_new_award(load_grants):
